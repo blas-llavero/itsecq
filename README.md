@@ -8,25 +8,50 @@ Open-source Android cybersecurity assessment tool for data engineering companies
 ## Download and install on Android
 
 1. Download a verified APK from Releases when available, or build it using the instructions at the end of this file.
-2. Open the APK in Android Files. Temporarily allow installation from that source if prompted; keep Play Protect enabled.
-3. Install, revoke the temporary permission, and open ITSECQ. Android 8.0 or later is required.
+2. Copy the APK to your Android device, or download it directly. Open it in Android Files. Temporarily allow installation from that source if prompted; keep Play Protect enabled.
+3. Review the installation prompt, install, revoke the temporary permission, and open ITSECQ from the app launcher. Android 8.0 or later is required. Debug builds are for testing, not production.
 
 ## How to use
 
-Enter the company and authorized hostname, confirm authorization, run the HTTPS observation, review manual security controls, and share the report only with authorized recipients. Never enter client records, credentials or secrets. Help is text-only until media approval.
+1. Enter the company and authorized hostname (e.g. `example.com`, not a URL).
+2. Confirm you have permission to check that exact domain. Changing the domain resets authorization and discards stale results.
+3. Tap **Check HTTPS and headers**. ITSECQ sends a single HTTPS HEAD request with system certificate validation, no redirect following and timeouts. It reports HTTP status and observations for six security headers. Missing headers or a failed request are not proof of vulnerability.
+4. Review the 12 manual controls: inventory, access/MFA, encryption, pipeline secrets, databases/storage, client isolation, backup/recovery, logging, patching, incident response, retention and cloud/suppliers. Select Not assessed, Pass, Partial, Fail or Not applicable and add non-secret evidence notes. Counts are not a compliance score.
+5. Tap **Share report**, review the disclosure warning, and choose a trusted recipient or local destination. Never enter client records, credentials or secrets.
+6. Tap **Help** for localized text instructions. The local video selector is implemented, but no media is bundled pending owner approval.
 
 ## Languages
 
-English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simplified Chinese, Hindi and Arabic. Android selects the device language; unsupported languages fall back to English.
+English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simplified Chinese, Hindi and Arabic. Android selects the best matching device language; unsupported languages fall back to English. Translation and accessibility testing on devices remain pending.
 
-## Status and scope
+## Status, privacy and scope
 
-Initial alpha; not a production audit or incident recovery tool. No telemetry, paid APIs, exploitation or automatic remediation. Build and device tests are pending.
+Initial v0.1.0-alpha; no telemetry, paid APIs, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. No persistent audit database: worksheet data is held in memory, and rotation or activity recreation can clear it. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
-No video, image, audio or voice model may be uploaded to GitHub (including branches, releases and artifacts) or bundled until the owner explicitly approves the exact files and their licenses. Produce the English master first; prepare nine localized clips, each no longer than 30 seconds, with natural narration, captions and accessible audio descriptions. Use original openly licensed assets and verified voice-model licenses.
+No video, image, audio or voice model may be uploaded to GitHub (including branches, releases and artifacts) or bundled until the owner explicitly approves the exact files and their licenses. Produce the English master first; prepare nine localized clips, each no longer than 30 seconds, with natural narration, captions and accessible audio descriptions. Use original openly licensed assets and verified voice-model licenses. See [media plan](docs/MEDIA_PLAN.md).
+
+## License
+
+Apache-2.0; see [LICENSE](LICENSE). No audiovisual assets are included.
 
 ## Build from source
 
-Install JDK 17, Gradle 8.9, Android SDK Platform 35 and Build Tools 35.0.0. Set ANDROID_HOME and run `gradle :app:assembleDebug` from the repository root after the Android source is added. No APK has been published yet.
+Install JDK 17, Gradle 8.9, Android SDK Platform 35 and Build Tools 35.0.0. Android Gradle Plugin 8.7.3 is resolved by Gradle. No Gradle wrapper is bundled.
+
+Clone the repository and enter its root:
+
+```shell
+git clone https://github.com/blas-llavero/itsecq.git
+cd itsecq
+gradle :app:lintDebug :app:assembleDebug
+```
+
+Set ANDROID_HOME to your SDK location before running Gradle (or configure Android Studio). The APK output is `app/build/outputs/apk/debug/app-debug.apk`. To install on an authorized connected test device with USB debugging enabled:
+
+```shell
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Before release, run the device test plan, verify dependency licenses, establish private release signing and publish checksums. Never commit signing keys.
