@@ -18,3 +18,6 @@ The worksheet is inspired by the themes of these frameworks; it is not an offici
 
 ## Remaining development
 Per-asset records with versions, asset owner and criticality; secure persistent storage; evidence imports; authorized internal collectors; risk register and remediation tracking; report generation; independent technical validation. The current app keeps inventory/notes in memory, and exports by explicit share. Do not enter credentials or customer records.
+
+## v0.1.4-alpha
+Adds local bounded JSON/SARIF evidence import, source hash, review status and auditor-assigned priority. This partially implements evidence ingestion; per-asset correlation, persistent storage, collectors and remediation tracking remain future work. See EVIDENCE_IMPORT.md.

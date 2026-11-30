@@ -114,4 +114,33 @@
         <item>Sistemas de copia y recuperación</item>
         <item>Monitorización de seguridad e instalaciones</item>
     </string-array>
+    <string name="import_title">Evidencias técnicas</string>
+    <string name="import_pick">Importar JSON / SARIF</string>
+    <string name="import_notice">Usa solo informes autorizados y anonimizados. Los hallazgos importados no se verifican de forma independiente. Los archivos permanecen en local; sin peticiones automáticas ni envío a IA.</string>
+    <string name="import_auth">Introduce la empresa y el alcance autorizado y confirma el permiso.</string>
+    <string name="import_error">Error de importación. Revisa el formato, UTF-8 y los límites (256 KiB, 100 hallazgos).</string>
+    <string name="import_empty">No hay hallazgos importados.</string>
+    <string name="import_summary">Importados: %1$d · Revisados: %2$d</string>
+    <string name="import_replace">¿Sustituir los hallazgos importados actuales por este informe?</string>
+    <string name="import_clear">Borrar hallazgos importados</string>
+    <string name="import_clear_confirm">¿Eliminar el informe importado de esta auditoría?</string>
+    <string name="import_review">Revisar hallazgos</string>
+    <string name="import_scope_mismatch">Las evidencias pertenecen a un alcance distinto o no autorizado. Restaura el alcance original o sustituye la importación.</string>
+    <string name="import_source_severity">Gravedad o nivel según la fuente</string>
+    <string name="import_severity">Prioridad del auditor</string>
+    <string name="import_review_status">Estado de revisión</string>
+    <string-array name="import_severities">
+        <item>Desconocida</item>
+        <item>Crítica</item>
+        <item>Alta</item>
+        <item>Media</item>
+        <item>Baja</item>
+        <item>Informativa</item>
+    </string-array>
+    <string-array name="import_reviews">
+        <item>Sin revisar</item>
+        <item>Requiere verificación</item>
+        <item>Confirmado por el auditor</item>
+        <item>Rechazado por el auditor</item>
+    </string-array>
 </resources>

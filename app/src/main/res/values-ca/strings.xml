@@ -114,4 +114,33 @@
         <item>Sistemes de còpia i recuperació</item>
         <item>Monitoratge de seguretat i instal·lacions</item>
     </string-array>
+    <string name="import_title">Evidències tècniques</string>
+    <string name="import_pick">Importa JSON / SARIF</string>
+    <string name="import_notice">Utilitza només informes autoritzats i anonimitzats. Les troballes importades no es verifiquen independentment. Els fitxers es mantenen en local; sense peticions automàtiques ni enviament a la IA.</string>
+    <string name="import_auth">Introdueix l’empresa i l’abast autoritzat i confirma el permís.</string>
+    <string name="import_error">Error d’importació. Revisa el format, la codificació UTF-8 i els límits (256 KiB, 100 troballes).</string>
+    <string name="import_empty">No hi ha troballes importades.</string>
+    <string name="import_summary">Importades: %1$d · Revisades: %2$d</string>
+    <string name="import_replace">Substituir les troballes importades actuals per aquest informe?</string>
+    <string name="import_clear">Esborra les troballes importades</string>
+    <string name="import_clear_confirm">Eliminar l’informe importat d’aquesta auditoria?</string>
+    <string name="import_review">Revisa les troballes</string>
+    <string name="import_scope_mismatch">Les evidències importades pertanyen a un abast diferent o no autoritzat. Restaura l’abast original o substitueix la importació.</string>
+    <string name="import_source_severity">Gravetat o nivell segons la font</string>
+    <string name="import_severity">Prioritat de l’auditor</string>
+    <string name="import_review_status">Estat de revisió</string>
+    <string-array name="import_severities">
+        <item>Desconeguda</item>
+        <item>Crítica</item>
+        <item>Alta</item>
+        <item>Mitjana</item>
+        <item>Baixa</item>
+        <item>Informativa</item>
+    </string-array>
+    <string-array name="import_reviews">
+        <item>No revisada</item>
+        <item>Cal verificar</item>
+        <item>Confirmada per l’auditor</item>
+        <item>Rebutjada per l’auditor</item>
+    </string-array>
 </resources>

@@ -114,4 +114,33 @@
         <item>Backup- und Wiederherstellungssysteme</item>
         <item>Sicherheitsüberwachung und Einrichtungen</item>
     </string-array>
+    <string name="import_title">Technische Nachweise</string>
+    <string name="import_pick">JSON / SARIF importieren</string>
+    <string name="import_notice">Nur autorisierte, bereinigte Berichte verwenden. Importierte Befunde sind nicht unabhängig geprüft. Dateien bleiben lokal; keine automatischen Anfragen oder KI-Übertragung.</string>
+    <string name="import_auth">Unternehmen und autorisierten Umfang angeben und Berechtigung bestätigen.</string>
+    <string name="import_error">Import fehlgeschlagen. Format, UTF-8 und Grenzen prüfen (256 KiB, 100 Befunde).</string>
+    <string name="import_empty">Keine importierten Befunde.</string>
+    <string name="import_summary">Importiert: %1$d · Geprüft: %2$d</string>
+    <string name="import_replace">Aktuelle importierte Befunde durch diesen Bericht ersetzen?</string>
+    <string name="import_clear">Importierte Befunde löschen</string>
+    <string name="import_clear_confirm">Importierten Bericht aus dieser Prüfung entfernen?</string>
+    <string name="import_review">Befunde prüfen</string>
+    <string name="import_scope_mismatch">Nachweise gehören zu einem anderen oder nicht autorisierten Umfang. Ursprünglichen Umfang wiederherstellen oder Import ersetzen.</string>
+    <string name="import_source_severity">Schweregrad oder Stufe laut Quelle</string>
+    <string name="import_severity">Prüferpriorität</string>
+    <string name="import_review_status">Prüfstatus</string>
+    <string-array name="import_severities">
+        <item>Unbekannt</item>
+        <item>Kritisch</item>
+        <item>Hoch</item>
+        <item>Mittel</item>
+        <item>Niedrig</item>
+        <item>Informativ</item>
+    </string-array>
+    <string-array name="import_reviews">
+        <item>Ungeprüft</item>
+        <item>Zu verifizieren</item>
+        <item>Vom Prüfer bestätigt</item>
+        <item>Vom Prüfer abgelehnt</item>
+    </string-array>
 </resources>

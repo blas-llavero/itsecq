@@ -38,6 +38,91 @@ public final class MainActivity extends Activity {
     private CheckBox scopeAuthorized;
     private String observation = "";
     private int revision = 0;
+    private static final int PICK_EVIDENCE=410;
+    private final ExecutorService evidenceExecutor=Executors.newSingleThreadExecutor();
+    private EvidenceImport.Batch imported;
+    private String importedCompany="",importedScope="";
+    private TextView importedSummary;
+    private boolean importing=false;
+    private int scopeRevision=0;
+    private String[] severityLabels, reviewLabels;
+    private void refreshEvidence(){
+        if(importedSummary==null)return;
+        if(imported==null){importedSummary.setText(R.string.import_empty);return;}
+        int reviewed=0;for(EvidenceImport.Finding f:imported.findings)if(f.review!=0)reviewed++;
+        importedSummary.setText(getString(R.string.import_summary,imported.findings.size(),reviewed)+"\n"+imported.format+" · "+imported.source);
+    }
+    private boolean validScope(){return scopeAuthorized.isChecked()&&!scope.getText().toString().trim().isEmpty()&&!company.getText().toString().trim().isEmpty();}
+    private boolean sameScope(String c,String s){return validScope()&&c.equals(company.getText().toString())&&s.equals(scope.getText().toString());}
+    private void chooseEvidence(){
+        if(importing)return;
+        if(!validScope()){info(R.string.import_title,t(R.string.import_auth));return;}
+        new AlertDialog.Builder(this).setTitle(R.string.import_title).setMessage(R.string.import_notice)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{
+                try{
+                    Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/json","application/sarif+json","text/plain","application/octet-stream"});
+                    startActivityForResult(i,PICK_EVIDENCE);
+                }catch(Exception e){info(R.string.import_title,t(R.string.import_error));}
+            }).show();
+    }
+    @Override protected void onActivityResult(int request,int resultCode,Intent data){
+        super.onActivityResult(request,resultCode,data);
+        if(request!=PICK_EVIDENCE||resultCode!=RESULT_OK||data==null||data.getData()==null||importing)return;
+        if(!validScope()){info(R.string.import_title,t(R.string.import_auth));return;}
+        Uri uri=data.getData();String c=company.getText().toString(),s=scope.getText().toString();
+        int expected=scopeRevision;importing=true;
+        evidenceExecutor.execute(()->{
+            try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
+                if(in==null)throw new java.io.IOException();
+                EvidenceImport.Batch batch=EvidenceImport.parse(in);
+                runOnUiThread(()->{
+                    if(!alive())return;importing=false;
+                    if(expected!=scopeRevision||!sameScope(c,s)){info(R.string.import_title,t(R.string.import_auth));return;}
+                    String message=getString(R.string.import_summary,batch.findings.size(),0)+"\n"+batch.format+" · "+batch.source+"\nSHA-256: "+batch.sha256+"\n\n"+t(R.string.import_replace);
+                    new AlertDialog.Builder(this).setTitle(R.string.import_title).setMessage(message).setNegativeButton(android.R.string.cancel,null)
+                        .setPositiveButton(R.string.language_apply,(d,w)->{
+                            if(expected!=scopeRevision||!sameScope(c,s)){info(R.string.import_title,t(R.string.import_auth));return;}
+                            imported=batch;importedCompany=c;importedScope=s;refreshEvidence();
+                        }).show();
+                });
+            }catch(Exception e){runOnUiThread(()->{if(alive()){importing=false;info(R.string.import_title,t(R.string.import_error));}});}
+        });
+    }
+    private void clearEvidence(){
+        if(imported==null)return;
+        new AlertDialog.Builder(this).setTitle(R.string.import_clear).setMessage(R.string.import_clear_confirm)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{imported=null;importedCompany="";importedScope="";refreshEvidence();}).show();
+    }
+    private void reviewEvidence(){
+        if(imported==null||imported.findings.isEmpty()){info(R.string.import_title,t(R.string.import_empty));return;}
+        if(!sameScope(importedCompany,importedScope)){info(R.string.import_title,t(R.string.import_scope_mismatch));return;}
+        java.util.List<EvidenceImport.Finding> rows=new java.util.ArrayList<>(imported.findings);
+        rows.sort(java.util.Comparator.comparingInt(f->f.severity==0?6:f.severity));
+        String[] items=new String[rows.size()];
+        for(int i=0;i<rows.size();i++){EvidenceImport.Finding f=rows.get(i);items[i]=severityLabels[f.severity]+" · "+reviewLabels[f.review]+"\n"+f.title;}
+        new AlertDialog.Builder(this).setTitle(R.string.import_review).setItems(items,(d,i)->reviewFinding(rows.get(i))).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void reviewFinding(EvidenceImport.Finding f){
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView details=new TextView(this);details.setText(f.title+"\n"+f.asset+"\n"+f.reference+"\n"+t(R.string.import_source_severity)+": "+f.sourceSeverity);panel.addView(details);
+        TextView a=new TextView(this);a.setText(R.string.import_severity);panel.addView(a);
+        Spinner sev=new Spinner(this);ArrayAdapter<String> sa=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,severityLabels);sev.setAdapter(sa);sev.setSelection(f.severity);sev.setContentDescription(t(R.string.import_severity));panel.addView(sev);
+        TextView b=new TextView(this);b.setText(R.string.import_review_status);panel.addView(b);
+        Spinner status=new Spinner(this);ArrayAdapter<String> sb=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,reviewLabels);status.setAdapter(sb);status.setSelection(f.review);status.setContentDescription(t(R.string.import_review_status));panel.addView(status);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        new AlertDialog.Builder(this).setTitle(R.string.import_review).setView(scroll).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.language_apply,(d,w)->{if(sameScope(importedCompany,importedScope)){f.severity=sev.getSelectedItemPosition();f.review=status.getSelectedItemPosition();refreshEvidence();}}).show();
+    }
+    private void appendEvidence(StringBuilder report){
+        if(imported==null)return;
+        report.append("\n").append(t(R.string.import_title)).append("\n");
+        if(!sameScope(importedCompany,importedScope)){report.append(t(R.string.import_scope_mismatch)).append("\n");return;}
+        report.append(t(R.string.import_notice)).append("\n").append(imported.format).append(" / ").append(imported.source).append("\nSHA-256: ").append(imported.sha256).append("\n");
+        java.util.List<EvidenceImport.Finding> rows=new java.util.ArrayList<>(imported.findings);
+        rows.sort(java.util.Comparator.comparingInt(f->f.severity==0?6:f.severity));
+        for(EvidenceImport.Finding f:rows)report.append(severityLabels[f.severity]).append(" | ").append(reviewLabels[f.review]).append(" | ").append(f.title).append("\n").append(f.asset).append(" | ").append(f.reference).append(" | ").append(t(R.string.import_source_severity)).append(": ").append(f.sourceSeverity).append("\n");
+    }
     private ChatGptClient ai;
     private final ExecutorService aiExecutor=Executors.newSingleThreadExecutor();
     private boolean aiBusy=false;
@@ -133,6 +218,8 @@ public final class MainActivity extends Activity {
         String[] notes, assetNotes;
         int[] states, assetStates;
         String scope;
+        EvidenceImport.Batch imported;
+        String importedCompany, importedScope;
         boolean scopeAuthorized;
         boolean authorized, checking, needsRecheck;
     }
@@ -184,6 +271,7 @@ public final class MainActivity extends Activity {
         w.language=effectiveLanguage;w.observation=observation;w.authorized=permission.isChecked();
         w.checking=!check.isEnabled();w.needsRecheck=result.getText().toString().equals(t(R.string.language_recheck));
         w.scope=scope.getText().toString();w.scopeAuthorized=scopeAuthorized.isChecked();
+        w.imported=imported;w.importedCompany=importedCompany;w.importedScope=importedScope;
         w.assetNotes=new String[assetNotes.length];w.assetStates=new int[assetStates.length];
         for(int i=0;i<assetStates.length;i++){w.assetNotes[i]=assetNotes[i].getText().toString();w.assetStates[i]=assetStates[i].getSelectedItemPosition();}
         w.notes=new String[evidence.length];w.states=new int[statuses.length];
@@ -196,6 +284,7 @@ public final class MainActivity extends Activity {
         Worksheet w=(Worksheet)old;
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
         scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);
+        imported=w.imported;importedCompany=w.importedCompany;importedScope=w.importedScope;refreshEvidence();
         if(w.assetStates!=null)for(int i=0;i<Math.min(assetStates.length,w.assetStates.length);i++){assetStates[i].setSelection(Math.max(0,w.assetStates[i]));assetNotes[i].setText(w.assetNotes[i]);}
         for(int i=0;i<Math.min(statuses.length,w.states.length);i++){statuses[i].setSelection(Math.max(0,w.states[i]));evidence[i].setText(w.notes[i]);}
         if(effectiveLanguage.equals(w.language)&&!w.checking&&!w.needsRecheck&&!w.observation.isEmpty()){
@@ -243,9 +332,15 @@ public final class MainActivity extends Activity {
         scopeAuthorized=new CheckBox(this);scopeAuthorized.setText(R.string.enterprise_authorization);content.addView(scopeAuthorized);
         scope.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
-            public void onTextChanged(CharSequence s,int start,int before,int count){scopeAuthorized.setChecked(false);}
+            public void onTextChanged(CharSequence s,int start,int before,int count){scopeRevision++;scopeAuthorized.setChecked(false);}
             public void afterTextChanged(android.text.Editable e){}
         });
+        company.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){scopeRevision++;scopeAuthorized.setChecked(false);}
+            public void afterTextChanged(android.text.Editable e){}
+        });
+        scopeAuthorized.setOnCheckedChangeListener((v,checked)->scopeRevision++);
         assetCategories=getResources().getStringArray(R.array.asset_categories);
         assetStateLabels=getResources().getStringArray(R.array.asset_states);
         assetNotes=new EditText[assetCategories.length];assetStates=new Spinner[assetCategories.length];
@@ -256,6 +351,12 @@ public final class MainActivity extends Activity {
             a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);s.setAdapter(a);content.addView(s);assetStates[i]=s;
             assetNotes[i]=edit(R.string.asset_note);assetNotes[i].setContentDescription(assetCategories[i]+": "+t(R.string.asset_note));
         }
+        label(t(R.string.import_title),22);label(t(R.string.import_notice),14);
+        severityLabels=getResources().getStringArray(R.array.import_severities);
+        reviewLabels=getResources().getStringArray(R.array.import_reviews);
+        button(R.string.import_pick,v->chooseEvidence());
+        importedSummary=new TextView(this);content.addView(importedSummary);refreshEvidence();
+        button(R.string.import_review,v->reviewEvidence());button(R.string.import_clear,v->clearEvidence());
         label(t(R.string.checklist),22);label(t(R.string.evidence_notice),14);
         controls=getResources().getStringArray(R.array.controls);
         stateLabels=getResources().getStringArray(R.array.states);
@@ -317,10 +418,11 @@ public final class MainActivity extends Activity {
         for(int i=0;i<assetCategories.length;i++)r.append(assetCategories[i]).append(": ").append(assetStates[i].getSelectedItem()).append("\n").append(assetNotes[i].getText()).append("\n");
         r.append("\n").append(t(R.string.evidence_notice)).append("\n");
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
+        appendEvidence(r);
         r.append(observation.isEmpty()?t(R.string.not_checked):observation).append("\n\n").append(t(R.string.disclaimer));
         new AlertDialog.Builder(this).setMessage(R.string.share_warning).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.share,(d,w)->{
             Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,r.toString());startActivity(Intent.createChooser(i,t(R.string.share)));
         }).show();
     }
-    @Override protected void onDestroy(){if(ai!=null)ai.cancelSignIn();executor.shutdownNow();aiExecutor.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){if(ai!=null)ai.cancelSignIn();executor.shutdownNow();aiExecutor.shutdownNow();evidenceExecutor.shutdownNow();super.onDestroy();}
 }

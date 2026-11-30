@@ -114,4 +114,33 @@
         <item>बैकअप और आपदा रिकवरी</item>
         <item>सुरक्षा निगरानी और भौतिक सुविधाएँ</item>
     </string-array>
+    <string name="import_title">तकनीकी साक्ष्य</string>
+    <string name="import_pick">JSON / SARIF आयात करें</string>
+    <string name="import_notice">केवल अधिकृत और संवेदनशील जानकारी रहित रिपोर्ट उपयोग करें। आयातित निष्कर्ष स्वतंत्र रूप से सत्यापित नहीं हैं। फ़ाइलें स्थानीय रहती हैं; स्वचालित अनुरोध या AI अपलोड नहीं।</string>
+    <string name="import_auth">पहले कंपनी और अधिकृत दायरा दर्ज करें तथा अनुमति की पुष्टि करें।</string>
+    <string name="import_error">आयात विफल। प्रारूप, UTF-8 और सीमाएँ जाँचें (256 KiB, 100 निष्कर्ष)।</string>
+    <string name="import_empty">कोई आयातित निष्कर्ष नहीं।</string>
+    <string name="import_summary">आयातित: %1$d · समीक्षित: %2$d</string>
+    <string name="import_replace">वर्तमान आयातित निष्कर्ष इस रिपोर्ट से बदलें?</string>
+    <string name="import_clear">आयातित निष्कर्ष हटाएँ</string>
+    <string name="import_clear_confirm">इस ऑडिट से आयातित रिपोर्ट हटाएँ?</string>
+    <string name="import_review">निष्कर्षों की समीक्षा</string>
+    <string name="import_scope_mismatch">साक्ष्य अलग या अनधिकृत दायरे का है। मूल दायरा बहाल करें या आयात बदलें।</string>
+    <string name="import_source_severity">स्रोत द्वारा बताया गया स्तर</string>
+    <string name="import_severity">ऑडिटर की प्राथमिकता</string>
+    <string name="import_review_status">समीक्षा स्थिति</string>
+    <string-array name="import_severities">
+        <item>अज्ञात</item>
+        <item>गंभीर</item>
+        <item>उच्च</item>
+        <item>मध्यम</item>
+        <item>निम्न</item>
+        <item>सूचनात्मक</item>
+    </string-array>
+    <string-array name="import_reviews">
+        <item>असमीक्षित</item>
+        <item>सत्यापन आवश्यक</item>
+        <item>ऑडिटर द्वारा पुष्टि</item>
+        <item>ऑडिटर द्वारा अस्वीकृत</item>
+    </string-array>
 </resources>

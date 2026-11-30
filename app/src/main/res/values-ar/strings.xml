@@ -114,4 +114,33 @@
         <item>النسخ الاحتياطي والتعافي</item>
         <item>مراقبة الأمن والمنشآت المادية</item>
     </string-array>
+    <string name="import_title">الأدلة التقنية</string>
+    <string name="import_pick">استيراد JSON / SARIF</string>
+    <string name="import_notice">استخدم التقارير المصرح بها والمنقحة فقط. النتائج المستوردة غير متحققة بشكل مستقل. تبقى الملفات محلياً دون طلبات تلقائية أو إرسال للذكاء الاصطناعي.</string>
+    <string name="import_auth">أدخل الشركة والنطاق المصرح به وأكد الإذن أولاً.</string>
+    <string name="import_error">فشل الاستيراد. تحقق من التنسيق وUTF-8 والحدود (256 KiB، 100 نتيجة).</string>
+    <string name="import_empty">لا توجد نتائج مستوردة.</string>
+    <string name="import_summary">مستوردة: %1$d · تمت مراجعتها: %2$d</string>
+    <string name="import_replace">استبدال النتائج المستوردة الحالية بهذا التقرير؟</string>
+    <string name="import_clear">مسح النتائج المستوردة</string>
+    <string name="import_clear_confirm">إزالة التقرير المستورد من هذا التدقيق؟</string>
+    <string name="import_review">مراجعة النتائج</string>
+    <string name="import_scope_mismatch">تنتمي الأدلة إلى نطاق مختلف أو غير مصرح به. استعد النطاق الأصلي أو استبدل الاستيراد.</string>
+    <string name="import_source_severity">الخطورة أو المستوى وفق المصدر</string>
+    <string name="import_severity">أولوية المدقق</string>
+    <string name="import_review_status">حالة المراجعة</string>
+    <string-array name="import_severities">
+        <item>غير معروفة</item>
+        <item>حرجة</item>
+        <item>عالية</item>
+        <item>متوسطة</item>
+        <item>منخفضة</item>
+        <item>معلوماتية</item>
+    </string-array>
+    <string-array name="import_reviews">
+        <item>غير مراجعة</item>
+        <item>تحتاج إلى تحقق</item>
+        <item>أكدها المدقق</item>
+        <item>رفضها المدقق</item>
+    </string-array>
 </resources>

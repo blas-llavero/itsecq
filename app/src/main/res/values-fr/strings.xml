@@ -114,4 +114,33 @@
         <item>Sauvegarde et reprise</item>
         <item>Surveillance de sécurité et locaux</item>
     </string-array>
+    <string name="import_title">Preuves techniques</string>
+    <string name="import_pick">Importer JSON / SARIF</string>
+    <string name="import_notice">Utilisez uniquement des rapports autorisés et anonymisés. Les constats importés ne sont pas vérifiés indépendamment. Fichiers locaux, sans requête automatique ni envoi à une IA.</string>
+    <string name="import_auth">Saisissez la société et le périmètre autorisé, puis confirmez la permission.</string>
+    <string name="import_error">Échec de l’importation. Vérifiez le format, UTF-8 et les limites (256 KiB, 100 constats).</string>
+    <string name="import_empty">Aucun constat importé.</string>
+    <string name="import_summary">Importés : %1$d · Examinés : %2$d</string>
+    <string name="import_replace">Remplacer les constats importés par ce rapport ?</string>
+    <string name="import_clear">Effacer les constats importés</string>
+    <string name="import_clear_confirm">Supprimer le rapport importé de cet audit ?</string>
+    <string name="import_review">Examiner les constats</string>
+    <string name="import_scope_mismatch">Les preuves appartiennent à un périmètre différent ou non autorisé. Rétablissez le périmètre initial ou remplacez l’importation.</string>
+    <string name="import_source_severity">Gravité ou niveau selon la source</string>
+    <string name="import_severity">Priorité de l’auditeur</string>
+    <string name="import_review_status">État de revue</string>
+    <string-array name="import_severities">
+        <item>Inconnue</item>
+        <item>Critique</item>
+        <item>Élevée</item>
+        <item>Moyenne</item>
+        <item>Faible</item>
+        <item>Informative</item>
+    </string-array>
+    <string-array name="import_reviews">
+        <item>Non examiné</item>
+        <item>À vérifier</item>
+        <item>Confirmé par l’auditeur</item>
+        <item>Rejeté par l’auditeur</item>
+    </string-array>
 </resources>

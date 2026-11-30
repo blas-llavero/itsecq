@@ -20,6 +20,10 @@ Open-source Android cybersecurity assessment tool for data engineering companies
 5. Tap **Share report**, review the disclosure warning, and choose a trusted recipient or local destination. Never enter client records, credentials or secrets.
 6. Open **Settings → Language**, select a language and tap **Apply**. Tap **Help** for localized text instructions. The local video selector is implemented, but no media is bundled pending owner approval.
 
+## Technical evidence and findings
+
+Confirm company and scope authorization, then choose **Import JSON / SARIF**. Import a sanitized UTF-8 ITSECQ JSON v1 or SARIF 2.1.0 report (up to 256 KiB and 100 findings). Review the preview and explicitly replace the current imported report. Review findings, assign auditor priority and mark review status separately; imported severity is not confirmation. SARIF diagnostic levels are not security severities. Findings are sorted by auditor priority and included in the text report only for the matching authorized scope. Import is offline; data is not sent to ChatGPT. See [format and limitations](docs/EVIDENCE_IMPORT.md).
+
 ## ChatGPT (experimental)
 Open **Settings → ChatGPT settings → Options → Continue with ChatGPT**. Authorize the app in the system browser and return to ITSECQ. Eligible requests use the account's ChatGPT plan or credits; no API key or separate paid API is required by this integration. Choose **Model** or **Refresh models** to retrieve the authorized account catalog. Automatic selection chooses the highest numeric general GPT family version in the visible catalog (server order for ties); manual selection is saved locally. Sign-out attempts revocation and retains the account registration. This alpha supports one registration per installation; Android browser callback and real-account interoperability remain untested. Tokens are stored encrypted with Android Keystore. **Draft all audit controls with ChatGPT** sends only generic titles and language after confirmation and displays a reviewable draft; it does not fill evidence or mark controls passed. No company/domain/customer data is sent. See [official OSS flow](https://developers.openai.com/siwc/token-sharing-open-source).
 
@@ -29,7 +33,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.3-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. No persistent audit database: worksheet data is held in memory across configuration changes and is lost if the process is killed. Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.4-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. No persistent audit database: worksheet data is held in memory across configuration changes and is lost if the process is killed. Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 

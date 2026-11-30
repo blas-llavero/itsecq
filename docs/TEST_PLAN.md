@@ -11,3 +11,5 @@
 - Test experimental ChatGPT sign-in on real API 26–35+ devices; browser loopback, cancel, expiry, PKCE/state/nonce rejection, JWKS failures, scope denied, refresh rotation, encrypted storage, sign-out and revoked grants. Confirm account-specific models and automatic version selection, manual preference, error handling and no paid API fallback. Draft sends only generic controls and locale; verify incomplete streams and no change to evidence/statuses. No credentials in logs or Git.
 
 - Verify 12 inventory categories and 30 controls in all locales; unknown default, authorization reset when scope changes, inventory and control notes retained across rotation/language changes, evidence coverage updates, report contains scope/inventory, no infrastructure network activity from inventory editing. AI sends generic control titles only.
+
+- Run the technical evidence import tests in EVIDENCE_IMPORT.md; check all ten locales, screen rotation, priority and review ordering, and absence of evidence data from AI requests. Test import result after scope changes.

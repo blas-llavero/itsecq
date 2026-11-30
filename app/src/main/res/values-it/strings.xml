@@ -114,4 +114,33 @@
         <item>Backup e ripristino</item>
         <item>Monitoraggio e strutture fisiche</item>
     </string-array>
+    <string name="import_title">Evidenze tecniche</string>
+    <string name="import_pick">Importa JSON / SARIF</string>
+    <string name="import_notice">Usa solo rapporti autorizzati e anonimizzati. I risultati importati non sono verificati in modo indipendente. File locali, senza richieste automatiche o invio all’IA.</string>
+    <string name="import_auth">Inserisci azienda e ambito autorizzato e conferma il permesso.</string>
+    <string name="import_error">Importazione non riuscita. Controlla formato, UTF-8 e limiti (256 KiB, 100 risultati).</string>
+    <string name="import_empty">Nessun risultato importato.</string>
+    <string name="import_summary">Importati: %1$d · Esaminati: %2$d</string>
+    <string name="import_replace">Sostituire i risultati importati con questo rapporto?</string>
+    <string name="import_clear">Cancella risultati importati</string>
+    <string name="import_clear_confirm">Rimuovere il rapporto importato da questo audit?</string>
+    <string name="import_review">Esamina i risultati</string>
+    <string name="import_scope_mismatch">Le evidenze appartengono a un ambito diverso o non autorizzato. Ripristina l’ambito originale o sostituisci l’importazione.</string>
+    <string name="import_source_severity">Gravità o livello secondo la fonte</string>
+    <string name="import_severity">Priorità dell’auditor</string>
+    <string name="import_review_status">Stato della revisione</string>
+    <string-array name="import_severities">
+        <item>Sconosciuta</item>
+        <item>Critica</item>
+        <item>Alta</item>
+        <item>Media</item>
+        <item>Bassa</item>
+        <item>Informativa</item>
+    </string-array>
+    <string-array name="import_reviews">
+        <item>Non esaminato</item>
+        <item>Da verificare</item>
+        <item>Confermato dall’auditor</item>
+        <item>Respinto dall’auditor</item>
+    </string-array>
 </resources>

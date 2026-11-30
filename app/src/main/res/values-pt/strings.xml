@@ -114,4 +114,33 @@
         <item>Backup e recuperação</item>
         <item>Monitoramento de segurança e instalações</item>
     </string-array>
+    <string name="import_title">Evidências técnicas</string>
+    <string name="import_pick">Importar JSON / SARIF</string>
+    <string name="import_notice">Use apenas relatórios autorizados e anonimizados. Achados importados não são verificados independentemente. Arquivos locais, sem solicitações automáticas ou envio à IA.</string>
+    <string name="import_auth">Informe a empresa e o escopo autorizado e confirme a permissão.</string>
+    <string name="import_error">Falha na importação. Verifique formato, UTF-8 e limites (256 KiB, 100 achados).</string>
+    <string name="import_empty">Nenhum achado importado.</string>
+    <string name="import_summary">Importados: %1$d · Revisados: %2$d</string>
+    <string name="import_replace">Substituir os achados importados por este relatório?</string>
+    <string name="import_clear">Limpar achados importados</string>
+    <string name="import_clear_confirm">Remover o relatório importado desta auditoria?</string>
+    <string name="import_review">Revisar achados</string>
+    <string name="import_scope_mismatch">Evidências pertencem a outro escopo ou não autorizado. Restaure o escopo original ou substitua a importação.</string>
+    <string name="import_source_severity">Gravidade ou nível segundo a fonte</string>
+    <string name="import_severity">Prioridade do auditor</string>
+    <string name="import_review_status">Estado da revisão</string>
+    <string-array name="import_severities">
+        <item>Desconhecida</item>
+        <item>Crítica</item>
+        <item>Alta</item>
+        <item>Média</item>
+        <item>Baixa</item>
+        <item>Informativa</item>
+    </string-array>
+    <string-array name="import_reviews">
+        <item>Não revisado</item>
+        <item>Precisa de verificação</item>
+        <item>Confirmado pelo auditor</item>
+        <item>Rejeitado pelo auditor</item>
+    </string-array>
 </resources>

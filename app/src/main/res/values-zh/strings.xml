@@ -114,4 +114,33 @@
         <item>备份和灾难恢复系统</item>
         <item>安全监控与物理设施</item>
     </string-array>
+    <string name="import_title">技术证据</string>
+    <string name="import_pick">导入 JSON / SARIF</string>
+    <string name="import_notice">仅使用获授权且脱敏的报告。导入结果未经独立验证。文件保留在本地，不自动发送网络请求或上传至 AI。</string>
+    <string name="import_auth">请先输入公司与授权范围并确认权限。</string>
+    <string name="import_error">导入失败。请检查格式、UTF-8 和限制（256 KiB，100 条结果）。</string>
+    <string name="import_empty">没有导入结果。</string>
+    <string name="import_summary">已导入：%1$d · 已审查：%2$d</string>
+    <string name="import_replace">使用此报告替换当前导入结果？</string>
+    <string name="import_clear">清除导入结果</string>
+    <string name="import_clear_confirm">从此审计中移除导入报告？</string>
+    <string name="import_review">审查结果</string>
+    <string name="import_scope_mismatch">证据属于其他范围或未获授权。恢复原范围或替换导入。</string>
+    <string name="import_source_severity">来源报告的严重性或级别</string>
+    <string name="import_severity">审计员优先级</string>
+    <string name="import_review_status">审查状态</string>
+    <string-array name="import_severities">
+        <item>未知</item>
+        <item>严重</item>
+        <item>高</item>
+        <item>中</item>
+        <item>低</item>
+        <item>信息</item>
+    </string-array>
+    <string-array name="import_reviews">
+        <item>未审查</item>
+        <item>需要验证</item>
+        <item>审计员已确认</item>
+        <item>审计员已否决</item>
+    </string-array>
 </resources>

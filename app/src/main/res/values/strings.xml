@@ -114,4 +114,33 @@
         <item>Backup and disaster recovery systems</item>
         <item>Security monitoring and physical facilities</item>
     </string-array>
+    <string name="import_title">Technical evidence</string>
+    <string name="import_pick">Import JSON / SARIF</string>
+    <string name="import_notice">Use only authorized, sanitized reports. Imported claims are not independently verified. Files remain local; no automatic network requests or AI upload.</string>
+    <string name="import_auth">Enter the company and authorized scope and confirm permission first.</string>
+    <string name="import_error">Import failed. Check the format, UTF-8 encoding and limits (256 KiB, 100 findings).</string>
+    <string name="import_empty">No findings imported.</string>
+    <string name="import_summary">Imported: %1$d · Reviewed: %2$d</string>
+    <string name="import_replace">Replace the current imported findings with this report?</string>
+    <string name="import_clear">Clear imported findings</string>
+    <string name="import_clear_confirm">Remove the imported report from this worksheet?</string>
+    <string name="import_review">Review findings</string>
+    <string name="import_scope_mismatch">Imported evidence belongs to a different or unauthorized scope. Restore the original scope or replace the import.</string>
+    <string name="import_source_severity">Source-reported severity / level</string>
+    <string name="import_severity">Auditor priority</string>
+    <string name="import_review_status">Review status</string>
+    <string-array name="import_severities">
+        <item>Unknown</item>
+        <item>Critical</item>
+        <item>High</item>
+        <item>Medium</item>
+        <item>Low</item>
+        <item>Informational</item>
+    </string-array>
+    <string-array name="import_reviews">
+        <item>Unreviewed</item>
+        <item>Needs verification</item>
+        <item>Confirmed by auditor</item>
+        <item>Rejected by auditor</item>
+    </string-array>
 </resources>
