@@ -43,4 +43,9 @@
         <item>Data retention and deletion</item>
         <item>Supplier and cloud security</item>
     </string-array>
+    <string name="settings">Settings</string>
+    <string name="language_settings">Language</string>
+    <string name="language_auto">System default (automatic)</string>
+    <string name="language_apply">Apply</string>
+    <string name="language_recheck">Please repeat the HTTPS check to obtain results in the current language.</string>
 </resources>

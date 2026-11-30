@@ -43,4 +43,9 @@
         <item>数据保留与删除</item>
         <item>供应商与云安全</item>
     </string-array>
+    <string name="settings">设置</string>
+    <string name="language_settings">语言</string>
+    <string name="language_auto">系统默认（自动）</string>
+    <string name="language_apply">应用</string>
+    <string name="language_recheck">请重新检查 HTTPS，以获取当前语言的结果。</string>
 </resources>

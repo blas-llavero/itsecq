@@ -43,4 +43,9 @@
         <item>डेटा प्रतिधारण और मिटाना</item>
         <item>आपूर्तिकर्ता और क्लाउड सुरक्षा</item>
     </string-array>
+    <string name="settings">सेटिंग्स</string>
+    <string name="language_settings">भाषा</string>
+    <string name="language_auto">सिस्टम की भाषा (स्वचालित)</string>
+    <string name="language_apply">लागू करें</string>
+    <string name="language_recheck">वर्तमान भाषा में परिणाम पाने के लिए HTTPS की जाँच दोहराएँ।</string>
 </resources>

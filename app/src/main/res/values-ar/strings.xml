@@ -43,4 +43,9 @@
         <item>الاحتفاظ بالبيانات وحذفها</item>
         <item>أمان الموردين والسحابة</item>
     </string-array>
+    <string name="settings">الإعدادات</string>
+    <string name="language_settings">اللغة</string>
+    <string name="language_auto">لغة الجهاز (تلقائي)</string>
+    <string name="language_apply">تطبيق</string>
+    <string name="language_recheck">أعد فحص HTTPS للحصول على النتائج باللغة الحالية.</string>
 </resources>

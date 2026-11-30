@@ -43,4 +43,9 @@
         <item>Datenaufbewahrung und Löschung</item>
         <item>Lieferanten- und Cloud-Sicherheit</item>
     </string-array>
+    <string name="settings">Einstellungen</string>
+    <string name="language_settings">Sprache</string>
+    <string name="language_auto">Systemsprache (automatisch)</string>
+    <string name="language_apply">Anwenden</string>
+    <string name="language_recheck">Wiederholen Sie die HTTPS-Prüfung für Ergebnisse in der aktuellen Sprache.</string>
 </resources>

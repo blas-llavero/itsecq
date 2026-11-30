@@ -43,4 +43,9 @@
         <item>Retención y eliminación de datos</item>
         <item>Seguridad de proveedores y nube</item>
     </string-array>
+    <string name="settings">Configuración</string>
+    <string name="language_settings">Idioma</string>
+    <string name="language_auto">Idioma del dispositivo (automático)</string>
+    <string name="language_apply">Aplicar</string>
+    <string name="language_recheck">Repite la comprobación HTTPS para obtener resultados en el idioma actual.</string>
 </resources>

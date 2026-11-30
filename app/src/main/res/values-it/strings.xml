@@ -43,4 +43,9 @@
         <item>Conservazione e cancellazione dei dati</item>
         <item>Sicurezza di fornitori e cloud</item>
     </string-array>
+    <string name="settings">Impostazioni</string>
+    <string name="language_settings">Lingua</string>
+    <string name="language_auto">Lingua del dispositivo (automatica)</string>
+    <string name="language_apply">Applica</string>
+    <string name="language_recheck">Ripeti la verifica HTTPS per ottenere i risultati nella lingua attuale.</string>
 </resources>

@@ -4,6 +4,9 @@ package org.itsecq.android;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.Context;
+import android.content.res.Configuration;
+import android.os.LocaleList;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -30,6 +33,78 @@ public final class MainActivity extends Activity {
     private String[] controls, stateLabels;
     private String observation = "";
     private int revision = 0;
+    private static final String[] LANGUAGE_CODES = {"auto","en","ca","es","fr","de","pt","it","zh","hi","ar"};
+    private static final String[] LANGUAGE_NAMES = {"", "English","Català","Español","Français","Deutsch","Português","Italiano","简体中文","हिन्दी","العربية"};
+    private String effectiveLanguage = "en";
+    private static final class Worksheet {
+        String company, domain, language, observation;
+        String[] notes;
+        int[] states;
+        boolean authorized, checking, needsRecheck;
+    }
+    private static boolean supported(String code){
+        for(int i=1;i<LANGUAGE_CODES.length;i++) if(LANGUAGE_CODES[i].equals(code))return true;
+        return false;
+    }
+    private static String preference(Context context){
+        String value=context.getSharedPreferences("settings",Context.MODE_PRIVATE).getString("language","auto");
+        return supported(value)?value:"auto";
+    }
+    @Override protected void attachBaseContext(Context base){
+        String code=preference(base);
+        if("auto".equals(code)){
+            code="en";
+            LocaleList locales=base.getResources().getConfiguration().getLocales();
+            for(int i=0;i<locales.size();i++){
+                String candidate=locales.get(i).getLanguage();
+                if(supported(candidate)){code=candidate;break;}
+            }
+        }
+        effectiveLanguage=code;
+        Locale locale=Locale.forLanguageTag("zh".equals(code)?"zh-Hans":code);
+        Configuration configuration=new Configuration(base.getResources().getConfiguration());
+        configuration.setLocales(new LocaleList(locale));
+        configuration.setLayoutDirection(locale);
+        super.attachBaseContext(base.createConfigurationContext(configuration));
+    }
+    private void settings(){
+        final String current=preference(this);
+        String[] labels=LANGUAGE_NAMES.clone();labels[0]=t(R.string.language_auto);
+        int selected=0;for(int i=0;i<LANGUAGE_CODES.length;i++)if(LANGUAGE_CODES[i].equals(current))selected=i;
+        final int[] choice={selected};
+        new AlertDialog.Builder(this).setTitle(R.string.language_settings)
+            .setSingleChoiceItems(labels,selected,(d,which)->choice[0]=which)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.language_apply,(d,w)->{
+                String next=LANGUAGE_CODES[choice[0]];
+                if(!next.equals(current)){
+                    getSharedPreferences("settings",MODE_PRIVATE).edit().putString("language",next).apply();
+                    recreate();
+                }
+            }).show();
+    }
+    @Override public Object onRetainNonConfigurationInstance(){
+        if(company==null||statuses==null)return null;
+        Worksheet w=new Worksheet();
+        w.company=company.getText().toString();w.domain=domain.getText().toString();
+        w.language=effectiveLanguage;w.observation=observation;w.authorized=permission.isChecked();
+        w.checking=!check.isEnabled();w.needsRecheck=result.getText().toString().equals(t(R.string.language_recheck));
+        w.notes=new String[evidence.length];w.states=new int[statuses.length];
+        for(int i=0;i<statuses.length;i++){w.notes[i]=evidence[i].getText().toString();w.states[i]=statuses[i].getSelectedItemPosition();}
+        return w;
+    }
+    private void restoreWorksheet(){
+        Object old=getLastNonConfigurationInstance();
+        if(!(old instanceof Worksheet))return;
+        Worksheet w=(Worksheet)old;
+        company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
+        for(int i=0;i<Math.min(statuses.length,w.states.length);i++){statuses[i].setSelection(Math.max(0,w.states[i]));evidence[i].setText(w.notes[i]);}
+        if(effectiveLanguage.equals(w.language)&&!w.checking&&!w.needsRecheck&&!w.observation.isEmpty()){
+            observation=w.observation;result.setText(observation);
+        }else if(w.checking||w.needsRecheck||!w.observation.isEmpty()){
+            observation="";result.setText(R.string.language_recheck);
+        }
+    }
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private String t(int id){return getString(id);}
     private void label(String text,int size){TextView v=new TextView(this);v.setText(text);v.setTextSize(size);v.setPadding(0,dp(9),0,dp(4));content.addView(v);}
@@ -51,6 +126,7 @@ public final class MainActivity extends Activity {
             });scroll.requestApplyInsets();
         }
         label(t(R.string.app_name),28);label(t(R.string.intro),16);
+        button(R.string.settings,v->settings());
         button(R.string.help,v->help());
         company=edit(R.string.company);domain=edit(R.string.domain);
         domain.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
@@ -76,17 +152,16 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        updateSummary();button(R.string.share,v->share());label(t(R.string.disclaimer),14);
-        // No persistence of audit evidence in this alpha. Rotation may clear the worksheet.
+        restoreWorksheet();updateSummary();button(R.string.share,v->share());label(t(R.string.disclaimer),14);
+        // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
         int[] counts=new int[stateLabels.length];for(Spinner s:statuses){int n=s.getSelectedItemPosition();if(n>=0&&n<counts.length)counts[n]++;}
         StringBuilder text=new StringBuilder();for(int i=0;i<counts.length;i++){if(i>0)text.append("  |  ");text.append(stateLabels[i]).append(": ").append(counts[i]);}summary.setText(text);
     }
     private void help(){
-        String lang=getResources().getConfiguration().getLocales().get(0).getLanguage();
-        int id=getResources().getIdentifier("help_"+lang,"raw",getPackageName());
-        if(id==0)id=getResources().getIdentifier("help_en","raw",getPackageName());
+        int id=getResources().getIdentifier("help_"+effectiveLanguage,"raw",getPackageName());
+        // Do not silently play a different language; localized text is the fallback.
         if(id==0){new AlertDialog.Builder(this).setTitle(R.string.help).setMessage(R.string.help_pending).setPositiveButton(android.R.string.ok,null).show();return;}
         VideoView video=new VideoView(this);video.setVideoURI(Uri.parse("android.resource://"+getPackageName()+"/"+id));
         MediaController media=new MediaController(this);media.setAnchorView(video);video.setMediaController(media);

@@ -43,4 +43,9 @@
         <item>Conservation et suppression des données</item>
         <item>Sécurité des fournisseurs et du cloud</item>
     </string-array>
+    <string name="settings">Paramètres</string>
+    <string name="language_settings">Langue</string>
+    <string name="language_auto">Langue du système (automatique)</string>
+    <string name="language_apply">Appliquer</string>
+    <string name="language_recheck">Répétez la vérification HTTPS pour obtenir les résultats dans la langue actuelle.</string>
 </resources>

@@ -43,4 +43,9 @@
         <item>Retenció i eliminació de dades</item>
         <item>Seguretat de proveïdors i núvol</item>
     </string-array>
+    <string name="settings">Configuració</string>
+    <string name="language_settings">Idioma</string>
+    <string name="language_auto">Idioma del dispositiu (automàtic)</string>
+    <string name="language_apply">Aplica</string>
+    <string name="language_recheck">Repeteix la comprovació HTTPS per obtenir els resultats en l’idioma actual.</string>
 </resources>
