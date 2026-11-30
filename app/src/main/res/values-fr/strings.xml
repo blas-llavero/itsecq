@@ -48,4 +48,23 @@
     <string name="language_auto">Langue du système (automatique)</string>
     <string name="language_apply">Appliquer</string>
     <string name="language_recheck">Répétez la vérification HTTPS pour obtenir les résultats dans la langue actuelle.</string>
+    <string name="ai_settings">Paramètres ChatGPT</string>
+    <string name="ai_login">Continuer avec ChatGPT</string>
+    <string name="ai_model">Modèle</string>
+    <string name="ai_auto">Automatique — dernier disponible</string>
+    <string name="ai_refresh">Actualiser les modèles</string>
+    <string name="ai_logout">Se déconnecter</string>
+    <string name="ai_usage">Gérer l’utilisation de ChatGPT</string>
+    <string name="ai_options">Options</string>
+    <string name="ai_connected">Connecté :</string>
+    <string name="ai_disconnected">Non connecté</string>
+    <string name="ai_no_permission">Connectez-vous et autorisez le forfait ChatGPT.</string>
+    <string name="ai_plan">Les requêtes éligibles utilisent votre forfait ou vos crédits ChatGPT selon vos limites. Aucune clé API séparée.</string>
+    <string name="ai_browser">Connectez-vous dans le navigateur puis revenez à ITSECQ.</string>
+    <string name="ai_error">Échec de connexion ou de requête. Vérifiez le compte, les autorisations, le réseau ou les limites.</string>
+    <string name="ai_busy">Requête ChatGPT en cours.</string>
+    <string name="ai_no_models">Aucun modèle GPT général compatible.</string>
+    <string name="ai_logout_warning">Déconnexion non entièrement confirmée. Vérifiez vos connexions dans ChatGPT.</string>
+    <string name="ai_draft">Préparer tous les contrôles avec ChatGPT</string>
+    <string name="ai_consent">Seuls les titres génériques et la langue sont envoyés. Ni entreprise, domaine, notes ni données clients. Vérifiez les suggestions ; elles ne prouvent pas la conformité.</string>
 </resources>

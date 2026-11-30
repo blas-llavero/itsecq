@@ -7,3 +7,5 @@
 - After approval, test local video playback, localization, captions and audio descriptions.
 
 - Test Settings → Language for all ten languages and automatic mode, saved preference after relaunch, cancel without change, Arabic RTL, Chinese simplified resources, manual notes/status preservation, localized HTTPS recheck notice and absence of an automatic network request. Verify missing videos show localized text rather than another language.
+
+- Test experimental ChatGPT sign-in on real API 26–35+ devices; browser loopback, cancel, expiry, PKCE/state/nonce rejection, JWKS failures, scope denied, refresh rotation, encrypted storage, sign-out and revoked grants. Confirm account-specific models and automatic version selection, manual preference, error handling and no paid API fallback. Draft sends only generic controls and locale; verify incomplete streams and no change to evidence/statuses. No credentials in logs or Git.

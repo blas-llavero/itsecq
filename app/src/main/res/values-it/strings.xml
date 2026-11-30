@@ -48,4 +48,23 @@
     <string name="language_auto">Lingua del dispositivo (automatica)</string>
     <string name="language_apply">Applica</string>
     <string name="language_recheck">Ripeti la verifica HTTPS per ottenere i risultati nella lingua attuale.</string>
+    <string name="ai_settings">Impostazioni ChatGPT</string>
+    <string name="ai_login">Continua con ChatGPT</string>
+    <string name="ai_model">Modello</string>
+    <string name="ai_auto">Automatico — più recente disponibile</string>
+    <string name="ai_refresh">Aggiorna modelli</string>
+    <string name="ai_logout">Esci</string>
+    <string name="ai_usage">Gestisci uso di ChatGPT</string>
+    <string name="ai_options">Opzioni</string>
+    <string name="ai_connected">Connesso:</string>
+    <string name="ai_disconnected">Non connesso</string>
+    <string name="ai_no_permission">Accedi e autorizza prima l’uso del piano ChatGPT.</string>
+    <string name="ai_plan">Le richieste idonee usano il piano o i crediti ChatGPT entro i limiti. Nessuna chiave API separata.</string>
+    <string name="ai_browser">Accedi nel browser e torna a ITSECQ.</string>
+    <string name="ai_error">Connessione o richiesta non riuscita. Controlla account, permessi, rete o limiti.</string>
+    <string name="ai_busy">Richiesta ChatGPT in corso.</string>
+    <string name="ai_no_models">Nessun modello GPT generale compatibile.</string>
+    <string name="ai_logout_warning">Disconnessione non confermata del tutto. Controlla le connessioni in ChatGPT.</string>
+    <string name="ai_draft">Prepara tutti i controlli con ChatGPT</string>
+    <string name="ai_consent">Invia solo i titoli generici e la lingua. Nessuna azienda, dominio, nota o dato dei clienti. Verifica i suggerimenti; non provano la conformità.</string>
 </resources>

@@ -48,4 +48,23 @@
     <string name="language_auto">لغة الجهاز (تلقائي)</string>
     <string name="language_apply">تطبيق</string>
     <string name="language_recheck">أعد فحص HTTPS للحصول على النتائج باللغة الحالية.</string>
+    <string name="ai_settings">إعدادات ChatGPT</string>
+    <string name="ai_login">المتابعة باستخدام ChatGPT</string>
+    <string name="ai_model">النموذج</string>
+    <string name="ai_auto">تلقائي — أحدث نموذج متاح</string>
+    <string name="ai_refresh">تحديث النماذج</string>
+    <string name="ai_logout">تسجيل الخروج</string>
+    <string name="ai_usage">إدارة استخدام ChatGPT</string>
+    <string name="ai_options">الخيارات</string>
+    <string name="ai_connected">متصل:</string>
+    <string name="ai_disconnected">غير متصل</string>
+    <string name="ai_no_permission">اتصل أولاً واسمح باستخدام خطة ChatGPT.</string>
+    <string name="ai_plan">تستخدم الطلبات المؤهلة خطة ChatGPT أو الرصيد ضمن الحدود. لا يلزم مفتاح API منفصل.</string>
+    <string name="ai_browser">أكمل تسجيل الدخول في المتصفح ثم عد إلى ITSECQ.</string>
+    <string name="ai_error">فشل الاتصال أو الطلب. تحقق من الحساب أو الأذونات أو الشبكة أو الحدود.</string>
+    <string name="ai_busy">طلب ChatGPT قيد التنفيذ.</string>
+    <string name="ai_no_models">لا يوجد نموذج GPT عام متوافق.</string>
+    <string name="ai_logout_warning">لم يتم تأكيد تسجيل الخروج بالكامل. تحقق من الاتصالات في ChatGPT.</string>
+    <string name="ai_draft">إعداد مسودة لجميع ضوابط التدقيق باستخدام ChatGPT</string>
+    <string name="ai_consent">تُرسل عناوين الضوابط العامة واللغة فقط، دون الشركة أو النطاق أو الملاحظات أو بيانات العملاء. راجع الاقتراحات؛ فهي لا تثبت الامتثال.</string>
 </resources>

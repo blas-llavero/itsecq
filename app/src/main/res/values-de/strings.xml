@@ -48,4 +48,23 @@
     <string name="language_auto">Systemsprache (automatisch)</string>
     <string name="language_apply">Anwenden</string>
     <string name="language_recheck">Wiederholen Sie die HTTPS-Prüfung für Ergebnisse in der aktuellen Sprache.</string>
+    <string name="ai_settings">ChatGPT-Einstellungen</string>
+    <string name="ai_login">Mit ChatGPT fortfahren</string>
+    <string name="ai_model">Modell</string>
+    <string name="ai_auto">Automatisch — neuestes verfügbares</string>
+    <string name="ai_refresh">Modelle aktualisieren</string>
+    <string name="ai_logout">Abmelden</string>
+    <string name="ai_usage">ChatGPT-Nutzung verwalten</string>
+    <string name="ai_options">Optionen</string>
+    <string name="ai_connected">Verbunden:</string>
+    <string name="ai_disconnected">Nicht verbunden</string>
+    <string name="ai_no_permission">Zuerst anmelden und ChatGPT-Plannutzung erlauben.</string>
+    <string name="ai_plan">Berechtigte Anfragen nutzen Ihren ChatGPT-Plan oder Guthaben innerhalb der Limits. Kein separater API-Schlüssel.</string>
+    <string name="ai_browser">Im Browser anmelden und zu ITSECQ zurückkehren.</string>
+    <string name="ai_error">Verbindung oder Anfrage fehlgeschlagen. Konto, Berechtigungen, Netzwerk oder Limits prüfen.</string>
+    <string name="ai_busy">ChatGPT-Anfrage läuft.</string>
+    <string name="ai_no_models">Kein kompatibles allgemeines GPT-Modell verfügbar.</string>
+    <string name="ai_logout_warning">Abmeldung nicht vollständig bestätigt. Verbindungen in ChatGPT prüfen.</string>
+    <string name="ai_draft">Alle Prüfmaßnahmen mit ChatGPT entwerfen</string>
+    <string name="ai_consent">Nur allgemeine Titel und Sprache werden gesendet. Keine Firmen-, Domain-, Notiz- oder Kundendaten. Vorschläge prüfen; sie belegen keine Konformität.</string>
 </resources>

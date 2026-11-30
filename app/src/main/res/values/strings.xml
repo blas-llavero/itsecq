@@ -48,4 +48,23 @@
     <string name="language_auto">System default (automatic)</string>
     <string name="language_apply">Apply</string>
     <string name="language_recheck">Please repeat the HTTPS check to obtain results in the current language.</string>
+    <string name="ai_settings">ChatGPT settings</string>
+    <string name="ai_login">Continue with ChatGPT</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_auto">Automatic — latest available</string>
+    <string name="ai_refresh">Refresh models</string>
+    <string name="ai_logout">Sign out</string>
+    <string name="ai_usage">Manage ChatGPT usage</string>
+    <string name="ai_options">Options</string>
+    <string name="ai_connected">Connected:</string>
+    <string name="ai_disconnected">Not connected</string>
+    <string name="ai_no_permission">Connect and grant ChatGPT plan usage first.</string>
+    <string name="ai_plan">Eligible requests use your ChatGPT plan or credits, subject to your limits. No separate API key is used.</string>
+    <string name="ai_browser">Complete sign-in in your browser and return to ITSECQ.</string>
+    <string name="ai_error">Connection or request failed. Check your account, consent, network or usage limits and try again.</string>
+    <string name="ai_busy">ChatGPT request in progress.</string>
+    <string name="ai_no_models">No compatible general-purpose GPT model available.</string>
+    <string name="ai_logout_warning">Sign-out could not be fully confirmed. Check your connections in ChatGPT settings.</string>
+    <string name="ai_draft">Draft all audit controls with ChatGPT</string>
+    <string name="ai_consent">Send only the generic control titles and selected language to ChatGPT. No company, domain, notes or client data are sent. Review suggestions; they do not establish compliance.</string>
 </resources>

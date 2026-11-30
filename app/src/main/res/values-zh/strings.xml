@@ -48,4 +48,23 @@
     <string name="language_auto">系统默认（自动）</string>
     <string name="language_apply">应用</string>
     <string name="language_recheck">请重新检查 HTTPS，以获取当前语言的结果。</string>
+    <string name="ai_settings">ChatGPT 设置</string>
+    <string name="ai_login">使用 ChatGPT 继续</string>
+    <string name="ai_model">模型</string>
+    <string name="ai_auto">自动 — 最新可用模型</string>
+    <string name="ai_refresh">刷新模型</string>
+    <string name="ai_logout">退出登录</string>
+    <string name="ai_usage">管理 ChatGPT 用量</string>
+    <string name="ai_options">选项</string>
+    <string name="ai_connected">已连接：</string>
+    <string name="ai_disconnected">未连接</string>
+    <string name="ai_no_permission">请先连接并授权使用 ChatGPT 套餐。</string>
+    <string name="ai_plan">符合条件的请求使用您的 ChatGPT 套餐或额度，受用量限制。无需单独 API 密钥。</string>
+    <string name="ai_browser">在浏览器完成登录后返回 ITSECQ。</string>
+    <string name="ai_error">连接或请求失败。请检查账户、权限、网络或用量限制。</string>
+    <string name="ai_busy">ChatGPT 请求进行中。</string>
+    <string name="ai_no_models">没有兼容的通用 GPT 模型。</string>
+    <string name="ai_logout_warning">无法完全确认退出登录。请检查 ChatGPT 中的连接。</string>
+    <string name="ai_draft">使用 ChatGPT 起草所有审计控制措施</string>
+    <string name="ai_consent">仅发送通用控制标题和语言。不发送公司、域名、备注或客户数据。请审核建议；它们不证明合规。</string>
 </resources>
