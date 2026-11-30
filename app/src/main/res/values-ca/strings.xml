@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ITSECQ</string>
+    <string name="intro">Avaluació de seguretat en enginyeria de dades</string>
+    <string name="help">Ajuda</string>
+    <string name="company">Empresa</string>
+    <string name="domain">Domini (example.com)</string>
+    <string name="permission">Tinc autorització per comprovar aquest domini.</string>
+    <string name="check">Comprova HTTPS i capçaleres</string>
+    <string name="not_checked">Domini no comprovat.</string>
+    <string name="checklist">Controls de seguretat</string>
+    <string name="evidence">Evidència o notes (sense secrets)</string>
+    <string name="share">Comparteix informe</string>
+    <string name="share_warning">Comparteix només amb destinataris autoritzats. Revisa primer la informació confidencial.</string>
+    <string name="disclaimer">Avaluació preliminar. No és una certificació ni una eina de recuperació.</string>
+    <string name="help_pending">Vídeo pendent. Introdueix un domini autoritzat, comprova HTTPS, avalua els controls i comparteix només amb destinataris autoritzats.</string>
+    <string name="need_permission">Confirma primer l’autorització.</string>
+    <string name="invalid_domain">Introdueix només un nom de domini vàlid.</string>
+    <string name="running">Comprovant…</string>
+    <string name="https_observed">Connexió HTTPS correcta amb confiança del sistema.</string>
+    <string name="absent">No observat</string>
+    <string name="present">Observat</string>
+    <string name="observation_limit">Una resposta HEAD. Sense seguir redireccions. La presència de capçaleres no prova la seguretat.</string>
+    <string name="failed">Comprovació HTTPS fallida o fora de temps. Resultat no concloent.</string>
+    <string-array name="states">
+        <item>No avaluat</item>
+        <item>Conforme</item>
+        <item>Parcial</item>
+        <item>No conforme</item>
+        <item>No aplicable</item>
+    </string-array>
+    <string-array name="controls">
+        <item>Inventari i classificació de dades</item>
+        <item>Privilegi mínim i MFA</item>
+        <item>Xifratge i gestió de claus</item>
+        <item>Gestió de secrets en pipelines de dades</item>
+        <item>Accés a bases de dades i emmagatzematge</item>
+        <item>Aïllament de dades de clients</item>
+        <item>Còpies de seguretat i restauració provada</item>
+        <item>Registres i alertes</item>
+        <item>Gestió de pedaços i dependències</item>
+        <item>Pla de resposta i recuperació</item>
+        <item>Retenció i eliminació de dades</item>
+        <item>Seguretat de proveïdors i núvol</item>
+    </string-array>
+</resources>

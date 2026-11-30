@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ITSECQ</string>
+    <string name="intro">Evaluación de seguridad en ingeniería de datos</string>
+    <string name="help">Ayuda</string>
+    <string name="company">Empresa</string>
+    <string name="domain">Dominio (example.com)</string>
+    <string name="permission">Tengo autorización para comprobar este dominio.</string>
+    <string name="check">Comprobar HTTPS y cabeceras</string>
+    <string name="not_checked">Dominio sin comprobar.</string>
+    <string name="checklist">Controles de seguridad</string>
+    <string name="evidence">Evidencia o notas (sin secretos)</string>
+    <string name="share">Compartir informe</string>
+    <string name="share_warning">Comparte solo con destinatarios autorizados. Revisa antes la información confidencial.</string>
+    <string name="disclaimer">Evaluación preliminar. No es una certificación ni una herramienta de recuperación.</string>
+    <string name="help_pending">Vídeo pendiente. Introduce un dominio autorizado, comprueba HTTPS, evalúa los controles y comparte solo con destinatarios autorizados.</string>
+    <string name="need_permission">Confirma primero la autorización.</string>
+    <string name="invalid_domain">Introduce solo un nombre de dominio válido.</string>
+    <string name="running">Comprobando…</string>
+    <string name="https_observed">Conexión HTTPS correcta con confianza del sistema.</string>
+    <string name="absent">No observado</string>
+    <string name="present">Observado</string>
+    <string name="observation_limit">Una respuesta HEAD. Sin seguir redirecciones. La presencia de cabeceras no demuestra seguridad.</string>
+    <string name="failed">Comprobación HTTPS fallida o agotada. Resultado no concluyente.</string>
+    <string-array name="states">
+        <item>No evaluado</item>
+        <item>Conforme</item>
+        <item>Parcial</item>
+        <item>No conforme</item>
+        <item>No aplicable</item>
+    </string-array>
+    <string-array name="controls">
+        <item>Inventario y clasificación de datos</item>
+        <item>Mínimo privilegio y MFA</item>
+        <item>Cifrado y gestión de claves</item>
+        <item>Gestión de secretos en pipelines de datos</item>
+        <item>Acceso a bases de datos y almacenamiento</item>
+        <item>Aislamiento de datos de clientes</item>
+        <item>Copias y restauración probada</item>
+        <item>Registros y alertas</item>
+        <item>Gestión de parches y dependencias</item>
+        <item>Plan de respuesta y recuperación</item>
+        <item>Retención y eliminación de datos</item>
+        <item>Seguridad de proveedores y nube</item>
+    </string-array>
+</resources>

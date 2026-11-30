@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ITSECQ</string>
+    <string name="intro">Avaliação de segurança em engenharia de dados</string>
+    <string name="help">Ajuda</string>
+    <string name="company">Empresa</string>
+    <string name="domain">Domínio (example.com)</string>
+    <string name="permission">Tenho autorização para verificar este domínio.</string>
+    <string name="check">Verificar HTTPS e cabeçalhos</string>
+    <string name="not_checked">Domínio não verificado.</string>
+    <string name="checklist">Controles de segurança</string>
+    <string name="evidence">Evidências ou notas (sem segredos)</string>
+    <string name="share">Compartilhar relatório</string>
+    <string name="share_warning">Compartilhe apenas com destinatários autorizados. Revise as informações confidenciais.</string>
+    <string name="disclaimer">Avaliação preliminar. Não certifica nem recupera incidentes.</string>
+    <string name="help_pending">Vídeo pendente. Insira um domínio autorizado, verifique HTTPS, avalie os controles e compartilhe apenas com autorizados.</string>
+    <string name="need_permission">Confirme a autorização primeiro.</string>
+    <string name="invalid_domain">Insira apenas um nome de domínio válido.</string>
+    <string name="running">Verificando…</string>
+    <string name="https_observed">Conexão HTTPS bem-sucedida com confiança do sistema.</string>
+    <string name="absent">Não observado</string>
+    <string name="present">Observado</string>
+    <string name="observation_limit">Uma resposta HEAD, sem redirecionamentos. Cabeçalhos não comprovam segurança.</string>
+    <string name="failed">Falha ou tempo esgotado na verificação HTTPS. Resultado inconclusivo.</string>
+    <string-array name="states">
+        <item>Não avaliado</item>
+        <item>Conforme</item>
+        <item>Parcial</item>
+        <item>Não conforme</item>
+        <item>Não aplicável</item>
+    </string-array>
+    <string-array name="controls">
+        <item>Inventário e classificação de dados</item>
+        <item>Privilégio mínimo e MFA</item>
+        <item>Criptografia e gestão de chaves</item>
+        <item>Gestão de segredos nos pipelines</item>
+        <item>Acesso a bancos de dados e armazenamento</item>
+        <item>Isolamento de dados de clientes</item>
+        <item>Backups e restauração testada</item>
+        <item>Logs e alertas</item>
+        <item>Gestão de correções e dependências</item>
+        <item>Plano de resposta e recuperação</item>
+        <item>Retenção e exclusão de dados</item>
+        <item>Segurança de fornecedores e nuvem</item>
+    </string-array>
+</resources>

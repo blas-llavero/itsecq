@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ITSECQ</string>
+    <string name="intro">تقييم أمان هندسة البيانات</string>
+    <string name="help">مساعدة</string>
+    <string name="company">الشركة</string>
+    <string name="domain">النطاق (example.com)</string>
+    <string name="permission">لدي تصريح لفحص هذا النطاق.</string>
+    <string name="check">فحص HTTPS والترويسات</string>
+    <string name="not_checked">لم يتم فحص النطاق.</string>
+    <string name="checklist">ضوابط الأمان</string>
+    <string name="evidence">أدلة أو ملاحظات (دون أسرار)</string>
+    <string name="share">مشاركة التقرير</string>
+    <string name="share_warning">شارك مع المستلمين المصرح لهم فقط. راجع المعلومات السرية أولاً.</string>
+    <string name="disclaimer">تقييم أولي فقط. ليس شهادة أو أداة للتعافي من الحوادث.</string>
+    <string name="help_pending">الفيديو بانتظار الموافقة. أدخل نطاقاً مصرحاً به وافحص HTTPS وقيّم الضوابط وشارك مع المصرح لهم فقط.</string>
+    <string name="need_permission">أكد التصريح أولاً.</string>
+    <string name="invalid_domain">أدخل اسم مضيف صالحاً فقط.</string>
+    <string name="running">جارٍ الفحص…</string>
+    <string name="https_observed">نجح اتصال HTTPS باستخدام ثقة النظام.</string>
+    <string name="absent">لم يُرصد</string>
+    <string name="present">تم رصده</string>
+    <string name="observation_limit">استجابة HEAD واحدة دون اتباع التحويلات. وجود الترويسات ليس دليلاً على الأمان.</string>
+    <string name="failed">فشل فحص HTTPS أو انتهت المهلة. النتيجة غير حاسمة.</string>
+    <string-array name="states">
+        <item>لم يُقيّم</item>
+        <item>مستوفى</item>
+        <item>جزئي</item>
+        <item>غير مستوفى</item>
+        <item>لا ينطبق</item>
+    </string-array>
+    <string-array name="controls">
+        <item>جرد البيانات وتصنيفها</item>
+        <item>أقل صلاحيات والمصادقة متعددة العوامل</item>
+        <item>التشفير وإدارة المفاتيح</item>
+        <item>إدارة الأسرار في خطوط البيانات</item>
+        <item>الوصول إلى قواعد البيانات والتخزين</item>
+        <item>عزل بيانات العملاء</item>
+        <item>النسخ الاحتياطي واختبار الاستعادة</item>
+        <item>السجلات والتنبيهات</item>
+        <item>إدارة التحديثات والتبعيات</item>
+        <item>خطة الاستجابة والتعافي</item>
+        <item>الاحتفاظ بالبيانات وحذفها</item>
+        <item>أمان الموردين والسحابة</item>
+    </string-array>
+</resources>

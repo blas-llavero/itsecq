@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ITSECQ</string>
+    <string name="intro">数据工程安全评估</string>
+    <string name="help">帮助</string>
+    <string name="company">公司</string>
+    <string name="domain">域名 (example.com)</string>
+    <string name="permission">我已获授权检查此域名。</string>
+    <string name="check">检查 HTTPS 和响应头</string>
+    <string name="not_checked">域名尚未检查。</string>
+    <string name="checklist">安全控制措施</string>
+    <string name="evidence">证据或备注（勿填秘密）</string>
+    <string name="share">分享报告</string>
+    <string name="share_warning">仅与授权接收者分享。先检查机密信息。</string>
+    <string name="disclaimer">仅为初步评估，并非认证或事件恢复工具。</string>
+    <string name="help_pending">视频尚未批准。输入获授权域名，检查 HTTPS，评估控制措施并仅与授权人员分享。</string>
+    <string name="need_permission">请先确认授权。</string>
+    <string name="invalid_domain">仅输入有效主机名。</string>
+    <string name="running">正在检查…</string>
+    <string name="https_observed">HTTPS 连接成功，使用系统信任。</string>
+    <string name="absent">未观察到</string>
+    <string name="present">已观察到</string>
+    <string name="observation_limit">仅一次 HEAD 响应，不跟随重定向。响应头存在并不证明安全。</string>
+    <string name="failed">HTTPS 检查失败或超时，结果不确定。</string>
+    <string-array name="states">
+        <item>未评估</item>
+        <item>通过</item>
+        <item>部分通过</item>
+        <item>不通过</item>
+        <item>不适用</item>
+    </string-array>
+    <string-array name="controls">
+        <item>数据清单与分类</item>
+        <item>最小权限与多因素认证</item>
+        <item>加密与密钥管理</item>
+        <item>数据流水线的秘密管理</item>
+        <item>数据库与存储访问</item>
+        <item>客户数据隔离</item>
+        <item>备份与恢复测试</item>
+        <item>日志与告警</item>
+        <item>补丁与依赖管理</item>
+        <item>事件响应与恢复计划</item>
+        <item>数据保留与删除</item>
+        <item>供应商与云安全</item>
+    </string-array>
+</resources>

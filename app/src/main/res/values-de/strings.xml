@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ITSECQ</string>
+    <string name="intro">Sicherheitsbewertung für Data Engineering</string>
+    <string name="help">Hilfe</string>
+    <string name="company">Unternehmen</string>
+    <string name="domain">Domain (example.com)</string>
+    <string name="permission">Ich bin zur Prüfung dieser Domain berechtigt.</string>
+    <string name="check">HTTPS und Header prüfen</string>
+    <string name="not_checked">Domain nicht geprüft.</string>
+    <string name="checklist">Sicherheitsmaßnahmen</string>
+    <string name="evidence">Nachweise oder Notizen (keine Geheimnisse)</string>
+    <string name="share">Bericht teilen</string>
+    <string name="share_warning">Nur mit berechtigten Empfängern teilen. Vertrauliche Angaben zuerst prüfen.</string>
+    <string name="disclaimer">Vorläufige Bewertung. Keine Zertifizierung oder Wiederherstellungslösung.</string>
+    <string name="help_pending">Video ausstehend. Berechtigte Domain eingeben, HTTPS prüfen, Maßnahmen bewerten und nur autorisiert teilen.</string>
+    <string name="need_permission">Zuerst die Berechtigung bestätigen.</string>
+    <string name="invalid_domain">Nur einen gültigen Hostnamen eingeben.</string>
+    <string name="running">Prüfung läuft…</string>
+    <string name="https_observed">HTTPS-Verbindung mit Systemvertrauen erfolgreich.</string>
+    <string name="absent">Nicht beobachtet</string>
+    <string name="present">Beobachtet</string>
+    <string name="observation_limit">Eine HEAD-Antwort ohne Weiterleitung. Header belegen keine Sicherheit.</string>
+    <string name="failed">HTTPS-Prüfung fehlgeschlagen oder Zeitüberschreitung. Ergebnis unklar.</string>
+    <string-array name="states">
+        <item>Nicht bewertet</item>
+        <item>Erfüllt</item>
+        <item>Teilweise</item>
+        <item>Nicht erfüllt</item>
+        <item>Nicht anwendbar</item>
+    </string-array>
+    <string-array name="controls">
+        <item>Dateninventar und Klassifizierung</item>
+        <item>Minimale Rechte und MFA</item>
+        <item>Verschlüsselung und Schlüsselverwaltung</item>
+        <item>Geheimnisverwaltung in Datenpipelines</item>
+        <item>Datenbank- und Speicherzugriff</item>
+        <item>Trennung von Kundendaten</item>
+        <item>Backups und getestete Wiederherstellung</item>
+        <item>Protokollierung und Alarmierung</item>
+        <item>Patch- und Abhängigkeitsverwaltung</item>
+        <item>Reaktions- und Wiederherstellungsplan</item>
+        <item>Datenaufbewahrung und Löschung</item>
+        <item>Lieferanten- und Cloud-Sicherheit</item>
+    </string-array>
+</resources>

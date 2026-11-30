@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ITSECQ</string>
+    <string name="intro">डेटा इंजीनियरिंग सुरक्षा मूल्यांकन</string>
+    <string name="help">सहायता</string>
+    <string name="company">कंपनी</string>
+    <string name="domain">डोमेन (example.com)</string>
+    <string name="permission">मुझे इस डोमेन की जाँच की अनुमति है।</string>
+    <string name="check">HTTPS और हेडर जाँचें</string>
+    <string name="not_checked">डोमेन की जाँच नहीं हुई।</string>
+    <string name="checklist">सुरक्षा नियंत्रण</string>
+    <string name="evidence">साक्ष्य या नोट (गोपनीय जानकारी नहीं)</string>
+    <string name="share">रिपोर्ट साझा करें</string>
+    <string name="share_warning">केवल अधिकृत प्राप्तकर्ताओं से साझा करें। पहले गोपनीय जानकारी जाँचें।</string>
+    <string name="disclaimer">केवल प्रारंभिक मूल्यांकन। प्रमाणन या घटना पुनर्प्राप्ति उपकरण नहीं।</string>
+    <string name="help_pending">वीडियो अभी स्वीकृत नहीं है। अधिकृत डोमेन डालें, HTTPS जाँचें, नियंत्रणों का मूल्यांकन करें और केवल अधिकृत लोगों से साझा करें।</string>
+    <string name="need_permission">पहले अनुमति की पुष्टि करें।</string>
+    <string name="invalid_domain">केवल वैध होस्टनाम डालें।</string>
+    <string name="running">जाँच जारी…</string>
+    <string name="https_observed">सिस्टम ट्रस्ट के साथ HTTPS कनेक्शन सफल।</string>
+    <string name="absent">नहीं देखा गया</string>
+    <string name="present">देखा गया</string>
+    <string name="observation_limit">केवल एक HEAD प्रतिक्रिया, रीडायरेक्ट नहीं। हेडर की मौजूदगी सुरक्षा का प्रमाण नहीं।</string>
+    <string name="failed">HTTPS जाँच विफल या समय समाप्त। परिणाम अनिर्णायक।</string>
+    <string-array name="states">
+        <item>मूल्यांकन नहीं</item>
+        <item>अनुरूप</item>
+        <item>आंशिक</item>
+        <item>अनुरूप नहीं</item>
+        <item>लागू नहीं</item>
+    </string-array>
+    <string-array name="controls">
+        <item>डेटा सूची और वर्गीकरण</item>
+        <item>न्यूनतम विशेषाधिकार और MFA</item>
+        <item>एन्क्रिप्शन और कुंजी प्रबंधन</item>
+        <item>डेटा पाइपलाइन में सीक्रेट प्रबंधन</item>
+        <item>डेटाबेस और स्टोरेज पहुँच</item>
+        <item>ग्राहक डेटा पृथक्करण</item>
+        <item>बैकअप और पुनर्स्थापन परीक्षण</item>
+        <item>लॉगिंग और अलर्ट</item>
+        <item>पैच और निर्भरता प्रबंधन</item>
+        <item>घटना प्रतिक्रिया और पुनर्प्राप्ति योजना</item>
+        <item>डेटा प्रतिधारण और मिटाना</item>
+        <item>आपूर्तिकर्ता और क्लाउड सुरक्षा</item>
+    </string-array>
+</resources>

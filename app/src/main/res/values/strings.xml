@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ITSECQ</string>
+    <string name="intro">Data engineering security assessment</string>
+    <string name="help">Help</string>
+    <string name="company">Company</string>
+    <string name="domain">Domain (example.com)</string>
+    <string name="permission">I am authorized to check this domain.</string>
+    <string name="check">Check HTTPS and headers</string>
+    <string name="not_checked">Domain not checked.</string>
+    <string name="checklist">Security controls</string>
+    <string name="evidence">Evidence or notes (no secrets)</string>
+    <string name="share">Share report</string>
+    <string name="share_warning">Only share with authorized recipients. Review confidential information first.</string>
+    <string name="disclaimer">Preliminary assessment only. Not a certification or incident recovery tool.</string>
+    <string name="help_pending">Video awaiting approval. Enter an authorized domain, check HTTPS, assess controls and share only with authorized recipients.</string>
+    <string name="need_permission">Confirm authorization first.</string>
+    <string name="invalid_domain">Enter a valid hostname only.</string>
+    <string name="running">Checking…</string>
+    <string name="https_observed">HTTPS connection succeeded with system trust.</string>
+    <string name="absent">Not observed</string>
+    <string name="present">Observed</string>
+    <string name="observation_limit">One HEAD response only. No redirects followed. Header presence is not proof of security.</string>
+    <string name="failed">HTTPS check failed or timed out. Result is inconclusive.</string>
+    <string-array name="states">
+        <item>Not assessed</item>
+        <item>Pass</item>
+        <item>Partial</item>
+        <item>Fail</item>
+        <item>Not applicable</item>
+    </string-array>
+    <string-array name="controls">
+        <item>Data inventory and classification</item>
+        <item>Least privilege and MFA</item>
+        <item>Encryption and key management</item>
+        <item>Secrets management in data pipelines</item>
+        <item>Database and storage access</item>
+        <item>Client data isolation</item>
+        <item>Backup and tested restoration</item>
+        <item>Logging and alerting</item>
+        <item>Patch and dependency management</item>
+        <item>Incident response and recovery plan</item>
+        <item>Data retention and deletion</item>
+        <item>Supplier and cloud security</item>
+    </string-array>
+</resources>
