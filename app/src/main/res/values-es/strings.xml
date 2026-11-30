@@ -42,6 +42,24 @@
         <item>Plan de respuesta y recuperación</item>
         <item>Retención y eliminación de datos</item>
         <item>Seguridad de proveedores y nube</item>
+        <item>Inventario de activos TI y software</item>
+        <item>Segmentación y reglas de firewall</item>
+        <item>Seguridad VPN y acceso remoto</item>
+        <item>Seguridad inalámbrica</item>
+        <item>Bastionado de servidores y sistemas operativos</item>
+        <item>Protección de endpoints y gestión de dispositivos</item>
+        <item>Seguridad de directorios y cuentas privilegiadas</item>
+        <item>Autenticación de correo y protección contra phishing</item>
+        <item>Configuración cloud y exposición pública</item>
+        <item>Seguridad de contenedores y Kubernetes</item>
+        <item>Seguridad de aplicaciones y API</item>
+        <item>Seguridad del código fuente y CI/CD</item>
+        <item>Gestión y corrección de vulnerabilidades</item>
+        <item>Cobertura de monitorización y detección</item>
+        <item>Acceso físico y seguridad ambiental</item>
+        <item>Gobernanza de seguridad y formación</item>
+        <item>Documentación de flujos y linaje de datos</item>
+        <item>Ejercicios de continuidad y recuperación</item>
     </string-array>
     <string name="settings">Configuración</string>
     <string name="language_settings">Idioma</string>
@@ -67,4 +85,33 @@
     <string name="ai_logout_warning">No se pudo confirmar completamente el cierre de sesión. Revisa las conexiones en ChatGPT.</string>
     <string name="ai_draft">Preparar todos los controles con ChatGPT</string>
     <string name="ai_consent">Solo se envían los títulos genéricos de los controles y el idioma. No se envían empresa, dominio, notas ni datos de clientes. Revisa las sugerencias; no prueban conformidad.</string>
+    <string name="enterprise_inventory">Inventario TI de la empresa</string>
+    <string name="enterprise_notice">Documenta el alcance autorizado y las categorías de activos. Inventario manual; desconocido no significa ausente.</string>
+    <string name="enterprise_scope">Alcance (sedes, sistemas, exclusiones; sin secretos)</string>
+    <string name="enterprise_authorization">Alcance empresarial autorizado</string>
+    <string name="asset_note">Notas de activos (cantidades, tipos; sin secretos)</string>
+    <string name="evidence_notice">Los estados y notas son declarados por el auditor, no verificados independientemente. No marques como conforme un control sin comprobar.</string>
+    <string name="evidence_coverage">Controles con estado y nota de evidencia: %1$d/%2$d (no es una puntuación de seguridad)</string>
+    <string name="authorization_yes">Sí</string>
+    <string name="authorization_no">No</string>
+    <string-array name="asset_states">
+        <item>Desconocido / no inventariado</item>
+        <item>Presente</item>
+        <item>Ausente (confirmado)</item>
+        <item>Fuera de alcance</item>
+    </string-array>
+    <string-array name="asset_categories">
+        <item>Redes y conectividad</item>
+        <item>Servidores físicos y virtuales</item>
+        <item>Equipos y móviles</item>
+        <item>Servicios cloud y SaaS</item>
+        <item>Bases de datos y almacenamiento</item>
+        <item>Pipelines y analítica de datos</item>
+        <item>Identidad y directorios</item>
+        <item>Correo y colaboración</item>
+        <item>Aplicaciones, API y repositorios</item>
+        <item>Contenedores y orquestación</item>
+        <item>Sistemas de copia y recuperación</item>
+        <item>Monitorización de seguridad e instalaciones</item>
+    </string-array>
 </resources>

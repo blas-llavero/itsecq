@@ -42,6 +42,24 @@
         <item>Plan de réponse et de reprise</item>
         <item>Conservation et suppression des données</item>
         <item>Sécurité des fournisseurs et du cloud</item>
+        <item>Inventaire des actifs et logiciels</item>
+        <item>Segmentation et pare-feu</item>
+        <item>VPN et accès distant</item>
+        <item>Sécurité sans fil</item>
+        <item>Durcissement des serveurs et OS</item>
+        <item>Protection des terminaux et gestion des appareils</item>
+        <item>Annuaires et comptes privilégiés</item>
+        <item>Authentification du courrier et anti-hameçonnage</item>
+        <item>Configuration cloud et exposition publique</item>
+        <item>Sécurité des conteneurs et Kubernetes</item>
+        <item>Sécurité des applications et API</item>
+        <item>Sécurité du code et CI/CD</item>
+        <item>Gestion et correction des vulnérabilités</item>
+        <item>Couverture de surveillance et détection</item>
+        <item>Accès physique et sécurité environnementale</item>
+        <item>Gouvernance et formation</item>
+        <item>Documentation des flux et traçabilité des données</item>
+        <item>Exercices de continuité et reprise</item>
     </string-array>
     <string name="settings">Paramètres</string>
     <string name="language_settings">Langue</string>
@@ -67,4 +85,33 @@
     <string name="ai_logout_warning">Déconnexion non entièrement confirmée. Vérifiez vos connexions dans ChatGPT.</string>
     <string name="ai_draft">Préparer tous les contrôles avec ChatGPT</string>
     <string name="ai_consent">Seuls les titres génériques et la langue sont envoyés. Ni entreprise, domaine, notes ni données clients. Vérifiez les suggestions ; elles ne prouvent pas la conformité.</string>
+    <string name="enterprise_inventory">Inventaire informatique de l’entreprise</string>
+    <string name="enterprise_notice">Documentez le périmètre autorisé et les catégories. Inventaire manuel : inconnu ne signifie pas absent.</string>
+    <string name="enterprise_scope">Périmètre (sites, systèmes, exclusions ; sans secrets)</string>
+    <string name="enterprise_authorization">Périmètre entreprise autorisé</string>
+    <string name="asset_note">Notes sur les actifs (quantités, types ; sans secrets)</string>
+    <string name="evidence_notice">États et notes déclarés, sans vérification indépendante. Ne validez pas un contrôle non testé.</string>
+    <string name="evidence_coverage">Contrôles avec état et note : %1$d/%2$d (pas un score de sécurité)</string>
+    <string name="authorization_yes">Oui</string>
+    <string name="authorization_no">Non</string>
+    <string-array name="asset_states">
+        <item>Inconnu / non inventorié</item>
+        <item>Présent</item>
+        <item>Absent (confirmé)</item>
+        <item>Hors périmètre</item>
+    </string-array>
+    <string-array name="asset_categories">
+        <item>Réseaux et connectivité</item>
+        <item>Serveurs physiques et virtuels</item>
+        <item>Postes et mobiles</item>
+        <item>Cloud et SaaS</item>
+        <item>Bases et stockage</item>
+        <item>Pipelines et analyse de données</item>
+        <item>Identité et annuaires</item>
+        <item>Messagerie et collaboration</item>
+        <item>Applications, API et dépôts</item>
+        <item>Conteneurs et orchestration</item>
+        <item>Sauvegarde et reprise</item>
+        <item>Surveillance de sécurité et locaux</item>
+    </string-array>
 </resources>

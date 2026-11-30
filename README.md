@@ -16,7 +16,7 @@ Open-source Android cybersecurity assessment tool for data engineering companies
 1. Enter the company and authorized hostname (e.g. `example.com`, not a URL).
 2. Confirm you have permission to check that exact domain. Changing the domain resets authorization and discards stale results.
 3. Tap **Check HTTPS and headers**. ITSECQ sends a single HTTPS HEAD request with system certificate validation, no redirect following and timeouts. It reports HTTP status and observations for six security headers. Missing headers or a failed request are not proof of vulnerability.
-4. Review the 12 manual controls: inventory, access/MFA, encryption, pipeline secrets, databases/storage, client isolation, backup/recovery, logging, patching, incident response, retention and cloud/suppliers. Select Not assessed, Pass, Partial, Fail or Not applicable and add non-secret evidence notes. Counts are not a compliance score.
+4. Document the authorized enterprise scope and the 12 IT asset categories, then review the 30 manual security controls across enterprise IT and data engineering. Unknown assets remain unknown; absent requires confirmation. Select Not assessed, Pass, Partial, Fail or Not applicable and add non-secret evidence notes. Counts are not a compliance score. Coverage counts controls with a declared applicable status and a non-empty evidence note, not independently verified controls. See [enterprise audit roadmap](docs/ENTERPRISE_AUDIT.md).
 5. Tap **Share report**, review the disclosure warning, and choose a trusted recipient or local destination. Never enter client records, credentials or secrets.
 6. Open **Settings → Language**, select a language and tap **Apply**. Tap **Help** for localized text instructions. The local video selector is implemented, but no media is bundled pending owner approval.
 
@@ -29,7 +29,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.2-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. No persistent audit database: worksheet data is held in memory across configuration changes and is lost if the process is killed. Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.3-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. No persistent audit database: worksheet data is held in memory across configuration changes and is lost if the process is killed. Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 

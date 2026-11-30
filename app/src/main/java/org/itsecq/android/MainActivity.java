@@ -30,7 +30,12 @@ public final class MainActivity extends Activity {
     private Button check;
     private Spinner[] statuses;
     private EditText[] evidence;
-    private String[] controls, stateLabels;
+    private String[] controls, stateLabels, assetCategories;
+    private EditText[] assetNotes;
+    private Spinner[] assetStates;
+    private String[] assetStateLabels;
+    private EditText scope;
+    private CheckBox scopeAuthorized;
     private String observation = "";
     private int revision = 0;
     private ChatGptClient ai;
@@ -101,7 +106,7 @@ public final class MainActivity extends Activity {
         if(!ai.permitted()){aiSettings();return;}
         new AlertDialog.Builder(this).setTitle(R.string.ai_draft).setMessage(R.string.ai_consent)
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{
-                StringBuilder prompt=new StringBuilder("Respond in language "+effectiveLanguage+". Produce a generic defensive data engineering cybersecurity audit worksheet: for each numbered control give evidence to collect, verification criteria and remediation recommendations. No company-specific conclusions, invented findings, compliance scores, or claims of verified controls. Controls:\n");
+                StringBuilder prompt=new StringBuilder("Respond in language "+effectiveLanguage+". Produce a generic defensive enterprise IT infrastructure and data engineering cybersecurity audit worksheet: for each numbered control give evidence to collect, verification criteria and remediation recommendations. No company-specific conclusions, invented findings, compliance scores, or claims of verified controls. Controls:\n");
                 for(int i=0;i<controls.length;i++)prompt.append(i+1).append(". ").append(controls[i]).append("\n");
                 aiBusy=true;aiExecutor.execute(()->{try{
                     java.util.List<ChatGptClient.Model> list=ai.models();
@@ -125,8 +130,10 @@ public final class MainActivity extends Activity {
     private String effectiveLanguage = "en";
     private static final class Worksheet {
         String company, domain, language, observation;
-        String[] notes;
-        int[] states;
+        String[] notes, assetNotes;
+        int[] states, assetStates;
+        String scope;
+        boolean scopeAuthorized;
         boolean authorized, checking, needsRecheck;
     }
     private static boolean supported(String code){
@@ -176,6 +183,9 @@ public final class MainActivity extends Activity {
         w.company=company.getText().toString();w.domain=domain.getText().toString();
         w.language=effectiveLanguage;w.observation=observation;w.authorized=permission.isChecked();
         w.checking=!check.isEnabled();w.needsRecheck=result.getText().toString().equals(t(R.string.language_recheck));
+        w.scope=scope.getText().toString();w.scopeAuthorized=scopeAuthorized.isChecked();
+        w.assetNotes=new String[assetNotes.length];w.assetStates=new int[assetStates.length];
+        for(int i=0;i<assetStates.length;i++){w.assetNotes[i]=assetNotes[i].getText().toString();w.assetStates[i]=assetStates[i].getSelectedItemPosition();}
         w.notes=new String[evidence.length];w.states=new int[statuses.length];
         for(int i=0;i<statuses.length;i++){w.notes[i]=evidence[i].getText().toString();w.states[i]=statuses[i].getSelectedItemPosition();}
         return w;
@@ -185,6 +195,8 @@ public final class MainActivity extends Activity {
         if(!(old instanceof Worksheet))return;
         Worksheet w=(Worksheet)old;
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
+        scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);
+        if(w.assetStates!=null)for(int i=0;i<Math.min(assetStates.length,w.assetStates.length);i++){assetStates[i].setSelection(Math.max(0,w.assetStates[i]));assetNotes[i].setText(w.assetNotes[i]);}
         for(int i=0;i<Math.min(statuses.length,w.states.length);i++){statuses[i].setSelection(Math.max(0,w.states[i]));evidence[i].setText(w.notes[i]);}
         if(effectiveLanguage.equals(w.language)&&!w.checking&&!w.needsRecheck&&!w.observation.isEmpty()){
             observation=w.observation;result.setText(observation);
@@ -226,7 +238,25 @@ public final class MainActivity extends Activity {
             public void onTextChanged(CharSequence s,int start,int before,int count){revision++;permission.setChecked(false);observation="";result.setText(R.string.not_checked);}
             public void afterTextChanged(android.text.Editable e){}
         });
-        label(t(R.string.checklist),22);
+        label(t(R.string.enterprise_inventory),22);label(t(R.string.enterprise_notice),14);
+        scope=edit(R.string.enterprise_scope);
+        scopeAuthorized=new CheckBox(this);scopeAuthorized.setText(R.string.enterprise_authorization);content.addView(scopeAuthorized);
+        scope.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){scopeAuthorized.setChecked(false);}
+            public void afterTextChanged(android.text.Editable e){}
+        });
+        assetCategories=getResources().getStringArray(R.array.asset_categories);
+        assetStateLabels=getResources().getStringArray(R.array.asset_states);
+        assetNotes=new EditText[assetCategories.length];assetStates=new Spinner[assetCategories.length];
+        for(int i=0;i<assetCategories.length;i++){
+            label(assetCategories[i],16);
+            Spinner s=new Spinner(this);s.setContentDescription(assetCategories[i]);
+            ArrayAdapter<String> a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,assetStateLabels);
+            a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);s.setAdapter(a);content.addView(s);assetStates[i]=s;
+            assetNotes[i]=edit(R.string.asset_note);assetNotes[i].setContentDescription(assetCategories[i]+": "+t(R.string.asset_note));
+        }
+        label(t(R.string.checklist),22);label(t(R.string.evidence_notice),14);
         controls=getResources().getStringArray(R.array.controls);
         stateLabels=getResources().getStringArray(R.array.states);
         statuses=new Spinner[controls.length];evidence=new EditText[controls.length];
@@ -236,6 +266,7 @@ public final class MainActivity extends Activity {
             evidence[i]=edit(R.string.evidence);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
         }
         summary=new TextView(this);content.addView(summary);
+        for(EditText e:evidence)e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){updateSummary();}public void afterTextChanged(android.text.Editable e){}});
         for(Spinner s:statuses)s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
@@ -245,7 +276,9 @@ public final class MainActivity extends Activity {
     }
     private void updateSummary(){
         int[] counts=new int[stateLabels.length];for(Spinner s:statuses){int n=s.getSelectedItemPosition();if(n>=0&&n<counts.length)counts[n]++;}
-        StringBuilder text=new StringBuilder();for(int i=0;i<counts.length;i++){if(i>0)text.append("  |  ");text.append(stateLabels[i]).append(": ").append(counts[i]);}summary.setText(text);
+        StringBuilder text=new StringBuilder();for(int i=0;i<counts.length;i++){if(i>0)text.append("  |  ");text.append(stateLabels[i]).append(": ").append(counts[i]);}
+        int documented=0;for(int i=0;i<statuses.length;i++){int n=statuses[i].getSelectedItemPosition();if(n>=1&&n<=3&&!evidence[i].getText().toString().trim().isEmpty())documented++;}
+        text.append("\n").append(getString(R.string.evidence_coverage,documented,statuses.length));summary.setText(text);
     }
     private void help(){
         int id=getResources().getIdentifier("help_"+effectiveLanguage,"raw",getPackageName());
@@ -280,6 +313,9 @@ public final class MainActivity extends Activity {
     }
     private void share(){
         updateSummary();StringBuilder r=new StringBuilder(t(R.string.app_name)).append("\n").append(t(R.string.company)).append(": ").append(company.getText()).append("\n").append(t(R.string.domain)).append(": ").append(domain.getText()).append("\n").append(summary.getText()).append("\n\n");
+        r.append(t(R.string.enterprise_inventory)).append("\n").append(t(R.string.enterprise_scope)).append(": ").append(scope.getText()).append("\n").append(t(R.string.enterprise_authorization)).append(": ").append(scopeAuthorized.isChecked()?t(R.string.authorization_yes):t(R.string.authorization_no)).append("\n");
+        for(int i=0;i<assetCategories.length;i++)r.append(assetCategories[i]).append(": ").append(assetStates[i].getSelectedItem()).append("\n").append(assetNotes[i].getText()).append("\n");
+        r.append("\n").append(t(R.string.evidence_notice)).append("\n");
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
         r.append(observation.isEmpty()?t(R.string.not_checked):observation).append("\n\n").append(t(R.string.disclaimer));
         new AlertDialog.Builder(this).setMessage(R.string.share_warning).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.share,(d,w)->{

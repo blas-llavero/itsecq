@@ -42,6 +42,24 @@
         <item>Pla de resposta i recuperació</item>
         <item>Retenció i eliminació de dades</item>
         <item>Seguretat de proveïdors i núvol</item>
+        <item>Inventari d’actius TI i programari</item>
+        <item>Segmentació i regles de tallafoc</item>
+        <item>Seguretat VPN i accés remot</item>
+        <item>Seguretat de xarxes sense fils</item>
+        <item>Enduriment de servidors i sistemes operatius</item>
+        <item>Protecció de terminals i gestió de dispositius</item>
+        <item>Seguretat de directoris i comptes privilegiats</item>
+        <item>Autenticació de correu i protecció contra phishing</item>
+        <item>Configuració del núvol i exposició pública</item>
+        <item>Seguretat de contenidors i Kubernetes</item>
+        <item>Seguretat d’aplicacions i API</item>
+        <item>Seguretat de codi font i CI/CD</item>
+        <item>Gestió i correcció de vulnerabilitats</item>
+        <item>Cobertura de monitoratge i detecció</item>
+        <item>Accés físic i seguretat ambiental</item>
+        <item>Governança de seguretat i formació</item>
+        <item>Documentació de fluxos i llinatge de dades</item>
+        <item>Exercicis de continuïtat i recuperació</item>
     </string-array>
     <string name="settings">Configuració</string>
     <string name="language_settings">Idioma</string>
@@ -67,4 +85,33 @@
     <string name="ai_logout_warning">No s’ha pogut confirmar del tot el tancament de sessió. Revisa les connexions a ChatGPT.</string>
     <string name="ai_draft">Prepara tots els controls amb ChatGPT</string>
     <string name="ai_consent">Només s’envien els títols genèrics dels controls i l’idioma. No s’envien l’empresa, el domini, les notes ni dades de clients. Revisa els suggeriments; no demostren conformitat.</string>
+    <string name="enterprise_inventory">Inventari TI de l’empresa</string>
+    <string name="enterprise_notice">Documenta l’abast autoritzat i les categories d’actius. Inventari manual; desconegut no vol dir absent.</string>
+    <string name="enterprise_scope">Abast (seus, sistemes, exclusions; sense secrets)</string>
+    <string name="enterprise_authorization">Abast empresarial autoritzat</string>
+    <string name="asset_note">Notes d’actius (quantitats, tipus; sense secrets)</string>
+    <string name="evidence_notice">Els estats i les notes són declarats per l’auditor, no verificats independentment. No marquis com a conforme un control no comprovat.</string>
+    <string name="evidence_coverage">Controls amb estat i nota d’evidència: %1$d/%2$d (no és una puntuació de seguretat)</string>
+    <string name="authorization_yes">Sí</string>
+    <string name="authorization_no">No</string>
+    <string-array name="asset_states">
+        <item>Desconegut / no inventariat</item>
+        <item>Present</item>
+        <item>Absent (confirmat)</item>
+        <item>Fora de l’abast</item>
+    </string-array>
+    <string-array name="asset_categories">
+        <item>Xarxes i connectivitat</item>
+        <item>Servidors físics i virtuals</item>
+        <item>Estacions de treball i mòbils</item>
+        <item>Serveis al núvol i SaaS</item>
+        <item>Bases de dades i emmagatzematge</item>
+        <item>Pipelines i analítica de dades</item>
+        <item>Identitat i serveis de directori</item>
+        <item>Correu i col·laboració</item>
+        <item>Aplicacions, API i repositoris</item>
+        <item>Contenidors i orquestració</item>
+        <item>Sistemes de còpia i recuperació</item>
+        <item>Monitoratge de seguretat i instal·lacions</item>
+    </string-array>
 </resources>

@@ -42,6 +42,24 @@
         <item>घटना प्रतिक्रिया और पुनर्प्राप्ति योजना</item>
         <item>डेटा प्रतिधारण और मिटाना</item>
         <item>आपूर्तिकर्ता और क्लाउड सुरक्षा</item>
+        <item>आईटी एसेट और सॉफ्टवेयर सूची</item>
+        <item>नेटवर्क विभाजन और फायरवॉल नियम</item>
+        <item>VPN और रिमोट एक्सेस सुरक्षा</item>
+        <item>वायरलेस सुरक्षा</item>
+        <item>सर्वर और ऑपरेटिंग सिस्टम हार्डनिंग</item>
+        <item>एंडपॉइंट सुरक्षा और डिवाइस प्रबंधन</item>
+        <item>डायरेक्टरी और विशेषाधिकार खाते</item>
+        <item>ईमेल प्रमाणीकरण और फिशिंग सुरक्षा</item>
+        <item>क्लाउड कॉन्फ़िगरेशन और सार्वजनिक एक्सपोजर</item>
+        <item>कंटेनर और Kubernetes सुरक्षा</item>
+        <item>ऐप और API सुरक्षा</item>
+        <item>सोर्स कोड और CI/CD सुरक्षा</item>
+        <item>भेद्यता प्रबंधन और सुधार</item>
+        <item>निगरानी और पहचान कवरेज</item>
+        <item>भौतिक पहुँच और पर्यावरण सुरक्षा</item>
+        <item>सुरक्षा शासन और प्रशिक्षण</item>
+        <item>डेटा प्रवाह और वंशावली दस्तावेज़</item>
+        <item>निरंतरता और रिकवरी अभ्यास</item>
     </string-array>
     <string name="settings">सेटिंग्स</string>
     <string name="language_settings">भाषा</string>
@@ -67,4 +85,33 @@
     <string name="ai_logout_warning">साइन आउट की पूरी पुष्टि नहीं हुई। ChatGPT में कनेक्शन जाँचें।</string>
     <string name="ai_draft">ChatGPT से सभी ऑडिट नियंत्रणों का मसौदा</string>
     <string name="ai_consent">केवल सामान्य नियंत्रण शीर्षक और भाषा भेजे जाते हैं। कंपनी, डोमेन, नोट या ग्राहक डेटा नहीं। सुझावों की समीक्षा करें; वे अनुपालन का प्रमाण नहीं हैं।</string>
+    <string name="enterprise_inventory">कंपनी का आईटी एसेट इन्वेंटरी</string>
+    <string name="enterprise_notice">अधिकृत दायरा और श्रेणियाँ दर्ज करें। मैनुअल सूची; अज्ञात का अर्थ अनुपस्थित नहीं।</string>
+    <string name="enterprise_scope">दायरा (स्थल, सिस्टम, अपवर्जन; कोई सीक्रेट नहीं)</string>
+    <string name="enterprise_authorization">कंपनी का दायरा अधिकृत है</string>
+    <string name="asset_note">एसेट नोट (संख्या, प्रकार; कोई सीक्रेट नहीं)</string>
+    <string name="evidence_notice">स्थिति और नोट स्वयं दर्ज हैं, स्वतंत्र सत्यापन नहीं। बिना जाँचे नियंत्रण को पास न करें।</string>
+    <string name="evidence_coverage">स्थिति और साक्ष्य नोट वाले नियंत्रण: %1$d/%2$d (सुरक्षा स्कोर नहीं)</string>
+    <string name="authorization_yes">हाँ</string>
+    <string name="authorization_no">नहीं</string>
+    <string-array name="asset_states">
+        <item>अज्ञात / सूचीबद्ध नहीं</item>
+        <item>मौजूद</item>
+        <item>अनुपस्थित (पुष्ट)</item>
+        <item>दायरे से बाहर</item>
+    </string-array>
+    <string-array name="asset_categories">
+        <item>नेटवर्क और कनेक्टिविटी</item>
+        <item>भौतिक और वर्चुअल सर्वर</item>
+        <item>वर्कस्टेशन और मोबाइल</item>
+        <item>क्लाउड और SaaS</item>
+        <item>डेटाबेस और स्टोरेज</item>
+        <item>डेटा पाइपलाइन और विश्लेषण</item>
+        <item>पहचान और डायरेक्टरी सेवाएँ</item>
+        <item>ईमेल और सहयोग</item>
+        <item>ऐप, API और रिपॉजिटरी</item>
+        <item>कंटेनर और ऑर्केस्ट्रेशन</item>
+        <item>बैकअप और आपदा रिकवरी</item>
+        <item>सुरक्षा निगरानी और भौतिक सुविधाएँ</item>
+    </string-array>
 </resources>

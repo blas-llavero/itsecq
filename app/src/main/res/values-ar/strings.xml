@@ -42,6 +42,24 @@
         <item>خطة الاستجابة والتعافي</item>
         <item>الاحتفاظ بالبيانات وحذفها</item>
         <item>أمان الموردين والسحابة</item>
+        <item>جرد أصول التقنية والبرمجيات</item>
+        <item>تقسيم الشبكة وقواعد الجدار الناري</item>
+        <item>أمان VPN والوصول عن بعد</item>
+        <item>أمان الشبكات اللاسلكية</item>
+        <item>تحصين الخوادم وأنظمة التشغيل</item>
+        <item>حماية الأجهزة الطرفية وإدارتها</item>
+        <item>أمان الأدلة والحسابات المميزة</item>
+        <item>مصادقة البريد والحماية من التصيد</item>
+        <item>إعدادات السحابة والتعرض العام</item>
+        <item>أمان الحاويات وKubernetes</item>
+        <item>أمان التطبيقات وواجهات API</item>
+        <item>أمان الشفرة وCI/CD</item>
+        <item>إدارة الثغرات ومعالجتها</item>
+        <item>تغطية المراقبة والكشف</item>
+        <item>الوصول المادي والأمان البيئي</item>
+        <item>حوكمة الأمن والتدريب</item>
+        <item>توثيق تدفق البيانات ونسبها</item>
+        <item>تمارين الاستمرارية والتعافي</item>
     </string-array>
     <string name="settings">الإعدادات</string>
     <string name="language_settings">اللغة</string>
@@ -67,4 +85,33 @@
     <string name="ai_logout_warning">لم يتم تأكيد تسجيل الخروج بالكامل. تحقق من الاتصالات في ChatGPT.</string>
     <string name="ai_draft">إعداد مسودة لجميع ضوابط التدقيق باستخدام ChatGPT</string>
     <string name="ai_consent">تُرسل عناوين الضوابط العامة واللغة فقط، دون الشركة أو النطاق أو الملاحظات أو بيانات العملاء. راجع الاقتراحات؛ فهي لا تثبت الامتثال.</string>
+    <string name="enterprise_inventory">جرد تقنية المعلومات في الشركة</string>
+    <string name="enterprise_notice">وثّق النطاق المصرح به وفئات الأصول. الجرد يدوي؛ غير معروف لا يعني غير موجود.</string>
+    <string name="enterprise_scope">النطاق (المواقع والأنظمة والاستثناءات؛ دون أسرار)</string>
+    <string name="enterprise_authorization">نطاق الشركة مصرح به</string>
+    <string name="asset_note">ملاحظات الأصول (الأعداد والأنواع؛ دون أسرار)</string>
+    <string name="evidence_notice">الحالات والملاحظات مدخلة يدوياً دون تحقق مستقل. لا تعتبر ضابطاً غير مختبر مستوفى.</string>
+    <string name="evidence_coverage">الضوابط ذات الحالة وملاحظة الدليل: %1$d/%2$d (ليست درجة أمان)</string>
+    <string name="authorization_yes">نعم</string>
+    <string name="authorization_no">لا</string>
+    <string-array name="asset_states">
+        <item>غير معروف / غير مجرود</item>
+        <item>موجود</item>
+        <item>غير موجود (مؤكد)</item>
+        <item>خارج النطاق</item>
+    </string-array>
+    <string-array name="asset_categories">
+        <item>الشبكات والاتصال</item>
+        <item>الخوادم المادية والافتراضية</item>
+        <item>محطات العمل والأجهزة المحمولة</item>
+        <item>السحابة وSaaS</item>
+        <item>قواعد البيانات والتخزين</item>
+        <item>خطوط البيانات والتحليلات</item>
+        <item>الهوية وخدمات الدليل</item>
+        <item>البريد والتعاون</item>
+        <item>التطبيقات وواجهات API والمستودعات</item>
+        <item>الحاويات والتنسيق</item>
+        <item>النسخ الاحتياطي والتعافي</item>
+        <item>مراقبة الأمن والمنشآت المادية</item>
+    </string-array>
 </resources>

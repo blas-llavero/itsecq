@@ -42,6 +42,24 @@
         <item>Incident response and recovery plan</item>
         <item>Data retention and deletion</item>
         <item>Supplier and cloud security</item>
+        <item>IT asset and software inventory</item>
+        <item>Network segmentation and firewall rules</item>
+        <item>VPN and remote access security</item>
+        <item>Wireless network security</item>
+        <item>Server and operating system hardening</item>
+        <item>Endpoint protection and device management</item>
+        <item>Directory and privileged account security</item>
+        <item>Email authentication and phishing protection</item>
+        <item>Cloud configuration and public exposure</item>
+        <item>Container and Kubernetes security</item>
+        <item>Application and API security</item>
+        <item>Source code and CI/CD security</item>
+        <item>Vulnerability management and remediation</item>
+        <item>Security monitoring and detection coverage</item>
+        <item>Physical access and environmental security</item>
+        <item>Security governance and staff training</item>
+        <item>Data flow and lineage documentation</item>
+        <item>Business continuity and recovery exercises</item>
     </string-array>
     <string name="settings">Settings</string>
     <string name="language_settings">Language</string>
@@ -67,4 +85,33 @@
     <string name="ai_logout_warning">Sign-out could not be fully confirmed. Check your connections in ChatGPT settings.</string>
     <string name="ai_draft">Draft all audit controls with ChatGPT</string>
     <string name="ai_consent">Send only the generic control titles and selected language to ChatGPT. No company, domain, notes or client data are sent. Review suggestions; they do not establish compliance.</string>
+    <string name="enterprise_inventory">Enterprise IT inventory</string>
+    <string name="enterprise_notice">Document authorized scope and asset categories. This inventory is manual; unknown does not mean absent.</string>
+    <string name="enterprise_scope">Scope (sites, systems, exclusions; no secrets)</string>
+    <string name="enterprise_authorization">Enterprise scope authorized</string>
+    <string name="asset_note">Asset notes (counts, types; no secrets)</string>
+    <string name="evidence_notice">Manual status and evidence notes are self-reported, not independently verified. Do not mark an untested control as passed.</string>
+    <string name="evidence_coverage">Controls with a status and evidence note: %1$d/%2$d (not a security score)</string>
+    <string name="authorization_yes">Yes</string>
+    <string name="authorization_no">No</string>
+    <string-array name="asset_states">
+        <item>Unknown / not inventoried</item>
+        <item>Present</item>
+        <item>Absent (confirmed)</item>
+        <item>Out of scope</item>
+    </string-array>
+    <string-array name="asset_categories">
+        <item>Networks and connectivity</item>
+        <item>Physical and virtual servers</item>
+        <item>Workstations and mobile devices</item>
+        <item>Cloud and SaaS services</item>
+        <item>Databases and data storage</item>
+        <item>Data pipelines and analytics</item>
+        <item>Identity and directory services</item>
+        <item>Email and collaboration</item>
+        <item>Applications, APIs and repositories</item>
+        <item>Containers and orchestration</item>
+        <item>Backup and disaster recovery systems</item>
+        <item>Security monitoring and physical facilities</item>
+    </string-array>
 </resources>

@@ -42,6 +42,24 @@
         <item>事件响应与恢复计划</item>
         <item>数据保留与删除</item>
         <item>供应商与云安全</item>
+        <item>IT 资产和软件清单</item>
+        <item>网络分段与防火墙规则</item>
+        <item>VPN 和远程访问安全</item>
+        <item>无线网络安全</item>
+        <item>服务器和操作系统加固</item>
+        <item>终端保护与设备管理</item>
+        <item>目录和特权账户安全</item>
+        <item>邮件认证与防钓鱼</item>
+        <item>云配置和公网暴露</item>
+        <item>容器和 Kubernetes 安全</item>
+        <item>应用与 API 安全</item>
+        <item>源代码和 CI/CD 安全</item>
+        <item>漏洞管理与修复</item>
+        <item>监控和检测覆盖</item>
+        <item>物理访问和环境安全</item>
+        <item>安全治理和培训</item>
+        <item>数据流与血缘记录</item>
+        <item>业务连续性和恢复演练</item>
     </string-array>
     <string name="settings">设置</string>
     <string name="language_settings">语言</string>
@@ -67,4 +85,33 @@
     <string name="ai_logout_warning">无法完全确认退出登录。请检查 ChatGPT 中的连接。</string>
     <string name="ai_draft">使用 ChatGPT 起草所有审计控制措施</string>
     <string name="ai_consent">仅发送通用控制标题和语言。不发送公司、域名、备注或客户数据。请审核建议；它们不证明合规。</string>
+    <string name="enterprise_inventory">企业 IT 资产清单</string>
+    <string name="enterprise_notice">记录授权范围和资产类别。手动清单；未知不代表不存在。</string>
+    <string name="enterprise_scope">范围（站点、系统、排除项；勿填秘密）</string>
+    <string name="enterprise_authorization">企业范围已授权</string>
+    <string name="asset_note">资产备注（数量、类型；勿填秘密）</string>
+    <string name="evidence_notice">状态与证据备注为人工申报，未经独立验证。未测试的控制不得标记为通过。</string>
+    <string name="evidence_coverage">有状态和证据备注的控制：%1$d/%2$d（非安全评分）</string>
+    <string name="authorization_yes">是</string>
+    <string name="authorization_no">否</string>
+    <string-array name="asset_states">
+        <item>未知 / 未盘点</item>
+        <item>存在</item>
+        <item>不存在（已确认）</item>
+        <item>范围外</item>
+    </string-array>
+    <string-array name="asset_categories">
+        <item>网络与连接</item>
+        <item>物理和虚拟服务器</item>
+        <item>工作站和移动设备</item>
+        <item>云和 SaaS</item>
+        <item>数据库和存储</item>
+        <item>数据流水线和分析</item>
+        <item>身份与目录服务</item>
+        <item>邮件与协作</item>
+        <item>应用、API 和代码库</item>
+        <item>容器与编排</item>
+        <item>备份和灾难恢复系统</item>
+        <item>安全监控与物理设施</item>
+    </string-array>
 </resources>

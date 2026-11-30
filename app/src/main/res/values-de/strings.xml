@@ -42,6 +42,24 @@
         <item>Reaktions- und Wiederherstellungsplan</item>
         <item>Datenaufbewahrung und Löschung</item>
         <item>Lieferanten- und Cloud-Sicherheit</item>
+        <item>IT- und Softwareinventar</item>
+        <item>Segmentierung und Firewallregeln</item>
+        <item>VPN und Fernzugriff</item>
+        <item>WLAN-Sicherheit</item>
+        <item>Server- und Betriebssystemhärtung</item>
+        <item>Endgeräteschutz und Geräteverwaltung</item>
+        <item>Verzeichnisse und privilegierte Konten</item>
+        <item>E-Mail-Authentifizierung und Phishing-Schutz</item>
+        <item>Cloud-Konfiguration und öffentliche Exposition</item>
+        <item>Container- und Kubernetes-Sicherheit</item>
+        <item>Anwendungs- und API-Sicherheit</item>
+        <item>Quellcode- und CI/CD-Sicherheit</item>
+        <item>Schwachstellenmanagement und Behebung</item>
+        <item>Überwachungs- und Erkennungsabdeckung</item>
+        <item>Physischer Zugang und Umgebungsschutz</item>
+        <item>Sicherheitsgovernance und Schulung</item>
+        <item>Datenfluss- und Herkunftsdokumentation</item>
+        <item>Kontinuitäts- und Wiederherstellungsübungen</item>
     </string-array>
     <string name="settings">Einstellungen</string>
     <string name="language_settings">Sprache</string>
@@ -67,4 +85,33 @@
     <string name="ai_logout_warning">Abmeldung nicht vollständig bestätigt. Verbindungen in ChatGPT prüfen.</string>
     <string name="ai_draft">Alle Prüfmaßnahmen mit ChatGPT entwerfen</string>
     <string name="ai_consent">Nur allgemeine Titel und Sprache werden gesendet. Keine Firmen-, Domain-, Notiz- oder Kundendaten. Vorschläge prüfen; sie belegen keine Konformität.</string>
+    <string name="enterprise_inventory">IT-Inventar des Unternehmens</string>
+    <string name="enterprise_notice">Autorisierte Bereiche und Kategorien dokumentieren. Manuelles Inventar: unbekannt bedeutet nicht fehlend.</string>
+    <string name="enterprise_scope">Umfang (Standorte, Systeme, Ausschlüsse; keine Geheimnisse)</string>
+    <string name="enterprise_authorization">Unternehmensumfang autorisiert</string>
+    <string name="asset_note">Asset-Notizen (Anzahl, Typen; keine Geheimnisse)</string>
+    <string name="evidence_notice">Status und Notizen sind Selbstauskünfte, nicht unabhängig geprüft. Ungeprüfte Maßnahmen nicht als erfüllt markieren.</string>
+    <string name="evidence_coverage">Maßnahmen mit Status und Nachweisnotiz: %1$d/%2$d (kein Sicherheitswert)</string>
+    <string name="authorization_yes">Ja</string>
+    <string name="authorization_no">Nein</string>
+    <string-array name="asset_states">
+        <item>Unbekannt / nicht inventarisiert</item>
+        <item>Vorhanden</item>
+        <item>Nicht vorhanden (bestätigt)</item>
+        <item>Außerhalb des Umfangs</item>
+    </string-array>
+    <string-array name="asset_categories">
+        <item>Netzwerke und Konnektivität</item>
+        <item>Physische und virtuelle Server</item>
+        <item>Arbeitsplätze und Mobilgeräte</item>
+        <item>Cloud und SaaS</item>
+        <item>Datenbanken und Speicher</item>
+        <item>Datenpipelines und Analysen</item>
+        <item>Identität und Verzeichnisdienste</item>
+        <item>E-Mail und Zusammenarbeit</item>
+        <item>Anwendungen, APIs und Repositories</item>
+        <item>Container und Orchestrierung</item>
+        <item>Backup- und Wiederherstellungssysteme</item>
+        <item>Sicherheitsüberwachung und Einrichtungen</item>
+    </string-array>
 </resources>

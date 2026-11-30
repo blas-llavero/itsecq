@@ -42,6 +42,24 @@
         <item>Piano di risposta e ripristino</item>
         <item>Conservazione e cancellazione dei dati</item>
         <item>Sicurezza di fornitori e cloud</item>
+        <item>Inventario asset e software</item>
+        <item>Segmentazione e regole firewall</item>
+        <item>VPN e accesso remoto</item>
+        <item>Sicurezza wireless</item>
+        <item>Hardening di server e sistemi operativi</item>
+        <item>Protezione endpoint e gestione dispositivi</item>
+        <item>Directory e account privilegiati</item>
+        <item>Autenticazione email e protezione phishing</item>
+        <item>Configurazione cloud ed esposizione pubblica</item>
+        <item>Sicurezza container e Kubernetes</item>
+        <item>Sicurezza applicazioni e API</item>
+        <item>Sicurezza codice e CI/CD</item>
+        <item>Gestione e correzione vulnerabilità</item>
+        <item>Copertura monitoraggio e rilevamento</item>
+        <item>Accesso fisico e sicurezza ambientale</item>
+        <item>Governance e formazione</item>
+        <item>Documentazione dei flussi e origine dei dati</item>
+        <item>Esercitazioni di continuità e ripristino</item>
     </string-array>
     <string name="settings">Impostazioni</string>
     <string name="language_settings">Lingua</string>
@@ -67,4 +85,33 @@
     <string name="ai_logout_warning">Disconnessione non confermata del tutto. Controlla le connessioni in ChatGPT.</string>
     <string name="ai_draft">Prepara tutti i controlli con ChatGPT</string>
     <string name="ai_consent">Invia solo i titoli generici e la lingua. Nessuna azienda, dominio, nota o dato dei clienti. Verifica i suggerimenti; non provano la conformità.</string>
+    <string name="enterprise_inventory">Inventario IT aziendale</string>
+    <string name="enterprise_notice">Documenta ambito autorizzato e categorie. Inventario manuale: sconosciuto non significa assente.</string>
+    <string name="enterprise_scope">Ambito (sedi, sistemi, esclusioni; senza segreti)</string>
+    <string name="enterprise_authorization">Ambito aziendale autorizzato</string>
+    <string name="asset_note">Note sugli asset (quantità, tipi; senza segreti)</string>
+    <string name="evidence_notice">Stati e note autodichiarati, non verificati indipendentemente. Non approvare controlli non testati.</string>
+    <string name="evidence_coverage">Controlli con stato e nota: %1$d/%2$d (non è un punteggio di sicurezza)</string>
+    <string name="authorization_yes">Sì</string>
+    <string name="authorization_no">No</string>
+    <string-array name="asset_states">
+        <item>Sconosciuto / non inventariato</item>
+        <item>Presente</item>
+        <item>Assente (confermato)</item>
+        <item>Fuori ambito</item>
+    </string-array>
+    <string-array name="asset_categories">
+        <item>Reti e connettività</item>
+        <item>Server fisici e virtuali</item>
+        <item>Postazioni e dispositivi mobili</item>
+        <item>Cloud e SaaS</item>
+        <item>Database e archiviazione</item>
+        <item>Pipeline e analisi dati</item>
+        <item>Identità e directory</item>
+        <item>Posta e collaborazione</item>
+        <item>Applicazioni, API e repository</item>
+        <item>Container e orchestrazione</item>
+        <item>Backup e ripristino</item>
+        <item>Monitoraggio e strutture fisiche</item>
+    </string-array>
 </resources>
