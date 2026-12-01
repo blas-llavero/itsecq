@@ -381,6 +381,123 @@ public final class MainActivity extends Activity {
                 });
             }).show();
     }
+    private ChatGptClient ai;
+    private final ExecutorService aiExecutor=Executors.newSingleThreadExecutor();
+    private boolean aiBusy=false;
+    private java.util.List<ChatGptClient.Model> aiModels=new java.util.ArrayList<>();
+    private AlertDialog aiDialog;
+    private TextView aiStatus;
+    private Spinner aiModel;
+    private Button aiLoginButton, aiRefreshButton, aiLogoutButton;
+    private boolean updatingModel;
+    private String modelPreference(){return getSharedPreferences("settings",MODE_PRIVATE).getString("ai_model","auto");}
+    private Button aiButton(LinearLayout panel,int label,View.OnClickListener action){
+        Button b=new Button(this);b.setAllCaps(false);b.setText(label);b.setOnClickListener(action);panel.addView(b);return b;
+    }
+    private void renderAi(){
+        if(aiDialog==null||!aiDialog.isShowing())return;
+        aiStatus.setText(aiBusy?t(R.string.ai_busy):ai.permitted()?t(R.string.ai_connected)+" "+ai.account():ai.signedIn()?t(R.string.ai_no_permission):t(R.string.ai_disconnected));
+        boolean connected=ai.permitted();
+        aiLoginButton.setEnabled(!aiBusy);
+        aiRefreshButton.setEnabled(!aiBusy&&connected);
+        aiLogoutButton.setEnabled(!aiBusy&&ai.signedIn());
+        aiModel.setEnabled(!aiBusy&&connected&&!aiModels.isEmpty());
+        updatingModel=true;
+        ChatGptClient.Model latest=ChatGptClient.latest(aiModels);
+        String[] names=new String[aiModels.size()+1];names[0]=t(R.string.ai_auto)+(latest==null?"":" — "+latest.name);
+        int selection=0;
+        for(int i=0;i<aiModels.size();i++){names[i+1]=aiModels.get(i).name;if(aiModels.get(i).id.equals(modelPreference()))selection=i+1;}
+        aiModel.setOnItemSelectedListener(null);
+        aiModel.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,names));
+        aiModel.setSelection(selection,false);updatingModel=false;
+        aiModel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){
+                if(!updatingModel&&aiModel.isEnabled()&&pos==aiModel.getSelectedItemPosition()&&pos>=0&&pos<=aiModels.size()){
+                    getSharedPreferences("settings",MODE_PRIVATE).edit().putString("ai_model",pos==0?"auto":aiModels.get(pos-1).id).apply();
+                }
+            }
+            public void onNothingSelected(AdapterView<?> p){}
+        });
+    }
+    private void aiSettings(){
+        if(aiDialog!=null&&aiDialog.isShowing())return;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        aiStatus=new TextView(this);panel.addView(aiStatus);
+        aiLoginButton=aiButton(panel,R.string.ai_login,v->loginAi());
+        aiModel=formSpinner(panel,R.string.ai_model,new String[]{t(R.string.ai_auto)},0);
+        aiRefreshButton=aiButton(panel,R.string.ai_refresh,v->loadModels(false));
+        aiLogoutButton=aiButton(panel,R.string.ai_logout,v->logoutAi());
+        aiButton(panel,R.string.ai_usage,v->openBrowser(Uri.parse("https://chatgpt.com/#settings/Usage")));
+        TextView plan=new TextView(this);plan.setText(R.string.ai_plan);panel.addView(plan);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        aiDialog=new AlertDialog.Builder(this).setTitle(R.string.ai_settings).setView(scroll).setPositiveButton(android.R.string.ok,null).create();
+        aiDialog.setOnDismissListener(d->{aiDialog=null;});
+        aiDialog.show();renderAi();
+        if(ai.permitted()&&!aiBusy)loadModels(false);
+    }
+    private void openBrowser(Uri uri){try{startActivity(new Intent(Intent.ACTION_VIEW,uri));}catch(Exception e){ai.cancelSignIn();info(R.string.ai_settings,t(R.string.ai_error));}}
+    private String aiError(Exception e){
+        return t(R.string.ai_error)+"\n"+ChatGptClient.diagnostic(e);
+    }
+    private void loginAi(){
+        if(aiBusy)return;
+        new AlertDialog.Builder(this).setTitle(R.string.ai_login).setMessage(R.string.ai_plan).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.ai_login,(d,w)->startChatGptLogin()).show();
+    }
+    private void startChatGptLogin(){
+        if(aiBusy)return;
+        aiBusy=true;renderAi();
+        ai.prepareSignIn();
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.ai_login).setMessage(R.string.ai_browser).setNegativeButton(android.R.string.cancel,(d,w)->ai.cancelSignIn()).create();
+        waiting.setOnCancelListener(d->ai.cancelSignIn());waiting.show();
+        aiExecutor.execute(()->{
+            Exception failure=null;
+            try{ai.signIn(uri->runOnUiThread(()->{if(alive()&&waiting.isShowing())openBrowser(uri);else ai.cancelSignIn();}));}catch(Exception e){failure=e;}
+            final Exception error=failure;runOnUiThread(()->{if(!alive())return;waiting.dismiss();aiBusy=false;aiModels.clear();renderAi();
+                if(error!=null){if(!ai.wasCancelled())info(R.string.ai_settings,aiError(error));}
+                else if(ai.permitted())loadModels(false);
+                else info(R.string.ai_settings,t(R.string.ai_no_permission));
+            });
+        });
+    }
+    private void loadModels(boolean ignored){
+        if(aiBusy)return;
+        if(!ai.permitted()){info(R.string.ai_settings,t(R.string.ai_no_permission));return;}
+        aiBusy=true;renderAi();aiExecutor.execute(()->{
+            try{java.util.List<ChatGptClient.Model> list=ai.models();runOnUiThread(()->{if(!alive())return;aiBusy=false;aiModels=list;
+                if(!"auto".equals(modelPreference())&&list.stream().noneMatch(m->m.id.equals(modelPreference())))getSharedPreferences("settings",MODE_PRIVATE).edit().putString("ai_model","auto").apply();
+                renderAi();if(list.isEmpty())info(R.string.ai_model,t(R.string.ai_no_models));
+            });}catch(Exception e){runOnUiThread(()->{if(alive()){aiBusy=false;aiModels.clear();renderAi();info(R.string.ai_settings,aiError(e));}});}
+        });
+    }
+    private void logoutAi(){
+        if(aiBusy)return;aiBusy=true;renderAi();
+        aiExecutor.execute(()->{boolean ok=false;try{ok=ai.signOut();}catch(Exception ignored){}final boolean revoked=ok;
+            runOnUiThread(()->{if(alive()){aiBusy=false;aiModels.clear();renderAi();if(!revoked)info(R.string.ai_settings,t(R.string.ai_logout_warning));}});});
+    }
+    private void draftAi(){
+        if(aiBusy){info(R.string.ai_settings,t(R.string.ai_busy));return;}
+        if(!ai.permitted()){aiSettings();return;}
+        new AlertDialog.Builder(this).setTitle(R.string.ai_draft).setMessage(R.string.ai_consent)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{
+                StringBuilder prompt=new StringBuilder("Respond in language "+effectiveLanguage+". Produce a generic defensive enterprise IT infrastructure and data engineering cybersecurity audit worksheet: for each numbered control give evidence to collect, verification criteria and remediation recommendations. No company-specific conclusions, invented findings, compliance scores, or claims of verified controls. Controls:\n");
+                for(int i=0;i<controls.length;i++)prompt.append(i+1).append(". ").append(controls[i]).append("\n");
+                aiBusy=true;aiExecutor.execute(()->{try{
+                    java.util.List<ChatGptClient.Model> list=ai.models();
+                    String pref=modelPreference();ChatGptClient.Model model=null;
+                    for(ChatGptClient.Model m:list)if(m.id.equals(pref))model=m;
+                    if(model==null&&"auto".equals(pref))model=ChatGptClient.latest(list);
+                    if(model==null)throw new IllegalStateException();
+                    String output=ai.suggest(model.id,prompt.toString());String name=model.name;
+                    runOnUiThread(()->{if(alive()){aiBusy=false;aiModels=list;showDraft(name,output);}});
+                }catch(Exception e){runOnUiThread(()->{if(alive()){aiBusy=false;renderAi();info(R.string.ai_settings,aiError(e));}});}});
+            }).show();
+    }
+    private void showDraft(String name,String output){
+        new AlertDialog.Builder(this).setTitle(t(R.string.ai_draft)+" — "+name).setMessage(output)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.share,(d,w)->{
+                Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,output);startActivity(Intent.createChooser(i,t(R.string.share)));
+            }).show();
+    }
     private boolean alive(){return !isFinishing()&&!isDestroyed();}
     private void info(int title,String message){if(alive())new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton(android.R.string.ok,null).show();}
     private void settings(){
@@ -390,6 +507,7 @@ public final class MainActivity extends Activity {
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         Spinner language=formSpinner(panel,R.string.language_settings,labels,selected);
         Button local=new Button(this);local.setAllCaps(false);local.setText(R.string.local_ai_title);panel.addView(local);
+        Button chat=new Button(this);chat.setAllCaps(false);chat.setText(R.string.ai_settings);panel.addView(chat);
         Button manual=new Button(this);manual.setAllCaps(false);manual.setText(R.string.manual_title);panel.addView(manual);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.settings).setView(panel).setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.language_apply,(d,w)->{
@@ -399,15 +517,10 @@ public final class MainActivity extends Activity {
                 }
             }).create();
         local.setOnClickListener(v->{dialog.dismiss();localAiSettings();});
+        chat.setOnClickListener(v->{dialog.dismiss();aiSettings();});
         manual.setOnClickListener(v->{dialog.dismiss();showManual();});dialog.show();
     }
     private void showManual(){info(R.string.manual_title,t(R.string.help_pending));}
-    private void clearLegacyAi(){
-        // Local cleanup only. No request to a proprietary service.
-        getSharedPreferences("chatgpt_private",MODE_PRIVATE).edit().clear().commit();
-        getSharedPreferences("settings",MODE_PRIVATE).edit().remove("ai_model").apply();
-        try{java.security.KeyStore ks=java.security.KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry("itsecq_chatgpt_v1");}catch(Exception ignored){}
-    }
     private static final String[] LANGUAGE_CODES = {"auto","en","ca","es","fr","de","pt","it","zh","hi","ar"};
     private static final String[] LANGUAGE_NAMES = {"", "English","Català","Español","Français","Deutsch","Português","Italiano","简体中文","हिन्दी","العربية"};
     private String effectiveLanguage = "en";
@@ -483,11 +596,27 @@ public final class MainActivity extends Activity {
     private String t(int id){return getString(id);}
     private void label(String text,int size){TextView v=new TextView(this);v.setText(text);v.setTextSize(size);v.setPadding(0,dp(9),0,dp(4));content.addView(v);}
     private Button button(int text,View.OnClickListener action){Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setOnClickListener(action);content.addView(b);return b;}
+    // Equal-width rows with wrapped labels, 48dp minimum touch target.
+    private void buttonRow(int[] titles,View.OnClickListener... actions){
+        if(titles.length!=actions.length||titles.length==0)throw new IllegalArgumentException();
+        int columns=getResources().getConfiguration().fontScale>=1.5f||getResources().getConfiguration().screenWidthDp<320?1:
+            getResources().getConfiguration().fontScale>=1.25f?2:3;
+        for(int start=0;start<titles.length;start+=columns){
+            LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);row.setBaselineAligned(false);
+            for(int k=0;k<columns;k++){
+                int i=start+k;View view;
+                if(i<titles.length){Button bt=new Button(this);bt.setText(titles[i]);bt.setAllCaps(false);bt.setMinHeight(dp(64));bt.setMinimumHeight(dp(64));bt.setMinWidth(0);bt.setMinimumWidth(0);bt.setPadding(dp(4),dp(6),dp(4),dp(6));bt.setOnClickListener(actions[i]);view=bt;}
+                else view=new View(this);
+                row.addView(view,new LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f));
+            }
+            content.addView(row,new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,LinearLayout.LayoutParams.WRAP_CONTENT));
+        }
+    }
     private EditText edit(int hint){EditText e=new EditText(this);e.setHint(hint);e.setSingleLine(true);e.setSaveEnabled(false);content.addView(e);return e;}
 
     @Override public void onCreate(Bundle saved){
         super.onCreate(saved);
-        clearLegacyAi();vault=new AuditVault(this);
+        ai=new ChatGptClient(this);vault=new AuditVault(this);
         // Reduce accidental capture of sensitive audit notes. Sharing remains explicit.
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
@@ -504,9 +633,8 @@ public final class MainActivity extends Activity {
         brand.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams brandParams=new LinearLayout.LayoutParams(dp(192),dp(192));brandParams.gravity=android.view.Gravity.CENTER_HORIZONTAL;
         content.addView(brand,brandParams);label(t(R.string.intro),16);
-        button(R.string.settings,v->settings());
-        button(R.string.help,v->help());button(R.string.manual_title,v->showManual());
-        button(R.string.vault_save,v->vaultAction(0));button(R.string.vault_load,v->vaultAction(1));button(R.string.vault_delete,v->vaultAction(2));
+        buttonRow(new int[]{R.string.settings,R.string.help,R.string.manual_title},v->settings(),v->help(),v->showManual());
+        buttonRow(new int[]{R.string.vault_save,R.string.vault_load,R.string.vault_delete},v->vaultAction(0),v->vaultAction(1),v->vaultAction(2));
         company=edit(R.string.company);domain=edit(R.string.domain);
         domain.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
         permission=new CheckBox(this);permission.setText(R.string.permission);content.addView(permission);
@@ -548,9 +676,8 @@ public final class MainActivity extends Activity {
         label(t(R.string.import_title),22);label(t(R.string.import_notice),14);
         severityLabels=getResources().getStringArray(R.array.import_severities);
         reviewLabels=getResources().getStringArray(R.array.import_reviews);
-        button(R.string.import_pick,v->chooseEvidence());
         importedSummary=new TextView(this);content.addView(importedSummary);refreshEvidence();
-        button(R.string.import_review,v->reviewEvidence());button(R.string.import_clear,v->clearEvidence());
+        buttonRow(new int[]{R.string.import_pick,R.string.import_review,R.string.import_clear},v->chooseEvidence(),v->reviewEvidence(),v->clearEvidence());
         label(t(R.string.checklist),22);label(t(R.string.evidence_notice),14);
         controls=getResources().getStringArray(R.array.controls);
         stateLabels=getResources().getStringArray(R.array.states);
@@ -566,7 +693,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();button(R.string.local_ai_draft,v->localAiDraft());button(R.string.share,v->share());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
@@ -618,5 +745,5 @@ public final class MainActivity extends Activity {
             Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,r.toString());startActivity(Intent.createChooser(i,t(R.string.share)));
         }).show();
     }
-    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();vaultExecutor.shutdown();super.onDestroy();}
+    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();super.onDestroy();}
 }

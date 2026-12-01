@@ -13,7 +13,7 @@
     <string name="share">Comparteix informe</string>
     <string name="share_warning">Comparteix només amb destinataris autoritzats. Revisa primer la informació confidencial.</string>
     <string name="disclaimer">Avaluació preliminar. No és una certificació ni una eina de recuperació.</string>
-    <string name="help_pending">1. Obtingues autorització escrita i especifica a l’abast les seus, sistemes, xarxes, exclusions i contactes.\n2. Introdueix l’empresa i el domini autoritzat. Confirma els permisos abans de comprovar. HTTPS és una observació limitada.\n3. Registra tipus i quantitats d’actius, i després els actius individuals, versions i responsables. Desconegut no vol dir absent.\n4. Revisa els 30 controls i anota evidències datades. No marquis controls no comprovats com a conformes. No introdueixis contrasenyes, tokens, claus privades ni dades de clients.\n5. Importa JSON/SARIF autoritzat i anonimitzat, revisa les troballes, vincula actius, assigna prioritats i documenta correccions i noves proves. Les troballes importades no es verifiquen independentment.\n6. Exporta abans de tancar; les dades es mantenen en memòria. Comparteix només amb destinataris autoritzats. No hi ha cap servei d’IA al núvol connectat.</string>
+    <string name="help_pending">1. Obtingues autorització escrita i especifica a l’abast les seus, sistemes, xarxes, exclusions i contactes.\n2. Introdueix l’empresa i el domini autoritzat. Confirma els permisos abans de comprovar. HTTPS és una observació limitada.\n3. Registra tipus i quantitats d’actius, i després els actius individuals, versions i responsables. Desconegut no vol dir absent.\n4. Revisa els 30 controls i anota evidències datades. No marquis controls no comprovats com a conformes. No introdueixis contrasenyes, tokens, claus privades ni dades de clients.\n5. Importa JSON/SARIF autoritzat i anonimitzat, revisa les troballes, vincula actius, assigna prioritats i documenta correccions i noves proves. Les troballes importades no es verifiquen independentment.\n6. Exporta abans de tancar; les dades es mantenen en memòria. Comparteix només amb destinataris autoritzats.\n\nServei propietari opcional de ChatGPT. Les peticions elegibles utilitzen el teu pla o crèdits de ChatGPT, segons els límits. No cal una clau API separada. ITSECQ i Ollama funcionen sense aquest servei.</string>
     <string name="need_permission">Confirma primer l’autorització.</string>
     <string name="invalid_domain">Introdueix només un nom de domini vàlid.</string>
     <string name="running">Comprovant…</string>
@@ -184,4 +184,26 @@
     <string name="vault_empty">No hi ha cap auditoria desada.</string>
     <string name="vault_error">L’operació ha fallat. Revisa l’emmagatzematge i torna-ho a provar. Una clau de xifratge perduda no es pot recuperar.</string>
     <string name="vault_done">Operació completada.</string>
+    <string name="ai_settings">Configuració de ChatGPT</string>
+    <string name="ai_login">Continua amb ChatGPT</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_auto">Automàtic — més recent disponible</string>
+    <string name="ai_refresh">Actualitza models</string>
+    <string name="ai_logout">Tanca sessió</string>
+    <string name="ai_usage">Gestiona l’ús de ChatGPT</string>
+    <string name="ai_options">Opcions</string>
+    <string name="ai_connected">Connectat:</string>
+    <string name="ai_disconnected">No connectat</string>
+    <string name="ai_no_permission">Connecta’t i autoritza primer l’ús del pla de ChatGPT.</string>
+    <string name="ai_plan">Servei propietari opcional de ChatGPT. Les peticions elegibles utilitzen el teu pla o crèdits de ChatGPT, segons els límits. No cal una clau API separada. ITSECQ i Ollama funcionen sense aquest servei.</string>
+    <string name="ai_browser">Completa l’inici de sessió al navegador i torna a ITSECQ.</string>
+    <string name="ai_error">Error de connexió o petició. Revisa el compte, els permisos, la xarxa o els límits i torna-ho a provar.</string>
+    <string name="ai_busy">Petició de ChatGPT en curs.</string>
+    <string name="ai_no_models">No hi ha cap model GPT general compatible disponible.</string>
+    <string name="ai_logout_warning">No s’ha pogut confirmar del tot el tancament de sessió. Revisa les connexions a ChatGPT.</string>
+    <string name="ai_draft">Prepara tots els controls amb ChatGPT</string>
+    <string name="ai_consent">Només s’envien els títols genèrics dels controls i l’idioma. No s’envien l’empresa, el domini, les notes ni dades de clients. Revisa els suggeriments; no demostren conformitat.</string>
+    <string name="row_ollama">Ajuda Ollama</string>
+    <string name="row_chatgpt">Ajuda ChatGPT</string>
+    <string name="row_share">Comparteix informe</string>
 </resources>

@@ -13,7 +13,7 @@
     <string name="share">Bericht teilen</string>
     <string name="share_warning">Nur mit berechtigten Empfängern teilen. Vertrauliche Angaben zuerst prüfen.</string>
     <string name="disclaimer">Vorläufige Bewertung. Keine Zertifizierung oder Wiederherstellungslösung.</string>
-    <string name="help_pending">1. Schriftliche Genehmigung einholen; Standorte, Systeme, Netze, Ausschlüsse und Kontakte im Umfang festlegen.\n2. Unternehmen und autorisierte Domain eingeben. Berechtigung bestätigen. HTTPS ist eine begrenzte Beobachtung.\n3. Typen, Anzahl, Anlagen, Versionen und Verantwortliche erfassen. Unbekannt bedeutet nicht abwesend.\n4. 30 Kontrollen mit datierten Nachweisen prüfen. Ungeprüfte Kontrollen nicht als bestanden markieren. Keine Passwörter, Tokens, privaten Schlüssel oder Kundendaten eingeben.\n5. Autorisierte bereinigte JSON/SARIF-Berichte importieren, Befunde prüfen, Anlagen zuordnen und Prioritäten, Korrekturen und Nachtests dokumentieren. Keine unabhängige Prüfung.\n6. Vor dem Schließen exportieren; Daten nur im Speicher. Nur mit autorisierten Empfängern teilen. Kein gehosteter KI-Dienst verbunden.</string>
+    <string name="help_pending">1. Schriftliche Genehmigung einholen; Standorte, Systeme, Netze, Ausschlüsse und Kontakte im Umfang festlegen.\n2. Unternehmen und autorisierte Domain eingeben. Berechtigung bestätigen. HTTPS ist eine begrenzte Beobachtung.\n3. Typen, Anzahl, Anlagen, Versionen und Verantwortliche erfassen. Unbekannt bedeutet nicht abwesend.\n4. 30 Kontrollen mit datierten Nachweisen prüfen. Ungeprüfte Kontrollen nicht als bestanden markieren. Keine Passwörter, Tokens, privaten Schlüssel oder Kundendaten eingeben.\n5. Autorisierte bereinigte JSON/SARIF-Berichte importieren, Befunde prüfen, Anlagen zuordnen und Prioritäten, Korrekturen und Nachtests dokumentieren. Keine unabhängige Prüfung.\n6. Vor dem Schließen exportieren; Daten nur im Speicher. Nur mit autorisierten Empfängern teilen.\n\nOptionaler proprietärer ChatGPT-Dienst. Berechtigte Anfragen nutzen Ihren ChatGPT-Plan oder Guthaben innerhalb der Limits. Kein separater API-Schlüssel erforderlich. ITSECQ und Ollama funktionieren ohne diesen Dienst.</string>
     <string name="need_permission">Zuerst die Berechtigung bestätigen.</string>
     <string name="invalid_domain">Nur einen gültigen Hostnamen eingeben.</string>
     <string name="running">Prüfung läuft…</string>
@@ -184,4 +184,26 @@
     <string name="vault_empty">Keine gespeicherte Prüfung.</string>
     <string name="vault_error">Vorgang fehlgeschlagen. Speicher prüfen. Verlorene Schlüssel sind nicht wiederherstellbar.</string>
     <string name="vault_done">Vorgang abgeschlossen.</string>
+    <string name="ai_settings">ChatGPT-Einstellungen</string>
+    <string name="ai_login">Mit ChatGPT fortfahren</string>
+    <string name="ai_model">Modell</string>
+    <string name="ai_auto">Automatisch — neuestes verfügbares</string>
+    <string name="ai_refresh">Modelle aktualisieren</string>
+    <string name="ai_logout">Abmelden</string>
+    <string name="ai_usage">ChatGPT-Nutzung verwalten</string>
+    <string name="ai_options">Optionen</string>
+    <string name="ai_connected">Verbunden:</string>
+    <string name="ai_disconnected">Nicht verbunden</string>
+    <string name="ai_no_permission">Zuerst anmelden und ChatGPT-Plannutzung erlauben.</string>
+    <string name="ai_plan">Optionaler proprietärer ChatGPT-Dienst. Berechtigte Anfragen nutzen Ihren ChatGPT-Plan oder Guthaben innerhalb der Limits. Kein separater API-Schlüssel erforderlich. ITSECQ und Ollama funktionieren ohne diesen Dienst.</string>
+    <string name="ai_browser">Im Browser anmelden und zu ITSECQ zurückkehren.</string>
+    <string name="ai_error">Verbindung oder Anfrage fehlgeschlagen. Konto, Berechtigungen, Netzwerk oder Limits prüfen.</string>
+    <string name="ai_busy">ChatGPT-Anfrage läuft.</string>
+    <string name="ai_no_models">Kein kompatibles allgemeines GPT-Modell verfügbar.</string>
+    <string name="ai_logout_warning">Abmeldung nicht vollständig bestätigt. Verbindungen in ChatGPT prüfen.</string>
+    <string name="ai_draft">Alle Prüfmaßnahmen mit ChatGPT entwerfen</string>
+    <string name="ai_consent">Nur allgemeine Titel und Sprache werden gesendet. Keine Firmen-, Domain-, Notiz- oder Kundendaten. Vorschläge prüfen; sie belegen keine Konformität.</string>
+    <string name="row_ollama">Ollama-Hilfe</string>
+    <string name="row_chatgpt">ChatGPT-Hilfe</string>
+    <string name="row_share">Bericht teilen</string>
 </resources>

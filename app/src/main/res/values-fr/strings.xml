@@ -13,7 +13,7 @@
     <string name="share">Partager le rapport</string>
     <string name="share_warning">Partagez uniquement avec les destinataires autorisés. Vérifiez les informations confidentielles.</string>
     <string name="disclaimer">Évaluation préliminaire. Ni certification ni outil de récupération.</string>
-    <string name="help_pending">1. Obtenez une autorisation écrite et précisez sites, systèmes, réseaux, exclusions et contacts.\n2. Indiquez la société et le domaine autorisé. Confirmez les permissions. HTTPS est une observation limitée.\n3. Inventoriez types, quantités, actifs, versions et responsables. Inconnu ne signifie pas absent.\n4. Examinez les 30 contrôles avec des preuves datées. Ne validez pas un contrôle non testé. Ne saisissez ni mots de passe, jetons, clés privées ni données clients.\n5. Importez JSON/SARIF autorisé et anonymisé, examinez les constats et documentez actifs, priorités, corrections et nouveaux tests. Pas de vérification indépendante.\n6. Exportez avant de fermer; données en mémoire. Partagez seulement avec les destinataires autorisés. Aucun service IA hébergé connecté.</string>
+    <string name="help_pending">1. Obtenez une autorisation écrite et précisez sites, systèmes, réseaux, exclusions et contacts.\n2. Indiquez la société et le domaine autorisé. Confirmez les permissions. HTTPS est une observation limitée.\n3. Inventoriez types, quantités, actifs, versions et responsables. Inconnu ne signifie pas absent.\n4. Examinez les 30 contrôles avec des preuves datées. Ne validez pas un contrôle non testé. Ne saisissez ni mots de passe, jetons, clés privées ni données clients.\n5. Importez JSON/SARIF autorisé et anonymisé, examinez les constats et documentez actifs, priorités, corrections et nouveaux tests. Pas de vérification indépendante.\n6. Exportez avant de fermer; données en mémoire. Partagez seulement avec les destinataires autorisés.\n\nService propriétaire ChatGPT facultatif. Les requêtes éligibles utilisent votre forfait ou crédits ChatGPT selon vos limites. Aucune clé API séparée. ITSECQ et Ollama fonctionnent sans ce service.</string>
     <string name="need_permission">Confirmez votre autorisation.</string>
     <string name="invalid_domain">Saisissez uniquement un nom de domaine valide.</string>
     <string name="running">Vérification…</string>
@@ -184,4 +184,26 @@
     <string name="vault_empty">Aucun audit enregistré.</string>
     <string name="vault_error">Échec. Vérifiez le stockage. Une clé perdue ne peut pas être récupérée.</string>
     <string name="vault_done">Opération terminée.</string>
+    <string name="ai_settings">Paramètres ChatGPT</string>
+    <string name="ai_login">Continuer avec ChatGPT</string>
+    <string name="ai_model">Modèle</string>
+    <string name="ai_auto">Automatique — dernier disponible</string>
+    <string name="ai_refresh">Actualiser les modèles</string>
+    <string name="ai_logout">Se déconnecter</string>
+    <string name="ai_usage">Gérer l’utilisation de ChatGPT</string>
+    <string name="ai_options">Options</string>
+    <string name="ai_connected">Connecté :</string>
+    <string name="ai_disconnected">Non connecté</string>
+    <string name="ai_no_permission">Connectez-vous et autorisez le forfait ChatGPT.</string>
+    <string name="ai_plan">Service propriétaire ChatGPT facultatif. Les requêtes éligibles utilisent votre forfait ou crédits ChatGPT selon vos limites. Aucune clé API séparée. ITSECQ et Ollama fonctionnent sans ce service.</string>
+    <string name="ai_browser">Connectez-vous dans le navigateur puis revenez à ITSECQ.</string>
+    <string name="ai_error">Échec de connexion ou de requête. Vérifiez le compte, les autorisations, le réseau ou les limites.</string>
+    <string name="ai_busy">Requête ChatGPT en cours.</string>
+    <string name="ai_no_models">Aucun modèle GPT général compatible.</string>
+    <string name="ai_logout_warning">Déconnexion non entièrement confirmée. Vérifiez vos connexions dans ChatGPT.</string>
+    <string name="ai_draft">Préparer tous les contrôles avec ChatGPT</string>
+    <string name="ai_consent">Seuls les titres génériques et la langue sont envoyés. Ni entreprise, domaine, notes ni données clients. Vérifiez les suggestions ; elles ne prouvent pas la conformité.</string>
+    <string name="row_ollama">Aide Ollama</string>
+    <string name="row_chatgpt">Aide ChatGPT</string>
+    <string name="row_share">Partager</string>
 </resources>

@@ -10,7 +10,10 @@ Record asset types and counts and individual asset identifiers, categories, vers
 Import authorized sanitized JSON/SARIF, review source severity, assign priority, link assets and record remediation and retest evidence. Imported findings and reviewer states are not independent validation. Export before replacing or clearing a batch; all worksheet data is held in memory. Share only with authorized recipients.
 
 ## Language and AI
-Choose the language in Settings. The in-app manual is available in ten languages. Videos are not bundled. The previous proprietary ChatGPT API integration was removed to respect the FOSS-only requirement. Revoke any previously granted connection in ChatGPT account settings independently if desired. Local credentials are cleared on opening this version. Optional self-hosted Ollama is now experimental. See LOCAL_AI.md for setup and model verification. No proprietary hosted AI provider is connected.
+Choose the language in Settings. The in-app manual is available in ten languages. Videos are not bundled. ChatGPT is optional and requires explicit account authorization. Optional self-hosted Ollama is now experimental. See LOCAL_AI.md for setup and model verification. No hosted AI provider is required.
 
 ## Encrypted save
 Save audit retains one encrypted local copy. Load replaces the current worksheet and requires fresh authorization. Delete saved audit removes the local encrypted copy, not exported reports or the current worksheet. Unsaved changes remain volatile. See AUDIT_VAULT.md.
+
+## Optional ChatGPT connection (v0.1.10)
+The former restriction on proprietary hosted AI has an explicit optional exception for ChatGPT. Open Settings > ChatGPT settings > Continue with ChatGPT and consent in the official browser. Refresh models or select Automatic. ChatGPT uses your plan/credits and is not open source. No separate API key, no audit data upload, no automatic fallback. Sign out from the same screen. The integration requires real-device testing. Ollama remains independent. The main action groups use three columns, reducing columns at large font sizes.

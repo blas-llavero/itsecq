@@ -13,7 +13,7 @@
     <string name="share">مشاركة التقرير</string>
     <string name="share_warning">شارك مع المستلمين المصرح لهم فقط. راجع المعلومات السرية أولاً.</string>
     <string name="disclaimer">تقييم أولي فقط. ليس شهادة أو أداة للتعافي من الحوادث.</string>
-    <string name="help_pending">1. احصل على تصريح مكتوب وحدد المواقع والأنظمة والشبكات والاستثناءات وجهات الاتصال.\n2. أدخل الشركة والنطاق المصرح به وأكد الإذن. HTTPS ملاحظة محدودة.\n3. سجل الأنواع والأعداد والأصول الفردية والإصدارات والمسؤولين. المجهول لا يعني الغائب.\n4. راجع 30 ضابطاً وسجل أدلة مؤرخة. لا تعتبر الضوابط غير المختبرة ناجحة. لا تدخل كلمات المرور أو الرموز أو المفاتيح الخاصة أو بيانات العملاء.\n5. استورد JSON/SARIF مصرحاً به ومنقحاً، وراجع النتائج وسجل الأصول والأولويات والإصلاحات وإعادة الاختبار. لا تحقق مستقل.\n6. صدّر قبل الإغلاق؛ البيانات في الذاكرة. شارك فقط مع المستلمين المصرح لهم. لا توجد خدمة ذكاء اصطناعي مستضافة متصلة.</string>
+    <string name="help_pending">1. احصل على تصريح مكتوب وحدد المواقع والأنظمة والشبكات والاستثناءات وجهات الاتصال.\n2. أدخل الشركة والنطاق المصرح به وأكد الإذن. HTTPS ملاحظة محدودة.\n3. سجل الأنواع والأعداد والأصول الفردية والإصدارات والمسؤولين. المجهول لا يعني الغائب.\n4. راجع 30 ضابطاً وسجل أدلة مؤرخة. لا تعتبر الضوابط غير المختبرة ناجحة. لا تدخل كلمات المرور أو الرموز أو المفاتيح الخاصة أو بيانات العملاء.\n5. استورد JSON/SARIF مصرحاً به ومنقحاً، وراجع النتائج وسجل الأصول والأولويات والإصلاحات وإعادة الاختبار. لا تحقق مستقل.\n6. صدّر قبل الإغلاق؛ البيانات في الذاكرة. شارك فقط مع المستلمين المصرح لهم.\n\nخدمة ChatGPT احتكارية اختيارية. تستخدم الطلبات المؤهلة خطة ChatGPT أو الرصيد ضمن الحدود. لا يلزم مفتاح API منفصل. يعمل ITSECQ وOllama دون هذه الخدمة.</string>
     <string name="need_permission">أكد التصريح أولاً.</string>
     <string name="invalid_domain">أدخل اسم مضيف صالحاً فقط.</string>
     <string name="running">جارٍ الفحص…</string>
@@ -184,4 +184,26 @@
     <string name="vault_empty">لا يوجد تدقيق محفوظ.</string>
     <string name="vault_error">فشلت العملية. تحقق من التخزين. لا يمكن استعادة مفتاح مفقود.</string>
     <string name="vault_done">اكتملت العملية.</string>
+    <string name="ai_settings">إعدادات ChatGPT</string>
+    <string name="ai_login">المتابعة باستخدام ChatGPT</string>
+    <string name="ai_model">النموذج</string>
+    <string name="ai_auto">تلقائي — أحدث نموذج متاح</string>
+    <string name="ai_refresh">تحديث النماذج</string>
+    <string name="ai_logout">تسجيل الخروج</string>
+    <string name="ai_usage">إدارة استخدام ChatGPT</string>
+    <string name="ai_options">الخيارات</string>
+    <string name="ai_connected">متصل:</string>
+    <string name="ai_disconnected">غير متصل</string>
+    <string name="ai_no_permission">اتصل أولاً واسمح باستخدام خطة ChatGPT.</string>
+    <string name="ai_plan">خدمة ChatGPT احتكارية اختيارية. تستخدم الطلبات المؤهلة خطة ChatGPT أو الرصيد ضمن الحدود. لا يلزم مفتاح API منفصل. يعمل ITSECQ وOllama دون هذه الخدمة.</string>
+    <string name="ai_browser">أكمل تسجيل الدخول في المتصفح ثم عد إلى ITSECQ.</string>
+    <string name="ai_error">فشل الاتصال أو الطلب. تحقق من الحساب أو الأذونات أو الشبكة أو الحدود.</string>
+    <string name="ai_busy">طلب ChatGPT قيد التنفيذ.</string>
+    <string name="ai_no_models">لا يوجد نموذج GPT عام متوافق.</string>
+    <string name="ai_logout_warning">لم يتم تأكيد تسجيل الخروج بالكامل. تحقق من الاتصالات في ChatGPT.</string>
+    <string name="ai_draft">إعداد مسودة لجميع ضوابط التدقيق باستخدام ChatGPT</string>
+    <string name="ai_consent">تُرسل عناوين الضوابط العامة واللغة فقط، دون الشركة أو النطاق أو الملاحظات أو بيانات العملاء. راجع الاقتراحات؛ فهي لا تثبت الامتثال.</string>
+    <string name="row_ollama">مساعدة Ollama</string>
+    <string name="row_chatgpt">مساعدة ChatGPT</string>
+    <string name="row_share">مشاركة التقرير</string>
 </resources>

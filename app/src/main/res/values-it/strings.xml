@@ -13,7 +13,7 @@
     <string name="share">Condividi rapporto</string>
     <string name="share_warning">Condividi solo con destinatari autorizzati. Controlla prima i dati riservati.</string>
     <string name="disclaimer">Valutazione preliminare. Non certifica né ripristina i sistemi.</string>
-    <string name="help_pending">1. Ottieni autorizzazione scritta e definisci sedi, sistemi, reti, esclusioni e contatti.\n2. Inserisci azienda e dominio autorizzato. Conferma i permessi. HTTPS è una osservazione limitata.\n3. Registra tipi, quantità, asset, versioni e responsabili. Sconosciuto non significa assente.\n4. Esamina 30 controlli con evidenze datate. Non approvare controlli non verificati. Non inserire password, token, chiavi private o dati dei clienti.\n5. Importa JSON/SARIF autorizzato e anonimizzato, esamina risultati e documenta asset, priorità, correzioni e nuovi test. Nessuna verifica indipendente.\n6. Esporta prima di chiudere; dati in memoria. Condividi solo con destinatari autorizzati. Nessun servizio IA ospitato connesso.</string>
+    <string name="help_pending">1. Ottieni autorizzazione scritta e definisci sedi, sistemi, reti, esclusioni e contatti.\n2. Inserisci azienda e dominio autorizzato. Conferma i permessi. HTTPS è una osservazione limitata.\n3. Registra tipi, quantità, asset, versioni e responsabili. Sconosciuto non significa assente.\n4. Esamina 30 controlli con evidenze datate. Non approvare controlli non verificati. Non inserire password, token, chiavi private o dati dei clienti.\n5. Importa JSON/SARIF autorizzato e anonimizzato, esamina risultati e documenta asset, priorità, correzioni e nuovi test. Nessuna verifica indipendente.\n6. Esporta prima di chiudere; dati in memoria. Condividi solo con destinatari autorizzati.\n\nServizio proprietario ChatGPT facoltativo. Le richieste idonee usano il piano o i crediti ChatGPT entro i limiti. Nessuna chiave API separata. ITSECQ e Ollama funzionano senza questo servizio.</string>
     <string name="need_permission">Conferma prima il permesso.</string>
     <string name="invalid_domain">Inserisci solo un nome di dominio valido.</string>
     <string name="running">Verifica in corso…</string>
@@ -184,4 +184,26 @@
     <string name="vault_empty">Nessun audit salvato.</string>
     <string name="vault_error">Operazione non riuscita. Controlla la memoria. Una chiave persa non è recuperabile.</string>
     <string name="vault_done">Operazione completata.</string>
+    <string name="ai_settings">Impostazioni ChatGPT</string>
+    <string name="ai_login">Continua con ChatGPT</string>
+    <string name="ai_model">Modello</string>
+    <string name="ai_auto">Automatico — più recente disponibile</string>
+    <string name="ai_refresh">Aggiorna modelli</string>
+    <string name="ai_logout">Esci</string>
+    <string name="ai_usage">Gestisci uso di ChatGPT</string>
+    <string name="ai_options">Opzioni</string>
+    <string name="ai_connected">Connesso:</string>
+    <string name="ai_disconnected">Non connesso</string>
+    <string name="ai_no_permission">Accedi e autorizza prima l’uso del piano ChatGPT.</string>
+    <string name="ai_plan">Servizio proprietario ChatGPT facoltativo. Le richieste idonee usano il piano o i crediti ChatGPT entro i limiti. Nessuna chiave API separata. ITSECQ e Ollama funzionano senza questo servizio.</string>
+    <string name="ai_browser">Accedi nel browser e torna a ITSECQ.</string>
+    <string name="ai_error">Connessione o richiesta non riuscita. Controlla account, permessi, rete o limiti.</string>
+    <string name="ai_busy">Richiesta ChatGPT in corso.</string>
+    <string name="ai_no_models">Nessun modello GPT generale compatibile.</string>
+    <string name="ai_logout_warning">Disconnessione non confermata del tutto. Controlla le connessioni in ChatGPT.</string>
+    <string name="ai_draft">Prepara tutti i controlli con ChatGPT</string>
+    <string name="ai_consent">Invia solo i titoli generici e la lingua. Nessuna azienda, dominio, nota o dato dei clienti. Verifica i suggerimenti; non provano la conformità.</string>
+    <string name="row_ollama">Aiuto Ollama</string>
+    <string name="row_chatgpt">Aiuto ChatGPT</string>
+    <string name="row_share">Condividi</string>
 </resources>

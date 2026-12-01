@@ -30,9 +30,13 @@ Confirm the company and authorized scope, then use **Manage assets** to add up t
 
 Confirm company and scope authorization, then choose **Import JSON / SARIF**. Import a sanitized UTF-8 ITSECQ JSON v1 or SARIF 2.1.0 report (up to 256 KiB and 100 findings). Review the preview and explicitly replace the current imported report. Review findings, assign auditor priority and mark review status separately; imported severity is not confirmation. SARIF diagnostic levels are not security severities. Findings are sorted by auditor priority and included in the text report only for the matching authorized scope. Import is offline; data is not sent to ChatGPT. See [format and limitations](docs/EVIDENCE_IMPORT.md).
 
-## Free software policy
+## AI providers and free software policy
 
-No proprietary hosted AI API is called or required. The former ChatGPT integration has been removed. The core audit is independent of AI. Optional self-hosted Ollama (MIT) inference is implemented experimentally; only selected Olmo model names are allowed. See [local AI setup](docs/LOCAL_AI.md). The user must verify server configuration and actual weights/provenance; the client cannot certify these remotely. The previous grant may be revoked from ChatGPT account settings; this version only clears local credentials. See [user manual](docs/USER_MANUAL.md).
+ITSECQ source code remains Apache-2.0. The core audit and optional self-hosted Ollama work independently of proprietary services. At the owner's request, optional **Sign in with ChatGPT** is available as an explicit exception: the remote inference service is proprietary, and eligible use consumes the user's plan or credits. No separate API key is required. Settings > ChatGPT settings > Continue with ChatGPT. The account-specific model list is refreshed after sign-in; Automatic selects the highest recognized numeric GPT family (server order for ties). The integration is experimental, uses official browser OAuth and protected local tokens, and supports one account registration per installation. AI drafts send only generic control titles and language after consent, never audit data. No automatic changes to evidence or statuses. See [official flow](https://developers.openai.com/siwc/token-sharing-open-source) and [local AI setup](docs/LOCAL_AI.md). The optional ChatGPT provider is not FOSS; no hosted fallback from Ollama.
+
+## Compact layout
+
+Main navigation, saved audit actions, imported evidence actions and final AI/report actions use three equal-width columns on normal phone/tablet displays. Large accessibility font settings and very narrow screens use fewer columns. Individual technical checks keep full-width controls.
 
 ## Languages
 
@@ -40,7 +44,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.9-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. One optional encrypted audit snapshot can be explicitly saved, loaded and deleted; unsaved worksheet changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.10-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. One optional encrypted audit snapshot can be explicitly saved, loaded and deleted; unsaved worksheet changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 

@@ -13,7 +13,7 @@
     <string name="share">Compartir informe</string>
     <string name="share_warning">Comparte solo con destinatarios autorizados. Revisa antes la información confidencial.</string>
     <string name="disclaimer">Evaluación preliminar. No es una certificación ni una herramienta de recuperación.</string>
-    <string name="help_pending">1. Obtén autorización escrita y define sedes, sistemas, redes, exclusiones y contactos en Alcance.\n2. Introduce empresa y dominio autorizado. Confirma permisos antes de comprobar. HTTPS es una observación limitada.\n3. Registra tipos y cantidades de activos, activos individuales, versiones y responsables. Desconocido no significa ausente.\n4. Revisa los 30 controles y anota evidencias fechadas. No marques controles sin comprobar como conformes. No introduzcas contraseñas, tokens, claves privadas ni datos de clientes.\n5. Importa JSON/SARIF autorizado y anonimizado, revisa hallazgos, vincula activos y documenta prioridades, correcciones y nuevas pruebas. Los hallazgos no se verifican independientemente.\n6. Exporta antes de cerrar; los datos se guardan en memoria. Comparte solo con destinatarios autorizados. No hay un servicio de IA en la nube conectado.</string>
+    <string name="help_pending">1. Obtén autorización escrita y define sedes, sistemas, redes, exclusiones y contactos en Alcance.\n2. Introduce empresa y dominio autorizado. Confirma permisos antes de comprobar. HTTPS es una observación limitada.\n3. Registra tipos y cantidades de activos, activos individuales, versiones y responsables. Desconocido no significa ausente.\n4. Revisa los 30 controles y anota evidencias fechadas. No marques controles sin comprobar como conformes. No introduzcas contraseñas, tokens, claves privadas ni datos de clientes.\n5. Importa JSON/SARIF autorizado y anonimizado, revisa hallazgos, vincula activos y documenta prioridades, correcciones y nuevas pruebas. Los hallazgos no se verifican independientemente.\n6. Exporta antes de cerrar; los datos se guardan en memoria. Comparte solo con destinatarios autorizados.\n\nServicio propietario opcional de ChatGPT. Las solicitudes elegibles usan tu plan o créditos de ChatGPT, sujetos a límites. No se requiere una clave API separada. ITSECQ y Ollama funcionan sin este servicio.</string>
     <string name="need_permission">Confirma primero la autorización.</string>
     <string name="invalid_domain">Introduce solo un nombre de dominio válido.</string>
     <string name="running">Comprobando…</string>
@@ -184,4 +184,26 @@
     <string name="vault_empty">No hay auditoría guardada.</string>
     <string name="vault_error">Error de operación. Revisa el almacenamiento. Una clave perdida no se puede recuperar.</string>
     <string name="vault_done">Operación completada.</string>
+    <string name="ai_settings">Configuración de ChatGPT</string>
+    <string name="ai_login">Continuar con ChatGPT</string>
+    <string name="ai_model">Modelo</string>
+    <string name="ai_auto">Automático — más reciente disponible</string>
+    <string name="ai_refresh">Actualizar modelos</string>
+    <string name="ai_logout">Cerrar sesión</string>
+    <string name="ai_usage">Gestionar uso de ChatGPT</string>
+    <string name="ai_options">Opciones</string>
+    <string name="ai_connected">Conectado:</string>
+    <string name="ai_disconnected">Sin conexión</string>
+    <string name="ai_no_permission">Conecta y autoriza primero el uso del plan de ChatGPT.</string>
+    <string name="ai_plan">Servicio propietario opcional de ChatGPT. Las solicitudes elegibles usan tu plan o créditos de ChatGPT, sujetos a límites. No se requiere una clave API separada. ITSECQ y Ollama funcionan sin este servicio.</string>
+    <string name="ai_browser">Completa el inicio de sesión en el navegador y vuelve a ITSECQ.</string>
+    <string name="ai_error">Error de conexión o solicitud. Revisa la cuenta, permisos, red o límites y reintenta.</string>
+    <string name="ai_busy">Solicitud de ChatGPT en curso.</string>
+    <string name="ai_no_models">No hay modelos GPT generales compatibles.</string>
+    <string name="ai_logout_warning">No se pudo confirmar completamente el cierre de sesión. Revisa las conexiones en ChatGPT.</string>
+    <string name="ai_draft">Preparar todos los controles con ChatGPT</string>
+    <string name="ai_consent">Solo se envían los títulos genéricos de los controles y el idioma. No se envían empresa, dominio, notas ni datos de clientes. Revisa las sugerencias; no prueban conformidad.</string>
+    <string name="row_ollama">Ayuda Ollama</string>
+    <string name="row_chatgpt">Ayuda ChatGPT</string>
+    <string name="row_share">Compartir informe</string>
 </resources>

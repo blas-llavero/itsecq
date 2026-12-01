@@ -13,7 +13,7 @@
     <string name="share">Share report</string>
     <string name="share_warning">Only share with authorized recipients. Review confidential information first.</string>
     <string name="disclaimer">Preliminary assessment only. Not a certification or incident recovery tool.</string>
-    <string name="help_pending">1. Obtain written authorization and specify sites, systems, networks, exclusions and contacts in Scope.\n2. Enter company and authorized domain. Confirm permissions before checks. HTTPS is a limited observation.\n3. Record asset types and counts, then individual assets, versions and owners. Unknown is not absent.\n4. Review the 30 controls and record dated evidence. Do not mark untested controls as passed. Never enter passwords, tokens, private keys or customer records.\n5. Import sanitized authorized JSON/SARIF, review findings, link assets, assign priorities and document corrections and retests. Imported claims are not independently verified.\n6. Export before closing; audit data is held in memory. Share only with authorized recipients. No hosted AI service is connected.</string>
+    <string name="help_pending">1. Obtain written authorization and specify sites, systems, networks, exclusions and contacts in Scope.\n2. Enter company and authorized domain. Confirm permissions before checks. HTTPS is a limited observation.\n3. Record asset types and counts, then individual assets, versions and owners. Unknown is not absent.\n4. Review the 30 controls and record dated evidence. Do not mark untested controls as passed. Never enter passwords, tokens, private keys or customer records.\n5. Import sanitized authorized JSON/SARIF, review findings, link assets, assign priorities and document corrections and retests. Imported claims are not independently verified.\n6. Export before closing; audit data is held in memory. Share only with authorized recipients.\n\nOptional proprietary ChatGPT service. Eligible requests use your existing ChatGPT plan or credits, subject to your limits. No separate API key is required. ITSECQ and Ollama work without this service.</string>
     <string name="need_permission">Confirm authorization first.</string>
     <string name="invalid_domain">Enter a valid hostname only.</string>
     <string name="running">Checking…</string>
@@ -184,4 +184,26 @@
     <string name="vault_empty">No saved audit.</string>
     <string name="vault_error">The operation failed. Check device storage and try again. A lost encryption key cannot be recovered.</string>
     <string name="vault_done">Operation completed.</string>
+    <string name="ai_settings">ChatGPT settings</string>
+    <string name="ai_login">Continue with ChatGPT</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_auto">Automatic — latest available</string>
+    <string name="ai_refresh">Refresh models</string>
+    <string name="ai_logout">Sign out</string>
+    <string name="ai_usage">Manage ChatGPT usage</string>
+    <string name="ai_options">Options</string>
+    <string name="ai_connected">Connected:</string>
+    <string name="ai_disconnected">Not connected</string>
+    <string name="ai_no_permission">Connect and grant ChatGPT plan usage first.</string>
+    <string name="ai_plan">Optional proprietary ChatGPT service. Eligible requests use your existing ChatGPT plan or credits, subject to your limits. No separate API key is required. ITSECQ and Ollama work without this service.</string>
+    <string name="ai_browser">Complete sign-in in your browser and return to ITSECQ.</string>
+    <string name="ai_error">Connection or request failed. Check your account, consent, network or usage limits and try again.</string>
+    <string name="ai_busy">ChatGPT request in progress.</string>
+    <string name="ai_no_models">No compatible general-purpose GPT model available.</string>
+    <string name="ai_logout_warning">Sign-out could not be fully confirmed. Check your connections in ChatGPT settings.</string>
+    <string name="ai_draft">Draft all audit controls with ChatGPT</string>
+    <string name="ai_consent">Send only the generic control titles and selected language to ChatGPT. No company, domain, notes or client data are sent. Review suggestions; they do not establish compliance.</string>
+    <string name="row_ollama">Ollama guidance</string>
+    <string name="row_chatgpt">ChatGPT guidance</string>
+    <string name="row_share">Share report</string>
 </resources>
