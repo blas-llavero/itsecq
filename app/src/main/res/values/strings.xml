@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ITSECQ</string>
-    <string name="intro">Data engineering security assessment</string>
+    <string name="intro">Enterprise IT security assessment</string>
     <string name="help">Help</string>
     <string name="company">Company</string>
     <string name="domain">Domain (example.com)</string>
@@ -9,11 +9,11 @@
     <string name="check">Check HTTPS and headers</string>
     <string name="not_checked">Domain not checked.</string>
     <string name="checklist">Security controls</string>
-    <string name="evidence">Evidence or notes (no secrets)</string>
+    <string name="evidence">Evidence or notes</string>
     <string name="share">Share report</string>
     <string name="share_warning">Only share with authorized recipients. Review confidential information first.</string>
     <string name="disclaimer">Preliminary assessment only. Not a certification or incident recovery tool.</string>
-    <string name="help_pending">Video awaiting approval. Enter an authorized domain, check HTTPS, assess controls and share only with authorized recipients.</string>
+    <string name="help_pending">1. Obtain written authorization and specify sites, systems, networks, exclusions and contacts in Scope.\n2. Enter company and authorized domain. Confirm permissions before checks. HTTPS is a limited observation.\n3. Record asset types and counts, then individual assets, versions and owners. Unknown is not absent.\n4. Review the 30 controls and record dated evidence. Do not mark untested controls as passed. Never enter passwords, tokens, private keys or customer records.\n5. Import sanitized authorized JSON/SARIF, review findings, link assets, assign priorities and document corrections and retests. Imported claims are not independently verified.\n6. Export before closing; audit data is held in memory. Share only with authorized recipients. No hosted AI service is connected.</string>
     <string name="need_permission">Confirm authorization first.</string>
     <string name="invalid_domain">Enter a valid hostname only.</string>
     <string name="running">Checking…</string>
@@ -66,30 +66,11 @@
     <string name="language_auto">System default (automatic)</string>
     <string name="language_apply">Apply</string>
     <string name="language_recheck">Please repeat the HTTPS check to obtain results in the current language.</string>
-    <string name="ai_settings">ChatGPT settings</string>
-    <string name="ai_login">Continue with ChatGPT</string>
-    <string name="ai_model">Model</string>
-    <string name="ai_auto">Automatic — latest available</string>
-    <string name="ai_refresh">Refresh models</string>
-    <string name="ai_logout">Sign out</string>
-    <string name="ai_usage">Manage ChatGPT usage</string>
-    <string name="ai_options">Options</string>
-    <string name="ai_connected">Connected:</string>
-    <string name="ai_disconnected">Not connected</string>
-    <string name="ai_no_permission">Connect and grant ChatGPT plan usage first.</string>
-    <string name="ai_plan">Eligible requests use your ChatGPT plan or credits, subject to your limits. No separate API key is used.</string>
-    <string name="ai_browser">Complete sign-in in your browser and return to ITSECQ.</string>
-    <string name="ai_error">Connection or request failed. Check your account, consent, network or usage limits and try again.</string>
-    <string name="ai_busy">ChatGPT request in progress.</string>
-    <string name="ai_no_models">No compatible general-purpose GPT model available.</string>
-    <string name="ai_logout_warning">Sign-out could not be fully confirmed. Check your connections in ChatGPT settings.</string>
-    <string name="ai_draft">Draft all audit controls with ChatGPT</string>
-    <string name="ai_consent">Send only the generic control titles and selected language to ChatGPT. No company, domain, notes or client data are sent. Review suggestions; they do not establish compliance.</string>
     <string name="enterprise_inventory">Enterprise IT inventory</string>
     <string name="enterprise_notice">Document authorized scope and asset categories. This inventory is manual; unknown does not mean absent.</string>
-    <string name="enterprise_scope">Scope (sites, systems, exclusions; no secrets)</string>
+    <string name="enterprise_scope">Scope</string>
     <string name="enterprise_authorization">Enterprise scope authorized</string>
-    <string name="asset_note">Asset notes (counts, types; no secrets)</string>
+    <string name="asset_note">Asset notes</string>
     <string name="evidence_notice">Manual status and evidence notes are self-reported, not independently verified. Do not mark an untested control as passed.</string>
     <string name="evidence_coverage">Controls with a status and evidence note: %1$d/%2$d (not a security score)</string>
     <string name="authorization_yes">Yes</string>
@@ -160,7 +141,7 @@
     <string name="record_duplicate">Identifier already exists in this scope.</string>
     <string name="record_unlinked">Not linked</string>
     <string name="record_link">Linked asset (review before applying)</string>
-    <string name="record_notice">Manual records only; no discovery or version validation. Do not enter secrets.</string>
+    <string name="record_notice">Manual records; no automatic discovery or version validation.</string>
     <string name="fix_action">Corrective action</string>
     <string name="fix_due">Target date (YYYY-MM-DD)</string>
     <string name="fix_state">Remediation progress</string>
@@ -179,4 +160,5 @@
         <item>Ready for retest</item>
         <item>Closed by auditor</item>
     </string-array>
+    <string name="manual_title">User manual</string>
 </resources>

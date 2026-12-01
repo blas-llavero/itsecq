@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ITSECQ</string>
-    <string name="intro">Évaluation de sécurité en ingénierie des données</string>
+    <string name="intro">Évaluation de sécurité des infrastructures informatiques</string>
     <string name="help">Aide</string>
     <string name="company">Entreprise</string>
     <string name="domain">Domaine (example.com)</string>
@@ -9,11 +9,11 @@
     <string name="check">Vérifier HTTPS et les en-têtes</string>
     <string name="not_checked">Domaine non vérifié.</string>
     <string name="checklist">Contrôles de sécurité</string>
-    <string name="evidence">Preuves ou notes (sans secrets)</string>
+    <string name="evidence">Preuves ou notes</string>
     <string name="share">Partager le rapport</string>
     <string name="share_warning">Partagez uniquement avec les destinataires autorisés. Vérifiez les informations confidentielles.</string>
     <string name="disclaimer">Évaluation préliminaire. Ni certification ni outil de récupération.</string>
-    <string name="help_pending">Vidéo en attente. Saisissez un domaine autorisé, vérifiez HTTPS, évaluez les contrôles et partagez avec les destinataires autorisés.</string>
+    <string name="help_pending">1. Obtenez une autorisation écrite et précisez sites, systèmes, réseaux, exclusions et contacts.\n2. Indiquez la société et le domaine autorisé. Confirmez les permissions. HTTPS est une observation limitée.\n3. Inventoriez types, quantités, actifs, versions et responsables. Inconnu ne signifie pas absent.\n4. Examinez les 30 contrôles avec des preuves datées. Ne validez pas un contrôle non testé. Ne saisissez ni mots de passe, jetons, clés privées ni données clients.\n5. Importez JSON/SARIF autorisé et anonymisé, examinez les constats et documentez actifs, priorités, corrections et nouveaux tests. Pas de vérification indépendante.\n6. Exportez avant de fermer; données en mémoire. Partagez seulement avec les destinataires autorisés. Aucun service IA hébergé connecté.</string>
     <string name="need_permission">Confirmez votre autorisation.</string>
     <string name="invalid_domain">Saisissez uniquement un nom de domaine valide.</string>
     <string name="running">Vérification…</string>
@@ -66,30 +66,11 @@
     <string name="language_auto">Langue du système (automatique)</string>
     <string name="language_apply">Appliquer</string>
     <string name="language_recheck">Répétez la vérification HTTPS pour obtenir les résultats dans la langue actuelle.</string>
-    <string name="ai_settings">Paramètres ChatGPT</string>
-    <string name="ai_login">Continuer avec ChatGPT</string>
-    <string name="ai_model">Modèle</string>
-    <string name="ai_auto">Automatique — dernier disponible</string>
-    <string name="ai_refresh">Actualiser les modèles</string>
-    <string name="ai_logout">Se déconnecter</string>
-    <string name="ai_usage">Gérer l’utilisation de ChatGPT</string>
-    <string name="ai_options">Options</string>
-    <string name="ai_connected">Connecté :</string>
-    <string name="ai_disconnected">Non connecté</string>
-    <string name="ai_no_permission">Connectez-vous et autorisez le forfait ChatGPT.</string>
-    <string name="ai_plan">Les requêtes éligibles utilisent votre forfait ou vos crédits ChatGPT selon vos limites. Aucune clé API séparée.</string>
-    <string name="ai_browser">Connectez-vous dans le navigateur puis revenez à ITSECQ.</string>
-    <string name="ai_error">Échec de connexion ou de requête. Vérifiez le compte, les autorisations, le réseau ou les limites.</string>
-    <string name="ai_busy">Requête ChatGPT en cours.</string>
-    <string name="ai_no_models">Aucun modèle GPT général compatible.</string>
-    <string name="ai_logout_warning">Déconnexion non entièrement confirmée. Vérifiez vos connexions dans ChatGPT.</string>
-    <string name="ai_draft">Préparer tous les contrôles avec ChatGPT</string>
-    <string name="ai_consent">Seuls les titres génériques et la langue sont envoyés. Ni entreprise, domaine, notes ni données clients. Vérifiez les suggestions ; elles ne prouvent pas la conformité.</string>
     <string name="enterprise_inventory">Inventaire informatique de l’entreprise</string>
     <string name="enterprise_notice">Documentez le périmètre autorisé et les catégories. Inventaire manuel : inconnu ne signifie pas absent.</string>
-    <string name="enterprise_scope">Périmètre (sites, systèmes, exclusions ; sans secrets)</string>
+    <string name="enterprise_scope">Périmètre</string>
     <string name="enterprise_authorization">Périmètre entreprise autorisé</string>
-    <string name="asset_note">Notes sur les actifs (quantités, types ; sans secrets)</string>
+    <string name="asset_note">Notes sur les actifs</string>
     <string name="evidence_notice">États et notes déclarés, sans vérification indépendante. Ne validez pas un contrôle non testé.</string>
     <string name="evidence_coverage">Contrôles avec état et note : %1$d/%2$d (pas un score de sécurité)</string>
     <string name="authorization_yes">Oui</string>
@@ -160,7 +141,7 @@
     <string name="record_duplicate">Identifiant déjà présent dans ce périmètre.</string>
     <string name="record_unlinked">Non associé</string>
     <string name="record_link">Actif associé (vérifier avant application)</string>
-    <string name="record_notice">Saisie manuelle, sans découverte ni validation des versions. Aucun secret.</string>
+    <string name="record_notice">Saisie manuelle, sans découverte automatique ni validation des versions.</string>
     <string name="fix_action">Action corrective</string>
     <string name="fix_due">Date cible (AAAA-MM-JJ)</string>
     <string name="fix_state">Avancement de la correction</string>
@@ -179,4 +160,5 @@
         <item>Prêt pour nouveau test</item>
         <item>Clôturé par l’auditeur</item>
     </string-array>
+    <string name="manual_title">Manuel utilisateur</string>
 </resources>

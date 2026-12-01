@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ITSECQ</string>
-    <string name="intro">डेटा इंजीनियरिंग सुरक्षा मूल्यांकन</string>
+    <string name="intro">उद्यम आईटी अवसंरचना सुरक्षा मूल्यांकन</string>
     <string name="help">सहायता</string>
     <string name="company">कंपनी</string>
     <string name="domain">डोमेन (example.com)</string>
@@ -9,11 +9,11 @@
     <string name="check">HTTPS और हेडर जाँचें</string>
     <string name="not_checked">डोमेन की जाँच नहीं हुई।</string>
     <string name="checklist">सुरक्षा नियंत्रण</string>
-    <string name="evidence">साक्ष्य या नोट (गोपनीय जानकारी नहीं)</string>
+    <string name="evidence">साक्ष्य या नोट्स</string>
     <string name="share">रिपोर्ट साझा करें</string>
     <string name="share_warning">केवल अधिकृत प्राप्तकर्ताओं से साझा करें। पहले गोपनीय जानकारी जाँचें।</string>
     <string name="disclaimer">केवल प्रारंभिक मूल्यांकन। प्रमाणन या घटना पुनर्प्राप्ति उपकरण नहीं।</string>
-    <string name="help_pending">वीडियो अभी स्वीकृत नहीं है। अधिकृत डोमेन डालें, HTTPS जाँचें, नियंत्रणों का मूल्यांकन करें और केवल अधिकृत लोगों से साझा करें।</string>
+    <string name="help_pending">1. लिखित अनुमति लें और स्थान, सिस्टम, नेटवर्क, अपवर्जन और संपर्क तय करें।\n2. कंपनी और अधिकृत डोमेन दर्ज करें। अनुमति की पुष्टि करें। HTTPS सीमित अवलोकन है।\n3. प्रकार, संख्या, परिसंपत्तियाँ, संस्करण और उत्तरदायी भूमिकाएँ दर्ज करें। अज्ञात का अर्थ अनुपस्थित नहीं है।\n4. 30 नियंत्रणों की समीक्षा करें और दिनांकित साक्ष्य दर्ज करें। बिना परीक्षण पास न करें। पासवर्ड, टोकन, निजी कुंजियाँ या ग्राहक डेटा न दर्ज करें।\n5. अधिकृत और संवेदनशील जानकारी रहित JSON/SARIF आयात करें, निष्कर्षों की समीक्षा करें और परिसंपत्तियाँ, प्राथमिकताएँ, सुधार व पुनःपरीक्षण दर्ज करें। स्वतंत्र सत्यापन नहीं।\n6. बंद करने से पहले निर्यात करें; डेटा मेमोरी में है। केवल अधिकृत प्राप्तकर्ताओं से साझा करें। कोई होस्टेड AI सेवा कनेक्ट नहीं है।</string>
     <string name="need_permission">पहले अनुमति की पुष्टि करें।</string>
     <string name="invalid_domain">केवल वैध होस्टनाम डालें।</string>
     <string name="running">जाँच जारी…</string>
@@ -66,30 +66,11 @@
     <string name="language_auto">सिस्टम की भाषा (स्वचालित)</string>
     <string name="language_apply">लागू करें</string>
     <string name="language_recheck">वर्तमान भाषा में परिणाम पाने के लिए HTTPS की जाँच दोहराएँ।</string>
-    <string name="ai_settings">ChatGPT सेटिंग्स</string>
-    <string name="ai_login">ChatGPT से जारी रखें</string>
-    <string name="ai_model">मॉडल</string>
-    <string name="ai_auto">स्वचालित — नवीनतम उपलब्ध</string>
-    <string name="ai_refresh">मॉडल रीफ़्रेश करें</string>
-    <string name="ai_logout">साइन आउट</string>
-    <string name="ai_usage">ChatGPT उपयोग प्रबंधित करें</string>
-    <string name="ai_options">विकल्प</string>
-    <string name="ai_connected">कनेक्टेड:</string>
-    <string name="ai_disconnected">कनेक्ट नहीं</string>
-    <string name="ai_no_permission">पहले कनेक्ट करें और ChatGPT प्लान के उपयोग की अनुमति दें।</string>
-    <string name="ai_plan">योग्य अनुरोध आपके ChatGPT प्लान या क्रेडिट की सीमाओं के अनुसार चलते हैं। अलग API कुंजी नहीं।</string>
-    <string name="ai_browser">ब्राउज़र में साइन इन करें और ITSECQ पर लौटें।</string>
-    <string name="ai_error">कनेक्शन या अनुरोध विफल। खाता, अनुमति, नेटवर्क या सीमा जाँचें।</string>
-    <string name="ai_busy">ChatGPT अनुरोध जारी है।</string>
-    <string name="ai_no_models">कोई संगत सामान्य GPT मॉडल उपलब्ध नहीं।</string>
-    <string name="ai_logout_warning">साइन आउट की पूरी पुष्टि नहीं हुई। ChatGPT में कनेक्शन जाँचें।</string>
-    <string name="ai_draft">ChatGPT से सभी ऑडिट नियंत्रणों का मसौदा</string>
-    <string name="ai_consent">केवल सामान्य नियंत्रण शीर्षक और भाषा भेजे जाते हैं। कंपनी, डोमेन, नोट या ग्राहक डेटा नहीं। सुझावों की समीक्षा करें; वे अनुपालन का प्रमाण नहीं हैं।</string>
     <string name="enterprise_inventory">कंपनी का आईटी एसेट इन्वेंटरी</string>
     <string name="enterprise_notice">अधिकृत दायरा और श्रेणियाँ दर्ज करें। मैनुअल सूची; अज्ञात का अर्थ अनुपस्थित नहीं।</string>
-    <string name="enterprise_scope">दायरा (स्थल, सिस्टम, अपवर्जन; कोई सीक्रेट नहीं)</string>
+    <string name="enterprise_scope">दायरा</string>
     <string name="enterprise_authorization">कंपनी का दायरा अधिकृत है</string>
-    <string name="asset_note">एसेट नोट (संख्या, प्रकार; कोई सीक्रेट नहीं)</string>
+    <string name="asset_note">परिसंपत्ति नोट्स</string>
     <string name="evidence_notice">स्थिति और नोट स्वयं दर्ज हैं, स्वतंत्र सत्यापन नहीं। बिना जाँचे नियंत्रण को पास न करें।</string>
     <string name="evidence_coverage">स्थिति और साक्ष्य नोट वाले नियंत्रण: %1$d/%2$d (सुरक्षा स्कोर नहीं)</string>
     <string name="authorization_yes">हाँ</string>
@@ -160,7 +141,7 @@
     <string name="record_duplicate">इस दायरे में पहचान पहले से मौजूद है।</string>
     <string name="record_unlinked">लिंक नहीं</string>
     <string name="record_link">लिंक की गई परिसंपत्ति (लागू करने से पहले जाँचें)</string>
-    <string name="record_notice">केवल मैनुअल रिकॉर्ड; खोज या संस्करण सत्यापन नहीं। रहस्य दर्ज न करें।</string>
+    <string name="record_notice">मैनुअल रिकॉर्ड; स्वचालित खोज या संस्करण सत्यापन नहीं।</string>
     <string name="fix_action">सुधारात्मक कार्रवाई</string>
     <string name="fix_due">लक्ष्य तारीख (YYYY-MM-DD)</string>
     <string name="fix_state">सुधार की प्रगति</string>
@@ -179,4 +160,5 @@
         <item>पुनःपरीक्षण हेतु तैयार</item>
         <item>ऑडिटर द्वारा बंद</item>
     </string-array>
+    <string name="manual_title">उपयोगकर्ता पुस्तिका</string>
 </resources>

@@ -1,0 +1,13 @@
+# ITSECQ user manual
+
+## Authorization and scope
+Obtain written permission before checking any infrastructure. Record sites, systems, networks, exclusions, authorized testing times and contacts in Scope. Only check the explicitly authorized hostname. An unknown asset is not absent.
+
+## Inventory and controls
+Record asset types and counts and individual asset identifiers, categories, versions and roles. Enter dated, sanitized evidence or notes. Do not enter passwords, private keys, tokens, real customer records or confidential material unnecessary for the audit. Do not mark untested controls as passed. The HTTPS check is limited; no automatic internal scanning or version validation is implemented.
+
+## Findings and remediation
+Import authorized sanitized JSON/SARIF, review source severity, assign priority, link assets and record remediation and retest evidence. Imported findings and reviewer states are not independent validation. Export before replacing or clearing a batch; all worksheet data is held in memory. Share only with authorized recipients.
+
+## Language and AI
+Choose the language in Settings. The in-app manual is available in ten languages. Videos are not bundled. The previous proprietary ChatGPT API integration was removed to respect the FOSS-only requirement. Revoke any previously granted connection in ChatGPT account settings independently if desired. Local credentials are cleared on opening this version. No AI provider is currently implemented. Future inference must be self-hosted/local with verified free software and model licensing.

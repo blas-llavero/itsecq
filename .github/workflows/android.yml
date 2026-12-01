@@ -19,10 +19,19 @@ jobs:
       - name: Reject unapproved media
         shell: bash
         run: |
-          if git ls-files | grep -Ei '\.(mp4|webm|mov|avi|mkv|wav|mp3|ogg|flac|m4a|aac|png|jpe?g|gif|webp|svg|blend|onnx)$'; then
-            echo "Media approval is required before bundling assets."
-            exit 1
-          fi
+          logo=app/src/main/res/drawable-nodpi/itsecq_logo.webp
+          icon=app/src/main/res/drawable-nodpi/itsecq_icon.webp
+          echo "bead178b1c974b43cb0e07058eca02c4fffef414c46ad672f3308618d53858e9  $logo" | sha256sum -c -
+          echo "1ef97d127cf9a54f1c77e4a620d2c1bc429139b2d90f9f4b21ac32abcd6c1be6  $icon" | sha256sum -c -
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              "$logo"|"$icon") continue ;;
+            esac
+            if [[ "$path" =~ \.([mM][pP]4|[wW][eE][bB][mM]|[mM][oO][vV]|[aA][vV][iI]|[mM][kK][vV]|[wW][aA][vV]|[mM][pP]3|[oO][gG][gG]|[fF][lL][aA][cC]|[mM]4[aA]|[aA][aA][cC]|[pP][nN][gG]|[jJ][pP][eE]?[gG]|[gG][iI][fF]|[wW][eE][bB][pP]|[sS][vV][gG]|[bB][lL][eE][nN][dD]|[oO][nN][nN][xX])$ ]]; then
+              echo "Media approval is required before bundling assets."
+              exit 1
+            fi
+          done < <(git ls-files -z)
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin

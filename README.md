@@ -1,5 +1,7 @@
 # ITSECQ — IT Security Quality
 
+![ITSECQ logo](app/src/main/res/drawable-nodpi/itsecq_logo.webp)
+
 Open-source Android cybersecurity assessment tool for data engineering companies and authorized web domains. ITSECQ helps document data-security controls and observations; it does not certify security or automatically repair incidents.
 
 **APK download (test builds):** [GitHub Actions](https://github.com/blas-llavero/itsecq/actions) — open a successful Android alpha build and download the `itsecq-debug` artifact (ZIP containing the APK and SHA-256 checksum; expires after three days). [GitHub Releases](https://github.com/blas-llavero/itsecq/releases) — no stable release yet.  
@@ -18,7 +20,7 @@ Open-source Android cybersecurity assessment tool for data engineering companies
 3. Tap **Check HTTPS and headers**. ITSECQ sends a single HTTPS HEAD request with system certificate validation, no redirect following and timeouts. It reports HTTP status and observations for six security headers. Missing headers or a failed request are not proof of vulnerability.
 4. Document the authorized enterprise scope and the 12 IT asset categories, then review the 30 manual security controls across enterprise IT and data engineering. Unknown assets remain unknown; absent requires confirmation. Select Not assessed, Pass, Partial, Fail or Not applicable and add non-secret evidence notes. Counts are not a compliance score. Coverage counts controls with a declared applicable status and a non-empty evidence note, not independently verified controls. See [enterprise audit roadmap](docs/ENTERPRISE_AUDIT.md).
 5. Tap **Share report**, review the disclosure warning, and choose a trusted recipient or local destination. Never enter client records, credentials or secrets.
-6. Open **Settings → Language**, select a language and tap **Apply**. Tap **Help** for localized text instructions. The local video selector is implemented, but no media is bundled pending owner approval.
+6. Open **Settings**, select a language and tap **Apply**. Tap **User manual** for localized instructions. The local video selector is implemented, but no media is bundled pending owner approval.
 
 ## Individual assets and remediation
 
@@ -28,8 +30,9 @@ Confirm the company and authorized scope, then use **Manage assets** to add up t
 
 Confirm company and scope authorization, then choose **Import JSON / SARIF**. Import a sanitized UTF-8 ITSECQ JSON v1 or SARIF 2.1.0 report (up to 256 KiB and 100 findings). Review the preview and explicitly replace the current imported report. Review findings, assign auditor priority and mark review status separately; imported severity is not confirmation. SARIF diagnostic levels are not security severities. Findings are sorted by auditor priority and included in the text report only for the matching authorized scope. Import is offline; data is not sent to ChatGPT. See [format and limitations](docs/EVIDENCE_IMPORT.md).
 
-## ChatGPT (experimental)
-Open **Settings → ChatGPT settings → Continue with ChatGPT**. Authorize the app in the system browser and return to ITSECQ. Eligible requests use the account's ChatGPT plan or credits; no API key or separate paid API is required by this integration. The model dropdown is populated from the account catalog on entry when connected; **Refresh models** reloads it. Sign-in, sign-out and usage are direct buttons. Authorization uses a loopback listener that ignores unrelated requests, retains a pending issued client ID for a retry within the same client instance, and reports sanitized error categories. Real account/device tests remain pending. Automatic selection chooses the highest numeric general GPT family version in the visible catalog (server order for ties); manual selection is saved locally. Sign-out attempts revocation and retains the account registration. This alpha supports one registration per installation; Android browser callback and real-account interoperability remain untested. Tokens are stored encrypted with Android Keystore. **Draft all audit controls with ChatGPT** sends only generic titles and language after confirmation and displays a reviewable draft; it does not fill evidence or mark controls passed. No company/domain/customer data is sent. See [official OSS flow](https://developers.openai.com/siwc/token-sharing-open-source).
+## Free software policy
+
+No proprietary hosted AI API is called or required. The former ChatGPT integration has been removed. The core audit is independent of AI. A future local/self-hosted FOSS inference option (e.g. Ollama MIT with separately verified model and training/data license information) is planned, not implemented. The previous grant may be revoked from ChatGPT account settings; this version only clears local credentials. See [user manual](docs/USER_MANUAL.md).
 
 ## Languages
 
@@ -37,15 +40,15 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.6-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. No persistent audit database: worksheet data is held in memory across configuration changes and is lost if the process is killed. Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.7-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. No persistent audit database: worksheet data is held in memory across configuration changes and is lost if the process is killed. Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
-No video, image, audio or voice model may be uploaded to GitHub (including branches, releases and artifacts) or bundled until the owner explicitly approves the exact files and their licenses. Produce the English master first; prepare nine localized clips, each no longer than 30 seconds, with natural narration, captions and accessible audio descriptions. Use original openly licensed assets and verified voice-model licenses. See [media plan](docs/MEDIA_PLAN.md).
+Except the two specifically authorized brand assets, no video, image, audio or voice model may be uploaded to GitHub (including branches, releases and artifacts) or bundled until the owner explicitly approves the exact files and their licenses. Produce the English master first; prepare nine localized clips, each no longer than 30 seconds, with natural narration, captions and accessible audio descriptions. Use original openly licensed assets and verified voice-model licenses. See [media plan](docs/MEDIA_PLAN.md).
 
 ## License
 
-Apache-2.0; see [LICENSE](LICENSE). No audiovisual assets are included.
+Code: Apache-2.0; see [LICENSE](LICENSE). Approved logo and icon: CC BY 4.0 to the extent rights exist; see [asset notice](docs/BRAND_LICENSE.md). No videos or audio are included.
 
 ## Build from source
 

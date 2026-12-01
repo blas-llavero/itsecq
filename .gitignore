@@ -19,3 +19,6 @@ local.properties
 *.svg
 *.blend
 media-private/
+
+!/app/src/main/res/drawable-nodpi/itsecq_logo.webp
+!/app/src/main/res/drawable-nodpi/itsecq_icon.webp

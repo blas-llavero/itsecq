@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ITSECQ</string>
-    <string name="intro">Sicherheitsbewertung für Data Engineering</string>
+    <string name="intro">Sicherheitsbewertung der Unternehmens-IT</string>
     <string name="help">Hilfe</string>
     <string name="company">Unternehmen</string>
     <string name="domain">Domain (example.com)</string>
@@ -9,11 +9,11 @@
     <string name="check">HTTPS und Header prüfen</string>
     <string name="not_checked">Domain nicht geprüft.</string>
     <string name="checklist">Sicherheitsmaßnahmen</string>
-    <string name="evidence">Nachweise oder Notizen (keine Geheimnisse)</string>
+    <string name="evidence">Nachweise oder Notizen</string>
     <string name="share">Bericht teilen</string>
     <string name="share_warning">Nur mit berechtigten Empfängern teilen. Vertrauliche Angaben zuerst prüfen.</string>
     <string name="disclaimer">Vorläufige Bewertung. Keine Zertifizierung oder Wiederherstellungslösung.</string>
-    <string name="help_pending">Video ausstehend. Berechtigte Domain eingeben, HTTPS prüfen, Maßnahmen bewerten und nur autorisiert teilen.</string>
+    <string name="help_pending">1. Schriftliche Genehmigung einholen; Standorte, Systeme, Netze, Ausschlüsse und Kontakte im Umfang festlegen.\n2. Unternehmen und autorisierte Domain eingeben. Berechtigung bestätigen. HTTPS ist eine begrenzte Beobachtung.\n3. Typen, Anzahl, Anlagen, Versionen und Verantwortliche erfassen. Unbekannt bedeutet nicht abwesend.\n4. 30 Kontrollen mit datierten Nachweisen prüfen. Ungeprüfte Kontrollen nicht als bestanden markieren. Keine Passwörter, Tokens, privaten Schlüssel oder Kundendaten eingeben.\n5. Autorisierte bereinigte JSON/SARIF-Berichte importieren, Befunde prüfen, Anlagen zuordnen und Prioritäten, Korrekturen und Nachtests dokumentieren. Keine unabhängige Prüfung.\n6. Vor dem Schließen exportieren; Daten nur im Speicher. Nur mit autorisierten Empfängern teilen. Kein gehosteter KI-Dienst verbunden.</string>
     <string name="need_permission">Zuerst die Berechtigung bestätigen.</string>
     <string name="invalid_domain">Nur einen gültigen Hostnamen eingeben.</string>
     <string name="running">Prüfung läuft…</string>
@@ -66,30 +66,11 @@
     <string name="language_auto">Systemsprache (automatisch)</string>
     <string name="language_apply">Anwenden</string>
     <string name="language_recheck">Wiederholen Sie die HTTPS-Prüfung für Ergebnisse in der aktuellen Sprache.</string>
-    <string name="ai_settings">ChatGPT-Einstellungen</string>
-    <string name="ai_login">Mit ChatGPT fortfahren</string>
-    <string name="ai_model">Modell</string>
-    <string name="ai_auto">Automatisch — neuestes verfügbares</string>
-    <string name="ai_refresh">Modelle aktualisieren</string>
-    <string name="ai_logout">Abmelden</string>
-    <string name="ai_usage">ChatGPT-Nutzung verwalten</string>
-    <string name="ai_options">Optionen</string>
-    <string name="ai_connected">Verbunden:</string>
-    <string name="ai_disconnected">Nicht verbunden</string>
-    <string name="ai_no_permission">Zuerst anmelden und ChatGPT-Plannutzung erlauben.</string>
-    <string name="ai_plan">Berechtigte Anfragen nutzen Ihren ChatGPT-Plan oder Guthaben innerhalb der Limits. Kein separater API-Schlüssel.</string>
-    <string name="ai_browser">Im Browser anmelden und zu ITSECQ zurückkehren.</string>
-    <string name="ai_error">Verbindung oder Anfrage fehlgeschlagen. Konto, Berechtigungen, Netzwerk oder Limits prüfen.</string>
-    <string name="ai_busy">ChatGPT-Anfrage läuft.</string>
-    <string name="ai_no_models">Kein kompatibles allgemeines GPT-Modell verfügbar.</string>
-    <string name="ai_logout_warning">Abmeldung nicht vollständig bestätigt. Verbindungen in ChatGPT prüfen.</string>
-    <string name="ai_draft">Alle Prüfmaßnahmen mit ChatGPT entwerfen</string>
-    <string name="ai_consent">Nur allgemeine Titel und Sprache werden gesendet. Keine Firmen-, Domain-, Notiz- oder Kundendaten. Vorschläge prüfen; sie belegen keine Konformität.</string>
     <string name="enterprise_inventory">IT-Inventar des Unternehmens</string>
     <string name="enterprise_notice">Autorisierte Bereiche und Kategorien dokumentieren. Manuelles Inventar: unbekannt bedeutet nicht fehlend.</string>
-    <string name="enterprise_scope">Umfang (Standorte, Systeme, Ausschlüsse; keine Geheimnisse)</string>
+    <string name="enterprise_scope">Prüfumfang</string>
     <string name="enterprise_authorization">Unternehmensumfang autorisiert</string>
-    <string name="asset_note">Asset-Notizen (Anzahl, Typen; keine Geheimnisse)</string>
+    <string name="asset_note">Anlagennotizen</string>
     <string name="evidence_notice">Status und Notizen sind Selbstauskünfte, nicht unabhängig geprüft. Ungeprüfte Maßnahmen nicht als erfüllt markieren.</string>
     <string name="evidence_coverage">Maßnahmen mit Status und Nachweisnotiz: %1$d/%2$d (kein Sicherheitswert)</string>
     <string name="authorization_yes">Ja</string>
@@ -160,7 +141,7 @@
     <string name="record_duplicate">Kennung existiert bereits im Umfang.</string>
     <string name="record_unlinked">Nicht verknüpft</string>
     <string name="record_link">Verknüpfte Anlage (vor Übernahme prüfen)</string>
-    <string name="record_notice">Manuelle Einträge; keine Erkennung oder Versionsprüfung. Keine Geheimnisse eingeben.</string>
+    <string name="record_notice">Manuelle Einträge; keine automatische Erkennung oder Versionsprüfung.</string>
     <string name="fix_action">Korrekturmaßnahme</string>
     <string name="fix_due">Zieldatum (JJJJ-MM-TT)</string>
     <string name="fix_state">Korrekturfortschritt</string>
@@ -179,4 +160,5 @@
         <item>Bereit zum Nachtest</item>
         <item>Vom Prüfer geschlossen</item>
     </string-array>
+    <string name="manual_title">Benutzerhandbuch</string>
 </resources>

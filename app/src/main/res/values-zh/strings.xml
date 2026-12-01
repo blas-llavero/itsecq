@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ITSECQ</string>
-    <string name="intro">数据工程安全评估</string>
+    <string name="intro">企业 IT 基础设施安全评估</string>
     <string name="help">帮助</string>
     <string name="company">公司</string>
     <string name="domain">域名 (example.com)</string>
@@ -9,11 +9,11 @@
     <string name="check">检查 HTTPS 和响应头</string>
     <string name="not_checked">域名尚未检查。</string>
     <string name="checklist">安全控制措施</string>
-    <string name="evidence">证据或备注（勿填秘密）</string>
+    <string name="evidence">证据或备注</string>
     <string name="share">分享报告</string>
     <string name="share_warning">仅与授权接收者分享。先检查机密信息。</string>
     <string name="disclaimer">仅为初步评估，并非认证或事件恢复工具。</string>
-    <string name="help_pending">视频尚未批准。输入获授权域名，检查 HTTPS，评估控制措施并仅与授权人员分享。</string>
+    <string name="help_pending">1. 获取书面授权，明确地点、系统、网络、排除项和联系人。\n2. 输入公司及授权域名，确认权限。HTTPS 仅为有限观察。\n3. 记录资产类型、数量、单项资产、版本和负责人。未知不等于不存在。\n4. 审查 30 项控制并记录带日期的证据。未经测试不得标为通过。不要输入密码、令牌、私钥或客户数据。\n5. 导入授权脱敏 JSON/SARIF，审查发现并记录关联资产、优先级、整改及复测。结果未经独立验证。\n6. 关闭前导出，数据仅保存在内存中。仅与授权接收者共享。未连接托管 AI 服务。</string>
     <string name="need_permission">请先确认授权。</string>
     <string name="invalid_domain">仅输入有效主机名。</string>
     <string name="running">正在检查…</string>
@@ -66,30 +66,11 @@
     <string name="language_auto">系统默认（自动）</string>
     <string name="language_apply">应用</string>
     <string name="language_recheck">请重新检查 HTTPS，以获取当前语言的结果。</string>
-    <string name="ai_settings">ChatGPT 设置</string>
-    <string name="ai_login">使用 ChatGPT 继续</string>
-    <string name="ai_model">模型</string>
-    <string name="ai_auto">自动 — 最新可用模型</string>
-    <string name="ai_refresh">刷新模型</string>
-    <string name="ai_logout">退出登录</string>
-    <string name="ai_usage">管理 ChatGPT 用量</string>
-    <string name="ai_options">选项</string>
-    <string name="ai_connected">已连接：</string>
-    <string name="ai_disconnected">未连接</string>
-    <string name="ai_no_permission">请先连接并授权使用 ChatGPT 套餐。</string>
-    <string name="ai_plan">符合条件的请求使用您的 ChatGPT 套餐或额度，受用量限制。无需单独 API 密钥。</string>
-    <string name="ai_browser">在浏览器完成登录后返回 ITSECQ。</string>
-    <string name="ai_error">连接或请求失败。请检查账户、权限、网络或用量限制。</string>
-    <string name="ai_busy">ChatGPT 请求进行中。</string>
-    <string name="ai_no_models">没有兼容的通用 GPT 模型。</string>
-    <string name="ai_logout_warning">无法完全确认退出登录。请检查 ChatGPT 中的连接。</string>
-    <string name="ai_draft">使用 ChatGPT 起草所有审计控制措施</string>
-    <string name="ai_consent">仅发送通用控制标题和语言。不发送公司、域名、备注或客户数据。请审核建议；它们不证明合规。</string>
     <string name="enterprise_inventory">企业 IT 资产清单</string>
     <string name="enterprise_notice">记录授权范围和资产类别。手动清单；未知不代表不存在。</string>
-    <string name="enterprise_scope">范围（站点、系统、排除项；勿填秘密）</string>
+    <string name="enterprise_scope">范围</string>
     <string name="enterprise_authorization">企业范围已授权</string>
-    <string name="asset_note">资产备注（数量、类型；勿填秘密）</string>
+    <string name="asset_note">资产备注</string>
     <string name="evidence_notice">状态与证据备注为人工申报，未经独立验证。未测试的控制不得标记为通过。</string>
     <string name="evidence_coverage">有状态和证据备注的控制：%1$d/%2$d（非安全评分）</string>
     <string name="authorization_yes">是</string>
@@ -160,7 +141,7 @@
     <string name="record_duplicate">此范围内已存在该标识。</string>
     <string name="record_unlinked">未关联</string>
     <string name="record_link">关联资产（应用前请审核）</string>
-    <string name="record_notice">仅手动记录；不自动发现或验证版本。请勿输入秘密。</string>
+    <string name="record_notice">手动记录；不自动发现或验证版本。</string>
     <string name="fix_action">整改措施</string>
     <string name="fix_due">目标日期 (YYYY-MM-DD)</string>
     <string name="fix_state">整改进度</string>
@@ -179,4 +160,5 @@
         <item>待复测</item>
         <item>审计员已关闭</item>
     </string-array>
+    <string name="manual_title">用户手册</string>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ITSECQ</string>
-    <string name="intro">Avaliação de segurança em engenharia de dados</string>
+    <string name="intro">Avaliação de segurança da infraestrutura de TI empresarial</string>
     <string name="help">Ajuda</string>
     <string name="company">Empresa</string>
     <string name="domain">Domínio (example.com)</string>
@@ -9,11 +9,11 @@
     <string name="check">Verificar HTTPS e cabeçalhos</string>
     <string name="not_checked">Domínio não verificado.</string>
     <string name="checklist">Controles de segurança</string>
-    <string name="evidence">Evidências ou notas (sem segredos)</string>
+    <string name="evidence">Evidências ou notas</string>
     <string name="share">Compartilhar relatório</string>
     <string name="share_warning">Compartilhe apenas com destinatários autorizados. Revise as informações confidenciais.</string>
     <string name="disclaimer">Avaliação preliminar. Não certifica nem recupera incidentes.</string>
-    <string name="help_pending">Vídeo pendente. Insira um domínio autorizado, verifique HTTPS, avalie os controles e compartilhe apenas com autorizados.</string>
+    <string name="help_pending">1. Obtenha autorização escrita e defina locais, sistemas, redes, exclusões e contatos.\n2. Informe empresa e domínio autorizado. Confirme permissões. HTTPS é uma observação limitada.\n3. Registre tipos, quantidades, ativos, versões e responsáveis. Desconhecido não significa ausente.\n4. Revise 30 controles e registre evidências datadas. Não aprove controles não testados. Não insira senhas, tokens, chaves privadas ou dados de clientes.\n5. Importe JSON/SARIF autorizado e anonimizado, revise achados e documente ativos, prioridades, correções e retestes. Sem verificação independente.\n6. Exporte antes de fechar; dados em memória. Compartilhe apenas com destinatários autorizados. Nenhum serviço de IA hospedado conectado.</string>
     <string name="need_permission">Confirme a autorização primeiro.</string>
     <string name="invalid_domain">Insira apenas um nome de domínio válido.</string>
     <string name="running">Verificando…</string>
@@ -66,30 +66,11 @@
     <string name="language_auto">Idioma do dispositivo (automático)</string>
     <string name="language_apply">Aplicar</string>
     <string name="language_recheck">Repita a verificação HTTPS para obter resultados no idioma atual.</string>
-    <string name="ai_settings">Configurações do ChatGPT</string>
-    <string name="ai_login">Continuar com ChatGPT</string>
-    <string name="ai_model">Modelo</string>
-    <string name="ai_auto">Automático — mais recente disponível</string>
-    <string name="ai_refresh">Atualizar modelos</string>
-    <string name="ai_logout">Sair</string>
-    <string name="ai_usage">Gerenciar uso do ChatGPT</string>
-    <string name="ai_options">Opções</string>
-    <string name="ai_connected">Conectado:</string>
-    <string name="ai_disconnected">Não conectado</string>
-    <string name="ai_no_permission">Conecte-se e autorize o uso do plano ChatGPT.</string>
-    <string name="ai_plan">Solicitações elegíveis usam seu plano ou créditos ChatGPT conforme os limites. Sem chave API separada.</string>
-    <string name="ai_browser">Entre pelo navegador e volte ao ITSECQ.</string>
-    <string name="ai_error">Falha na conexão ou solicitação. Verifique conta, permissões, rede ou limites.</string>
-    <string name="ai_busy">Solicitação ChatGPT em andamento.</string>
-    <string name="ai_no_models">Nenhum modelo GPT geral compatível.</string>
-    <string name="ai_logout_warning">Saída não confirmada completamente. Verifique as conexões no ChatGPT.</string>
-    <string name="ai_draft">Preparar todos os controles com ChatGPT</string>
-    <string name="ai_consent">Somente títulos genéricos e idioma são enviados. Sem empresa, domínio, notas ou dados de clientes. Revise as sugestões; não comprovam conformidade.</string>
     <string name="enterprise_inventory">Inventário de TI da empresa</string>
     <string name="enterprise_notice">Documente o escopo autorizado e as categorias. Inventário manual: desconhecido não significa ausente.</string>
-    <string name="enterprise_scope">Escopo (locais, sistemas, exclusões; sem segredos)</string>
+    <string name="enterprise_scope">Escopo</string>
     <string name="enterprise_authorization">Escopo empresarial autorizado</string>
-    <string name="asset_note">Notas de ativos (quantidades, tipos; sem segredos)</string>
+    <string name="asset_note">Notas de ativos</string>
     <string name="evidence_notice">Estados e notas são autodeclarados, sem verificação independente. Não aprove um controle não testado.</string>
     <string name="evidence_coverage">Controles com estado e nota de evidência: %1$d/%2$d (não é pontuação de segurança)</string>
     <string name="authorization_yes">Sim</string>
@@ -160,7 +141,7 @@
     <string name="record_duplicate">Identificador já existente neste escopo.</string>
     <string name="record_unlinked">Não vinculado</string>
     <string name="record_link">Ativo vinculado (revise antes de aplicar)</string>
-    <string name="record_notice">Registros manuais; sem descoberta ou validação de versões. Não insira segredos.</string>
+    <string name="record_notice">Registros manuais; sem descoberta automática ou validação de versões.</string>
     <string name="fix_action">Ação corretiva</string>
     <string name="fix_due">Data alvo (AAAA-MM-DD)</string>
     <string name="fix_state">Progresso da correção</string>
@@ -179,4 +160,5 @@
         <item>Pronto para reteste</item>
         <item>Encerrado pelo auditor</item>
     </string-array>
+    <string name="manual_title">Manual de uso</string>
 </resources>
