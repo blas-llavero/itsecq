@@ -206,4 +206,17 @@
     <string name="row_ollama">Aide Ollama</string>
     <string name="row_chatgpt">Aide ChatGPT</string>
     <string name="row_share">Partager</string>
+    <string name="osv_title">Vulnérabilités OSV</string>
+    <string name="osv_no_assets">Ajoutez d’abord un actif autorisé.</string>
+    <string name="osv_ecosystem">Écosystème du paquet</string>
+    <string name="osv_package">Nom du paquet public</string>
+    <string name="osv_notice">Les correspondances doivent être vérifiées. Leur absence ne prouve pas la sécurité.</string>
+    <string name="osv_query">Interroger OSV</string>
+    <string name="osv_results">Résultats des avis</string>
+    <string name="osv_invalid">Saisissez un paquet public exact et la version installée.</string>
+    <string name="osv_consent">Envoyer uniquement ces coordonnées publiques à OSV ? Aucun nom confidentiel. OSV reçoit les métadonnées réseau habituelles.</string>
+    <string name="osv_error">Échec de la requête OSV. Résultat non concluant.</string>
+    <string name="osv_count">Avis candidats : %1$d</string>
+    <string name="osv_partial">Résultats partiels : limite atteinte.</string>
+    <string name="osv_empty">Aucun avis correspondant renvoyé.</string>
 </resources>

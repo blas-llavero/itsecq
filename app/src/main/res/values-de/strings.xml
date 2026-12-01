@@ -206,4 +206,17 @@
     <string name="row_ollama">Ollama-Hilfe</string>
     <string name="row_chatgpt">ChatGPT-Hilfe</string>
     <string name="row_share">Bericht teilen</string>
+    <string name="osv_title">OSV-Schwachstellen</string>
+    <string name="osv_no_assets">Zuerst eine autorisierte Anlage hinzufügen.</string>
+    <string name="osv_ecosystem">Paket-Ökosystem</string>
+    <string name="osv_package">Öffentlicher Paketname</string>
+    <string name="osv_notice">Treffer müssen geprüft werden. Keine Treffer beweisen keine Sicherheit.</string>
+    <string name="osv_query">OSV abfragen</string>
+    <string name="osv_results">Hinweisergebnisse</string>
+    <string name="osv_invalid">Genauen öffentlichen Paketnamen und installierte Version eingeben.</string>
+    <string name="osv_consent">Nur diese öffentlichen Paketkoordinaten an OSV senden? Keine vertraulichen Namen. OSV erhält übliche Netzwerkmetadaten.</string>
+    <string name="osv_error">OSV-Abfrage fehlgeschlagen. Ergebnis nicht aussagekräftig.</string>
+    <string name="osv_count">Mögliche Hinweise: %1$d</string>
+    <string name="osv_partial">Teilergebnisse: Abfragelimit erreicht.</string>
+    <string name="osv_empty">Keine passenden Hinweise zurückgegeben.</string>
 </resources>

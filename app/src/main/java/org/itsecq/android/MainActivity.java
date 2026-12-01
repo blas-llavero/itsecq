@@ -41,10 +41,81 @@ public final class MainActivity extends Activity {
     private static final class Asset {
         final String id;
         final String company,scope;
-        String name="",product="",version="",owner="";
+        String name="",product="",version="",owner="",osvPackage="";
+        int osvEcosystem=0;
         int category,criticality;
         Asset(String c,String s){this(c,s,java.util.UUID.randomUUID().toString());}
         Asset(String c,String s,String i){company=c;scope=s;id=i;}
+    }
+    private final ExecutorService osvExecutor=Executors.newSingleThreadExecutor();
+    private final java.util.Map<String,OsvClient.Result> osvResults=new java.util.HashMap<>();
+    private boolean osvBusy=false;
+    private void chooseOsv(){
+        if(osvBusy){info(R.string.osv_title,t(R.string.running));return;}
+        if(!validScope()){info(R.string.osv_title,t(R.string.import_auth));return;}
+        java.util.ArrayList<Asset> list=scopedRecords();
+        if(list.isEmpty()){info(R.string.osv_title,t(R.string.osv_no_assets));return;}
+        String[] items=new String[list.size()];
+        for(int i=0;i<items.length;i++){
+            Asset a=list.get(i);OsvClient.Result r=osvResults.get(a.id);
+            items[i]=a.name+" · "+a.product+" "+a.version+(r==null?"":" · "+r.entries.size());
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.osv_title).setItems(items,(d,i)->osvAsset(list.get(i)))
+            .setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void osvAsset(Asset asset){
+        if(!sameScope(asset.company,asset.scope))return;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        Spinner eco=formSpinner(panel,R.string.osv_ecosystem,OsvClient.ECOSYSTEMS,asset.osvEcosystem);
+        EditText pkg=formField(panel,R.string.osv_package,asset.osvPackage,150);
+        TextView versionLabel=new TextView(this);versionLabel.setText(t(R.string.record_version)+": "+asset.version);panel.addView(versionLabel);
+        TextView notice=new TextView(this);notice.setText(R.string.osv_notice);panel.addView(notice);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle(R.string.osv_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.osv_query,null);
+        OsvClient.Result previous=osvResults.get(asset.id);
+        if(previous!=null)builder.setNeutralButton(R.string.osv_results,(d,w)->showOsv(previous));
+        AlertDialog dialog=builder.create();dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            String name=pkg.getText().toString().trim();int index=eco.getSelectedItemPosition();
+            String ecosystem=OsvClient.ECOSYSTEMS[index],version=asset.version;
+            if(!OsvClient.valid(ecosystem,name,version)){pkg.setError(t(R.string.osv_invalid));return;}
+            if(!sameScope(asset.company,asset.scope)||osvBusy){dialog.dismiss();return;}
+            dialog.dismiss();
+            new AlertDialog.Builder(this).setTitle(R.string.osv_title).setMessage(t(R.string.osv_consent)+"\n\n"+ecosystem+" / "+name+" / "+version)
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.osv_query,(d,w)->{
+                    if(!sameScope(asset.company,asset.scope)||!records.contains(asset)||!asset.version.equals(version)||osvBusy)return;
+                    asset.osvPackage=name;asset.osvEcosystem=index;osvResults.remove(asset.id);
+                    final int expected=scopeRevision;osvBusy=true;
+                    Toast.makeText(this,R.string.running,Toast.LENGTH_SHORT).show();
+                    osvExecutor.execute(()->{
+                        try{
+                            OsvClient.Result result=OsvClient.query(ecosystem,name,version);
+                            runOnUiThread(()->{
+                                if(!alive())return;osvBusy=false;
+                                if(expected!=scopeRevision||!sameScope(asset.company,asset.scope)||!records.contains(asset)
+                                    ||!asset.version.equals(version)||!asset.osvPackage.equals(name)||asset.osvEcosystem!=index)return;
+                                osvResults.put(asset.id,result);showOsv(result);
+                            });
+                        }catch(Exception e){runOnUiThread(()->{if(alive()){osvBusy=false;info(R.string.osv_title,t(R.string.osv_error));}});}
+                    });
+                }).show();
+        });
+    }
+    private String osvText(OsvClient.Result r){
+        StringBuilder text=new StringBuilder(r.ecosystem+" / "+r.pkg+" / "+r.version+"\nUTC: "+r.checked+"\n");
+        text.append(getString(R.string.osv_count,r.entries.size())).append("\n").append(t(R.string.osv_notice)).append("\n");
+        if(r.partial)text.append(t(R.string.osv_partial)).append("\n");
+        if(r.entries.isEmpty())text.append(t(R.string.osv_empty)).append("\n");
+        for(OsvClient.Advisory a:r.entries){
+            text.append("\n").append(a.id).append("\n");
+            if(!a.aliases.isEmpty())text.append(a.aliases).append("\n");
+            text.append(a.summary).append("\n").append(a.modified).append("\nhttps://osv.dev/vulnerability/").append(a.id).append("\n");
+        }
+        return text.toString();
+    }
+    private void showOsv(OsvClient.Result r){
+        info(R.string.osv_results,osvText(r));
     }
     private java.util.ArrayList<Asset> records=new java.util.ArrayList<>();
     private TextView recordSummary;
@@ -91,7 +162,7 @@ public final class MainActivity extends Activity {
             if(!sameScope(a.company,a.scope))return;
             if(imported!=null)for(EvidenceImport.Finding f:imported.findings)if(a.id.equals(f.assetId)){info(R.string.record_title,t(R.string.record_linked));return;}
             new AlertDialog.Builder(this).setMessage(R.string.record_delete_confirm).setNegativeButton(android.R.string.cancel,null)
-                .setPositiveButton(R.string.language_apply,(x,y)->{if(sameScope(a.company,a.scope)){records.remove(a);updateRecords();}}).show();
+                .setPositiveButton(R.string.language_apply,(x,y)->{if(sameScope(a.company,a.scope)){records.remove(a);osvResults.remove(a.id);updateRecords();}}).show();
         });
         AlertDialog dialog=builder.create();dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
@@ -99,7 +170,9 @@ public final class MainActivity extends Activity {
             String key=name.getText().toString().trim();
             if(key.isEmpty()){name.setError(t(R.string.record_name));return;}
             for(Asset other:scopedRecords())if(other!=a&&other.name.equalsIgnoreCase(key)){name.setError(t(R.string.record_duplicate));return;}
-            a.name=key;a.category=category.getSelectedItemPosition();a.product=product.getText().toString().trim();a.version=version.getText().toString().trim();
+            String newProduct=product.getText().toString().trim(),newVersion=version.getText().toString().trim();
+            if(!a.product.equals(newProduct)||!a.version.equals(newVersion)){osvResults.remove(a.id);if(!a.product.equals(newProduct))a.osvPackage="";}
+            a.name=key;a.category=category.getSelectedItemPosition();a.product=newProduct;a.version=newVersion;
             a.owner=owner.getText().toString().trim();a.criticality=critical.getSelectedItemPosition();
             if(existing==null)records.add(a);updateRecords();dialog.dismiss();
         });
@@ -110,8 +183,10 @@ public final class MainActivity extends Activity {
     }
     private void appendRecords(StringBuilder report){
         report.append("\n").append(t(R.string.record_title)).append("\n").append(getString(R.string.record_count,scopedRecords().size())).append("\n");
-        for(Asset a:scopedRecords())report.append(a.name).append(" | ").append(assetCategories[a.category]).append(" | ").append(criticalities[a.criticality]).append("\n")
+        for(Asset a:scopedRecords()){report.append(a.name).append(" | ").append(assetCategories[a.category]).append(" | ").append(criticalities[a.criticality]).append("\n")
             .append(t(R.string.record_product)).append(": ").append(a.product).append(" | ").append(t(R.string.record_version)).append(": ").append(a.version).append(" | ").append(t(R.string.record_owner)).append(": ").append(a.owner).append("\n");
+            OsvClient.Result r=osvResults.get(a.id);if(r!=null)report.append(osvText(r));
+        }
     }
     private static final int PICK_EVIDENCE=410;
     private final ExecutorService evidenceExecutor=Executors.newSingleThreadExecutor();
@@ -306,7 +381,8 @@ public final class MainActivity extends Activity {
         for(int i=0;i<statuses.length;i++)controlsJson.put(new org.json.JSONObject().put("state",statuses[i].getSelectedItemPosition()).put("note",evidence[i].getText().toString()));
         for(int i=0;i<assetStates.length;i++)assetsJson.put(new org.json.JSONObject().put("state",assetStates[i].getSelectedItemPosition()).put("note",assetNotes[i].getText().toString()));
         for(Asset a:records)recordsJson.put(new org.json.JSONObject().put("id",a.id).put("company",a.company).put("scope",a.scope).put("name",a.name)
-            .put("product",a.product).put("version",a.version).put("owner",a.owner).put("category",a.category).put("criticality",a.criticality));
+            .put("product",a.product).put("version",a.version).put("owner",a.owner).put("category",a.category).put("criticality",a.criticality)
+            .put("osvPackage",a.osvPackage).put("osvEcosystem",a.osvEcosystem));
         root.put("controls",controlsJson).put("categories",assetsJson).put("records",recordsJson);
         if(imported!=null){
             org.json.JSONArray rows=new org.json.JSONArray();
@@ -337,7 +413,8 @@ public final class MainActivity extends Activity {
             org.json.JSONObject row=r.getJSONObject(i);String id=row.getString("id");if(!ids.add(id)||!java.util.UUID.fromString(id).toString().equals(id))throw new java.io.IOException("ID");
             Asset v=new Asset(row.getString("company"),row.getString("scope"),id);
             v.name=row.getString("name");v.product=row.getString("product");v.version=row.getString("version");v.owner=row.getString("owner");
-            v.category=bounded(row,"category",assetCategories.length);v.criticality=bounded(row,"criticality",criticalities.length);w.records.add(v);
+            v.category=bounded(row,"category",assetCategories.length);v.criticality=bounded(row,"criticality",criticalities.length);
+            v.osvPackage=row.optString("osvPackage","");v.osvEcosystem=row.has("osvEcosystem")?bounded(row,"osvEcosystem",OsvClient.ECOSYSTEMS.length):0;w.records.add(v);
         }
         if(root.has("batch")){
             org.json.JSONObject b=root.getJSONObject("batch");org.json.JSONArray rows=b.getJSONArray("rows");
@@ -580,6 +657,7 @@ public final class MainActivity extends Activity {
         applyWorksheet((Worksheet)old);
     }
     private void applyWorksheet(Worksheet w){
+        osvResults.clear();scopeRevision++;
         observation="";result.setText(R.string.not_checked);
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
         scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);
@@ -672,7 +750,7 @@ public final class MainActivity extends Activity {
         criticalities=getResources().getStringArray(R.array.record_criticalities);remediationStates=getResources().getStringArray(R.array.fix_states);
         label(t(R.string.record_title),22);label(t(R.string.record_notice),14);
         recordSummary=new TextView(this);content.addView(recordSummary);updateRecords();
-        button(R.string.record_manage,v->manageRecords());
+        buttonRow(new int[]{R.string.record_manage,R.string.osv_title},v->manageRecords(),v->chooseOsv());
         label(t(R.string.import_title),22);label(t(R.string.import_notice),14);
         severityLabels=getResources().getStringArray(R.array.import_severities);
         reviewLabels=getResources().getStringArray(R.array.import_reviews);
@@ -745,5 +823,5 @@ public final class MainActivity extends Activity {
             Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,r.toString());startActivity(Intent.createChooser(i,t(R.string.share)));
         }).show();
     }
-    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();super.onDestroy();}
+    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();super.onDestroy();}
 }

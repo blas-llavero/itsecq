@@ -206,4 +206,17 @@
     <string name="row_ollama">Ollama 指导</string>
     <string name="row_chatgpt">ChatGPT 指导</string>
     <string name="row_share">分享报告</string>
+    <string name="osv_title">OSV 漏洞</string>
+    <string name="osv_no_assets">请先添加授权资产。</string>
+    <string name="osv_ecosystem">软件包生态系统</string>
+    <string name="osv_package">公共软件包名称</string>
+    <string name="osv_notice">匹配结果需要验证。无匹配不代表安全。</string>
+    <string name="osv_query">查询 OSV</string>
+    <string name="osv_results">安全公告结果</string>
+    <string name="osv_invalid">请输入准确的公共软件包和已安装版本。</string>
+    <string name="osv_consent">仅将以下公共软件包坐标发送给 OSV？不要提交机密名称。OSV 会收到常规网络元数据。</string>
+    <string name="osv_error">OSV 查询失败，结果不确定。</string>
+    <string name="osv_count">候选公告：%1$d</string>
+    <string name="osv_partial">部分结果：已达到查询上限。</string>
+    <string name="osv_empty">未返回匹配公告。</string>
 </resources>

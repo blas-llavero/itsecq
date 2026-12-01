@@ -206,4 +206,17 @@
     <string name="row_ollama">Ollama guidance</string>
     <string name="row_chatgpt">ChatGPT guidance</string>
     <string name="row_share">Share report</string>
+    <string name="osv_title">OSV vulnerabilities</string>
+    <string name="osv_no_assets">Add an authorized asset first.</string>
+    <string name="osv_ecosystem">Package ecosystem</string>
+    <string name="osv_package">Public package name</string>
+    <string name="osv_notice">Matches require verification. No match does not prove security.</string>
+    <string name="osv_query">Query OSV</string>
+    <string name="osv_results">Advisory results</string>
+    <string name="osv_invalid">Enter an exact public package and installed version.</string>
+    <string name="osv_consent">Send only the following public package coordinates to OSV? Do not submit confidential package names. OSV receives normal network metadata.</string>
+    <string name="osv_error">OSV query failed. Result inconclusive.</string>
+    <string name="osv_count">Candidate advisories: %1$d</string>
+    <string name="osv_partial">Partial results: query limit reached.</string>
+    <string name="osv_empty">No matching advisories returned.</string>
 </resources>

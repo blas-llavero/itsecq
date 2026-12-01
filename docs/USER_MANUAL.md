@@ -17,3 +17,6 @@ Save audit retains one encrypted local copy. Load replaces the current worksheet
 
 ## Optional ChatGPT connection (v0.1.10)
 The former restriction on proprietary hosted AI has an explicit optional exception for ChatGPT. Open Settings > ChatGPT settings > Continue with ChatGPT and consent in the official browser. Refresh models or select Automatic. ChatGPT uses your plan/credits and is not open source. No separate API key, no audit data upload, no automatic fallback. Sign out from the same screen. The integration requires real-device testing. Ollama remains independent. The main action groups use three columns, reducing columns at large font sizes.
+
+## Known vulnerabilities
+Use OSV vulnerabilities after inventorying an authorized asset. Confirm the exact public package coordinates before each lookup. Results are advisory candidates, not verified findings; do not submit private package names. Export before closing to retain lookup results. See OSV_LOOKUP.md.

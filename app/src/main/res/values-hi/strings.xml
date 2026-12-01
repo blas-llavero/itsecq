@@ -206,4 +206,17 @@
     <string name="row_ollama">Ollama सहायता</string>
     <string name="row_chatgpt">ChatGPT सहायता</string>
     <string name="row_share">रिपोर्ट साझा करें</string>
+    <string name="osv_title">OSV कमजोरियाँ</string>
+    <string name="osv_no_assets">पहले अधिकृत परिसंपत्ति जोड़ें।</string>
+    <string name="osv_ecosystem">पैकेज इकोसिस्टम</string>
+    <string name="osv_package">सार्वजनिक पैकेज नाम</string>
+    <string name="osv_notice">मिलान की पुष्टि आवश्यक है। कोई मिलान न होना सुरक्षा का प्रमाण नहीं है।</string>
+    <string name="osv_query">OSV से पूछें</string>
+    <string name="osv_results">परामर्श परिणाम</string>
+    <string name="osv_invalid">सटीक सार्वजनिक पैकेज और स्थापित संस्करण दर्ज करें।</string>
+    <string name="osv_consent">केवल ये सार्वजनिक पैकेज विवरण OSV को भेजें? गोपनीय नाम न भेजें। OSV को सामान्य नेटवर्क मेटाडेटा मिलता है।</string>
+    <string name="osv_error">OSV अनुरोध विफल। परिणाम अनिर्णायक।</string>
+    <string name="osv_count">संभावित परामर्श: %1$d</string>
+    <string name="osv_partial">आंशिक परिणाम: सीमा पूरी हुई।</string>
+    <string name="osv_empty">कोई मिलता परामर्श नहीं मिला।</string>
 </resources>

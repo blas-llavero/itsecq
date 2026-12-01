@@ -206,4 +206,17 @@
     <string name="row_ollama">مساعدة Ollama</string>
     <string name="row_chatgpt">مساعدة ChatGPT</string>
     <string name="row_share">مشاركة التقرير</string>
+    <string name="osv_title">ثغرات OSV</string>
+    <string name="osv_no_assets">أضف أصلاً مصرحاً به أولاً.</string>
+    <string name="osv_ecosystem">منظومة الحزمة</string>
+    <string name="osv_package">اسم الحزمة العامة</string>
+    <string name="osv_notice">تتطلب المطابقات التحقق. غيابها لا يثبت الأمان.</string>
+    <string name="osv_query">استعلام OSV</string>
+    <string name="osv_results">نتائج التنبيهات</string>
+    <string name="osv_invalid">أدخل الحزمة العامة الدقيقة والإصدار المثبت.</string>
+    <string name="osv_consent">إرسال إحداثيات الحزمة العامة التالية فقط إلى OSV؟ لا تدخل أسماء سرية. تتلقى OSV بيانات الشبكة الوصفية المعتادة.</string>
+    <string name="osv_error">فشل استعلام OSV. النتيجة غير حاسمة.</string>
+    <string name="osv_count">تنبيهات محتملة: %1$d</string>
+    <string name="osv_partial">نتائج جزئية: بلغ حد الاستعلام.</string>
+    <string name="osv_empty">لم تعد أي تنبيهات مطابقة.</string>
 </resources>

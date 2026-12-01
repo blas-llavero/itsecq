@@ -206,4 +206,17 @@
     <string name="row_ollama">Ajuda Ollama</string>
     <string name="row_chatgpt">Ajuda ChatGPT</string>
     <string name="row_share">Comparteix informe</string>
+    <string name="osv_title">Vulnerabilitats OSV</string>
+    <string name="osv_no_assets">Afegeix primer un actiu autoritzat.</string>
+    <string name="osv_ecosystem">Ecosistema del paquet</string>
+    <string name="osv_package">Nom del paquet públic</string>
+    <string name="osv_notice">Cal verificar les coincidències. L’absència de coincidències no demostra seguretat.</string>
+    <string name="osv_query">Consulta OSV</string>
+    <string name="osv_results">Resultats de vulnerabilitats</string>
+    <string name="osv_invalid">Introdueix un paquet públic exacte i la versió instal·lada.</string>
+    <string name="osv_consent">Enviar només les coordenades següents del paquet públic a OSV? No hi introdueixis noms confidencials. OSV rep metadades de xarxa habituals.</string>
+    <string name="osv_error">Error de consulta OSV. Resultat no concloent.</string>
+    <string name="osv_count">Avisos candidats: %1$d</string>
+    <string name="osv_partial">Resultats parcials: límit de consulta assolit.</string>
+    <string name="osv_empty">No s’han retornat avisos coincidents.</string>
 </resources>

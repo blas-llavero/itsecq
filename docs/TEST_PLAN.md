@@ -25,3 +25,5 @@
 - v0.1.9: fixed Ollama attestation preference type (putBoolean). Run encrypted snapshot tests in AUDIT_VAULT.md, including recovery after force-stop, no plaintext, corrupt ciphertext, missing key, permission reset, scope links, locale changes and no AI/network transmission. Verify previous AI setup still works. No device tests completed yet.
 
 - v0.1.10: check three-column action groups at normal font scale on phone/tablet, wrap labels in ten locales, RTL, reduced columns at accessibility scale; ensure no lost action, no clipped text and 48dp touch targets. Verify optional ChatGPT consent, official browser callback, unrelated socket rejection, model refresh/selection, sign-out, no company data in prompts and no Ollama fallback; all audit/vault operations work without login. Check no repeated legacy token cleanup on launch. Real account/device tests pending.
+
+- v0.1.11: run OSV_LOOKUP.md tests (exact coordinates, privacy consent, empty/partial/error results, withdrawn records, scope and version invalidation, encrypted package mapping, previous snapshot migration, report and all locales). No real device/API test completed yet.
