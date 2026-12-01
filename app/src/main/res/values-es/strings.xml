@@ -161,4 +161,16 @@
         <item>Cerrada por el auditor</item>
     </string-array>
     <string name="manual_title">Manual de uso</string>
+    <string name="local_ai_title">IA local — Ollama</string>
+    <string name="local_ai_endpoint">Dirección HTTPS del servidor</string>
+    <string name="local_ai_attest">Administro este servidor o confío en él; la nube está desactivada y he verificado licencias y procedencia de los modelos.</string>
+    <string name="local_ai_auto">Automático — prioridad de modelos aprobados</string>
+    <string name="local_ai_model">Modelo</string>
+    <string name="local_ai_refresh">Actualizar modelos</string>
+    <string name="local_ai_count">Nombres de modelos aprobados disponibles: %1$d</string>
+    <string name="local_ai_unavailable">Configura un servidor HTTPS Ollama autorizado y actualiza los modelos.</string>
+    <string name="local_ai_busy">Solicitud de IA local en curso.</string>
+    <string name="local_ai_error">Error de conexión, TLS o verificación del modelo. Revisa el servidor y actualiza los modelos.</string>
+    <string name="local_ai_draft">Orientación de IA para un control</string>
+    <string name="local_ai_consent">Solo se envían el título genérico y el idioma a tu servidor. Revisa las sugerencias; no se modifican estados ni evidencias.</string>
 </resources>

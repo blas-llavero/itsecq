@@ -161,4 +161,16 @@
         <item>أغلقها المدقق</item>
     </string-array>
     <string name="manual_title">دليل الاستخدام</string>
+    <string name="local_ai_title">ذكاء اصطناعي محلي — Ollama</string>
+    <string name="local_ai_endpoint">عنوان HTTPS للخادم</string>
+    <string name="local_ai_attest">أدير هذا الخادم أو أثق به؛ السحابة معطلة وتحققت من تراخيص النماذج ومصادرها.</string>
+    <string name="local_ai_auto">تلقائي — أولوية النماذج المعتمدة</string>
+    <string name="local_ai_model">النموذج</string>
+    <string name="local_ai_refresh">تحديث النماذج</string>
+    <string name="local_ai_count">أسماء النماذج المعتمدة المتاحة: %1$d</string>
+    <string name="local_ai_unavailable">اضبط خادم Ollama HTTPS مصرحاً به وحدّث قائمة النماذج.</string>
+    <string name="local_ai_busy">طلب الذكاء الاصطناعي المحلي قيد التنفيذ.</string>
+    <string name="local_ai_error">فشل الاتصال أو TLS أو التحقق من النموذج. افحص الخادم وحدّث النماذج.</string>
+    <string name="local_ai_draft">إرشادات الذكاء الاصطناعي لضابط</string>
+    <string name="local_ai_consent">يُرسل عنوان الضابط العام واللغة فقط إلى خادمك. راجع الاقتراحات؛ لن تتغير الحالات أو الأدلة.</string>
 </resources>

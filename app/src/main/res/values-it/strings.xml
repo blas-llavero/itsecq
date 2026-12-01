@@ -161,4 +161,16 @@
         <item>Chiuso dall’auditor</item>
     </string-array>
     <string name="manual_title">Manuale utente</string>
+    <string name="local_ai_title">IA locale — Ollama</string>
+    <string name="local_ai_endpoint">Indirizzo HTTPS del server</string>
+    <string name="local_ai_attest">Amministro questo server o mi fido; cloud disattivato e licenze e provenienza dei modelli verificate.</string>
+    <string name="local_ai_auto">Automatico — priorità dei modelli approvati</string>
+    <string name="local_ai_model">Modello</string>
+    <string name="local_ai_refresh">Aggiorna modelli</string>
+    <string name="local_ai_count">Nomi di modelli approvati disponibili: %1$d</string>
+    <string name="local_ai_unavailable">Configura un server HTTPS Ollama autorizzato e aggiorna i modelli.</string>
+    <string name="local_ai_busy">Richiesta IA locale in corso.</string>
+    <string name="local_ai_error">Errore di connessione, TLS o verifica del modello. Controlla il server e aggiorna i modelli.</string>
+    <string name="local_ai_draft">Indicazioni IA per un controllo</string>
+    <string name="local_ai_consent">Solo titolo generico e lingua vengono inviati al tuo server. Verifica i suggerimenti; stati ed evidenze non vengono modificati.</string>
 </resources>

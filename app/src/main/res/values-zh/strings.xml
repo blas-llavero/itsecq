@@ -161,4 +161,16 @@
         <item>审计员已关闭</item>
     </string-array>
     <string name="manual_title">用户手册</string>
+    <string name="local_ai_title">本地 AI — Ollama</string>
+    <string name="local_ai_endpoint">服务器 HTTPS 地址</string>
+    <string name="local_ai_attest">我管理或信任该服务器；云功能已关闭，模型许可证和来源已核实。</string>
+    <string name="local_ai_auto">自动 — 已批准模型优先级</string>
+    <string name="local_ai_model">模型</string>
+    <string name="local_ai_refresh">刷新模型</string>
+    <string name="local_ai_count">可用的已批准模型名称：%1$d</string>
+    <string name="local_ai_unavailable">配置授权的 HTTPS Ollama 服务器并刷新模型。</string>
+    <string name="local_ai_busy">本地 AI 请求进行中。</string>
+    <string name="local_ai_error">连接、TLS 或模型验证失败。检查服务器并刷新模型。</string>
+    <string name="local_ai_draft">单项控制 AI 指导</string>
+    <string name="local_ai_consent">仅向你的服务器发送通用控制标题和语言。请审查建议；状态和证据不会改变。</string>
 </resources>

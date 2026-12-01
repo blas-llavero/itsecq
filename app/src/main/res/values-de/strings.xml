@@ -161,4 +161,16 @@
         <item>Vom Prüfer geschlossen</item>
     </string-array>
     <string name="manual_title">Benutzerhandbuch</string>
+    <string name="local_ai_title">Lokale KI — Ollama</string>
+    <string name="local_ai_endpoint">HTTPS-Serveradresse</string>
+    <string name="local_ai_attest">Ich verwalte diesen Server oder vertraue ihm; Cloud ist deaktiviert und Lizenzen und Herkunft der Modelle sind geprüft.</string>
+    <string name="local_ai_auto">Automatisch — Priorität zugelassener Modelle</string>
+    <string name="local_ai_model">Modell</string>
+    <string name="local_ai_refresh">Modelle aktualisieren</string>
+    <string name="local_ai_count">Verfügbare zugelassene Modellnamen: %1$d</string>
+    <string name="local_ai_unavailable">Autorisierten HTTPS-Ollama-Server konfigurieren und Modellliste aktualisieren.</string>
+    <string name="local_ai_busy">Lokale KI-Anfrage läuft.</string>
+    <string name="local_ai_error">Verbindung, TLS oder Modellprüfung fehlgeschlagen. Server prüfen und Modelle aktualisieren.</string>
+    <string name="local_ai_draft">KI-Hinweise für eine Kontrolle</string>
+    <string name="local_ai_consent">Nur allgemeiner Titel und Sprache werden an Ihren Server gesendet. Vorschläge prüfen; Status und Nachweise bleiben unverändert.</string>
 </resources>

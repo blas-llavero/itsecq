@@ -161,4 +161,16 @@
         <item>Tancada per l’auditor</item>
     </string-array>
     <string name="manual_title">Manual d’ús</string>
+    <string name="local_ai_title">IA local — Ollama</string>
+    <string name="local_ai_endpoint">Adreça HTTPS del servidor</string>
+    <string name="local_ai_attest">Administro aquest servidor o hi confio; el núvol està desactivat i he verificat les llicències i procedència dels models instal·lats.</string>
+    <string name="local_ai_auto">Automàtic — prioritat de models aprovats</string>
+    <string name="local_ai_model">Model</string>
+    <string name="local_ai_refresh">Actualitza models</string>
+    <string name="local_ai_count">Noms de models aprovats disponibles: %1$d</string>
+    <string name="local_ai_unavailable">Configura un servidor HTTPS Ollama autoritzat i actualitza la llista de models.</string>
+    <string name="local_ai_busy">Petició d’IA local en curs.</string>
+    <string name="local_ai_error">Error de connexió, TLS o verificació del model. Revisa el servidor i actualitza els models.</string>
+    <string name="local_ai_draft">Orientació d’IA per a un control</string>
+    <string name="local_ai_consent">Només s’envien el títol genèric del control i l’idioma al teu servidor. Revisa els suggeriments; no es modificaran estats ni evidències.</string>
 </resources>

@@ -32,7 +32,7 @@ Confirm company and scope authorization, then choose **Import JSON / SARIF**. Im
 
 ## Free software policy
 
-No proprietary hosted AI API is called or required. The former ChatGPT integration has been removed. The core audit is independent of AI. A future local/self-hosted FOSS inference option (e.g. Ollama MIT with separately verified model and training/data license information) is planned, not implemented. The previous grant may be revoked from ChatGPT account settings; this version only clears local credentials. See [user manual](docs/USER_MANUAL.md).
+No proprietary hosted AI API is called or required. The former ChatGPT integration has been removed. The core audit is independent of AI. Optional self-hosted Ollama (MIT) inference is implemented experimentally; only selected Olmo model names are allowed. See [local AI setup](docs/LOCAL_AI.md). The user must verify server configuration and actual weights/provenance; the client cannot certify these remotely. The previous grant may be revoked from ChatGPT account settings; this version only clears local credentials. See [user manual](docs/USER_MANUAL.md).
 
 ## Languages
 
@@ -40,7 +40,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.7-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. No persistent audit database: worksheet data is held in memory across configuration changes and is lost if the process is killed. Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.8-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. No persistent audit database: worksheet data is held in memory across configuration changes and is lost if the process is killed. Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 

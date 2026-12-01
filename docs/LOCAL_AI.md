@@ -1,0 +1,13 @@
+# Optional local AI (v0.1.8-alpha)
+No hosted AI subscription, account or API key. ITSECQ uses Ollama's MIT-licensed implementation on a computer controlled by the user or enterprise. Android is the client, not the inference host. Install Ollama from its official source, verify its license and model artifacts, then install one of the allowlisted models:
+- olmo-3:7b-instruct (recommended starting point)
+- olmo-3.1:32b-instruct (larger, preferred by automatic selection if installed)
+- olmo2:7b (fallback)
+The Olmo family publishes code, weights and training resources; Apache 2.0 model licenses are linked below. Verify the exact downloaded artifact, its license, data terms and provenance before use. Model names alone are not proof.
+Sources: https://github.com/ollama/ollama/blob/main/LICENSE ; https://allenai.org/blog/olmo3 ; https://allenai.org/olmo2 ; https://ollama.com/library/olmo-3:7b-instruct ; https://ollama.com/library/olmo-3.1:32b-instruct ; https://ollama.com/library/olmo2:7b
+
+## Server
+Set OLLAMA_NO_CLOUD=1 and restart Ollama; verify server logs and restrict outbound access. Install the selected model beforehand from a trusted source; the app never downloads models. Keep Ollama bound to loopback on the host. An administrator should expose only GET /api/tags and POST /api/generate through a FOSS TLS reverse proxy, reachable only on an authorized private network or VPN, with a certificate trusted by Android. Do not expose port 11434 directly to the Internet. Enforce access control, rate limits and disable request logging. No certificate bypass, plaintext HTTP, redirect following or hosted fallback is supported. Server setup is separate, not bundled or automated. No application-level authentication is implemented; network isolation is required.
+
+## App
+Settings > Local AI — Ollama. Enter the HTTPS origin, attest server control, cloud-disabled configuration and artifact verification, then Refresh models. Select a model or Automatic (fixed allowlist preference, not a live global latest-model ranking). Use AI guidance for a control to send only the generic control title and language after confirmation. The catalog is held in memory; refresh after restart. Before inference, the client checks the selected name and digest against the previously loaded catalog. This detects a reported digest change but does not attest server or weights; the administrator must verify those independently. Responses are bounded and advisory; no evidence or control status is automatically modified. No company, domain, asset inventory or findings are sent. Olmo language quality varies; localized UI does not guarantee equivalent model performance in all ten languages. No real-device or live-server tests completed yet.

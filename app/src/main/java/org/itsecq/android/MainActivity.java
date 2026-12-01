@@ -222,6 +222,79 @@ public final class MainActivity extends Activity {
                 .append(t(R.string.fix_due)).append(": ").append(f.due).append("\n").append(t(R.string.fix_retest)).append(": ").append(f.retest).append("\n");
         }
     }
+    private final ExecutorService localAiExecutor=Executors.newSingleThreadExecutor();
+    private java.util.List<LocalAi.Model> localModels=new java.util.ArrayList<>();
+    private boolean localAiBusy=false;
+    private String catalogEndpoint="";
+    private android.content.SharedPreferences localAiPrefs(){return getSharedPreferences("local_ai",MODE_PRIVATE);}
+    private String localEndpoint(){return localAiPrefs().getString("endpoint","");}
+    private String localPreference(){return localAiPrefs().getString("model","auto");}
+    private void localAiSettings(){
+        if(localAiBusy){info(R.string.local_ai_title,t(R.string.local_ai_busy));return;}
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        EditText url=formField(panel,R.string.local_ai_endpoint,localEndpoint(),300);
+        CheckBox attestation=new CheckBox(this);attestation.setText(R.string.local_ai_attest);
+        attestation.setChecked(localAiPrefs().getBoolean("attested",false));panel.addView(attestation);
+        String[] names=new String[localModels.size()+1];names[0]=t(R.string.local_ai_auto);
+        int selected=0;for(int i=0;i<localModels.size();i++){names[i+1]=localModels.get(i).name;if(names[i+1].equals(localPreference()))selected=i+1;}
+        Spinner model=formSpinner(panel,R.string.local_ai_model,names,selected);
+        Button refresh=new Button(this);refresh.setAllCaps(false);refresh.setText(R.string.local_ai_refresh);panel.addView(refresh);
+        TextView status=new TextView(this);status.setText(catalogEndpoint.equals(localEndpoint())?getString(R.string.local_ai_count,localModels.size()):t(R.string.local_ai_unavailable));panel.addView(status);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.local_ai_title).setView(scroll).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,null).create();dialog.show();
+        View.OnClickListener save=v->{
+            try{
+                String next=url.getText().toString().trim();if(!next.isEmpty())next=LocalAi.endpoint(next);
+                if(!next.isEmpty()&&!attestation.isChecked()){info(R.string.local_ai_title,t(R.string.local_ai_attest));return;}
+                boolean changed=!next.equals(localEndpoint());
+                String pref=changed||model.getSelectedItemPosition()==0?"auto":names[model.getSelectedItemPosition()];
+                localAiPrefs().edit().putString("endpoint",next).putString("attested",!next.isEmpty()&&attestation.isChecked()).putString("model",pref).apply();
+                if(changed){localModels.clear();catalogEndpoint="";}
+                dialog.dismiss();
+                if(v==refresh)refreshLocalModels(true);
+            }catch(Exception e){url.setError(t(R.string.local_ai_endpoint));}
+        };
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(save);refresh.setOnClickListener(save);
+    }
+    private void refreshLocalModels(boolean reopen){
+        if(localAiBusy)return;
+        final String base=localEndpoint();
+        if(base.isEmpty()||!localAiPrefs().getBoolean("attested",false)){info(R.string.local_ai_title,t(R.string.local_ai_unavailable));return;}
+        localAiBusy=true;
+        localAiExecutor.execute(()->{
+            try{
+                java.util.List<LocalAi.Model> list=LocalAi.models(base);
+                runOnUiThread(()->{if(!alive())return;localAiBusy=false;
+                    if(!base.equals(localEndpoint()))return;
+                    localModels=list;catalogEndpoint=base;
+                    if(!"auto".equals(localPreference())&&LocalAi.select(list,localPreference())==null)localAiPrefs().edit().putString("model","auto").apply();
+                    if(reopen)localAiSettings();
+                });
+            }catch(Exception e){runOnUiThread(()->{if(alive()){localAiBusy=false;localModels.clear();catalogEndpoint="";info(R.string.local_ai_title,t(R.string.local_ai_error));}});}
+        });
+    }
+    private void localAiDraft(){
+        if(localAiBusy){info(R.string.local_ai_title,t(R.string.local_ai_busy));return;}
+        final String base=localEndpoint();
+        final LocalAi.Model model=LocalAi.select(localModels,localPreference());
+        if(!localAiPrefs().getBoolean("attested",false)||!catalogEndpoint.equals(base)||model==null){
+            info(R.string.local_ai_title,t(R.string.local_ai_unavailable));return;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.local_ai_draft).setItems(controls,(d,index)->{
+            final String control=controls[index],language=effectiveLanguage;
+            new AlertDialog.Builder(this).setTitle(model.name).setMessage(t(R.string.local_ai_consent)+"\n\n"+control)
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(x,y)->{
+                    if(localAiBusy)return;localAiBusy=true;
+                    Toast.makeText(this,R.string.local_ai_busy,Toast.LENGTH_SHORT).show();
+                    localAiExecutor.execute(()->{
+                        try{
+                            String answer=LocalAi.generate(base,model,language,control);
+                            runOnUiThread(()->{if(alive()){localAiBusy=false;info(R.string.local_ai_draft,model.name+"\n\n"+control+"\n\n"+answer);}});
+                        }catch(Exception e){runOnUiThread(()->{if(alive()){localAiBusy=false;info(R.string.local_ai_title,t(R.string.local_ai_error));}});}
+                    });
+                }).show();
+        }).setNegativeButton(android.R.string.cancel,null).show();
+    }
     private boolean alive(){return !isFinishing()&&!isDestroyed();}
     private void info(int title,String message){if(alive())new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton(android.R.string.ok,null).show();}
     private void settings(){
@@ -230,6 +303,7 @@ public final class MainActivity extends Activity {
         int selected=0;for(int i=0;i<LANGUAGE_CODES.length;i++)if(LANGUAGE_CODES[i].equals(current))selected=i;
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         Spinner language=formSpinner(panel,R.string.language_settings,labels,selected);
+        Button local=new Button(this);local.setAllCaps(false);local.setText(R.string.local_ai_title);panel.addView(local);
         Button manual=new Button(this);manual.setAllCaps(false);manual.setText(R.string.manual_title);panel.addView(manual);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.settings).setView(panel).setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.language_apply,(d,w)->{
@@ -238,6 +312,7 @@ public final class MainActivity extends Activity {
                     getSharedPreferences("settings",MODE_PRIVATE).edit().putString("language",next).apply();recreate();
                 }
             }).create();
+        local.setOnClickListener(v->{dialog.dismiss();localAiSettings();});
         manual.setOnClickListener(v->{dialog.dismiss();showManual();});dialog.show();
     }
     private void showManual(){info(R.string.manual_title,t(R.string.help_pending));}
@@ -401,7 +476,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();button(R.string.share,v->share());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();button(R.string.local_ai_draft,v->localAiDraft());button(R.string.share,v->share());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
@@ -453,5 +528,5 @@ public final class MainActivity extends Activity {
             Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,r.toString());startActivity(Intent.createChooser(i,t(R.string.share)));
         }).show();
     }
-    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();super.onDestroy();}
 }

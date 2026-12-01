@@ -161,4 +161,16 @@
         <item>ऑडिटर द्वारा बंद</item>
     </string-array>
     <string name="manual_title">उपयोगकर्ता पुस्तिका</string>
+    <string name="local_ai_title">स्थानीय AI — Ollama</string>
+    <string name="local_ai_endpoint">सर्वर HTTPS पता</string>
+    <string name="local_ai_attest">मैं इस सर्वर का प्रबंधन करता हूँ या उस पर भरोसा करता हूँ; क्लाउड बंद है और मॉडल लाइसेंस व स्रोत सत्यापित हैं।</string>
+    <string name="local_ai_auto">स्वचालित — अनुमोदित मॉडल प्राथमिकता</string>
+    <string name="local_ai_model">मॉडल</string>
+    <string name="local_ai_refresh">मॉडल अपडेट करें</string>
+    <string name="local_ai_count">उपलब्ध अनुमोदित मॉडल नाम: %1$d</string>
+    <string name="local_ai_unavailable">अधिकृत HTTPS Ollama सर्वर कॉन्फ़िगर करें और मॉडल सूची अपडेट करें।</string>
+    <string name="local_ai_busy">स्थानीय AI अनुरोध जारी है।</string>
+    <string name="local_ai_error">कनेक्शन, TLS या मॉडल सत्यापन विफल। सर्वर जाँचें और मॉडल अपडेट करें।</string>
+    <string name="local_ai_draft">नियंत्रण के लिए AI मार्गदर्शन</string>
+    <string name="local_ai_consent">केवल सामान्य नियंत्रण शीर्षक और भाषा आपके सर्वर को भेजे जाते हैं। सुझाव जाँचें; स्थिति और साक्ष्य नहीं बदलेंगे।</string>
 </resources>

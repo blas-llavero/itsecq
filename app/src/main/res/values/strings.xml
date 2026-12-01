@@ -161,4 +161,16 @@
         <item>Closed by auditor</item>
     </string-array>
     <string name="manual_title">User manual</string>
+    <string name="local_ai_title">Local AI — Ollama</string>
+    <string name="local_ai_endpoint">HTTPS server address</string>
+    <string name="local_ai_attest">I administer or trust this server, cloud is disabled, and installed model licenses and provenance are verified.</string>
+    <string name="local_ai_auto">Automatic — approved model priority</string>
+    <string name="local_ai_model">Model</string>
+    <string name="local_ai_refresh">Refresh models</string>
+    <string name="local_ai_count">Approved model names available: %1$d</string>
+    <string name="local_ai_unavailable">Configure an authorized HTTPS Ollama server and refresh its model list.</string>
+    <string name="local_ai_busy">Local AI request in progress.</string>
+    <string name="local_ai_error">Connection, TLS or model verification failed. Check the server and refresh models.</string>
+    <string name="local_ai_draft">AI guidance for a control</string>
+    <string name="local_ai_consent">Only the generic control title and language are sent to your configured server. Suggestions require auditor review; no status or evidence will be changed.</string>
 </resources>
