@@ -173,4 +173,15 @@
     <string name="local_ai_error">Errore di connessione, TLS o verifica del modello. Controlla il server e aggiorna i modelli.</string>
     <string name="local_ai_draft">Indicazioni IA per un controllo</string>
     <string name="local_ai_consent">Solo titolo generico e lingua vengono inviati al tuo server. Verifica i suggerimenti; stati ed evidenze non vengono modificati.</string>
+    <string name="vault_title">Audit cifrato</string>
+    <string name="vault_save">Salva audit</string>
+    <string name="vault_load">Carica audit</string>
+    <string name="vault_delete">Elimina audit salvato</string>
+    <string name="vault_save_confirm">Salvare sul dispositivo e sostituire la copia precedente?</string>
+    <string name="vault_load_confirm">Sostituire l’audit attuale con quello salvato? Conferma nuovamente i permessi.</string>
+    <string name="vault_delete_confirm">Eliminare la copia locale? Audit attuale e rapporti esportati restano disponibili.</string>
+    <string name="vault_busy">Operazione in corso o altra attività attiva.</string>
+    <string name="vault_empty">Nessun audit salvato.</string>
+    <string name="vault_error">Operazione non riuscita. Controlla la memoria. Una chiave persa non è recuperabile.</string>
+    <string name="vault_done">Operazione completata.</string>
 </resources>

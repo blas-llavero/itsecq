@@ -11,3 +11,6 @@ Import authorized sanitized JSON/SARIF, review source severity, assign priority,
 
 ## Language and AI
 Choose the language in Settings. The in-app manual is available in ten languages. Videos are not bundled. The previous proprietary ChatGPT API integration was removed to respect the FOSS-only requirement. Revoke any previously granted connection in ChatGPT account settings independently if desired. Local credentials are cleared on opening this version. Optional self-hosted Ollama is now experimental. See LOCAL_AI.md for setup and model verification. No proprietary hosted AI provider is connected.
+
+## Encrypted save
+Save audit retains one encrypted local copy. Load replaces the current worksheet and requires fresh authorization. Delete saved audit removes the local encrypted copy, not exported reports or the current worksheet. Unsaved changes remain volatile. See AUDIT_VAULT.md.

@@ -173,4 +173,15 @@
     <string name="local_ai_error">Connection, TLS or model verification failed. Check the server and refresh models.</string>
     <string name="local_ai_draft">AI guidance for a control</string>
     <string name="local_ai_consent">Only the generic control title and language are sent to your configured server. Suggestions require auditor review; no status or evidence will be changed.</string>
+    <string name="vault_title">Encrypted audit</string>
+    <string name="vault_save">Save audit</string>
+    <string name="vault_load">Load audit</string>
+    <string name="vault_delete">Delete saved audit</string>
+    <string name="vault_save_confirm">Save this audit on this device, replacing the previous saved copy?</string>
+    <string name="vault_load_confirm">Replace the current worksheet with the saved audit? Permissions must be confirmed again.</string>
+    <string name="vault_delete_confirm">Permanently remove the local saved copy? The current worksheet and exported reports are not deleted.</string>
+    <string name="vault_busy">Operation in progress or another audit task is active.</string>
+    <string name="vault_empty">No saved audit.</string>
+    <string name="vault_error">The operation failed. Check device storage and try again. A lost encryption key cannot be recovered.</string>
+    <string name="vault_done">Operation completed.</string>
 </resources>

@@ -39,11 +39,12 @@ public final class MainActivity extends Activity {
     private String observation = "";
     private int revision = 0;
     private static final class Asset {
-        final String id=java.util.UUID.randomUUID().toString();
+        final String id;
         final String company,scope;
         String name="",product="",version="",owner="";
         int category,criticality;
-        Asset(String c,String s){company=c;scope=s;}
+        Asset(String c,String s){this(c,s,java.util.UUID.randomUUID().toString());}
+        Asset(String c,String s,String i){company=c;scope=s;id=i;}
     }
     private java.util.ArrayList<Asset> records=new java.util.ArrayList<>();
     private TextView recordSummary;
@@ -248,7 +249,7 @@ public final class MainActivity extends Activity {
                 if(!next.isEmpty()&&!attestation.isChecked()){info(R.string.local_ai_title,t(R.string.local_ai_attest));return;}
                 boolean changed=!next.equals(localEndpoint());
                 String pref=changed||model.getSelectedItemPosition()==0?"auto":names[model.getSelectedItemPosition()];
-                localAiPrefs().edit().putString("endpoint",next).putString("attested",!next.isEmpty()&&attestation.isChecked()).putString("model",pref).apply();
+                localAiPrefs().edit().putString("endpoint",next).putBoolean("attested",!next.isEmpty()&&attestation.isChecked()).putString("model",pref).apply();
                 if(changed){localModels.clear();catalogEndpoint="";}
                 dialog.dismiss();
                 if(v==refresh)refreshLocalModels(true);
@@ -294,6 +295,91 @@ public final class MainActivity extends Activity {
                     });
                 }).show();
         }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private final ExecutorService vaultExecutor=Executors.newSingleThreadExecutor();
+    private AuditVault vault;
+    private boolean vaultBusy=false;
+    private org.json.JSONObject snapshot()throws Exception{
+        org.json.JSONObject root=new org.json.JSONObject().put("schema",1).put("company",company.getText().toString())
+            .put("domain",domain.getText().toString()).put("scope",scope.getText().toString());
+        org.json.JSONArray controlsJson=new org.json.JSONArray(),assetsJson=new org.json.JSONArray(),recordsJson=new org.json.JSONArray();
+        for(int i=0;i<statuses.length;i++)controlsJson.put(new org.json.JSONObject().put("state",statuses[i].getSelectedItemPosition()).put("note",evidence[i].getText().toString()));
+        for(int i=0;i<assetStates.length;i++)assetsJson.put(new org.json.JSONObject().put("state",assetStates[i].getSelectedItemPosition()).put("note",assetNotes[i].getText().toString()));
+        for(Asset a:records)recordsJson.put(new org.json.JSONObject().put("id",a.id).put("company",a.company).put("scope",a.scope).put("name",a.name)
+            .put("product",a.product).put("version",a.version).put("owner",a.owner).put("category",a.category).put("criticality",a.criticality));
+        root.put("controls",controlsJson).put("categories",assetsJson).put("records",recordsJson);
+        if(imported!=null){
+            org.json.JSONArray rows=new org.json.JSONArray();
+            for(EvidenceImport.Finding f:imported.findings)rows.put(new org.json.JSONObject().put("asset",f.asset).put("title",f.title)
+                .put("sourceSeverity",f.sourceSeverity).put("reference",f.reference).put("severity",f.severity).put("review",f.review).put("remediation",f.remediation)
+                .put("assetId",f.assetId).put("action",f.action).put("responsible",f.responsible).put("due",f.due).put("retest",f.retest));
+            root.put("batch",new org.json.JSONObject().put("company",importedCompany).put("scope",importedScope).put("format",imported.format)
+                .put("source",imported.source).put("sha256",imported.sha256).put("rows",rows));
+        }
+        // Never persist authorization flags, AI data, or stale HTTPS observations.
+        return root;
+    }
+    private int bounded(org.json.JSONObject o,String key,int count)throws Exception{
+        int v=o.getInt(key);if(v<0||v>=count)throw new java.io.IOException("Range");return v;
+    }
+    private Worksheet decode(String json)throws Exception{
+        org.json.JSONObject root=new org.json.JSONObject(json);
+        if(root.getInt("schema")!=1)throw new java.io.IOException("Schema");
+        Worksheet w=new Worksheet();w.company=root.getString("company");w.domain=root.getString("domain");w.scope=root.getString("scope");
+        w.language=effectiveLanguage;w.observation="";w.needsRecheck=true;w.importedCompany="";w.importedScope="";
+        org.json.JSONArray c=root.getJSONArray("controls"),a=root.getJSONArray("categories"),r=root.getJSONArray("records");
+        if(c.length()!=statuses.length||a.length()!=assetStates.length||r.length()>100)throw new java.io.IOException("Shape");
+        w.states=new int[c.length()];w.notes=new String[c.length()];w.assetStates=new int[a.length()];w.assetNotes=new String[a.length()];
+        for(int i=0;i<c.length();i++){org.json.JSONObject row=c.getJSONObject(i);w.states[i]=bounded(row,"state",stateLabels.length);w.notes[i]=row.getString("note");}
+        for(int i=0;i<a.length();i++){org.json.JSONObject row=a.getJSONObject(i);w.assetStates[i]=bounded(row,"state",assetStateLabels.length);w.assetNotes[i]=row.getString("note");}
+        w.records=new java.util.ArrayList<>();java.util.HashSet<String> ids=new java.util.HashSet<>();
+        for(int i=0;i<r.length();i++){
+            org.json.JSONObject row=r.getJSONObject(i);String id=row.getString("id");if(!ids.add(id)||!java.util.UUID.fromString(id).toString().equals(id))throw new java.io.IOException("ID");
+            Asset v=new Asset(row.getString("company"),row.getString("scope"),id);
+            v.name=row.getString("name");v.product=row.getString("product");v.version=row.getString("version");v.owner=row.getString("owner");
+            v.category=bounded(row,"category",assetCategories.length);v.criticality=bounded(row,"criticality",criticalities.length);w.records.add(v);
+        }
+        if(root.has("batch")){
+            org.json.JSONObject b=root.getJSONObject("batch");org.json.JSONArray rows=b.getJSONArray("rows");
+            if(rows.length()>EvidenceImport.MAX_FINDINGS||!b.getString("sha256").matches("[0-9a-f]{64}"))throw new java.io.IOException("Batch");
+            java.util.List<EvidenceImport.Finding> list=new java.util.ArrayList<>();
+            for(int i=0;i<rows.length();i++){
+                org.json.JSONObject f=rows.getJSONObject(i);
+                EvidenceImport.Finding v=new EvidenceImport.Finding(f.getString("asset"),f.getString("title"),f.getString("sourceSeverity"),f.getString("reference"),bounded(f,"severity",severityLabels.length));
+                v.review=bounded(f,"review",reviewLabels.length);v.remediation=bounded(f,"remediation",remediationStates.length);
+                v.assetId=f.getString("assetId");if(!v.assetId.isEmpty()&&!ids.contains(v.assetId))throw new java.io.IOException("Link");
+                v.action=f.getString("action");v.responsible=f.getString("responsible");v.due=f.getString("due");v.retest=f.getString("retest");list.add(v);
+            }
+            w.imported=new EvidenceImport.Batch(b.getString("format"),b.getString("sha256"),b.getString("source"),list);
+            w.importedCompany=b.getString("company");w.importedScope=b.getString("scope");
+        }
+        return w;
+    }
+    private void vaultAction(int action){
+        if(vaultBusy||importing||!check.isEnabled()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        if(action!=0&&!vault.exists()){info(R.string.vault_title,t(R.string.vault_empty));return;}
+        int message=action==0?R.string.vault_save_confirm:action==1?R.string.vault_load_confirm:R.string.vault_delete_confirm;
+        new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(message).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.language_apply,(d,w)->{
+                final String data;
+                try{data=action==0?snapshot().toString():"";}catch(Exception e){info(R.string.vault_title,t(R.string.vault_error));return;}
+                vaultBusy=true;
+                AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+                vaultExecutor.execute(()->{
+                    String loaded=null;boolean success=false;
+                    try{if(action==0)vault.save(data);else if(action==1)loaded=vault.load();else vault.delete();success=true;}catch(Exception ignored){}
+                    final boolean ok=success;final String resultJson=loaded;
+                    runOnUiThread(()->{
+                        if(!alive())return;waiting.dismiss();vaultBusy=false;
+                        if(!ok){info(R.string.vault_title,t(R.string.vault_error));return;}
+                        if(action==1){
+                            try{Worksheet restored=decode(resultJson);applyWorksheet(restored);updateSummary();}
+                            catch(Exception e){info(R.string.vault_title,t(R.string.vault_error));return;}
+                        }
+                        info(R.string.vault_title,t(R.string.vault_done));
+                    });
+                });
+            }).show();
     }
     private boolean alive(){return !isFinishing()&&!isDestroyed();}
     private void info(int title,String message){if(alive())new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton(android.R.string.ok,null).show();}
@@ -378,7 +464,10 @@ public final class MainActivity extends Activity {
     private void restoreWorksheet(){
         Object old=getLastNonConfigurationInstance();
         if(!(old instanceof Worksheet))return;
-        Worksheet w=(Worksheet)old;
+        applyWorksheet((Worksheet)old);
+    }
+    private void applyWorksheet(Worksheet w){
+        observation="";result.setText(R.string.not_checked);
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
         scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);
         imported=w.imported;importedCompany=w.importedCompany;importedScope=w.importedScope;if(w.records!=null)records=w.records;refreshEvidence();updateRecords();
@@ -398,7 +487,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved){
         super.onCreate(saved);
-        clearLegacyAi();
+        clearLegacyAi();vault=new AuditVault(this);
         // Reduce accidental capture of sensitive audit notes. Sharing remains explicit.
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
@@ -417,6 +506,7 @@ public final class MainActivity extends Activity {
         content.addView(brand,brandParams);label(t(R.string.intro),16);
         button(R.string.settings,v->settings());
         button(R.string.help,v->help());button(R.string.manual_title,v->showManual());
+        button(R.string.vault_save,v->vaultAction(0));button(R.string.vault_load,v->vaultAction(1));button(R.string.vault_delete,v->vaultAction(2));
         company=edit(R.string.company);domain=edit(R.string.domain);
         domain.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
         permission=new CheckBox(this);permission.setText(R.string.permission);content.addView(permission);
@@ -528,5 +618,5 @@ public final class MainActivity extends Activity {
             Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,r.toString());startActivity(Intent.createChooser(i,t(R.string.share)));
         }).show();
     }
-    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();vaultExecutor.shutdown();super.onDestroy();}
 }

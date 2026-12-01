@@ -173,4 +173,15 @@
     <string name="local_ai_error">连接、TLS 或模型验证失败。检查服务器并刷新模型。</string>
     <string name="local_ai_draft">单项控制 AI 指导</string>
     <string name="local_ai_consent">仅向你的服务器发送通用控制标题和语言。请审查建议；状态和证据不会改变。</string>
+    <string name="vault_title">加密审计</string>
+    <string name="vault_save">保存审计</string>
+    <string name="vault_load">加载审计</string>
+    <string name="vault_delete">删除已保存审计</string>
+    <string name="vault_save_confirm">在此设备保存审计并替换上一份副本？</string>
+    <string name="vault_load_confirm">使用已保存审计替换当前审计？需要重新确认授权。</string>
+    <string name="vault_delete_confirm">删除本地副本？当前审计和已导出报告不会删除。</string>
+    <string name="vault_busy">操作正在进行或其他任务仍在运行。</string>
+    <string name="vault_empty">没有已保存审计。</string>
+    <string name="vault_error">操作失败。检查设备存储。丢失的密钥无法恢复。</string>
+    <string name="vault_done">操作完成。</string>
 </resources>

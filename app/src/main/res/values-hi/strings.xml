@@ -173,4 +173,15 @@
     <string name="local_ai_error">कनेक्शन, TLS या मॉडल सत्यापन विफल। सर्वर जाँचें और मॉडल अपडेट करें।</string>
     <string name="local_ai_draft">नियंत्रण के लिए AI मार्गदर्शन</string>
     <string name="local_ai_consent">केवल सामान्य नियंत्रण शीर्षक और भाषा आपके सर्वर को भेजे जाते हैं। सुझाव जाँचें; स्थिति और साक्ष्य नहीं बदलेंगे।</string>
+    <string name="vault_title">एन्क्रिप्टेड ऑडिट</string>
+    <string name="vault_save">ऑडिट सहेजें</string>
+    <string name="vault_load">ऑडिट लोड करें</string>
+    <string name="vault_delete">सहेजा ऑडिट हटाएँ</string>
+    <string name="vault_save_confirm">इस डिवाइस पर सहेजें और पिछली प्रति बदलें?</string>
+    <string name="vault_load_confirm">वर्तमान ऑडिट को सहेजी प्रति से बदलें? अनुमति फिर पुष्टि करें।</string>
+    <string name="vault_delete_confirm">स्थानीय प्रति हटाएँ? वर्तमान ऑडिट और निर्यात रिपोर्ट नहीं हटेंगी।</string>
+    <string name="vault_busy">कार्रवाई जारी है या अन्य कार्य सक्रिय है।</string>
+    <string name="vault_empty">कोई सहेजा ऑडिट नहीं।</string>
+    <string name="vault_error">कार्रवाई विफल। स्टोरेज जाँचें। खोई कुंजी वापस नहीं मिल सकती।</string>
+    <string name="vault_done">कार्रवाई पूरी।</string>
 </resources>

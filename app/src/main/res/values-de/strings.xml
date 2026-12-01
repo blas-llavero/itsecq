@@ -173,4 +173,15 @@
     <string name="local_ai_error">Verbindung, TLS oder Modellprüfung fehlgeschlagen. Server prüfen und Modelle aktualisieren.</string>
     <string name="local_ai_draft">KI-Hinweise für eine Kontrolle</string>
     <string name="local_ai_consent">Nur allgemeiner Titel und Sprache werden an Ihren Server gesendet. Vorschläge prüfen; Status und Nachweise bleiben unverändert.</string>
+    <string name="vault_title">Verschlüsselte Prüfung</string>
+    <string name="vault_save">Prüfung speichern</string>
+    <string name="vault_load">Prüfung laden</string>
+    <string name="vault_delete">Gespeicherte Prüfung löschen</string>
+    <string name="vault_save_confirm">Diese Prüfung auf dem Gerät speichern und die alte Kopie ersetzen?</string>
+    <string name="vault_load_confirm">Aktuelle Prüfung durch gespeicherte ersetzen? Berechtigungen erneut bestätigen.</string>
+    <string name="vault_delete_confirm">Lokale Kopie löschen? Aktuelle Prüfung und exportierte Berichte bleiben erhalten.</string>
+    <string name="vault_busy">Vorgang läuft oder andere Aufgabe aktiv.</string>
+    <string name="vault_empty">Keine gespeicherte Prüfung.</string>
+    <string name="vault_error">Vorgang fehlgeschlagen. Speicher prüfen. Verlorene Schlüssel sind nicht wiederherstellbar.</string>
+    <string name="vault_done">Vorgang abgeschlossen.</string>
 </resources>

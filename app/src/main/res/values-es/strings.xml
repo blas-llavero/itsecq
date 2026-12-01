@@ -173,4 +173,15 @@
     <string name="local_ai_error">Error de conexión, TLS o verificación del modelo. Revisa el servidor y actualiza los modelos.</string>
     <string name="local_ai_draft">Orientación de IA para un control</string>
     <string name="local_ai_consent">Solo se envían el título genérico y el idioma a tu servidor. Revisa las sugerencias; no se modifican estados ni evidencias.</string>
+    <string name="vault_title">Auditoría cifrada</string>
+    <string name="vault_save">Guardar auditoría</string>
+    <string name="vault_load">Cargar auditoría</string>
+    <string name="vault_delete">Eliminar auditoría guardada</string>
+    <string name="vault_save_confirm">¿Guardar esta auditoría en el dispositivo y sustituir la copia anterior?</string>
+    <string name="vault_load_confirm">¿Sustituir la auditoría actual por la guardada? Confirma de nuevo los permisos.</string>
+    <string name="vault_delete_confirm">¿Eliminar la copia local guardada? No se borrarán la auditoría actual ni los informes exportados.</string>
+    <string name="vault_busy">Operación en curso u otra tarea activa.</string>
+    <string name="vault_empty">No hay auditoría guardada.</string>
+    <string name="vault_error">Error de operación. Revisa el almacenamiento. Una clave perdida no se puede recuperar.</string>
+    <string name="vault_done">Operación completada.</string>
 </resources>

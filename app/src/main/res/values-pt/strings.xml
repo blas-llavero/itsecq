@@ -173,4 +173,15 @@
     <string name="local_ai_error">Falha de conexão, TLS ou verificação do modelo. Verifique o servidor e atualize os modelos.</string>
     <string name="local_ai_draft">Orientação de IA para um controle</string>
     <string name="local_ai_consent">Somente título genérico e idioma são enviados ao seu servidor. Revise as sugestões; estados e evidências não serão alterados.</string>
+    <string name="vault_title">Auditoria criptografada</string>
+    <string name="vault_save">Salvar auditoria</string>
+    <string name="vault_load">Carregar auditoria</string>
+    <string name="vault_delete">Excluir auditoria salva</string>
+    <string name="vault_save_confirm">Salvar neste dispositivo e substituir a cópia anterior?</string>
+    <string name="vault_load_confirm">Substituir a auditoria atual pela salva? Confirme novamente as permissões.</string>
+    <string name="vault_delete_confirm">Excluir a cópia local? A auditoria atual e relatórios exportados serão mantidos.</string>
+    <string name="vault_busy">Operação em andamento ou outra tarefa ativa.</string>
+    <string name="vault_empty">Nenhuma auditoria salva.</string>
+    <string name="vault_error">Falha. Verifique o armazenamento. Uma chave perdida não pode ser recuperada.</string>
+    <string name="vault_done">Operação concluída.</string>
 </resources>

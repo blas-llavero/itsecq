@@ -1,0 +1,7 @@
+# Encrypted audit snapshot
+
+Use Save audit, Load audit or Delete saved audit from the main screen. Each requires confirmation. One saved snapshot per app installation, up to 1 MiB UTF-8 before encryption; Save replaces it, Load replaces the active worksheet. Save includes company, domain, scope, manual categories/controls and notes, individual records, imported findings, their source hash, links and remediation. No raw imported file, AI settings or HTTPS results are stored. No authorization flags are stored; reconfirm authorization after loading. No automatic save. No password recovery or cross-device synchronization.
+
+AES-256-GCM using Android Keystore, random IV, authenticated format marker, AtomicFile replacement, private no-backup directory. No plaintext temporary file or external API. Hardware-backed keys depend on device. Delete destroys the key and removes the saved ciphertext; does not erase the active worksheet, exports, or guarantee forensic erasure. Uninstall or key loss makes the snapshot unrecoverable. Anyone with access to the unlocked app can load it; no additional PIN or biometric gate in this alpha. Do not treat this as a certified evidence vault.
+
+Test save, force stop, reopen, load, language change, links and notes, permissions reset, overwrite/cancel, delete/cancel, corrupted ciphertext, missing key, size limit, interrupted write and absence of plaintext files. Real device testing remains pending. CVE correlation remains a separate future feature.

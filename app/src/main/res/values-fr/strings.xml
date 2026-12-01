@@ -173,4 +173,15 @@
     <string name="local_ai_error">Échec de connexion, TLS ou vérification du modèle. Vérifiez le serveur et actualisez les modèles.</string>
     <string name="local_ai_draft">Conseils IA pour un contrôle</string>
     <string name="local_ai_consent">Seuls le titre générique et la langue sont envoyés à votre serveur. Examinez les suggestions ; aucun état ni preuve ne sera modifié.</string>
+    <string name="vault_title">Audit chiffré</string>
+    <string name="vault_save">Enregistrer l’audit</string>
+    <string name="vault_load">Charger l’audit</string>
+    <string name="vault_delete">Supprimer l’audit enregistré</string>
+    <string name="vault_save_confirm">Enregistrer cet audit sur cet appareil et remplacer la copie précédente ?</string>
+    <string name="vault_load_confirm">Remplacer l’audit actuel par la copie ? Confirmez à nouveau les permissions.</string>
+    <string name="vault_delete_confirm">Supprimer la copie locale ? L’audit actuel et les rapports exportés seront conservés.</string>
+    <string name="vault_busy">Opération en cours ou autre tâche active.</string>
+    <string name="vault_empty">Aucun audit enregistré.</string>
+    <string name="vault_error">Échec. Vérifiez le stockage. Une clé perdue ne peut pas être récupérée.</string>
+    <string name="vault_done">Opération terminée.</string>
 </resources>

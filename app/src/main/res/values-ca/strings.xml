@@ -173,4 +173,15 @@
     <string name="local_ai_error">Error de connexió, TLS o verificació del model. Revisa el servidor i actualitza els models.</string>
     <string name="local_ai_draft">Orientació d’IA per a un control</string>
     <string name="local_ai_consent">Només s’envien el títol genèric del control i l’idioma al teu servidor. Revisa els suggeriments; no es modificaran estats ni evidències.</string>
+    <string name="vault_title">Auditoria xifrada</string>
+    <string name="vault_save">Desa l’auditoria</string>
+    <string name="vault_load">Carrega l’auditoria</string>
+    <string name="vault_delete">Elimina l’auditoria desada</string>
+    <string name="vault_save_confirm">Desar aquesta auditoria al dispositiu i substituir la còpia anterior?</string>
+    <string name="vault_load_confirm">Substituir l’auditoria actual per la desada? Cal tornar a confirmar els permisos.</string>
+    <string name="vault_delete_confirm">Eliminar la còpia local desada? No s’eliminaran l’auditoria actual ni els informes exportats.</string>
+    <string name="vault_busy">Operació en curs o una altra tasca d’auditoria activa.</string>
+    <string name="vault_empty">No hi ha cap auditoria desada.</string>
+    <string name="vault_error">L’operació ha fallat. Revisa l’emmagatzematge i torna-ho a provar. Una clau de xifratge perduda no es pot recuperar.</string>
+    <string name="vault_done">Operació completada.</string>
 </resources>

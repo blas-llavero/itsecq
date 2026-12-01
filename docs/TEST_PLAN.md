@@ -21,3 +21,5 @@
 - v0.1.7: verify approved logo and launcher icon; ten localized short fields and manual; no AI controls or hosted AI network calls; previous local AI preferences and key removed on upgrade; authorization checks and share warnings unchanged; media whitelist rejects other files.
 
 - v0.1.8: test trusted HTTPS server, reject HTTP and redirects, untrusted certificate, missing attestation, empty or disallowed model catalog, digest change, explicit consent, bounded response, timeout, model selection, all ten locales and no status/evidence modifications. Confirm only generic control and locale transmitted; cloud disabled on server. Real-device tests pending.
+
+- v0.1.9: fixed Ollama attestation preference type (putBoolean). Run encrypted snapshot tests in AUDIT_VAULT.md, including recovery after force-stop, no plaintext, corrupt ciphertext, missing key, permission reset, scope links, locale changes and no AI/network transmission. Verify previous AI setup still works. No device tests completed yet.

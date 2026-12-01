@@ -24,7 +24,7 @@ Open-source Android cybersecurity assessment tool for data engineering companies
 
 ## Individual assets and remediation
 
-Confirm the company and authorized scope, then use **Manage assets** to add up to 100 asset records (identifier, category, product, version, responsible role and business criticality). Imported findings can be manually linked to a record; exact identifier matches are preselected for review, not automatically confirmed. Record a corrective action, owner, target date, progress and retest note. Closing requires the auditor's confirmed finding and a retest note, not independent technical verification. Records and remediation are included in the text report for the matching authorized scope. All records remain in memory; no discovery, advisory lookup or network test is added in this release.
+Confirm the company and authorized scope, then use **Manage assets** to add up to 100 asset records (identifier, category, product, version, responsible role and business criticality). Imported findings can be manually linked to a record; exact identifier matches are preselected for review, not automatically confirmed. Record a corrective action, owner, target date, progress and retest note. Closing requires the auditor's confirmed finding and a retest note, not independent technical verification. Records and remediation are included in the text report for the matching authorized scope. Records can be saved using the encrypted audit snapshot; no discovery, advisory lookup or network test is added in this release.
 
 ## Technical evidence and findings
 
@@ -40,7 +40,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.8-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. No persistent audit database: worksheet data is held in memory across configuration changes and is lost if the process is killed. Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.9-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. One optional encrypted audit snapshot can be explicitly saved, loaded and deleted; unsaved worksheet changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 

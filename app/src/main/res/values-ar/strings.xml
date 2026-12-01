@@ -173,4 +173,15 @@
     <string name="local_ai_error">فشل الاتصال أو TLS أو التحقق من النموذج. افحص الخادم وحدّث النماذج.</string>
     <string name="local_ai_draft">إرشادات الذكاء الاصطناعي لضابط</string>
     <string name="local_ai_consent">يُرسل عنوان الضابط العام واللغة فقط إلى خادمك. راجع الاقتراحات؛ لن تتغير الحالات أو الأدلة.</string>
+    <string name="vault_title">تدقيق مشفر</string>
+    <string name="vault_save">حفظ التدقيق</string>
+    <string name="vault_load">تحميل التدقيق</string>
+    <string name="vault_delete">حذف التدقيق المحفوظ</string>
+    <string name="vault_save_confirm">حفظ التدقيق على هذا الجهاز واستبدال النسخة السابقة؟</string>
+    <string name="vault_load_confirm">استبدال التدقيق الحالي بالمحفوظ؟ أكد الأذونات مجدداً.</string>
+    <string name="vault_delete_confirm">حذف النسخة المحلية؟ لن يحذف التدقيق الحالي أو التقارير المصدرة.</string>
+    <string name="vault_busy">العملية جارية أو مهمة أخرى نشطة.</string>
+    <string name="vault_empty">لا يوجد تدقيق محفوظ.</string>
+    <string name="vault_error">فشلت العملية. تحقق من التخزين. لا يمكن استعادة مفتاح مفقود.</string>
+    <string name="vault_done">اكتملت العملية.</string>
 </resources>
