@@ -143,4 +143,40 @@
         <item>审计员已确认</item>
         <item>审计员已否决</item>
     </string-array>
+    <string name="record_title">单项资产清单</string>
+    <string name="record_count">授权范围内的资产：%1$d</string>
+    <string name="record_manage">管理资产</string>
+    <string name="record_add">添加资产</string>
+    <string name="record_limit">每次审计最多 100 项资产。</string>
+    <string name="record_name">唯一资产标识</string>
+    <string name="record_category">类别</string>
+    <string name="record_product">产品 / 系统</string>
+    <string name="record_version">版本</string>
+    <string name="record_owner">责任角色</string>
+    <string name="record_criticality">业务关键性</string>
+    <string name="record_delete">删除</string>
+    <string name="record_linked">删除前请解除相关发现的关联。</string>
+    <string name="record_delete_confirm">删除此资产记录？</string>
+    <string name="record_duplicate">此范围内已存在该标识。</string>
+    <string name="record_unlinked">未关联</string>
+    <string name="record_link">关联资产（应用前请审核）</string>
+    <string name="record_notice">仅手动记录；不自动发现或验证版本。请勿输入秘密。</string>
+    <string name="fix_action">整改措施</string>
+    <string name="fix_due">目标日期 (YYYY-MM-DD)</string>
+    <string name="fix_state">整改进度</string>
+    <string name="fix_retest">复测证据 / 结果</string>
+    <string name="fix_close_rule">关闭需要审计员确认发现并填写复测记录。</string>
+    <string-array name="record_criticalities">
+        <item>未知</item>
+        <item>低</item>
+        <item>中</item>
+        <item>高</item>
+        <item>关键</item>
+    </string-array>
+    <string-array name="fix_states">
+        <item>开放</item>
+        <item>进行中</item>
+        <item>待复测</item>
+        <item>审计员已关闭</item>
+    </string-array>
 </resources>

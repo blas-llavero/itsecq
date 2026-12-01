@@ -13,3 +13,5 @@
 - Verify 12 inventory categories and 30 controls in all locales; unknown default, authorization reset when scope changes, inventory and control notes retained across rotation/language changes, evidence coverage updates, report contains scope/inventory, no infrastructure network activity from inventory editing. AI sends generic control titles only.
 
 - Run the technical evidence import tests in EVIDENCE_IMPORT.md; check all ten locales, screen rotation, priority and review ordering, and absence of evidence data from AI requests. Test import result after scope changes.
+
+- v0.1.5: add/edit/delete asset, unique case-insensitive ID within scope, 100-record limit, scope mismatch hides records, exact-match preselection only saves on Apply, prevent deletion of a linked asset, unlink and delete, invalid calendar date, close requires confirmed finding and retest note, locale change retains records and links, report contains scoped assets and remediation, cancellation leaves data unchanged, replacing imported batch loses old remediation, process death clears worksheet, no new data sent to AI or network.

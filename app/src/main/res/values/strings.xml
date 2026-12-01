@@ -143,4 +143,40 @@
         <item>Confirmed by auditor</item>
         <item>Rejected by auditor</item>
     </string-array>
+    <string name="record_title">Individual asset inventory</string>
+    <string name="record_count">Assets in authorized scope: %1$d</string>
+    <string name="record_manage">Manage assets</string>
+    <string name="record_add">Add asset</string>
+    <string name="record_limit">Limit: 100 assets per worksheet.</string>
+    <string name="record_name">Unique asset identifier</string>
+    <string name="record_category">Category</string>
+    <string name="record_product">Product / system</string>
+    <string name="record_version">Version</string>
+    <string name="record_owner">Responsible role</string>
+    <string name="record_criticality">Business criticality</string>
+    <string name="record_delete">Delete</string>
+    <string name="record_linked">Unlink associated findings before deleting this asset.</string>
+    <string name="record_delete_confirm">Delete this asset record?</string>
+    <string name="record_duplicate">Identifier already exists in this scope.</string>
+    <string name="record_unlinked">Not linked</string>
+    <string name="record_link">Linked asset (review before applying)</string>
+    <string name="record_notice">Manual records only; no discovery or version validation. Do not enter secrets.</string>
+    <string name="fix_action">Corrective action</string>
+    <string name="fix_due">Target date (YYYY-MM-DD)</string>
+    <string name="fix_state">Remediation progress</string>
+    <string name="fix_retest">Retest evidence / result</string>
+    <string name="fix_close_rule">Closing requires an auditor-confirmed finding and a retest note.</string>
+    <string-array name="record_criticalities">
+        <item>Unknown</item>
+        <item>Low</item>
+        <item>Medium</item>
+        <item>High</item>
+        <item>Critical</item>
+    </string-array>
+    <string-array name="fix_states">
+        <item>Open</item>
+        <item>In progress</item>
+        <item>Ready for retest</item>
+        <item>Closed by auditor</item>
+    </string-array>
 </resources>

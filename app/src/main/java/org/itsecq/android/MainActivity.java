@@ -38,6 +38,80 @@ public final class MainActivity extends Activity {
     private CheckBox scopeAuthorized;
     private String observation = "";
     private int revision = 0;
+    private static final class Asset {
+        final String id=java.util.UUID.randomUUID().toString();
+        final String company,scope;
+        String name="",product="",version="",owner="";
+        int category,criticality;
+        Asset(String c,String s){company=c;scope=s;}
+    }
+    private java.util.ArrayList<Asset> records=new java.util.ArrayList<>();
+    private TextView recordSummary;
+    private String[] criticalities, remediationStates;
+    private java.util.ArrayList<Asset> scopedRecords(){
+        java.util.ArrayList<Asset> list=new java.util.ArrayList<>();
+        if(validScope())for(Asset a:records)if(sameScope(a.company,a.scope))list.add(a);
+        return list;
+    }
+    private void updateRecords(){if(recordSummary!=null)recordSummary.setText(getString(R.string.record_count,scopedRecords().size()));}
+    private Spinner formSpinner(LinearLayout panel,int label,String[] values,int selection){
+        TextView heading=new TextView(this);heading.setText(label);panel.addView(heading);
+        Spinner s=new Spinner(this);s.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,values));
+        s.setSelection(Math.max(0,selection));s.setContentDescription(t(label));panel.addView(s);return s;
+    }
+    private EditText formField(LinearLayout panel,int label,String initial,int max){
+        TextView heading=new TextView(this);heading.setText(label);panel.addView(heading);
+        EditText e=new EditText(this);e.setSaveEnabled(false);e.setSingleLine(true);e.setHint(label);e.setContentDescription(t(label));
+        e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});e.setText(initial);panel.addView(e);return e;
+    }
+    private void manageRecords(){
+        if(!validScope()){info(R.string.record_title,t(R.string.import_auth));return;}
+        java.util.ArrayList<Asset> list=scopedRecords();
+        String[] items=new String[list.size()+1];items[0]=t(R.string.record_add);
+        for(int i=0;i<list.size();i++){Asset a=list.get(i);items[i+1]=a.name+" · "+assetCategories[a.category]+" · "+criticalities[a.criticality];}
+        new AlertDialog.Builder(this).setTitle(R.string.record_title).setItems(items,(d,i)->{if(i==0)editRecord(null);else editRecord(list.get(i-1));})
+            .setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void editRecord(Asset existing){
+        if(!validScope())return;
+        if(existing==null&&records.size()>=100){info(R.string.record_title,t(R.string.record_limit));return;}
+        Asset a=existing==null?new Asset(company.getText().toString(),scope.getText().toString()):existing;
+        if(!sameScope(a.company,a.scope))return;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        EditText name=formField(panel,R.string.record_name,a.name,100);
+        Spinner category=formSpinner(panel,R.string.record_category,assetCategories,a.category);
+        EditText product=formField(panel,R.string.record_product,a.product,100);
+        EditText version=formField(panel,R.string.record_version,a.version,80);
+        EditText owner=formField(panel,R.string.record_owner,a.owner,100);
+        Spinner critical=formSpinner(panel,R.string.record_criticality,criticalities,a.criticality);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle(R.string.record_title).setView(scroll).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,null);
+        if(existing!=null)builder.setNeutralButton(R.string.record_delete,(d,w)->{
+            if(!sameScope(a.company,a.scope))return;
+            if(imported!=null)for(EvidenceImport.Finding f:imported.findings)if(a.id.equals(f.assetId)){info(R.string.record_title,t(R.string.record_linked));return;}
+            new AlertDialog.Builder(this).setMessage(R.string.record_delete_confirm).setNegativeButton(android.R.string.cancel,null)
+                .setPositiveButton(R.string.language_apply,(x,y)->{if(sameScope(a.company,a.scope)){records.remove(a);updateRecords();}}).show();
+        });
+        AlertDialog dialog=builder.create();dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(!sameScope(a.company,a.scope)){dialog.dismiss();return;}
+            String key=name.getText().toString().trim();
+            if(key.isEmpty()){name.setError(t(R.string.record_name));return;}
+            for(Asset other:scopedRecords())if(other!=a&&other.name.equalsIgnoreCase(key)){name.setError(t(R.string.record_duplicate));return;}
+            a.name=key;a.category=category.getSelectedItemPosition();a.product=product.getText().toString().trim();a.version=version.getText().toString().trim();
+            a.owner=owner.getText().toString().trim();a.criticality=critical.getSelectedItemPosition();
+            if(existing==null)records.add(a);updateRecords();dialog.dismiss();
+        });
+    }
+    private String linkedName(String id){
+        for(Asset a:scopedRecords())if(a.id.equals(id))return a.name;
+        return t(R.string.record_unlinked);
+    }
+    private void appendRecords(StringBuilder report){
+        report.append("\n").append(t(R.string.record_title)).append("\n").append(getString(R.string.record_count,scopedRecords().size())).append("\n");
+        for(Asset a:scopedRecords())report.append(a.name).append(" | ").append(assetCategories[a.category]).append(" | ").append(criticalities[a.criticality]).append("\n")
+            .append(t(R.string.record_product)).append(": ").append(a.product).append(" | ").append(t(R.string.record_version)).append(": ").append(a.version).append(" | ").append(t(R.string.record_owner)).append(": ").append(a.owner).append("\n");
+    }
     private static final int PICK_EVIDENCE=410;
     private final ExecutorService evidenceExecutor=Executors.newSingleThreadExecutor();
     private EvidenceImport.Batch imported;
@@ -110,9 +184,29 @@ public final class MainActivity extends Activity {
         Spinner sev=new Spinner(this);ArrayAdapter<String> sa=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,severityLabels);sev.setAdapter(sa);sev.setSelection(f.severity);sev.setContentDescription(t(R.string.import_severity));panel.addView(sev);
         TextView b=new TextView(this);b.setText(R.string.import_review_status);panel.addView(b);
         Spinner status=new Spinner(this);ArrayAdapter<String> sb=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,reviewLabels);status.setAdapter(sb);status.setSelection(f.review);status.setContentDescription(t(R.string.import_review_status));panel.addView(status);
+        java.util.ArrayList<Asset> assets=scopedRecords();
+        String[] choices=new String[assets.size()+1];choices[0]=t(R.string.record_unlinked);int selected=0,exact=0;
+        for(int i=0;i<assets.size();i++){Asset asset=assets.get(i);choices[i+1]=asset.name;if(asset.id.equals(f.assetId))selected=i+1;if(!f.asset.isEmpty()&&asset.name.equalsIgnoreCase(f.asset))exact=i+1;}
+        if(f.assetId.isEmpty()&&selected==0)selected=exact;
+        Spinner link=formSpinner(panel,R.string.record_link,choices,selected);
+        EditText action=formField(panel,R.string.fix_action,f.action,300);
+        EditText responsible=formField(panel,R.string.record_owner,f.responsible,100);
+        EditText due=formField(panel,R.string.fix_due,f.due,10);
+        Spinner progress=formSpinner(panel,R.string.fix_state,remediationStates,f.remediation);
+        EditText retest=formField(panel,R.string.fix_retest,f.retest,300);
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
-        new AlertDialog.Builder(this).setTitle(R.string.import_review).setView(scroll).setNegativeButton(android.R.string.cancel,null)
-            .setPositiveButton(R.string.language_apply,(d,w)->{if(sameScope(importedCompany,importedScope)){f.severity=sev.getSelectedItemPosition();f.review=status.getSelectedItemPosition();refreshEvidence();}}).show();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.import_review).setView(scroll).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,null).create();dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(!sameScope(importedCompany,importedScope)){dialog.dismiss();return;}
+            String date=due.getText().toString().trim();
+            if(!date.isEmpty()){try{if(!date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}"))throw new IllegalArgumentException();java.time.LocalDate.parse(date);}catch(Exception ex){due.setError(t(R.string.fix_due));return;}}
+            int next=progress.getSelectedItemPosition();
+            if(next==3&&(status.getSelectedItemPosition()!=2||retest.getText().toString().trim().isEmpty())){retest.setError(t(R.string.fix_close_rule));return;}
+            f.severity=sev.getSelectedItemPosition();f.review=status.getSelectedItemPosition();
+            f.assetId=link.getSelectedItemPosition()==0?"":assets.get(link.getSelectedItemPosition()-1).id;
+            f.action=action.getText().toString().trim();f.responsible=responsible.getText().toString().trim();f.due=date;
+            f.remediation=next;f.retest=retest.getText().toString().trim();refreshEvidence();dialog.dismiss();
+        });
     }
     private void appendEvidence(StringBuilder report){
         if(imported==null)return;
@@ -121,7 +215,12 @@ public final class MainActivity extends Activity {
         report.append(t(R.string.import_notice)).append("\n").append(imported.format).append(" / ").append(imported.source).append("\nSHA-256: ").append(imported.sha256).append("\n");
         java.util.List<EvidenceImport.Finding> rows=new java.util.ArrayList<>(imported.findings);
         rows.sort(java.util.Comparator.comparingInt(f->f.severity==0?6:f.severity));
-        for(EvidenceImport.Finding f:rows)report.append(severityLabels[f.severity]).append(" | ").append(reviewLabels[f.review]).append(" | ").append(f.title).append("\n").append(f.asset).append(" | ").append(f.reference).append(" | ").append(t(R.string.import_source_severity)).append(": ").append(f.sourceSeverity).append("\n");
+        for(EvidenceImport.Finding f:rows){
+            report.append(severityLabels[f.severity]).append(" | ").append(reviewLabels[f.review]).append(" | ").append(f.title).append("\n").append(f.asset).append(" | ").append(f.reference).append(" | ").append(t(R.string.import_source_severity)).append(": ").append(f.sourceSeverity).append("\n");
+            report.append(t(R.string.record_link)).append(": ").append(linkedName(f.assetId)).append("\n").append(t(R.string.fix_state)).append(": ").append(remediationStates[f.remediation]).append("\n")
+                .append(t(R.string.fix_action)).append(": ").append(f.action).append("\n").append(t(R.string.record_owner)).append(": ").append(f.responsible).append("\n")
+                .append(t(R.string.fix_due)).append(": ").append(f.due).append("\n").append(t(R.string.fix_retest)).append(": ").append(f.retest).append("\n");
+        }
     }
     private ChatGptClient ai;
     private final ExecutorService aiExecutor=Executors.newSingleThreadExecutor();
@@ -220,6 +319,7 @@ public final class MainActivity extends Activity {
         String scope;
         EvidenceImport.Batch imported;
         String importedCompany, importedScope;
+        java.util.ArrayList<Asset> records;
         boolean scopeAuthorized;
         boolean authorized, checking, needsRecheck;
     }
@@ -271,7 +371,7 @@ public final class MainActivity extends Activity {
         w.language=effectiveLanguage;w.observation=observation;w.authorized=permission.isChecked();
         w.checking=!check.isEnabled();w.needsRecheck=result.getText().toString().equals(t(R.string.language_recheck));
         w.scope=scope.getText().toString();w.scopeAuthorized=scopeAuthorized.isChecked();
-        w.imported=imported;w.importedCompany=importedCompany;w.importedScope=importedScope;
+        w.imported=imported;w.importedCompany=importedCompany;w.importedScope=importedScope;w.records=records;
         w.assetNotes=new String[assetNotes.length];w.assetStates=new int[assetStates.length];
         for(int i=0;i<assetStates.length;i++){w.assetNotes[i]=assetNotes[i].getText().toString();w.assetStates[i]=assetStates[i].getSelectedItemPosition();}
         w.notes=new String[evidence.length];w.states=new int[statuses.length];
@@ -284,7 +384,7 @@ public final class MainActivity extends Activity {
         Worksheet w=(Worksheet)old;
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
         scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);
-        imported=w.imported;importedCompany=w.importedCompany;importedScope=w.importedScope;refreshEvidence();
+        imported=w.imported;importedCompany=w.importedCompany;importedScope=w.importedScope;if(w.records!=null)records=w.records;refreshEvidence();updateRecords();
         if(w.assetStates!=null)for(int i=0;i<Math.min(assetStates.length,w.assetStates.length);i++){assetStates[i].setSelection(Math.max(0,w.assetStates[i]));assetNotes[i].setText(w.assetNotes[i]);}
         for(int i=0;i<Math.min(statuses.length,w.states.length);i++){statuses[i].setSelection(Math.max(0,w.states[i]));evidence[i].setText(w.notes[i]);}
         if(effectiveLanguage.equals(w.language)&&!w.checking&&!w.needsRecheck&&!w.observation.isEmpty()){
@@ -340,7 +440,7 @@ public final class MainActivity extends Activity {
             public void onTextChanged(CharSequence s,int start,int before,int count){scopeRevision++;scopeAuthorized.setChecked(false);}
             public void afterTextChanged(android.text.Editable e){}
         });
-        scopeAuthorized.setOnCheckedChangeListener((v,checked)->scopeRevision++);
+        scopeAuthorized.setOnCheckedChangeListener((v,checked)->{scopeRevision++;updateRecords();});
         assetCategories=getResources().getStringArray(R.array.asset_categories);
         assetStateLabels=getResources().getStringArray(R.array.asset_states);
         assetNotes=new EditText[assetCategories.length];assetStates=new Spinner[assetCategories.length];
@@ -351,6 +451,10 @@ public final class MainActivity extends Activity {
             a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);s.setAdapter(a);content.addView(s);assetStates[i]=s;
             assetNotes[i]=edit(R.string.asset_note);assetNotes[i].setContentDescription(assetCategories[i]+": "+t(R.string.asset_note));
         }
+        criticalities=getResources().getStringArray(R.array.record_criticalities);remediationStates=getResources().getStringArray(R.array.fix_states);
+        label(t(R.string.record_title),22);label(t(R.string.record_notice),14);
+        recordSummary=new TextView(this);content.addView(recordSummary);updateRecords();
+        button(R.string.record_manage,v->manageRecords());
         label(t(R.string.import_title),22);label(t(R.string.import_notice),14);
         severityLabels=getResources().getStringArray(R.array.import_severities);
         reviewLabels=getResources().getStringArray(R.array.import_reviews);
@@ -418,7 +522,7 @@ public final class MainActivity extends Activity {
         for(int i=0;i<assetCategories.length;i++)r.append(assetCategories[i]).append(": ").append(assetStates[i].getSelectedItem()).append("\n").append(assetNotes[i].getText()).append("\n");
         r.append("\n").append(t(R.string.evidence_notice)).append("\n");
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
-        appendEvidence(r);
+        appendRecords(r);appendEvidence(r);
         r.append(observation.isEmpty()?t(R.string.not_checked):observation).append("\n\n").append(t(R.string.disclaimer));
         new AlertDialog.Builder(this).setMessage(R.string.share_warning).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.share,(d,w)->{
             Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,r.toString());startActivity(Intent.createChooser(i,t(R.string.share)));

@@ -143,4 +143,40 @@
         <item>Vom Prüfer bestätigt</item>
         <item>Vom Prüfer abgelehnt</item>
     </string-array>
+    <string name="record_title">Einzelnes Anlageninventar</string>
+    <string name="record_count">Anlagen im autorisierten Umfang: %1$d</string>
+    <string name="record_manage">Anlagen verwalten</string>
+    <string name="record_add">Anlage hinzufügen</string>
+    <string name="record_limit">Limit: 100 Anlagen pro Prüfung.</string>
+    <string name="record_name">Eindeutige Anlagenkennung</string>
+    <string name="record_category">Kategorie</string>
+    <string name="record_product">Produkt / System</string>
+    <string name="record_version">Version</string>
+    <string name="record_owner">Verantwortliche Rolle</string>
+    <string name="record_criticality">Geschäftskritikalität</string>
+    <string name="record_delete">Löschen</string>
+    <string name="record_linked">Zugehörige Befunde vor dem Löschen entkoppeln.</string>
+    <string name="record_delete_confirm">Diesen Anlageneintrag löschen?</string>
+    <string name="record_duplicate">Kennung existiert bereits im Umfang.</string>
+    <string name="record_unlinked">Nicht verknüpft</string>
+    <string name="record_link">Verknüpfte Anlage (vor Übernahme prüfen)</string>
+    <string name="record_notice">Manuelle Einträge; keine Erkennung oder Versionsprüfung. Keine Geheimnisse eingeben.</string>
+    <string name="fix_action">Korrekturmaßnahme</string>
+    <string name="fix_due">Zieldatum (JJJJ-MM-TT)</string>
+    <string name="fix_state">Korrekturfortschritt</string>
+    <string name="fix_retest">Nachweis / Ergebnis des Nachtests</string>
+    <string name="fix_close_rule">Abschluss erfordert bestätigten Befund und Nachtestnotiz.</string>
+    <string-array name="record_criticalities">
+        <item>Unbekannt</item>
+        <item>Niedrig</item>
+        <item>Mittel</item>
+        <item>Hoch</item>
+        <item>Kritisch</item>
+    </string-array>
+    <string-array name="fix_states">
+        <item>Offen</item>
+        <item>In Bearbeitung</item>
+        <item>Bereit zum Nachtest</item>
+        <item>Vom Prüfer geschlossen</item>
+    </string-array>
 </resources>

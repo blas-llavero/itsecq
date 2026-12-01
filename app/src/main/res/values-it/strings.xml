@@ -143,4 +143,40 @@
         <item>Confermato dall’auditor</item>
         <item>Respinto dall’auditor</item>
     </string-array>
+    <string name="record_title">Inventario individuale degli asset</string>
+    <string name="record_count">Asset nell’ambito autorizzato: %1$d</string>
+    <string name="record_manage">Gestisci asset</string>
+    <string name="record_add">Aggiungi asset</string>
+    <string name="record_limit">Limite: 100 asset per audit.</string>
+    <string name="record_name">Identificatore univoco dell’asset</string>
+    <string name="record_category">Categoria</string>
+    <string name="record_product">Prodotto / sistema</string>
+    <string name="record_version">Versione</string>
+    <string name="record_owner">Ruolo responsabile</string>
+    <string name="record_criticality">Criticità aziendale</string>
+    <string name="record_delete">Elimina</string>
+    <string name="record_linked">Scollega i risultati prima di eliminare questo asset.</string>
+    <string name="record_delete_confirm">Eliminare questo asset?</string>
+    <string name="record_duplicate">Identificatore già presente nell’ambito.</string>
+    <string name="record_unlinked">Non collegato</string>
+    <string name="record_link">Asset collegato (verifica prima di applicare)</string>
+    <string name="record_notice">Registri manuali; nessun rilevamento o verifica versioni. Non inserire segreti.</string>
+    <string name="fix_action">Azione correttiva</string>
+    <string name="fix_due">Data obiettivo (AAAA-MM-GG)</string>
+    <string name="fix_state">Avanzamento correzione</string>
+    <string name="fix_retest">Evidenza / esito del nuovo test</string>
+    <string name="fix_close_rule">La chiusura richiede un risultato confermato dall’auditor e una nota di nuovo test.</string>
+    <string-array name="record_criticalities">
+        <item>Sconosciuta</item>
+        <item>Bassa</item>
+        <item>Media</item>
+        <item>Alta</item>
+        <item>Critica</item>
+    </string-array>
+    <string-array name="fix_states">
+        <item>Aperto</item>
+        <item>In corso</item>
+        <item>Pronto per nuovo test</item>
+        <item>Chiuso dall’auditor</item>
+    </string-array>
 </resources>

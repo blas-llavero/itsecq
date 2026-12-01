@@ -143,4 +143,40 @@
         <item>ऑडिटर द्वारा पुष्टि</item>
         <item>ऑडिटर द्वारा अस्वीकृत</item>
     </string-array>
+    <string name="record_title">व्यक्तिगत परिसंपत्ति सूची</string>
+    <string name="record_count">अधिकृत दायरे में परिसंपत्तियाँ: %1$d</string>
+    <string name="record_manage">परिसंपत्तियाँ प्रबंधित करें</string>
+    <string name="record_add">परिसंपत्ति जोड़ें</string>
+    <string name="record_limit">सीमा: प्रति ऑडिट 100 परिसंपत्तियाँ।</string>
+    <string name="record_name">विशिष्ट परिसंपत्ति पहचान</string>
+    <string name="record_category">श्रेणी</string>
+    <string name="record_product">उत्पाद / सिस्टम</string>
+    <string name="record_version">संस्करण</string>
+    <string name="record_owner">उत्तरदायी भूमिका</string>
+    <string name="record_criticality">व्यावसायिक महत्त्व</string>
+    <string name="record_delete">हटाएँ</string>
+    <string name="record_linked">हटाने से पहले संबंधित निष्कर्षों का लिंक हटाएँ।</string>
+    <string name="record_delete_confirm">यह परिसंपत्ति रिकॉर्ड हटाएँ?</string>
+    <string name="record_duplicate">इस दायरे में पहचान पहले से मौजूद है।</string>
+    <string name="record_unlinked">लिंक नहीं</string>
+    <string name="record_link">लिंक की गई परिसंपत्ति (लागू करने से पहले जाँचें)</string>
+    <string name="record_notice">केवल मैनुअल रिकॉर्ड; खोज या संस्करण सत्यापन नहीं। रहस्य दर्ज न करें।</string>
+    <string name="fix_action">सुधारात्मक कार्रवाई</string>
+    <string name="fix_due">लक्ष्य तारीख (YYYY-MM-DD)</string>
+    <string name="fix_state">सुधार की प्रगति</string>
+    <string name="fix_retest">पुनःपरीक्षण साक्ष्य / परिणाम</string>
+    <string name="fix_close_rule">बंद करने के लिए ऑडिटर की पुष्टि और पुनःपरीक्षण नोट आवश्यक है।</string>
+    <string-array name="record_criticalities">
+        <item>अज्ञात</item>
+        <item>निम्न</item>
+        <item>मध्यम</item>
+        <item>उच्च</item>
+        <item>गंभीर</item>
+    </string-array>
+    <string-array name="fix_states">
+        <item>खुला</item>
+        <item>प्रगति में</item>
+        <item>पुनःपरीक्षण हेतु तैयार</item>
+        <item>ऑडिटर द्वारा बंद</item>
+    </string-array>
 </resources>

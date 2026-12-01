@@ -143,4 +143,40 @@
         <item>Confirmado pelo auditor</item>
         <item>Rejeitado pelo auditor</item>
     </string-array>
+    <string name="record_title">Inventário individual de ativos</string>
+    <string name="record_count">Ativos no escopo autorizado: %1$d</string>
+    <string name="record_manage">Gerenciar ativos</string>
+    <string name="record_add">Adicionar ativo</string>
+    <string name="record_limit">Limite: 100 ativos por auditoria.</string>
+    <string name="record_name">Identificador único do ativo</string>
+    <string name="record_category">Categoria</string>
+    <string name="record_product">Produto / sistema</string>
+    <string name="record_version">Versão</string>
+    <string name="record_owner">Função responsável</string>
+    <string name="record_criticality">Criticidade para o negócio</string>
+    <string name="record_delete">Excluir</string>
+    <string name="record_linked">Desvincule os achados antes de excluir este ativo.</string>
+    <string name="record_delete_confirm">Excluir este registro de ativo?</string>
+    <string name="record_duplicate">Identificador já existente neste escopo.</string>
+    <string name="record_unlinked">Não vinculado</string>
+    <string name="record_link">Ativo vinculado (revise antes de aplicar)</string>
+    <string name="record_notice">Registros manuais; sem descoberta ou validação de versões. Não insira segredos.</string>
+    <string name="fix_action">Ação corretiva</string>
+    <string name="fix_due">Data alvo (AAAA-MM-DD)</string>
+    <string name="fix_state">Progresso da correção</string>
+    <string name="fix_retest">Evidência / resultado do reteste</string>
+    <string name="fix_close_rule">O encerramento exige achado confirmado pelo auditor e nota de reteste.</string>
+    <string-array name="record_criticalities">
+        <item>Desconhecida</item>
+        <item>Baixa</item>
+        <item>Média</item>
+        <item>Alta</item>
+        <item>Crítica</item>
+    </string-array>
+    <string-array name="fix_states">
+        <item>Aberto</item>
+        <item>Em andamento</item>
+        <item>Pronto para reteste</item>
+        <item>Encerrado pelo auditor</item>
+    </string-array>
 </resources>

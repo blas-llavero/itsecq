@@ -143,4 +143,40 @@
         <item>Confirmada per l’auditor</item>
         <item>Rebutjada per l’auditor</item>
     </string-array>
+    <string name="record_title">Inventari individual d’actius</string>
+    <string name="record_count">Actius en l’abast autoritzat: %1$d</string>
+    <string name="record_manage">Gestiona els actius</string>
+    <string name="record_add">Afegeix un actiu</string>
+    <string name="record_limit">Límit: 100 actius per auditoria.</string>
+    <string name="record_name">Identificador únic de l’actiu</string>
+    <string name="record_category">Categoria</string>
+    <string name="record_product">Producte / sistema</string>
+    <string name="record_version">Versió</string>
+    <string name="record_owner">Rol responsable</string>
+    <string name="record_criticality">Criticitat per al negoci</string>
+    <string name="record_delete">Elimina</string>
+    <string name="record_linked">Desvincula les troballes abans d’eliminar aquest actiu.</string>
+    <string name="record_delete_confirm">Eliminar aquest registre d’actiu?</string>
+    <string name="record_duplicate">L’identificador ja existeix en aquest abast.</string>
+    <string name="record_unlinked">Sense vincular</string>
+    <string name="record_link">Actiu vinculat (revisa abans d’aplicar)</string>
+    <string name="record_notice">Registres manuals; sense detecció ni validació de versions. No introdueixis secrets.</string>
+    <string name="fix_action">Acció correctiva</string>
+    <string name="fix_due">Data objectiu (AAAA-MM-DD)</string>
+    <string name="fix_state">Progrés de la correcció</string>
+    <string name="fix_retest">Evidència / resultat de la nova prova</string>
+    <string name="fix_close_rule">Per tancar cal una troballa confirmada per l’auditor i una nota de la nova prova.</string>
+    <string-array name="record_criticalities">
+        <item>Desconeguda</item>
+        <item>Baixa</item>
+        <item>Mitjana</item>
+        <item>Alta</item>
+        <item>Crítica</item>
+    </string-array>
+    <string-array name="fix_states">
+        <item>Oberta</item>
+        <item>En curs</item>
+        <item>Pendent de nova prova</item>
+        <item>Tancada per l’auditor</item>
+    </string-array>
 </resources>

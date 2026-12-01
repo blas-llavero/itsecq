@@ -143,4 +143,40 @@
         <item>أكدها المدقق</item>
         <item>رفضها المدقق</item>
     </string-array>
+    <string name="record_title">جرد الأصول الفردية</string>
+    <string name="record_count">الأصول في النطاق المصرح به: %1$d</string>
+    <string name="record_manage">إدارة الأصول</string>
+    <string name="record_add">إضافة أصل</string>
+    <string name="record_limit">الحد: 100 أصل لكل تدقيق.</string>
+    <string name="record_name">معرف الأصل الفريد</string>
+    <string name="record_category">الفئة</string>
+    <string name="record_product">المنتج / النظام</string>
+    <string name="record_version">الإصدار</string>
+    <string name="record_owner">الدور المسؤول</string>
+    <string name="record_criticality">أهمية الأصل للأعمال</string>
+    <string name="record_delete">حذف</string>
+    <string name="record_linked">ألغ ربط النتائج المرتبطة قبل حذف الأصل.</string>
+    <string name="record_delete_confirm">حذف سجل الأصل؟</string>
+    <string name="record_duplicate">المعرف موجود بالفعل في هذا النطاق.</string>
+    <string name="record_unlinked">غير مرتبط</string>
+    <string name="record_link">الأصل المرتبط (راجع قبل التطبيق)</string>
+    <string name="record_notice">سجلات يدوية فقط؛ لا اكتشاف أو تحقق من الإصدارات. لا تدخل أسراراً.</string>
+    <string name="fix_action">الإجراء التصحيحي</string>
+    <string name="fix_due">التاريخ المستهدف (YYYY-MM-DD)</string>
+    <string name="fix_state">تقدم المعالجة</string>
+    <string name="fix_retest">دليل / نتيجة إعادة الاختبار</string>
+    <string name="fix_close_rule">يتطلب الإغلاق نتيجة أكدها المدقق وملاحظة إعادة الاختبار.</string>
+    <string-array name="record_criticalities">
+        <item>غير معروفة</item>
+        <item>منخفضة</item>
+        <item>متوسطة</item>
+        <item>عالية</item>
+        <item>حرجة</item>
+    </string-array>
+    <string-array name="fix_states">
+        <item>مفتوحة</item>
+        <item>قيد العمل</item>
+        <item>جاهزة لإعادة الاختبار</item>
+        <item>أغلقها المدقق</item>
+    </string-array>
 </resources>

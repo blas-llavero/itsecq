@@ -143,4 +143,40 @@
         <item>Confirmado por el auditor</item>
         <item>Rechazado por el auditor</item>
     </string-array>
+    <string name="record_title">Inventario individual de activos</string>
+    <string name="record_count">Activos en el alcance autorizado: %1$d</string>
+    <string name="record_manage">Gestionar activos</string>
+    <string name="record_add">Añadir activo</string>
+    <string name="record_limit">Límite: 100 activos por auditoría.</string>
+    <string name="record_name">Identificador único del activo</string>
+    <string name="record_category">Categoría</string>
+    <string name="record_product">Producto / sistema</string>
+    <string name="record_version">Versión</string>
+    <string name="record_owner">Rol responsable</string>
+    <string name="record_criticality">Criticidad para el negocio</string>
+    <string name="record_delete">Eliminar</string>
+    <string name="record_linked">Desvincula los hallazgos antes de eliminar el activo.</string>
+    <string name="record_delete_confirm">¿Eliminar este registro de activo?</string>
+    <string name="record_duplicate">El identificador ya existe en este alcance.</string>
+    <string name="record_unlinked">Sin vincular</string>
+    <string name="record_link">Activo vinculado (revisar antes de aplicar)</string>
+    <string name="record_notice">Registros manuales; sin detección ni validación de versiones. No introduzcas secretos.</string>
+    <string name="fix_action">Acción correctiva</string>
+    <string name="fix_due">Fecha objetivo (AAAA-MM-DD)</string>
+    <string name="fix_state">Progreso de corrección</string>
+    <string name="fix_retest">Evidencia / resultado de nueva prueba</string>
+    <string name="fix_close_rule">Para cerrar se necesita un hallazgo confirmado por el auditor y una nota de nueva prueba.</string>
+    <string-array name="record_criticalities">
+        <item>Desconocida</item>
+        <item>Baja</item>
+        <item>Media</item>
+        <item>Alta</item>
+        <item>Crítica</item>
+    </string-array>
+    <string-array name="fix_states">
+        <item>Abierta</item>
+        <item>En curso</item>
+        <item>Pendiente de nueva prueba</item>
+        <item>Cerrada por el auditor</item>
+    </string-array>
 </resources>

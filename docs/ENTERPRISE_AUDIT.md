@@ -21,3 +21,6 @@ Per-asset records with versions, asset owner and criticality; secure persistent 
 
 ## v0.1.4-alpha
 Adds local bounded JSON/SARIF evidence import, source hash, review status and auditor-assigned priority. This partially implements evidence ingestion; per-asset correlation, persistent storage, collectors and remediation tracking remain future work. See EVIDENCE_IMPORT.md.
+
+## v0.1.5-alpha
+Manual individual asset records, scoped finding-to-asset links and remediation tracking are implemented. Exact asset identifier matches are suggestions only and require Apply. No automatic CVE matching or validation, no live internal checks, and no persistent database. Replacing/clearing the imported batch removes its remediation notes; export first. Records survive configuration changes only. See TEST_PLAN.md.

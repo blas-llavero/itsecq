@@ -143,4 +143,40 @@
         <item>Confirmé par l’auditeur</item>
         <item>Rejeté par l’auditeur</item>
     </string-array>
+    <string name="record_title">Inventaire individuel des actifs</string>
+    <string name="record_count">Actifs du périmètre autorisé : %1$d</string>
+    <string name="record_manage">Gérer les actifs</string>
+    <string name="record_add">Ajouter un actif</string>
+    <string name="record_limit">Limite : 100 actifs par audit.</string>
+    <string name="record_name">Identifiant unique de l’actif</string>
+    <string name="record_category">Catégorie</string>
+    <string name="record_product">Produit / système</string>
+    <string name="record_version">Version</string>
+    <string name="record_owner">Rôle responsable</string>
+    <string name="record_criticality">Criticité métier</string>
+    <string name="record_delete">Supprimer</string>
+    <string name="record_linked">Dissociez les constats avant de supprimer cet actif.</string>
+    <string name="record_delete_confirm">Supprimer cet actif ?</string>
+    <string name="record_duplicate">Identifiant déjà présent dans ce périmètre.</string>
+    <string name="record_unlinked">Non associé</string>
+    <string name="record_link">Actif associé (vérifier avant application)</string>
+    <string name="record_notice">Saisie manuelle, sans découverte ni validation des versions. Aucun secret.</string>
+    <string name="fix_action">Action corrective</string>
+    <string name="fix_due">Date cible (AAAA-MM-JJ)</string>
+    <string name="fix_state">Avancement de la correction</string>
+    <string name="fix_retest">Preuve / résultat du nouveau test</string>
+    <string name="fix_close_rule">La clôture exige un constat confirmé par l’auditeur et une note de nouveau test.</string>
+    <string-array name="record_criticalities">
+        <item>Inconnue</item>
+        <item>Faible</item>
+        <item>Moyenne</item>
+        <item>Élevée</item>
+        <item>Critique</item>
+    </string-array>
+    <string-array name="fix_states">
+        <item>Ouvert</item>
+        <item>En cours</item>
+        <item>Prêt pour nouveau test</item>
+        <item>Clôturé par l’auditeur</item>
+    </string-array>
 </resources>

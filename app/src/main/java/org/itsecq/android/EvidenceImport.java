@@ -14,7 +14,8 @@ final class EvidenceImport {
     static final String[] SEVERITIES={"unknown","critical","high","medium","low","informational"};
     static final class Finding {
         final String asset, title, sourceSeverity, reference;
-        int severity, review;
+        int severity, review, remediation;
+        String assetId="", action="", responsible="", due="", retest="";
         Finding(String asset,String title,String sourceSeverity,String reference,int severity){
             this.asset=asset;this.title=title;this.sourceSeverity=sourceSeverity;this.reference=reference;this.severity=severity;
         }
