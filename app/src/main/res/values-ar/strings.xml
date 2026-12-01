@@ -219,4 +219,14 @@
     <string name="osv_count">تنبيهات محتملة: %1$d</string>
     <string name="osv_partial">نتائج جزئية: بلغ حد الاستعلام.</string>
     <string name="osv_empty">لم تعد أي تنبيهات مطابقة.</string>
+    <string name="nvd_title">ثغرات NVD</string>
+    <string name="nvd_cpe">معرف CPE 2.3</string>
+    <string name="nvd_notice">تتطلب المطابقات المحتملة المراجعة؛ غيابها لا يثبت الأمان.</string>
+    <string name="nvd_dictionary">قاموس CPE</string>
+    <string name="nvd_query">استعلام NVD</string>
+    <string name="nvd_invalid">أدخل CPE 2.3 بسيطاً وصالحاً مع الإصدار المثبت بدقة.</string>
+    <string name="nvd_consent">إرسال هذا المعرف العام إلى NVD؟ يتلقى أيضاً بيانات الشبكة المعتادة. تحقق من المعرف أولاً.</string>
+    <string name="nvd_error">فشل استعلام NVD أو بلغ الحد. النتيجة غير حاسمة.</string>
+    <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
+    <string name="nvd_no_score">CVSS غير متاح</string>
 </resources>

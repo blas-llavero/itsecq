@@ -219,4 +219,14 @@
     <string name="osv_count">Candidate advisories: %1$d</string>
     <string name="osv_partial">Partial results: query limit reached.</string>
     <string name="osv_empty">No matching advisories returned.</string>
+    <string name="nvd_title">NVD vulnerabilities</string>
+    <string name="nvd_cpe">CPE 2.3 identifier</string>
+    <string name="nvd_notice">Candidate matches require review; no match does not establish security.</string>
+    <string name="nvd_dictionary">CPE dictionary</string>
+    <string name="nvd_query">Query NVD</string>
+    <string name="nvd_invalid">Enter a valid simple CPE 2.3 with the exact installed version.</string>
+    <string name="nvd_consent">Send this public CPE to NVD? Normal network metadata is also received. Verify the identifier first.</string>
+    <string name="nvd_error">NVD query failed or rate limited. Result inconclusive.</string>
+    <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
+    <string name="nvd_no_score">CVSS not available</string>
 </resources>

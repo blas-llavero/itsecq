@@ -219,4 +219,14 @@
     <string name="osv_count">संभावित परामर्श: %1$d</string>
     <string name="osv_partial">आंशिक परिणाम: सीमा पूरी हुई।</string>
     <string name="osv_empty">कोई मिलता परामर्श नहीं मिला।</string>
+    <string name="nvd_title">NVD कमजोरियाँ</string>
+    <string name="nvd_cpe">CPE 2.3 पहचानकर्ता</string>
+    <string name="nvd_notice">संभावित मिलान की समीक्षा करें; कोई मिलान न होना सुरक्षा का प्रमाण नहीं है।</string>
+    <string name="nvd_dictionary">CPE शब्दकोश</string>
+    <string name="nvd_query">NVD से पूछें</string>
+    <string name="nvd_invalid">सटीक स्थापित संस्करण वाला मान्य सरल CPE 2.3 दर्ज करें।</string>
+    <string name="nvd_consent">यह सार्वजनिक CPE NVD को भेजें? सामान्य नेटवर्क मेटाडेटा भी प्राप्त होता है। पहले पहचानकर्ता जाँचें।</string>
+    <string name="nvd_error">NVD अनुरोध विफल या सीमा पूरी हुई। परिणाम अनिर्णायक।</string>
+    <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
+    <string name="nvd_no_score">CVSS उपलब्ध नहीं</string>
 </resources>

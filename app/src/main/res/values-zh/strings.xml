@@ -219,4 +219,14 @@
     <string name="osv_count">候选公告：%1$d</string>
     <string name="osv_partial">部分结果：已达到查询上限。</string>
     <string name="osv_empty">未返回匹配公告。</string>
+    <string name="nvd_title">NVD 漏洞</string>
+    <string name="nvd_cpe">CPE 2.3 标识符</string>
+    <string name="nvd_notice">候选匹配需要审核；无匹配不代表安全。</string>
+    <string name="nvd_dictionary">CPE 字典</string>
+    <string name="nvd_query">查询 NVD</string>
+    <string name="nvd_invalid">请输入有效的简单 CPE 2.3，版本必须与安装版本完全一致。</string>
+    <string name="nvd_consent">将此公开 CPE 发送给 NVD？常规网络元数据也会被接收。请先核实标识符。</string>
+    <string name="nvd_error">NVD 查询失败或达到速率限制，结果不确定。</string>
+    <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
+    <string name="nvd_no_score">CVSS 不可用</string>
 </resources>

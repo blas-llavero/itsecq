@@ -20,3 +20,6 @@ The former restriction on proprietary hosted AI has an explicit optional excepti
 
 ## Known vulnerabilities
 Use OSV vulnerabilities after inventorying an authorized asset. Confirm the exact public package coordinates before each lookup. Results are advisory candidates, not verified findings; do not submit private package names. Export before closing to retain lookup results. See OSV_LOOKUP.md.
+
+## NVD vulnerabilities
+Select an authorized asset and verify its CPE 2.3 against the official dictionary. Confirm sending the CPE to NVD. Review CVE candidates and source scores; no match is not proof of security. Export to preserve results. See NVD_LOOKUP.md.

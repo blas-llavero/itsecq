@@ -27,3 +27,5 @@
 - v0.1.10: check three-column action groups at normal font scale on phone/tablet, wrap labels in ten locales, RTL, reduced columns at accessibility scale; ensure no lost action, no clipped text and 48dp touch targets. Verify optional ChatGPT consent, official browser callback, unrelated socket rejection, model refresh/selection, sign-out, no company data in prompts and no Ollama fallback; all audit/vault operations work without login. Check no repeated legacy token cleanup on launch. Real account/device tests pending.
 
 - v0.1.11: run OSV_LOOKUP.md tests (exact coordinates, privacy consent, empty/partial/error results, withdrawn records, scope and version invalidation, encrypted package mapping, previous snapshot migration, report and all locales). No real device/API test completed yet.
+
+- v0.1.12: NVD_LOOKUP.md test plan: literal CPE validation, exact version, consent, missing CVSS, rejected records, partial response and error, rate limit, report and older encrypted snapshots; all ten locales. No live endpoint or device test yet.

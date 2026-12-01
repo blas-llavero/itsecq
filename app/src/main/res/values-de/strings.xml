@@ -219,4 +219,14 @@
     <string name="osv_count">Mögliche Hinweise: %1$d</string>
     <string name="osv_partial">Teilergebnisse: Abfragelimit erreicht.</string>
     <string name="osv_empty">Keine passenden Hinweise zurückgegeben.</string>
+    <string name="nvd_title">NVD-Schwachstellen</string>
+    <string name="nvd_cpe">CPE-2.3-Kennung</string>
+    <string name="nvd_notice">Treffer müssen geprüft werden; keine Treffer beweisen keine Sicherheit.</string>
+    <string name="nvd_dictionary">CPE-Verzeichnis</string>
+    <string name="nvd_query">NVD abfragen</string>
+    <string name="nvd_invalid">Gültige einfache CPE-2.3-Kennung mit exakter installierter Version eingeben.</string>
+    <string name="nvd_consent">Diese öffentliche CPE an NVD senden? Übliche Netzwerkmetadaten werden ebenfalls empfangen. Kennung zuerst prüfen.</string>
+    <string name="nvd_error">NVD-Abfrage fehlgeschlagen oder begrenzt. Ergebnis nicht aussagekräftig.</string>
+    <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
+    <string name="nvd_no_score">CVSS nicht verfügbar</string>
 </resources>

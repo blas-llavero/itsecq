@@ -219,4 +219,14 @@
     <string name="osv_count">Avisos candidatos: %1$d</string>
     <string name="osv_partial">Resultados parciales: límite alcanzado.</string>
     <string name="osv_empty">No se han devuelto avisos coincidentes.</string>
+    <string name="nvd_title">Vulnerabilidades NVD</string>
+    <string name="nvd_cpe">Identificador CPE 2.3</string>
+    <string name="nvd_notice">Las coincidencias requieren revisión; su ausencia no demuestra seguridad.</string>
+    <string name="nvd_dictionary">Diccionario CPE</string>
+    <string name="nvd_query">Consultar NVD</string>
+    <string name="nvd_invalid">Introduce un CPE 2.3 simple válido con la versión instalada exacta.</string>
+    <string name="nvd_consent">¿Enviar este CPE público a NVD? También recibe metadatos de red habituales. Verifica primero el identificador.</string>
+    <string name="nvd_error">Error de consulta NVD o límite de peticiones. Resultado no concluyente.</string>
+    <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
+    <string name="nvd_no_score">CVSS no disponible</string>
 </resources>

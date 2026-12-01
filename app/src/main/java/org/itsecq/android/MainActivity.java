@@ -41,11 +41,79 @@ public final class MainActivity extends Activity {
     private static final class Asset {
         final String id;
         final String company,scope;
-        String name="",product="",version="",owner="",osvPackage="";
+        String name="",product="",version="",owner="",osvPackage="",nvdCpe="";
         int osvEcosystem=0;
         int category,criticality;
         Asset(String c,String s){this(c,s,java.util.UUID.randomUUID().toString());}
         Asset(String c,String s,String i){company=c;scope=s;id=i;}
+    }
+    private final ExecutorService nvdExecutor=Executors.newSingleThreadExecutor();
+    private final java.util.Map<String,NvdClient.Result> nvdResults=new java.util.HashMap<>();
+    private boolean nvdBusy=false;
+    private void chooseNvd(){
+        if(nvdBusy){info(R.string.nvd_title,t(R.string.running));return;}
+        if(!validScope()){info(R.string.nvd_title,t(R.string.import_auth));return;}
+        java.util.ArrayList<Asset> list=scopedRecords();
+        if(list.isEmpty()){info(R.string.nvd_title,t(R.string.osv_no_assets));return;}
+        String[] items=new String[list.size()];
+        for(int i=0;i<items.length;i++){
+            Asset a=list.get(i);NvdClient.Result r=nvdResults.get(a.id);
+            items[i]=a.name+" · "+a.product+" "+a.version+(r==null?"":" · "+r.entries.size());
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.nvd_title).setItems(items,(d,i)->nvdAsset(list.get(i)))
+            .setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void nvdAsset(Asset asset){
+        if(!sameScope(asset.company,asset.scope))return;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        EditText cpe=formField(panel,R.string.nvd_cpe,asset.nvdCpe,512);
+        TextView versionLabel=new TextView(this);versionLabel.setText(t(R.string.record_version)+": "+asset.version);panel.addView(versionLabel);
+        TextView notice=new TextView(this);notice.setText(R.string.nvd_notice);panel.addView(notice);
+        Button dictionary=new Button(this);dictionary.setText(R.string.nvd_dictionary);dictionary.setAllCaps(false);panel.addView(dictionary);
+        dictionary.setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://nvd.nist.gov/products/cpe/search")));}catch(Exception e){info(R.string.nvd_title,t(R.string.nvd_error));}});
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle(R.string.nvd_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.nvd_query,null);
+        NvdClient.Result previous=nvdResults.get(asset.id);
+        if(previous!=null)builder.setNeutralButton(R.string.osv_results,(d,w)->info(R.string.nvd_title,nvdText(previous)));
+        AlertDialog dialog=builder.create();dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            String value=cpe.getText().toString().trim(),version=asset.version,product=asset.product;
+            if(!NvdClient.valid(value,version)){cpe.setError(t(R.string.nvd_invalid));return;}
+            if(!sameScope(asset.company,asset.scope)||nvdBusy){dialog.dismiss();return;}
+            dialog.dismiss();
+            new AlertDialog.Builder(this).setTitle(R.string.nvd_title).setMessage(t(R.string.nvd_consent)+"\n\n"+value)
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.nvd_query,(d,w)->{
+                    if(!sameScope(asset.company,asset.scope)||!records.contains(asset)||!asset.version.equals(version)||!asset.product.equals(product)||nvdBusy)return;
+                    asset.nvdCpe=value;nvdResults.remove(asset.id);
+                    final int expected=scopeRevision;nvdBusy=true;
+                    Toast.makeText(this,R.string.running,Toast.LENGTH_SHORT).show();
+                    nvdExecutor.execute(()->{
+                        try{
+                            NvdClient.Result result=NvdClient.query(value,version);
+                            runOnUiThread(()->{
+                                if(!alive())return;nvdBusy=false;
+                                if(expected!=scopeRevision||!sameScope(asset.company,asset.scope)||!records.contains(asset)
+                                    ||!asset.version.equals(version)||!asset.product.equals(product)||!asset.nvdCpe.equals(value))return;
+                                nvdResults.put(asset.id,result);info(R.string.nvd_title,nvdText(result));
+                            });
+                        }catch(Exception e){runOnUiThread(()->{if(alive()){nvdBusy=false;info(R.string.nvd_title,t(R.string.nvd_error));}});}
+                    });
+                }).show();
+        });
+    }
+    private String nvdText(NvdClient.Result r){
+        StringBuilder text=new StringBuilder("NVD / "+r.cpe+"\nUTC: "+r.checked+"\n");
+        text.append(t(R.string.nvd_attribution)).append("\n").append(getString(R.string.osv_count,r.entries.size())).append("\n")
+            .append(t(R.string.nvd_notice)).append("\n");
+        if(r.partial)text.append(t(R.string.osv_partial)).append(" (").append(r.total).append(")\n");
+        if(r.entries.isEmpty())text.append(t(R.string.osv_empty)).append("\n");
+        for(NvdClient.Advisory a:r.entries){
+            text.append("\n").append(a.id).append(" | ").append(a.status).append("\n");
+            text.append(a.score.isEmpty()?t(R.string.nvd_no_score):a.score).append("\n");
+            text.append(a.description).append("\n").append(a.modified).append("\nhttps://nvd.nist.gov/vuln/detail/").append(a.id).append("\n");
+        }
+        return text.toString();
     }
     private final ExecutorService osvExecutor=Executors.newSingleThreadExecutor();
     private final java.util.Map<String,OsvClient.Result> osvResults=new java.util.HashMap<>();
@@ -162,7 +230,7 @@ public final class MainActivity extends Activity {
             if(!sameScope(a.company,a.scope))return;
             if(imported!=null)for(EvidenceImport.Finding f:imported.findings)if(a.id.equals(f.assetId)){info(R.string.record_title,t(R.string.record_linked));return;}
             new AlertDialog.Builder(this).setMessage(R.string.record_delete_confirm).setNegativeButton(android.R.string.cancel,null)
-                .setPositiveButton(R.string.language_apply,(x,y)->{if(sameScope(a.company,a.scope)){records.remove(a);osvResults.remove(a.id);updateRecords();}}).show();
+                .setPositiveButton(R.string.language_apply,(x,y)->{if(sameScope(a.company,a.scope)){records.remove(a);osvResults.remove(a.id);nvdResults.remove(a.id);updateRecords();}}).show();
         });
         AlertDialog dialog=builder.create();dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
@@ -171,7 +239,7 @@ public final class MainActivity extends Activity {
             if(key.isEmpty()){name.setError(t(R.string.record_name));return;}
             for(Asset other:scopedRecords())if(other!=a&&other.name.equalsIgnoreCase(key)){name.setError(t(R.string.record_duplicate));return;}
             String newProduct=product.getText().toString().trim(),newVersion=version.getText().toString().trim();
-            if(!a.product.equals(newProduct)||!a.version.equals(newVersion)){osvResults.remove(a.id);if(!a.product.equals(newProduct))a.osvPackage="";}
+            if(!a.product.equals(newProduct)||!a.version.equals(newVersion)){osvResults.remove(a.id);nvdResults.remove(a.id);a.nvdCpe="";if(!a.product.equals(newProduct))a.osvPackage="";}
             a.name=key;a.category=category.getSelectedItemPosition();a.product=newProduct;a.version=newVersion;
             a.owner=owner.getText().toString().trim();a.criticality=critical.getSelectedItemPosition();
             if(existing==null)records.add(a);updateRecords();dialog.dismiss();
@@ -186,6 +254,7 @@ public final class MainActivity extends Activity {
         for(Asset a:scopedRecords()){report.append(a.name).append(" | ").append(assetCategories[a.category]).append(" | ").append(criticalities[a.criticality]).append("\n")
             .append(t(R.string.record_product)).append(": ").append(a.product).append(" | ").append(t(R.string.record_version)).append(": ").append(a.version).append(" | ").append(t(R.string.record_owner)).append(": ").append(a.owner).append("\n");
             OsvClient.Result r=osvResults.get(a.id);if(r!=null)report.append(osvText(r));
+            NvdClient.Result n=nvdResults.get(a.id);if(n!=null)report.append(nvdText(n));
         }
     }
     private static final int PICK_EVIDENCE=410;
@@ -382,7 +451,7 @@ public final class MainActivity extends Activity {
         for(int i=0;i<assetStates.length;i++)assetsJson.put(new org.json.JSONObject().put("state",assetStates[i].getSelectedItemPosition()).put("note",assetNotes[i].getText().toString()));
         for(Asset a:records)recordsJson.put(new org.json.JSONObject().put("id",a.id).put("company",a.company).put("scope",a.scope).put("name",a.name)
             .put("product",a.product).put("version",a.version).put("owner",a.owner).put("category",a.category).put("criticality",a.criticality)
-            .put("osvPackage",a.osvPackage).put("osvEcosystem",a.osvEcosystem));
+            .put("osvPackage",a.osvPackage).put("osvEcosystem",a.osvEcosystem).put("nvdCpe",a.nvdCpe));
         root.put("controls",controlsJson).put("categories",assetsJson).put("records",recordsJson);
         if(imported!=null){
             org.json.JSONArray rows=new org.json.JSONArray();
@@ -414,6 +483,7 @@ public final class MainActivity extends Activity {
             Asset v=new Asset(row.getString("company"),row.getString("scope"),id);
             v.name=row.getString("name");v.product=row.getString("product");v.version=row.getString("version");v.owner=row.getString("owner");
             v.category=bounded(row,"category",assetCategories.length);v.criticality=bounded(row,"criticality",criticalities.length);
+            v.nvdCpe=row.optString("nvdCpe","");if(!NvdClient.valid(v.nvdCpe,v.version))v.nvdCpe="";
             v.osvPackage=row.optString("osvPackage","");v.osvEcosystem=row.has("osvEcosystem")?bounded(row,"osvEcosystem",OsvClient.ECOSYSTEMS.length):0;w.records.add(v);
         }
         if(root.has("batch")){
@@ -657,7 +727,7 @@ public final class MainActivity extends Activity {
         applyWorksheet((Worksheet)old);
     }
     private void applyWorksheet(Worksheet w){
-        osvResults.clear();scopeRevision++;
+        osvResults.clear();nvdResults.clear();scopeRevision++;
         observation="";result.setText(R.string.not_checked);
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
         scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);
@@ -750,7 +820,7 @@ public final class MainActivity extends Activity {
         criticalities=getResources().getStringArray(R.array.record_criticalities);remediationStates=getResources().getStringArray(R.array.fix_states);
         label(t(R.string.record_title),22);label(t(R.string.record_notice),14);
         recordSummary=new TextView(this);content.addView(recordSummary);updateRecords();
-        buttonRow(new int[]{R.string.record_manage,R.string.osv_title},v->manageRecords(),v->chooseOsv());
+        buttonRow(new int[]{R.string.record_manage,R.string.osv_title,R.string.nvd_title},v->manageRecords(),v->chooseOsv(),v->chooseNvd());
         label(t(R.string.import_title),22);label(t(R.string.import_notice),14);
         severityLabels=getResources().getStringArray(R.array.import_severities);
         reviewLabels=getResources().getStringArray(R.array.import_reviews);
@@ -823,5 +893,5 @@ public final class MainActivity extends Activity {
             Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,r.toString());startActivity(Intent.createChooser(i,t(R.string.share)));
         }).show();
     }
-    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();super.onDestroy();}
 }

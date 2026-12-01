@@ -219,4 +219,14 @@
     <string name="osv_count">Avisos candidats: %1$d</string>
     <string name="osv_partial">Resultats parcials: límit de consulta assolit.</string>
     <string name="osv_empty">No s’han retornat avisos coincidents.</string>
+    <string name="nvd_title">Vulnerabilitats NVD</string>
+    <string name="nvd_cpe">Identificador CPE 2.3</string>
+    <string name="nvd_notice">Cal revisar les coincidències; l’absència de coincidències no demostra seguretat.</string>
+    <string name="nvd_dictionary">Diccionari CPE</string>
+    <string name="nvd_query">Consulta NVD</string>
+    <string name="nvd_invalid">Introdueix un CPE 2.3 simple vàlid amb la versió instal·lada exacta.</string>
+    <string name="nvd_consent">Enviar aquest CPE públic a NVD? També rep les metadades de xarxa habituals. Verifica primer l’identificador.</string>
+    <string name="nvd_error">Error de consulta NVD o límit de peticions. Resultat no concloent.</string>
+    <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
+    <string name="nvd_no_score">CVSS no disponible</string>
 </resources>
