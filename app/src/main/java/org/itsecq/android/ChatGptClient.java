@@ -28,10 +28,16 @@ final class ChatGptClient {
     private static final String SCOPE="chatgpt.tokens.use.direct";
     private static final SecureRandom RNG=new SecureRandom();
     private final SharedPreferences prefs;
-    private JSONObject session;
+    private volatile JSONObject session;
     private volatile ServerSocket listener;
     private volatile Socket accepted;
     private volatile boolean cancelled;
+    private volatile String stage="idle";
+    private String pendingClient="";
+    void prepareSignIn(){cancelled=false;}
+    boolean wasCancelled(){return cancelled;}
+    static String diagnostic(Exception e){if(e instanceof AuthFailure)return ((AuthFailure)e).code;if(e instanceof java.net.SocketTimeoutException)return "TIMEOUT";if(e instanceof SecurityException)return "VALIDATION";return "CONNECTION";}
+    private static final class AuthFailure extends IOException {final String code;AuthFailure(String c){super(c);code=c;}}
     static final class Model {
         final String id,name;
         Model(String id,String name){this.id=id;this.name=name;}
@@ -66,7 +72,7 @@ final class ChatGptClient {
         try{
             if(bearer!=null)c.setRequestProperty("Authorization","Bearer "+bearer);
             if(body!=null){c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/x-www-form-urlencoded");try(OutputStream out=c.getOutputStream()){out.write(body.getBytes(StandardCharsets.UTF_8));}}
-            int code=c.getResponseCode();if(code!=200)throw new IOException("HTTP "+code);
+            int code=c.getResponseCode();if(code!=200)throw new AuthFailure("HTTP "+code);
             try(InputStream in=c.getInputStream()){return new JSONObject(read(in,2*1024*1024));}
         }finally{c.disconnect();}
     }
@@ -130,8 +136,8 @@ final class ChatGptClient {
         return claims;
     }
     synchronized void signIn(Browser browser)throws Exception{
-        cancelled=false;
-        String previous=session==null?"":session.optString("client_id");
+        if(cancelled)throw new AuthFailure("CANCELLED");
+        String previous=session==null?pendingClient:session.optString("client_id");
         String subject=session==null?"":session.optString("subject");
         String state=random(),nonce=random(),verifier=random();
         String challenge=b64(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII)));
@@ -147,23 +153,37 @@ final class ChatGptClient {
                 .appendQueryParameter("code_challenge_method","S256").appendQueryParameter("code_challenge",challenge);
             if(previous.isEmpty())u.appendQueryParameter("agent_name_hint","ITSECQ");
             if(session!=null&&!session.optString("id_token").isEmpty())u.appendQueryParameter("id_token_hint",session.optString("id_token"));
+            if(session!=null&&session.optString("email").contains("@"))u.appendQueryParameter("login_hint",session.optString("email"));
             if(cancelled)throw new IOException("Cancelled");browser.open(u.build());
-            try(Socket socket=server.accept()){
-                accepted=socket;socket.setSoTimeout(5000);
-                String[] parts=line(socket.getInputStream(),16384).split(" ");
-                if(parts.length==3&&"GET".equals(parts[0])&&parts[1].startsWith("/auth/callback?")){
-                    Uri candidate=Uri.parse("http://127.0.0.1"+parts[1]);
-                    if(candidate.getQueryParameters("state").size()==1&&state.equals(candidate.getQueryParameter("state")))callback=candidate;
-                }
-                boolean ok=callback!=null&&callback.getQueryParameter("error")==null&&callback.getQueryParameters("code").size()==1;
-                reply(socket,ok);
-                if(!ok)throw new IOException("Authorization declined or invalid");
+            long deadline=android.os.SystemClock.elapsedRealtime()+180000;
+            while(!cancelled&&callback==null){
+                long remaining=deadline-android.os.SystemClock.elapsedRealtime();
+                if(remaining<=0)throw new AuthFailure("CALLBACK_TIMEOUT");
+                server.setSoTimeout((int)remaining);
+                try(Socket socket=server.accept()){
+                    accepted=socket;socket.setSoTimeout((int)Math.min(5000,Math.max(1,remaining)));
+                    String[] parts=line(socket.getInputStream(),16384).split(" ");
+                    Uri candidate=null;
+                    if(parts.length==3&&"GET".equals(parts[0])&&parts[1].startsWith("/auth/callback?")){
+                        Uri test=Uri.parse("http://127.0.0.1"+parts[1]);
+                        if(test.getQueryParameters("state").size()==1&&state.equals(test.getQueryParameter("state")))candidate=test;
+                    }
+                    if(candidate==null){try{reply(socket,false);}catch(IOException ignored){}continue;}
+                    if(candidate.getQueryParameter("error")!=null){try{reply(socket,false);}catch(IOException ignored){}throw new AuthFailure("AUTH_DENIED");}
+                    if(candidate.getQueryParameters("code").size()!=1||candidate.getQueryParameter("code").isEmpty()){
+                        try{reply(socket,false);}catch(IOException ignored){}throw new AuthFailure("CALLBACK_INVALID");
+                    }
+                    callback=candidate;try{reply(socket,true);}catch(IOException ignored){}
+                }catch(java.net.SocketTimeoutException e){
+                    if(android.os.SystemClock.elapsedRealtime()>=deadline)throw new AuthFailure("CALLBACK_TIMEOUT");
+                }finally{accepted=null;}
             }
         }finally{listener=null;accepted=null;}
-        if(cancelled)throw new IOException("Cancelled");
+        if(cancelled||callback==null)throw new AuthFailure("CANCELLED");
         String issued=callback.getQueryParameter("client_id");
         if(!previous.isEmpty()){if(issued!=null&&!previous.equals(issued))throw new SecurityException();issued=previous;}
         if(issued==null||!issued.startsWith("oaiapp_")||callback.getQueryParameters("client_id").size()>1)throw new SecurityException();
+        pendingClient=issued;
         JSONObject tokens=request(TOKEN,null,form("grant_type","authorization_code","client_id",issued,"code",callback.getQueryParameter("code"),"code_verifier",verifier,"redirect_uri",redirect,"resource",API));
         JSONObject claims=validateId(tokens.getString("id_token"),issued,nonce);
         if(!subject.isEmpty()&&!subject.equals(claims.getString("sub")))throw new SecurityException();
@@ -171,7 +191,7 @@ final class ChatGptClient {
         tokens.put("client_id",issued);tokens.put("subject",claims.getString("sub"));tokens.put("email",claims.optString("email",claims.getString("sub")));
         tokens.put("expires_at",System.currentTimeMillis()/1000+tokens.getLong("expires_in"));
         if(!"Bearer".equalsIgnoreCase(tokens.getString("token_type"))||tokens.getString("access_token").isEmpty())throw new SecurityException();
-        save(tokens);
+        save(tokens);pendingClient="";
     }
     private String access()throws Exception{
         if(!permitted())throw new SecurityException();

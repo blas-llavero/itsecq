@@ -228,62 +228,106 @@ public final class MainActivity extends Activity {
     private java.util.List<ChatGptClient.Model> aiModels=new java.util.ArrayList<>();
     private boolean alive(){return !isFinishing()&&!isDestroyed();}
     private void info(int title,String message){if(alive())new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton(android.R.string.ok,null).show();}
+    private AlertDialog aiDialog;
+    private TextView aiStatus;
+    private Spinner aiModel;
+    private Button aiLoginButton, aiRefreshButton, aiLogoutButton;
+    private boolean updatingModel;
     private void settings(){
-        new AlertDialog.Builder(this).setTitle(R.string.settings)
-            .setItems(new String[]{t(R.string.language_settings),t(R.string.ai_settings)},(d,i)->{if(i==0)languageSettings();else aiSettings();}).show();
+        final String current=preference(this);
+        String[] labels=LANGUAGE_NAMES.clone();labels[0]=t(R.string.language_auto);
+        int selected=0;for(int i=0;i<LANGUAGE_CODES.length;i++)if(LANGUAGE_CODES[i].equals(current))selected=i;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        Spinner language=formSpinner(panel,R.string.language_settings,labels,selected);
+        Button aiButton=new Button(this);aiButton.setAllCaps(false);aiButton.setText(R.string.ai_settings);panel.addView(aiButton);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.settings).setView(panel).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.language_apply,(d,w)->{
+                String next=LANGUAGE_CODES[language.getSelectedItemPosition()];
+                if(!next.equals(current)){
+                    getSharedPreferences("settings",MODE_PRIVATE).edit().putString("language",next).apply();recreate();
+                }
+            }).create();
+        aiButton.setOnClickListener(v->{dialog.dismiss();aiSettings();});dialog.show();
     }
     private String modelPreference(){return getSharedPreferences("settings",MODE_PRIVATE).getString("ai_model","auto");}
-    private ChatGptClient.Model chosen(){
-        String pref=modelPreference();
-        if(!"auto".equals(pref))for(ChatGptClient.Model m:aiModels)if(pref.equals(m.id))return m;
-        return ChatGptClient.latest(aiModels);
+    private Button aiButton(LinearLayout panel,int label,View.OnClickListener action){
+        Button b=new Button(this);b.setAllCaps(false);b.setText(label);b.setOnClickListener(action);panel.addView(b);return b;
+    }
+    private void renderAi(){
+        if(aiDialog==null||!aiDialog.isShowing())return;
+        aiStatus.setText(aiBusy?t(R.string.ai_busy):ai.permitted()?t(R.string.ai_connected)+" "+ai.account():ai.signedIn()?t(R.string.ai_no_permission):t(R.string.ai_disconnected));
+        boolean connected=ai.permitted();
+        aiLoginButton.setEnabled(!aiBusy);
+        aiRefreshButton.setEnabled(!aiBusy&&connected);
+        aiLogoutButton.setEnabled(!aiBusy&&ai.signedIn());
+        aiModel.setEnabled(!aiBusy&&connected&&!aiModels.isEmpty());
+        updatingModel=true;
+        ChatGptClient.Model latest=ChatGptClient.latest(aiModels);
+        String[] names=new String[aiModels.size()+1];names[0]=t(R.string.ai_auto)+(latest==null?"":" — "+latest.name);
+        int selection=0;
+        for(int i=0;i<aiModels.size();i++){names[i+1]=aiModels.get(i).name;if(aiModels.get(i).id.equals(modelPreference()))selection=i+1;}
+        aiModel.setOnItemSelectedListener(null);
+        aiModel.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,names));
+        aiModel.setSelection(selection,false);updatingModel=false;
+        aiModel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){
+                if(!updatingModel&&aiModel.isEnabled()&&pos==aiModel.getSelectedItemPosition()&&pos>=0&&pos<=aiModels.size()){
+                    getSharedPreferences("settings",MODE_PRIVATE).edit().putString("ai_model",pos==0?"auto":aiModels.get(pos-1).id).apply();
+                }
+            }
+            public void onNothingSelected(AdapterView<?> p){}
+        });
     }
     private void aiSettings(){
-        if(aiBusy){info(R.string.ai_settings,t(R.string.ai_busy));return;}
-        ChatGptClient.Model m=chosen();
-        String status=ai.permitted()?t(R.string.ai_connected)+" "+ai.account():ai.signedIn()?t(R.string.ai_no_permission):t(R.string.ai_disconnected);
-        String model=("auto".equals(modelPreference())?t(R.string.ai_auto):modelPreference())+(m==null?"":" — "+m.name);
-        String[] actions={t(R.string.ai_login),t(R.string.ai_model),t(R.string.ai_refresh),t(R.string.ai_logout),t(R.string.ai_usage)};
-        new AlertDialog.Builder(this).setTitle(R.string.ai_settings).setMessage(status+"\n"+t(R.string.ai_model)+": "+model+"\n\n"+t(R.string.ai_plan))
-            .setPositiveButton(R.string.ai_options,(d,w)->new AlertDialog.Builder(this).setTitle(R.string.ai_settings).setItems(actions,(a,i)->{
-                if(i==0)loginAi();else if(i==1)loadModels(true);else if(i==2)loadModels(false);else if(i==3)logoutAi();else openBrowser(Uri.parse("https://chatgpt.com/#settings"));
-            }).setNegativeButton(android.R.string.cancel,null).show()).setNegativeButton(android.R.string.cancel,null).show();
+        if(aiDialog!=null&&aiDialog.isShowing())return;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        aiStatus=new TextView(this);panel.addView(aiStatus);
+        aiLoginButton=aiButton(panel,R.string.ai_login,v->loginAi());
+        aiModel=formSpinner(panel,R.string.ai_model,new String[]{t(R.string.ai_auto)},0);
+        aiRefreshButton=aiButton(panel,R.string.ai_refresh,v->loadModels(false));
+        aiLogoutButton=aiButton(panel,R.string.ai_logout,v->logoutAi());
+        aiButton(panel,R.string.ai_usage,v->openBrowser(Uri.parse("https://chatgpt.com/#settings/Usage")));
+        TextView plan=new TextView(this);plan.setText(R.string.ai_plan);panel.addView(plan);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        aiDialog=new AlertDialog.Builder(this).setTitle(R.string.ai_settings).setView(scroll).setPositiveButton(android.R.string.ok,null).create();
+        aiDialog.setOnDismissListener(d->{aiDialog=null;});
+        aiDialog.show();renderAi();
+        if(ai.permitted()&&!aiBusy)loadModels(false);
     }
     private void openBrowser(Uri uri){try{startActivity(new Intent(Intent.ACTION_VIEW,uri));}catch(Exception e){ai.cancelSignIn();info(R.string.ai_settings,t(R.string.ai_error));}}
+    private String aiError(Exception e){
+        return t(R.string.ai_error)+"\n"+ChatGptClient.diagnostic(e);
+    }
     private void loginAi(){
         if(aiBusy)return;
-        aiBusy=true;
+        aiBusy=true;renderAi();
+        ai.prepareSignIn();
         AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.ai_login).setMessage(R.string.ai_browser).setNegativeButton(android.R.string.cancel,(d,w)->ai.cancelSignIn()).create();
         waiting.setOnCancelListener(d->ai.cancelSignIn());waiting.show();
         aiExecutor.execute(()->{
-            boolean ok=false;
-            try{ai.signIn(uri->runOnUiThread(()->{if(alive()&&waiting.isShowing())openBrowser(uri);else ai.cancelSignIn();}));ok=true;}catch(Exception ignored){}
-            final boolean success=ok;runOnUiThread(()->{if(!alive())return;waiting.dismiss();aiBusy=false;
-                if(success&&ai.permitted()){info(R.string.ai_settings,t(R.string.ai_plan));loadModels(false);}
-                else info(R.string.ai_settings,t(success?R.string.ai_no_permission:R.string.ai_error));});
+            Exception failure=null;
+            try{ai.signIn(uri->runOnUiThread(()->{if(alive()&&waiting.isShowing())openBrowser(uri);else ai.cancelSignIn();}));}catch(Exception e){failure=e;}
+            final Exception error=failure;runOnUiThread(()->{if(!alive())return;waiting.dismiss();aiBusy=false;aiModels.clear();renderAi();
+                if(error!=null){if(!ai.wasCancelled())info(R.string.ai_settings,aiError(error));}
+                else if(ai.permitted())loadModels(false);
+                else info(R.string.ai_settings,t(R.string.ai_no_permission));
+            });
         });
     }
-    private void loadModels(boolean picker){
+    private void loadModels(boolean ignored){
         if(aiBusy)return;
         if(!ai.permitted()){info(R.string.ai_settings,t(R.string.ai_no_permission));return;}
-        aiBusy=true;aiExecutor.execute(()->{
+        aiBusy=true;renderAi();aiExecutor.execute(()->{
             try{java.util.List<ChatGptClient.Model> list=ai.models();runOnUiThread(()->{if(!alive())return;aiBusy=false;aiModels=list;
                 if(!"auto".equals(modelPreference())&&list.stream().noneMatch(m->m.id.equals(modelPreference())))getSharedPreferences("settings",MODE_PRIVATE).edit().putString("ai_model","auto").apply();
-                if(picker)modelPicker();else {ChatGptClient.Model m=chosen();info(R.string.ai_model,m==null?t(R.string.ai_no_models):m.name);}
-            });}catch(Exception e){runOnUiThread(()->{if(alive()){aiBusy=false;aiModels.clear();info(R.string.ai_settings,t(R.string.ai_error));}});}
+                renderAi();if(list.isEmpty())info(R.string.ai_model,t(R.string.ai_no_models));
+            });}catch(Exception e){runOnUiThread(()->{if(alive()){aiBusy=false;aiModels.clear();renderAi();info(R.string.ai_settings,aiError(e));}});}
         });
     }
-    private void modelPicker(){
-        String[] names=new String[aiModels.size()+1];names[0]=t(R.string.ai_auto);int current=0;
-        for(int i=0;i<aiModels.size();i++){names[i+1]=aiModels.get(i).name;if(aiModels.get(i).id.equals(modelPreference()))current=i+1;}
-        new AlertDialog.Builder(this).setTitle(R.string.ai_model).setSingleChoiceItems(names,current,(d,i)->{
-            getSharedPreferences("settings",MODE_PRIVATE).edit().putString("ai_model",i==0?"auto":aiModels.get(i-1).id).apply();d.dismiss();
-        }).setNegativeButton(android.R.string.cancel,null).show();
-    }
     private void logoutAi(){
-        if(aiBusy)return;aiBusy=true;
+        if(aiBusy)return;aiBusy=true;renderAi();
         aiExecutor.execute(()->{boolean ok=false;try{ok=ai.signOut();}catch(Exception ignored){}final boolean revoked=ok;
-            runOnUiThread(()->{if(alive()){aiBusy=false;aiModels.clear();info(R.string.ai_settings,t(revoked?R.string.ai_disconnected:R.string.ai_logout_warning));}});});
+            runOnUiThread(()->{if(alive()){aiBusy=false;aiModels.clear();renderAi();if(!revoked)info(R.string.ai_settings,t(R.string.ai_logout_warning));}});});
     }
     private void draftAi(){
         if(aiBusy){info(R.string.ai_settings,t(R.string.ai_busy));return;}
@@ -300,7 +344,7 @@ public final class MainActivity extends Activity {
                     if(model==null)throw new IllegalStateException();
                     String output=ai.suggest(model.id,prompt.toString());String name=model.name;
                     runOnUiThread(()->{if(alive()){aiBusy=false;aiModels=list;showDraft(name,output);}});
-                }catch(Exception e){runOnUiThread(()->{if(alive()){aiBusy=false;info(R.string.ai_settings,t(R.string.ai_error));}});}});
+                }catch(Exception e){runOnUiThread(()->{if(alive()){aiBusy=false;renderAi();info(R.string.ai_settings,aiError(e));}});}});
             }).show();
     }
     private void showDraft(String name,String output){
@@ -347,22 +391,6 @@ public final class MainActivity extends Activity {
         configuration.setLocales(new LocaleList(locale));
         configuration.setLayoutDirection(locale);
         super.attachBaseContext(base.createConfigurationContext(configuration));
-    }
-    private void languageSettings(){
-        final String current=preference(this);
-        String[] labels=LANGUAGE_NAMES.clone();labels[0]=t(R.string.language_auto);
-        int selected=0;for(int i=0;i<LANGUAGE_CODES.length;i++)if(LANGUAGE_CODES[i].equals(current))selected=i;
-        final int[] choice={selected};
-        new AlertDialog.Builder(this).setTitle(R.string.language_settings)
-            .setSingleChoiceItems(labels,selected,(d,which)->choice[0]=which)
-            .setNegativeButton(android.R.string.cancel,null)
-            .setPositiveButton(R.string.language_apply,(d,w)->{
-                String next=LANGUAGE_CODES[choice[0]];
-                if(!next.equals(current)){
-                    getSharedPreferences("settings",MODE_PRIVATE).edit().putString("language",next).apply();
-                    recreate();
-                }
-            }).show();
     }
     @Override public Object onRetainNonConfigurationInstance(){
         if(company==null||statuses==null)return null;
