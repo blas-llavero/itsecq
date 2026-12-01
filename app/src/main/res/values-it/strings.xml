@@ -240,4 +240,11 @@
     <string name="net_select">Seleziona almeno un candidato.</string>
     <string name="net_changed">La configurazione di rete è cambiata. Leggila di nuovo.</string>
     <string name="net_added">Aggiunti: %1$d · Duplicati ignorati: %2$d</string>
+    <string name="svc_title">Servizi annunciati</string>
+    <string name="svc_version">Il rilevamento richiede Android 13 o successivo.</string>
+    <string name="svc_consent">Conferma che la rete attuale è autorizzata. Inviare una query DNS-SD locale per questo tipo di servizio?</string>
+    <string name="svc_running">Ricerca degli annunci locali…</string>
+    <string name="svc_empty">Nessun annuncio ricevuto. Potrebbero essere presenti altri dispositivi.</string>
+    <string name="svc_notice">Annuncio non verificato. Identità, indirizzo IP, porta, prodotto e versione non accertati.</string>
+    <string name="svc_record">Servizio annunciato</string>
 </resources>

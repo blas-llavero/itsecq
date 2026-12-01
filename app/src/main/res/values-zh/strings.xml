@@ -240,4 +240,11 @@
     <string name="net_select">至少选择一个候选项。</string>
     <string name="net_changed">网络配置已更改，请重新读取。</string>
     <string name="net_added">已添加：%1$d · 跳过重复项：%2$d</string>
+    <string name="svc_title">已公告服务</string>
+    <string name="svc_version">服务发现需要 Android 13 或更高版本。</string>
+    <string name="svc_consent">确认当前网络已授权。是否发送此服务类型的本地 DNS-SD 查询？</string>
+    <string name="svc_running">正在发现本地公告…</string>
+    <string name="svc_empty">未收到公告。可能仍有其他设备。</string>
+    <string name="svc_notice">未经验证的服务公告。设备身份、IP 地址、端口、产品及版本尚未确定。</string>
+    <string name="svc_record">已公告服务</string>
 </resources>

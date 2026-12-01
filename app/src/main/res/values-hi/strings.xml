@@ -240,4 +240,11 @@
     <string name="net_select">कम से कम एक उम्मीदवार चुनें।</string>
     <string name="net_changed">नेटवर्क कॉन्फ़िगरेशन बदला है। फिर पढ़ें।</string>
     <string name="net_added">जोड़े गए: %1$d · डुप्लिकेट छोड़े: %2$d</string>
+    <string name="svc_title">घोषित सेवाएँ</string>
+    <string name="svc_version">सेवा खोज के लिए Android 13 या बाद का संस्करण आवश्यक है।</string>
+    <string name="svc_consent">पुष्टि करें कि वर्तमान नेटवर्क अधिकृत है। इस सेवा प्रकार के लिए स्थानीय DNS-SD अनुरोध भेजें?</string>
+    <string name="svc_running">स्थानीय घोषणाएँ खोज रहे हैं…</string>
+    <string name="svc_empty">कोई घोषणा नहीं मिली। अन्य डिवाइस मौजूद हो सकते हैं।</string>
+    <string name="svc_notice">असत्यापित सेवा घोषणा। पहचान, IP पता, पोर्ट, उत्पाद और संस्करण स्थापित नहीं हैं।</string>
+    <string name="svc_record">घोषित सेवा</string>
 </resources>

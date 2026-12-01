@@ -240,4 +240,11 @@
     <string name="net_select">Select at least one candidate.</string>
     <string name="net_changed">Network configuration changed. Read it again.</string>
     <string name="net_added">Added: %1$d · Skipped duplicates: %2$d</string>
+    <string name="svc_title">Announced services</string>
+    <string name="svc_version">Service discovery requires Android 13 or later.</string>
+    <string name="svc_consent">Confirm the current network is authorized. Send a local DNS-SD discovery query for this service type?</string>
+    <string name="svc_running">Discovering local announcements…</string>
+    <string name="svc_empty">No announcements returned. Other devices may still be present.</string>
+    <string name="svc_notice">Unverified service announcement. Device identity, IP address, port, product and version are not established.</string>
+    <string name="svc_record">Announced service</string>
 </resources>

@@ -43,10 +43,75 @@ public final class MainActivity extends Activity {
         final String company,scope;
         String name="",product="",version="",owner="",osvPackage="",nvdCpe="";
         String networkRole="",networkAddresses="",networkInterface="",networkTransport="",networkObserved="";
+        String serviceType="",serviceName="";
         int osvEcosystem=0;
         int category,criticality;
         Asset(String c,String s){this(c,s,java.util.UUID.randomUUID().toString());}
         Asset(String c,String s,String i){company=c;scope=s;id=i;}
+    }
+    private ServiceDiscovery serviceDiscovery;
+    private void browseServices(){
+        if(Build.VERSION.SDK_INT<33){info(R.string.svc_title,t(R.string.svc_version));return;}
+        if(serviceDiscovery!=null)return;
+        if(!validScope()){info(R.string.svc_title,t(R.string.import_auth));return;}
+        new AlertDialog.Builder(this).setTitle(R.string.svc_title).setItems(ServiceDiscovery.TYPES,(d,i)->{
+            String type=ServiceDiscovery.TYPES[i];
+            new AlertDialog.Builder(this).setTitle(R.string.svc_title).setMessage(t(R.string.svc_consent)+"\n\n"+type)
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(x,y)->startBrowse(type)).show();
+        }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    @android.annotation.TargetApi(33)
+    private void startBrowse(String type){
+        if(!validScope()||serviceDiscovery!=null)return;
+        try{
+            final NetworkInventory.Snapshot network=NetworkInventory.read(this);
+            final String c=company.getText().toString(),s=scope.getText().toString();
+            final int expected=scopeRevision;final boolean[] cancelled={false};
+            AlertDialog progress=new AlertDialog.Builder(this).setTitle(R.string.svc_title).setMessage(R.string.svc_running)
+                .setNegativeButton(android.R.string.cancel,(d,w)->{cancelled[0]=true;if(serviceDiscovery!=null)serviceDiscovery.stop(true);}).create();
+            progress.setOnCancelListener(d->{cancelled[0]=true;if(serviceDiscovery!=null)serviceDiscovery.stop(true);});
+            serviceDiscovery=new ServiceDiscovery(this,network,type,(names,partial,error)->{
+                serviceDiscovery=null;
+                if(!alive())return;
+                boolean visible=progress.isShowing();progress.dismiss();
+                if(cancelled[0]||!visible||expected!=scopeRevision||!sameScope(c,s))return;
+                if(error){info(R.string.svc_title,t(R.string.net_error));return;}
+                try{if(!network.sameConfiguration(NetworkInventory.read(this))){info(R.string.svc_title,t(R.string.net_changed));return;}}
+                catch(Exception e){info(R.string.svc_title,t(R.string.net_error));return;}
+                if(names.isEmpty()){info(R.string.svc_title,t(R.string.svc_empty));return;}
+                selectServices(network,type,names,partial,c,s,expected);
+            });
+            progress.show();serviceDiscovery.start();
+        }catch(Exception e){info(R.string.svc_title,t(R.string.net_error));}
+    }
+    private void selectServices(NetworkInventory.Snapshot network,String type,java.util.List<String> names,boolean partial,String c,String s,int expected){
+        boolean[] selected=new boolean[names.size()];
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView notice=new TextView(this);notice.setText(type+"\n"+t(R.string.svc_notice)+(partial?"\n"+t(R.string.osv_partial):""));panel.addView(notice);
+        for(int i=0;i<names.size();i++){final int index=i;CheckBox cb=new CheckBox(this);cb.setText(names.get(i));cb.setOnCheckedChangeListener((v,on)->selected[index]=on);panel.addView(cb);}
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.svc_title).setView(scroll).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.net_import,null).create();dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(expected!=scopeRevision||!sameScope(c,s)){dialog.dismiss();return;}
+            int count=0;for(boolean b:selected)if(b)count++;
+            if(count==0){info(R.string.svc_title,t(R.string.net_select));return;}
+            if(records.size()+count>100){info(R.string.svc_title,t(R.string.record_limit));return;}
+            try{
+                if(!network.sameConfiguration(NetworkInventory.read(this))){dialog.dismiss();info(R.string.svc_title,t(R.string.net_changed));return;}
+                int added=0,skipped=0;
+                for(int i=0;i<names.size();i++)if(selected[i]){
+                    String name=names.get(i);boolean duplicate=false;
+                    for(Asset a:scopedRecords())if("service".equals(a.networkRole)&&type.equals(a.serviceType)&&name.equals(a.serviceName)
+                        &&network.iface.equals(a.networkInterface)&&network.transport.equals(a.networkTransport)){duplicate=true;break;}
+                    if(duplicate){skipped++;continue;}
+                    Asset a=new Asset(c,s);a.name="SVC-"+java.util.UUID.randomUUID();a.category=0;
+                    a.networkRole="service";a.serviceType=type;a.serviceName=name;a.networkInterface=network.iface;
+                    a.networkTransport=network.transport;a.networkObserved=java.time.Instant.now().toString();
+                    records.add(a);added++;
+                }
+                updateRecords();dialog.dismiss();info(R.string.svc_title,getString(R.string.net_added,added,skipped));
+            }catch(Exception e){dialog.dismiss();info(R.string.svc_title,t(R.string.net_error));}
+        });
     }
     private void networkInventory(){
         if(!validScope()){info(R.string.net_title,t(R.string.import_auth));return;}
@@ -57,8 +122,9 @@ public final class MainActivity extends Activity {
                 catch(Exception e){info(R.string.net_title,t(R.string.net_error));}
             }).show();
     }
-    private String networkRole(String role){return t("local".equals(role)?R.string.net_local:R.string.net_gateway);}
+    private String networkRole(String role){return t("local".equals(role)?R.string.net_local:"service".equals(role)?R.string.svc_record:R.string.net_gateway);}
     private String networkDetails(Asset a){
+        if("service".equals(a.networkRole))return networkRole(a.networkRole)+"\n"+a.serviceName+" / "+a.serviceType+"\n"+a.networkTransport+" / "+a.networkInterface+"\nUTC: "+a.networkObserved+"\n"+t(R.string.svc_notice);
         return networkRole(a.networkRole)+"\n"+a.networkTransport+" / "+a.networkInterface+"\n"
             +t(R.string.net_addresses)+": "+a.networkAddresses+"\nUTC: "+a.networkObserved+"\n"+t(R.string.net_notice);
     }
@@ -513,7 +579,7 @@ public final class MainActivity extends Activity {
             .put("product",a.product).put("version",a.version).put("owner",a.owner).put("category",a.category).put("criticality",a.criticality)
             .put("osvPackage",a.osvPackage).put("osvEcosystem",a.osvEcosystem).put("nvdCpe",a.nvdCpe)
             .put("networkRole",a.networkRole).put("networkAddresses",a.networkAddresses).put("networkInterface",a.networkInterface)
-            .put("networkTransport",a.networkTransport).put("networkObserved",a.networkObserved));
+            .put("networkTransport",a.networkTransport).put("networkObserved",a.networkObserved).put("serviceType",a.serviceType).put("serviceName",a.serviceName));
         root.put("controls",controlsJson).put("categories",assetsJson).put("records",recordsJson);
         if(imported!=null){
             org.json.JSONArray rows=new org.json.JSONArray();
@@ -545,9 +611,11 @@ public final class MainActivity extends Activity {
             Asset v=new Asset(row.getString("company"),row.getString("scope"),id);
             v.name=row.getString("name");v.product=row.getString("product");v.version=row.getString("version");v.owner=row.getString("owner");
             v.category=bounded(row,"category",assetCategories.length);v.criticality=bounded(row,"criticality",criticalities.length);
+            v.serviceType=row.optString("serviceType","");v.serviceName=row.optString("serviceName","");
             v.networkRole=row.optString("networkRole","");v.networkAddresses=row.optString("networkAddresses","");
             v.networkInterface=row.optString("networkInterface","");v.networkTransport=row.optString("networkTransport","");v.networkObserved=row.optString("networkObserved","");
-            if(!v.networkRole.isEmpty()&&(!java.util.Arrays.asList("local","gateway").contains(v.networkRole)||v.networkAddresses.length()>2048||!v.networkInterface.matches("[A-Za-z0-9_.-]{1,64}")||!java.util.Arrays.asList("Wi-Fi","Ethernet").contains(v.networkTransport)||v.networkObserved.length()>64))throw new java.io.IOException("Network observation");
+            if(!v.networkRole.isEmpty()&&(!java.util.Arrays.asList("local","gateway","service").contains(v.networkRole)||v.networkAddresses.length()>2048||!v.networkInterface.matches("[A-Za-z0-9_.-]{1,64}")||!java.util.Arrays.asList("Wi-Fi","Ethernet").contains(v.networkTransport)||v.networkObserved.length()>64))throw new java.io.IOException("Network observation");
+            if("service".equals(v.networkRole)&&(!java.util.Arrays.asList(ServiceDiscovery.TYPES).contains(v.serviceType)||v.serviceName.isEmpty()||v.serviceName.length()>128))throw new java.io.IOException("Service observation");
             v.nvdCpe=row.optString("nvdCpe","");if(!NvdClient.valid(v.nvdCpe,v.version))v.nvdCpe="";
             v.osvPackage=row.optString("osvPackage","");v.osvEcosystem=row.has("osvEcosystem")?bounded(row,"osvEcosystem",OsvClient.ECOSYSTEMS.length):0;w.records.add(v);
         }
@@ -886,7 +954,7 @@ public final class MainActivity extends Activity {
         label(t(R.string.record_title),22);label(t(R.string.record_notice),14);
         recordSummary=new TextView(this);content.addView(recordSummary);updateRecords();
         buttonRow(new int[]{R.string.record_manage,R.string.osv_title,R.string.nvd_title},v->manageRecords(),v->chooseOsv(),v->chooseNvd());
-        button(R.string.net_title,v->networkInventory());
+        buttonRow(new int[]{R.string.net_title,R.string.svc_title},v->networkInventory(),v->browseServices());
         label(t(R.string.import_title),22);label(t(R.string.import_notice),14);
         severityLabels=getResources().getStringArray(R.array.import_severities);
         reviewLabels=getResources().getStringArray(R.array.import_reviews);
@@ -959,5 +1027,6 @@ public final class MainActivity extends Activity {
             Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,r.toString());startActivity(Intent.createChooser(i,t(R.string.share)));
         }).show();
     }
-    @Override protected void onDestroy(){executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();super.onDestroy();}
+    @Override protected void onPause(){if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
+    @Override protected void onDestroy(){if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();super.onDestroy();}
 }

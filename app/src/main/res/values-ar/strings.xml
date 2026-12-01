@@ -240,4 +240,11 @@
     <string name="net_select">حدد مرشحاً واحداً على الأقل.</string>
     <string name="net_changed">تغيرت إعدادات الشبكة. أعد قراءتها.</string>
     <string name="net_added">المضافة: %1$d · المكررة المتخطاة: %2$d</string>
+    <string name="svc_title">الخدمات المعلن عنها</string>
+    <string name="svc_version">يتطلب اكتشاف الخدمات Android 13 أو أحدث.</string>
+    <string name="svc_consent">أكد أن الشبكة الحالية مصرح بها. إرسال استعلام DNS-SD محلي لهذا النوع من الخدمات؟</string>
+    <string name="svc_running">جار اكتشاف الإعلانات المحلية…</string>
+    <string name="svc_empty">لم ترد إعلانات. قد توجد أجهزة أخرى.</string>
+    <string name="svc_notice">إعلان خدمة غير متحقق منه. لم تحدد الهوية أو عنوان IP أو المنفذ أو المنتج أو الإصدار.</string>
+    <string name="svc_record">خدمة معلن عنها</string>
 </resources>

@@ -240,4 +240,11 @@
     <string name="net_select">Selecciona almenys un candidat.</string>
     <string name="net_changed">La configuració de xarxa ha canviat. Torna-la a llegir.</string>
     <string name="net_added">Afegits: %1$d · Duplicats omesos: %2$d</string>
+    <string name="svc_title">Serveis anunciats</string>
+    <string name="svc_version">El descobriment de serveis requereix Android 13 o posterior.</string>
+    <string name="svc_consent">Confirma que la xarxa actual està autoritzada. Enviar una consulta local DNS-SD per a aquest tipus de servei?</string>
+    <string name="svc_running">Descobrint anuncis locals…</string>
+    <string name="svc_empty">No s’han rebut anuncis. Hi pot haver altres dispositius.</string>
+    <string name="svc_notice">Anunci de servei no verificat. No s’ha establert la identitat del dispositiu, l’adreça IP, el port, el producte ni la versió.</string>
+    <string name="svc_record">Servei anunciat</string>
 </resources>

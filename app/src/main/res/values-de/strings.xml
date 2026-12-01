@@ -240,4 +240,11 @@
     <string name="net_select">Mindestens einen Kandidaten auswählen.</string>
     <string name="net_changed">Netzwerkkonfiguration geändert. Erneut lesen.</string>
     <string name="net_added">Hinzugefügt: %1$d · Duplikate übersprungen: %2$d</string>
+    <string name="svc_title">Angekündigte Dienste</string>
+    <string name="svc_version">Die Diensterkennung erfordert Android 13 oder höher.</string>
+    <string name="svc_consent">Bestätigen Sie, dass das aktuelle Netzwerk autorisiert ist. Lokale DNS-SD-Abfrage für diesen Diensttyp senden?</string>
+    <string name="svc_running">Lokale Ankündigungen werden gesucht…</string>
+    <string name="svc_empty">Keine Ankündigungen empfangen. Andere Geräte können vorhanden sein.</string>
+    <string name="svc_notice">Ungeprüfte Ankündigung. Geräteidentität, IP-Adresse, Port, Produkt und Version sind nicht festgestellt.</string>
+    <string name="svc_record">Angekündigter Dienst</string>
 </resources>

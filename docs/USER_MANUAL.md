@@ -26,3 +26,6 @@ Select an authorized asset and verify its CPE 2.3 against the official dictionar
 
 ## Passive network inventory
 Use Network inventory only on an authorized Wi-Fi/Ethernet network. Review local addresses, configured gateways and DNS; select candidates to import. IP addresses are observations, not proof of device identity or reachability. See NETWORK_INVENTORY.md.
+
+## Announced services
+On Android 13 or later use Announced services on an authorized network. Choose one service type, confirm and select candidates after the short local browse. An announcement is not a verified device, software version or vulnerability. See SERVICE_DISCOVERY.md.
