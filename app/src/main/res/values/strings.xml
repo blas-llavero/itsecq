@@ -229,4 +229,15 @@
     <string name="nvd_error">NVD query failed or rate limited. Result inconclusive.</string>
     <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
     <string name="nvd_no_score">CVSS not available</string>
+    <string name="net_title">Network inventory</string>
+    <string name="net_consent">Confirm that the current Wi-Fi or Ethernet network is within the authorized audit scope. Read local connection settings only?</string>
+    <string name="net_error">Network configuration unavailable or unsupported. Use an authorized Wi-Fi or Ethernet connection without VPN.</string>
+    <string name="net_local">Local device</string>
+    <string name="net_gateway">Configured gateway</string>
+    <string name="net_addresses">Observed addresses</string>
+    <string name="net_notice">Configuration observation only. Gateway reachability, physical identity, services and versions are not verified. DNS is displayed for review only.</string>
+    <string name="net_import">Import selected</string>
+    <string name="net_select">Select at least one candidate.</string>
+    <string name="net_changed">Network configuration changed. Read it again.</string>
+    <string name="net_added">Added: %1$d · Skipped duplicates: %2$d</string>
 </resources>

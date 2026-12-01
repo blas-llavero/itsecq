@@ -229,4 +229,15 @@
     <string name="nvd_error">NVD अनुरोध विफल या सीमा पूरी हुई। परिणाम अनिर्णायक।</string>
     <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
     <string name="nvd_no_score">CVSS उपलब्ध नहीं</string>
+    <string name="net_title">नेटवर्क सूची</string>
+    <string name="net_consent">पुष्टि करें कि वर्तमान Wi-Fi या Ethernet अधिकृत दायरे में है। केवल स्थानीय कनेक्शन सेटिंग पढ़ें?</string>
+    <string name="net_error">नेटवर्क कॉन्फ़िगरेशन अनुपलब्ध या असमर्थित है। VPN के बिना अधिकृत Wi-Fi या Ethernet उपयोग करें।</string>
+    <string name="net_local">स्थानीय डिवाइस</string>
+    <string name="net_gateway">कॉन्फ़िगर किया गेटवे</string>
+    <string name="net_addresses">देखे गए पते</string>
+    <string name="net_notice">केवल कॉन्फ़िगरेशन अवलोकन। पहुँच, भौतिक पहचान, सेवाएँ और संस्करण सत्यापित नहीं हैं। DNS केवल समीक्षा के लिए है।</string>
+    <string name="net_import">चयन आयात करें</string>
+    <string name="net_select">कम से कम एक उम्मीदवार चुनें।</string>
+    <string name="net_changed">नेटवर्क कॉन्फ़िगरेशन बदला है। फिर पढ़ें।</string>
+    <string name="net_added">जोड़े गए: %1$d · डुप्लिकेट छोड़े: %2$d</string>
 </resources>

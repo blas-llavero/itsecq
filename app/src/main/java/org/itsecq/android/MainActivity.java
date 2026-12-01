@@ -42,10 +42,68 @@ public final class MainActivity extends Activity {
         final String id;
         final String company,scope;
         String name="",product="",version="",owner="",osvPackage="",nvdCpe="";
+        String networkRole="",networkAddresses="",networkInterface="",networkTransport="",networkObserved="";
         int osvEcosystem=0;
         int category,criticality;
         Asset(String c,String s){this(c,s,java.util.UUID.randomUUID().toString());}
         Asset(String c,String s,String i){company=c;scope=s;id=i;}
+    }
+    private void networkInventory(){
+        if(!validScope()){info(R.string.net_title,t(R.string.import_auth));return;}
+        new AlertDialog.Builder(this).setTitle(R.string.net_title).setMessage(R.string.net_consent)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{
+                if(!validScope())return;
+                try{selectNetworkInventory(NetworkInventory.read(this));}
+                catch(Exception e){info(R.string.net_title,t(R.string.net_error));}
+            }).show();
+    }
+    private String networkRole(String role){return t("local".equals(role)?R.string.net_local:R.string.net_gateway);}
+    private String networkDetails(Asset a){
+        return networkRole(a.networkRole)+"\n"+a.networkTransport+" / "+a.networkInterface+"\n"
+            +t(R.string.net_addresses)+": "+a.networkAddresses+"\nUTC: "+a.networkObserved+"\n"+t(R.string.net_notice);
+    }
+    private void selectNetworkInventory(NetworkInventory.Snapshot snapshot){
+        final String c=company.getText().toString(),s=scope.getText().toString();
+        final int expected=scopeRevision;
+        String[] items=new String[snapshot.candidates.size()];boolean[] selected=new boolean[items.length];
+        for(int i=0;i<items.length;i++){
+            NetworkInventory.Candidate a=snapshot.candidates.get(i);
+            items[i]=networkRole(a.role)+"\n"+a.addresses;
+        }
+        String header=snapshot.transport+" / "+snapshot.iface+"\nUTC: "+snapshot.checked+"\nDNS: "+(snapshot.dns.isEmpty()?"—":snapshot.dns)+"\n\n"+t(R.string.net_notice);
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView details=new TextView(this);details.setText(header);details.setTextIsSelectable(true);panel.addView(details);
+        for(int i=0;i<items.length;i++){
+            final int idx=i;CheckBox choice=new CheckBox(this);choice.setText(items[i]);choice.setOnCheckedChangeListener((v,on)->selected[idx]=on);panel.addView(choice);
+        }
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.net_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.net_import,null).create();dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(expected!=scopeRevision||!sameScope(c,s)){dialog.dismiss();info(R.string.net_title,t(R.string.import_auth));return;}
+            int count=0;for(boolean value:selected)if(value)count++;
+            if(count==0){info(R.string.net_title,t(R.string.net_select));return;}
+            if(records.size()+count>100){info(R.string.net_title,t(R.string.record_limit));return;}
+            try{
+                NetworkInventory.Snapshot current=NetworkInventory.read(this);
+                if(!snapshot.sameConfiguration(current)){dialog.dismiss();info(R.string.net_title,t(R.string.net_changed));return;}
+                int added=0,skipped=0;
+                for(int i=0;i<selected.length;i++)if(selected[i]){
+                    NetworkInventory.Candidate item=snapshot.candidates.get(i);
+                    boolean duplicate=false;
+                    for(Asset a:scopedRecords())if(a.networkRole.equals(item.role)&&a.networkAddresses.equals(item.addresses)
+                        &&a.networkInterface.equals(snapshot.iface)&&a.networkTransport.equals(snapshot.transport)){duplicate=true;break;}
+                    if(duplicate){skipped++;continue;}
+                    // New record only; never overwrite existing assets or assert a physical identity.
+                    String base="NET-"+java.util.UUID.randomUUID().toString();
+                    Asset a=new Asset(c,s);a.name=base;a.category="local".equals(item.role)?2:0;
+                    a.networkRole=item.role;a.networkAddresses=item.addresses;a.networkInterface=snapshot.iface;
+                    a.networkTransport=snapshot.transport;a.networkObserved=snapshot.checked;
+                    records.add(a);added++;
+                }
+                updateRecords();dialog.dismiss();info(R.string.net_title,getString(R.string.net_added,added,skipped));
+            }catch(Exception e){dialog.dismiss();info(R.string.net_title,t(R.string.net_error));}
+        });
     }
     private final ExecutorService nvdExecutor=Executors.newSingleThreadExecutor();
     private final java.util.Map<String,NvdClient.Result> nvdResults=new java.util.HashMap<>();
@@ -208,7 +266,7 @@ public final class MainActivity extends Activity {
         if(!validScope()){info(R.string.record_title,t(R.string.import_auth));return;}
         java.util.ArrayList<Asset> list=scopedRecords();
         String[] items=new String[list.size()+1];items[0]=t(R.string.record_add);
-        for(int i=0;i<list.size();i++){Asset a=list.get(i);items[i+1]=a.name+" · "+assetCategories[a.category]+" · "+criticalities[a.criticality];}
+        for(int i=0;i<list.size();i++){Asset a=list.get(i);items[i+1]=a.name+" · "+assetCategories[a.category]+" · "+criticalities[a.criticality]+(a.networkRole.isEmpty()?"":"\n"+networkRole(a.networkRole)+" · "+a.networkAddresses);}
         new AlertDialog.Builder(this).setTitle(R.string.record_title).setItems(items,(d,i)->{if(i==0)editRecord(null);else editRecord(list.get(i-1));})
             .setNegativeButton(android.R.string.cancel,null).show();
     }
@@ -218,6 +276,7 @@ public final class MainActivity extends Activity {
         Asset a=existing==null?new Asset(company.getText().toString(),scope.getText().toString()):existing;
         if(!sameScope(a.company,a.scope))return;
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        if(!a.networkRole.isEmpty()){TextView observed=new TextView(this);observed.setText(networkDetails(a));observed.setTextIsSelectable(true);panel.addView(observed);}
         EditText name=formField(panel,R.string.record_name,a.name,100);
         Spinner category=formSpinner(panel,R.string.record_category,assetCategories,a.category);
         EditText product=formField(panel,R.string.record_product,a.product,100);
@@ -253,6 +312,7 @@ public final class MainActivity extends Activity {
         report.append("\n").append(t(R.string.record_title)).append("\n").append(getString(R.string.record_count,scopedRecords().size())).append("\n");
         for(Asset a:scopedRecords()){report.append(a.name).append(" | ").append(assetCategories[a.category]).append(" | ").append(criticalities[a.criticality]).append("\n")
             .append(t(R.string.record_product)).append(": ").append(a.product).append(" | ").append(t(R.string.record_version)).append(": ").append(a.version).append(" | ").append(t(R.string.record_owner)).append(": ").append(a.owner).append("\n");
+            if(!a.networkRole.isEmpty())report.append(networkDetails(a)).append("\n");
             OsvClient.Result r=osvResults.get(a.id);if(r!=null)report.append(osvText(r));
             NvdClient.Result n=nvdResults.get(a.id);if(n!=null)report.append(nvdText(n));
         }
@@ -451,7 +511,9 @@ public final class MainActivity extends Activity {
         for(int i=0;i<assetStates.length;i++)assetsJson.put(new org.json.JSONObject().put("state",assetStates[i].getSelectedItemPosition()).put("note",assetNotes[i].getText().toString()));
         for(Asset a:records)recordsJson.put(new org.json.JSONObject().put("id",a.id).put("company",a.company).put("scope",a.scope).put("name",a.name)
             .put("product",a.product).put("version",a.version).put("owner",a.owner).put("category",a.category).put("criticality",a.criticality)
-            .put("osvPackage",a.osvPackage).put("osvEcosystem",a.osvEcosystem).put("nvdCpe",a.nvdCpe));
+            .put("osvPackage",a.osvPackage).put("osvEcosystem",a.osvEcosystem).put("nvdCpe",a.nvdCpe)
+            .put("networkRole",a.networkRole).put("networkAddresses",a.networkAddresses).put("networkInterface",a.networkInterface)
+            .put("networkTransport",a.networkTransport).put("networkObserved",a.networkObserved));
         root.put("controls",controlsJson).put("categories",assetsJson).put("records",recordsJson);
         if(imported!=null){
             org.json.JSONArray rows=new org.json.JSONArray();
@@ -483,6 +545,9 @@ public final class MainActivity extends Activity {
             Asset v=new Asset(row.getString("company"),row.getString("scope"),id);
             v.name=row.getString("name");v.product=row.getString("product");v.version=row.getString("version");v.owner=row.getString("owner");
             v.category=bounded(row,"category",assetCategories.length);v.criticality=bounded(row,"criticality",criticalities.length);
+            v.networkRole=row.optString("networkRole","");v.networkAddresses=row.optString("networkAddresses","");
+            v.networkInterface=row.optString("networkInterface","");v.networkTransport=row.optString("networkTransport","");v.networkObserved=row.optString("networkObserved","");
+            if(!v.networkRole.isEmpty()&&(!java.util.Arrays.asList("local","gateway").contains(v.networkRole)||v.networkAddresses.length()>2048||!v.networkInterface.matches("[A-Za-z0-9_.-]{1,64}")||!java.util.Arrays.asList("Wi-Fi","Ethernet").contains(v.networkTransport)||v.networkObserved.length()>64))throw new java.io.IOException("Network observation");
             v.nvdCpe=row.optString("nvdCpe","");if(!NvdClient.valid(v.nvdCpe,v.version))v.nvdCpe="";
             v.osvPackage=row.optString("osvPackage","");v.osvEcosystem=row.has("osvEcosystem")?bounded(row,"osvEcosystem",OsvClient.ECOSYSTEMS.length):0;w.records.add(v);
         }
@@ -821,6 +886,7 @@ public final class MainActivity extends Activity {
         label(t(R.string.record_title),22);label(t(R.string.record_notice),14);
         recordSummary=new TextView(this);content.addView(recordSummary);updateRecords();
         buttonRow(new int[]{R.string.record_manage,R.string.osv_title,R.string.nvd_title},v->manageRecords(),v->chooseOsv(),v->chooseNvd());
+        button(R.string.net_title,v->networkInventory());
         label(t(R.string.import_title),22);label(t(R.string.import_notice),14);
         severityLabels=getResources().getStringArray(R.array.import_severities);
         reviewLabels=getResources().getStringArray(R.array.import_reviews);

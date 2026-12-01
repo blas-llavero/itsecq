@@ -229,4 +229,15 @@
     <string name="nvd_error">Falha na consulta NVD ou limite atingido. Resultado inconclusivo.</string>
     <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
     <string name="nvd_no_score">CVSS indisponível</string>
+    <string name="net_title">Inventário de rede</string>
+    <string name="net_consent">Confirme que a rede Wi-Fi ou Ethernet atual está no escopo autorizado. Ler apenas a configuração local?</string>
+    <string name="net_error">Configuração indisponível ou incompatível. Use uma conexão Wi-Fi ou Ethernet autorizada sem VPN.</string>
+    <string name="net_local">Dispositivo local</string>
+    <string name="net_gateway">Gateway configurado</string>
+    <string name="net_addresses">Endereços observados</string>
+    <string name="net_notice">Apenas observação da configuração. Acessibilidade, identidade física, serviços e versões não verificados. DNS apenas para revisão.</string>
+    <string name="net_import">Importar seleção</string>
+    <string name="net_select">Selecione pelo menos um candidato.</string>
+    <string name="net_changed">A configuração da rede mudou. Leia novamente.</string>
+    <string name="net_added">Adicionados: %1$d · Duplicados ignorados: %2$d</string>
 </resources>

@@ -229,4 +229,15 @@
     <string name="nvd_error">NVD 查询失败或达到速率限制，结果不确定。</string>
     <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
     <string name="nvd_no_score">CVSS 不可用</string>
+    <string name="net_title">网络清单</string>
+    <string name="net_consent">确认当前 Wi-Fi 或以太网属于授权审计范围。仅读取本地连接配置？</string>
+    <string name="net_error">网络配置不可用或不受支持。请使用不含 VPN 的授权 Wi-Fi 或以太网。</string>
+    <string name="net_local">本地设备</string>
+    <string name="net_gateway">已配置网关</string>
+    <string name="net_addresses">观察到的地址</string>
+    <string name="net_notice">仅观察配置。未验证网关可达性、物理身份、服务或版本。DNS 仅供审核。</string>
+    <string name="net_import">导入所选项</string>
+    <string name="net_select">至少选择一个候选项。</string>
+    <string name="net_changed">网络配置已更改，请重新读取。</string>
+    <string name="net_added">已添加：%1$d · 跳过重复项：%2$d</string>
 </resources>

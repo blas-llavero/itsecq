@@ -229,4 +229,15 @@
     <string name="nvd_error">NVD-Abfrage fehlgeschlagen oder begrenzt. Ergebnis nicht aussagekräftig.</string>
     <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
     <string name="nvd_no_score">CVSS nicht verfügbar</string>
+    <string name="net_title">Netzwerkinventar</string>
+    <string name="net_consent">Bestätigen Sie, dass das aktuelle WLAN oder Ethernet zum autorisierten Prüfumfang gehört. Nur lokale Konfiguration lesen?</string>
+    <string name="net_error">Konfiguration nicht verfügbar oder inkompatibel. Autorisiertes WLAN oder Ethernet ohne VPN verwenden.</string>
+    <string name="net_local">Lokales Gerät</string>
+    <string name="net_gateway">Konfiguriertes Gateway</string>
+    <string name="net_addresses">Beobachtete Adressen</string>
+    <string name="net_notice">Nur Konfigurationsbeobachtung. Erreichbarkeit, physische Identität, Dienste und Versionen sind ungeprüft. DNS nur zur Prüfung angezeigt.</string>
+    <string name="net_import">Auswahl importieren</string>
+    <string name="net_select">Mindestens einen Kandidaten auswählen.</string>
+    <string name="net_changed">Netzwerkkonfiguration geändert. Erneut lesen.</string>
+    <string name="net_added">Hinzugefügt: %1$d · Duplikate übersprungen: %2$d</string>
 </resources>

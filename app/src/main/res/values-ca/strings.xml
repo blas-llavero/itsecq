@@ -229,4 +229,15 @@
     <string name="nvd_error">Error de consulta NVD o límit de peticions. Resultat no concloent.</string>
     <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
     <string name="nvd_no_score">CVSS no disponible</string>
+    <string name="net_title">Inventari de xarxa</string>
+    <string name="net_consent">Confirma que la xarxa Wi-Fi o Ethernet actual forma part de l’abast autoritzat. Llegir només la configuració local de la connexió?</string>
+    <string name="net_error">Configuració de xarxa no disponible o no compatible. Utilitza una connexió Wi-Fi o Ethernet autoritzada sense VPN.</string>
+    <string name="net_local">Dispositiu local</string>
+    <string name="net_gateway">Passarel·la configurada</string>
+    <string name="net_addresses">Adreces observades</string>
+    <string name="net_notice">Només observació de configuració. No es verifica l’accessibilitat de la passarel·la, la identitat física, els serveis ni les versions. El DNS només es mostra per revisar-lo.</string>
+    <string name="net_import">Importa la selecció</string>
+    <string name="net_select">Selecciona almenys un candidat.</string>
+    <string name="net_changed">La configuració de xarxa ha canviat. Torna-la a llegir.</string>
+    <string name="net_added">Afegits: %1$d · Duplicats omesos: %2$d</string>
 </resources>

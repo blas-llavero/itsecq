@@ -29,3 +29,5 @@
 - v0.1.11: run OSV_LOOKUP.md tests (exact coordinates, privacy consent, empty/partial/error results, withdrawn records, scope and version invalidation, encrypted package mapping, previous snapshot migration, report and all locales). No real device/API test completed yet.
 
 - v0.1.12: NVD_LOOKUP.md test plan: literal CPE validation, exact version, consent, missing CVSS, rejected records, partial response and error, rate limit, report and older encrypted snapshots; all ten locales. No live endpoint or device test yet.
+
+- v0.1.13: execute NETWORK_INVENTORY.md test plan; verify ACCESS_NETWORK_STATE only, no active network traffic from feature, source metadata persisted, authorization/selection/network changes, duplicate and limit handling, older snapshot restore and ten locales. Device tests pending.

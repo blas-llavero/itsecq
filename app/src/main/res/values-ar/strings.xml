@@ -229,4 +229,15 @@
     <string name="nvd_error">فشل استعلام NVD أو بلغ الحد. النتيجة غير حاسمة.</string>
     <string name="nvd_attribution">This product uses data from the NVD API but is not endorsed or certified by the NVD.</string>
     <string name="nvd_no_score">CVSS غير متاح</string>
+    <string name="net_title">جرد الشبكة</string>
+    <string name="net_consent">أكد أن شبكة Wi-Fi أو Ethernet الحالية ضمن نطاق التدقيق المصرح به. قراءة إعدادات الاتصال المحلية فقط؟</string>
+    <string name="net_error">إعدادات الشبكة غير متاحة أو غير مدعومة. استخدم اتصال Wi-Fi أو Ethernet مصرحاً به دون VPN.</string>
+    <string name="net_local">الجهاز المحلي</string>
+    <string name="net_gateway">البوابة المكوّنة</string>
+    <string name="net_addresses">العناوين المرصودة</string>
+    <string name="net_notice">ملاحظة إعدادات فقط. لم يتم التحقق من الوصول أو الهوية المادية أو الخدمات أو الإصدارات. يعرض DNS للمراجعة فقط.</string>
+    <string name="net_import">استيراد المحدد</string>
+    <string name="net_select">حدد مرشحاً واحداً على الأقل.</string>
+    <string name="net_changed">تغيرت إعدادات الشبكة. أعد قراءتها.</string>
+    <string name="net_added">المضافة: %1$d · المكررة المتخطاة: %2$d</string>
 </resources>

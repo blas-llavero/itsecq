@@ -23,3 +23,6 @@ Use OSV vulnerabilities after inventorying an authorized asset. Confirm the exac
 
 ## NVD vulnerabilities
 Select an authorized asset and verify its CPE 2.3 against the official dictionary. Confirm sending the CPE to NVD. Review CVE candidates and source scores; no match is not proof of security. Export to preserve results. See NVD_LOOKUP.md.
+
+## Passive network inventory
+Use Network inventory only on an authorized Wi-Fi/Ethernet network. Review local addresses, configured gateways and DNS; select candidates to import. IP addresses are observations, not proof of device identity or reachability. See NETWORK_INVENTORY.md.
