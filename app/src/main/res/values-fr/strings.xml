@@ -299,4 +299,9 @@
     <string name="guidance_paused">En pause</string>
     <string name="guidance_ready">Prêt</string>
     <string name="guidance_progress">Contrôles avec conseils : %1$d/%2$d</string>
+    <string name="guidance_report_title">Conseils IA — recommandations non vérifiées</string>
+    <string name="guidance_report_notice">Les suggestions IA ne sont ni des preuves techniques, ni des constats confirmés, ni une certification. Une vérification indépendante est requise.</string>
+    <string name="guidance_saved_review">Conseils enregistrés — consultation seule. Démarrez une nouvelle session pour générer à nouveau.</string>
+    <string name="guidance_scope_mismatch">Ces conseils correspondent à une autre entreprise, un autre périmètre ou domaine. Rétablissez les champs originaux ou créez un nouvel audit.</string>
+    <string name="guidance_storage_limit">Limite de stockage atteinte. Les réponses précédentes sont conservées ; la dernière n’a pas été enregistrée.</string>
 </resources>

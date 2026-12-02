@@ -299,4 +299,9 @@
     <string name="guidance_paused">Em pausa</string>
     <string name="guidance_ready">Pronto</string>
     <string name="guidance_progress">Controles com orientações: %1$d/%2$d</string>
+    <string name="guidance_report_title">Orientações de IA — recomendações não verificadas</string>
+    <string name="guidance_report_notice">Sugestões de IA não são evidências técnicas, achados confirmados ou certificação. Exigem verificação independente do auditor.</string>
+    <string name="guidance_saved_review">Orientações salvas — somente consulta. Inicie uma nova sessão para gerar novamente.</string>
+    <string name="guidance_scope_mismatch">As orientações pertencem a outra empresa, escopo ou domínio. Restaure os campos originais ou crie uma nova auditoria.</string>
+    <string name="guidance_storage_limit">Limite de armazenamento atingido. As respostas anteriores foram mantidas; a última não foi salva.</string>
 </resources>

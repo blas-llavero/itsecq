@@ -299,4 +299,9 @@
     <string name="guidance_paused">Pausiert</string>
     <string name="guidance_ready">Bereit</string>
     <string name="guidance_progress">Kontrollen mit Hinweisen: %1$d/%2$d</string>
+    <string name="guidance_report_title">KI-Hinweise — ungeprüfte Empfehlungen</string>
+    <string name="guidance_report_notice">KI-Vorschläge sind keine technischen Nachweise, bestätigten Befunde oder Zertifizierung. Eine unabhängige Prüfung ist erforderlich.</string>
+    <string name="guidance_saved_review">Gespeicherte Hinweise — nur zur Ansicht. Für neue Antworten eine neue Sitzung starten.</string>
+    <string name="guidance_scope_mismatch">Die Hinweise gehören zu einem anderen Unternehmen, Prüfumfang oder einer anderen Domain. Ursprüngliche Felder wiederherstellen oder neue Prüfung erstellen.</string>
+    <string name="guidance_storage_limit">Speichergrenze erreicht. Frühere Antworten bleiben erhalten; die letzte wurde nicht gespeichert.</string>
 </resources>

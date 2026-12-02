@@ -299,4 +299,9 @@
     <string name="guidance_paused">En pausa</string>
     <string name="guidance_ready">Preparat</string>
     <string name="guidance_progress">Controls amb orientacions: %1$d/%2$d</string>
+    <string name="guidance_report_title">Orientacions d’IA — recomanacions no verificades</string>
+    <string name="guidance_report_notice">Els suggeriments generats per IA no són evidències tècniques, troballes confirmades ni una certificació. Cal la verificació independent de l’auditor.</string>
+    <string name="guidance_saved_review">Orientacions desades — només consulta. Inicia una nova sessió assistida per tornar a generar.</string>
+    <string name="guidance_scope_mismatch">Les orientacions pertanyen a una altra empresa, abast o domini. Recupera els camps originals o crea una nova auditoria.</string>
+    <string name="guidance_storage_limit">S’ha assolit el límit d’emmagatzematge de les orientacions. Es conserven les respostes anteriors; l’última no s’ha desat.</string>
 </resources>

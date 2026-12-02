@@ -299,4 +299,9 @@
     <string name="guidance_paused">Paused</string>
     <string name="guidance_ready">Ready</string>
     <string name="guidance_progress">Controls with guidance: %1$d/%2$d</string>
+    <string name="guidance_report_title">AI guidance — unverified recommendations</string>
+    <string name="guidance_report_notice">AI-generated suggestions are not technical evidence, confirmed findings or certification. Independent auditor verification is required.</string>
+    <string name="guidance_saved_review">Saved guidance — review only. Start a new guidance run to generate again.</string>
+    <string name="guidance_scope_mismatch">The guidance belongs to another company, scope or domain. Restore the original fields or create a new audit.</string>
+    <string name="guidance_storage_limit">Guidance storage limit reached. Earlier responses are retained; the last response was not saved.</string>
 </resources>

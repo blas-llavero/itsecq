@@ -41,3 +41,6 @@ Use New audit for a different company or scope. Save as new keeps other audits; 
 
 ## Guided audit
 Open Results and reports > Guided audit. Select manual or automatic generic guidance and an authorized AI provider. Review every suggestion independently; no control is automatically verified. Pause/stop controls prevent new requests; an in-flight request may finish. See GUIDED_AUDIT.md.
+
+## Saving AI guidance
+Save the audit explicitly to preserve completed guidance. After loading, authorize the scope and open Guided audit to review saved responses. Restored guidance is read-only and sends no requests. To generate a fresh run, select New guidance run and confirm replacement of the current in-memory guidance. Matching authorized guidance is included separately in text and PDF reports as unverified recommendations.

@@ -299,4 +299,9 @@
     <string name="guidance_paused">已暂停</string>
     <string name="guidance_ready">就绪</string>
     <string name="guidance_progress">已有指导的控制项：%1$d/%2$d</string>
+    <string name="guidance_report_title">AI 指导 — 未核实的建议</string>
+    <string name="guidance_report_notice">AI 生成的建议不是技术证据、已确认的发现或认证。需要审核员独立核实。</string>
+    <string name="guidance_saved_review">已保存指导 — 仅供查看。开始新的辅助会话以重新生成。</string>
+    <string name="guidance_scope_mismatch">指导属于其他企业、范围或域名。恢复原始字段或新建审计。</string>
+    <string name="guidance_storage_limit">已达到指导存储上限。保留之前的回复，最后一条未保存。</string>
 </resources>

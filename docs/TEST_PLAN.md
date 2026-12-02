@@ -47,3 +47,5 @@
 - v0.1.20: confirm controls 1–30 are followed by 31 · Results and reports in every locale; verify existing actions and earlier section headings are unchanged.
 
 - v0.1.21: run GUIDED_AUDIT.md tests including foreground-only progression, errors, pause/resume/stop, provider model choice, no worksheet modifications or private data transmission, all ten locales. Device tests pending.
+
+- v0.1.22: test partial/completed archived guidance, saved scope binding, wrong-company rejection, restored review-only state, no automatic requests, old snapshots, 300,000-byte archive limit and 1 MiB vault limit, rotation, scope change during request, reset, report separation and actual PDF rendering in ten locales. Device/provider tests pending.

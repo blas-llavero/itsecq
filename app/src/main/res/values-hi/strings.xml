@@ -299,4 +299,9 @@
     <string name="guidance_paused">रुका हुआ</string>
     <string name="guidance_ready">तैयार</string>
     <string name="guidance_progress">मार्गदर्शन वाले नियंत्रण: %1$d/%2$d</string>
+    <string name="guidance_report_title">AI मार्गदर्शन — असत्यापित सुझाव</string>
+    <string name="guidance_report_notice">AI सुझाव तकनीकी साक्ष्य, पुष्ट निष्कर्ष या प्रमाणन नहीं हैं। स्वतंत्र ऑडिटर सत्यापन आवश्यक है।</string>
+    <string name="guidance_saved_review">सहेजा गया मार्गदर्शन — केवल देखने के लिए। फिर बनाने हेतु नया सत्र शुरू करें।</string>
+    <string name="guidance_scope_mismatch">मार्गदर्शन किसी अन्य कंपनी, दायरे या डोमेन का है। मूल फ़ील्ड बहाल करें या नया ऑडिट बनाएँ।</string>
+    <string name="guidance_storage_limit">मार्गदर्शन संग्रहण सीमा पूरी हुई। पुराने उत्तर सुरक्षित हैं; अंतिम उत्तर नहीं सहेजा गया।</string>
 </resources>

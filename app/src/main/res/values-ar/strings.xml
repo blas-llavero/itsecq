@@ -299,4 +299,9 @@
     <string name="guidance_paused">متوقف مؤقتاً</string>
     <string name="guidance_ready">جاهز</string>
     <string name="guidance_progress">الضوابط ذات الإرشادات: %1$d/%2$d</string>
+    <string name="guidance_report_title">إرشادات الذكاء الاصطناعي — توصيات غير متحقق منها</string>
+    <string name="guidance_report_notice">اقتراحات الذكاء الاصطناعي ليست أدلة تقنية أو نتائج مؤكدة أو شهادة. يلزم تحقق مستقل من المدقق.</string>
+    <string name="guidance_saved_review">إرشادات محفوظة — للمراجعة فقط. ابدأ جلسة جديدة لإنشاء إرشادات أخرى.</string>
+    <string name="guidance_scope_mismatch">تنتمي الإرشادات إلى شركة أو نطاق تدقيق أو نطاق إنترنت مختلف. استعد الحقول الأصلية أو أنشئ تدقيقاً جديداً.</string>
+    <string name="guidance_storage_limit">تم بلوغ حد تخزين الإرشادات. بقيت الإجابات السابقة ولم تحفظ الإجابة الأخيرة.</string>
 </resources>

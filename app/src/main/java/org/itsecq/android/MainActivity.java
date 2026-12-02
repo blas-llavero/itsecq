@@ -684,25 +684,73 @@ public final class MainActivity extends Activity {
     /** Foreground-only generic guidance, deliberately separate from actual audit findings. */
     private static final class GuidanceRun {
         final boolean chat,automatic;
-        final String language,endpoint,preference;
-        final String[] titles,answers,models;
+        final String language,endpoint,preference,company,scope,domain;
+        final String[] titles,answers,models,dates;
         final LocalAi.Model localModel;
         String chatModelId="",chatModelName="";
         int next=0;
-        boolean paused=true,requesting=false,failed=false,stopped=false;
-        GuidanceRun(boolean chat,boolean automatic,String language,String endpoint,String preference,String[] titles,LocalAi.Model localModel){
+        boolean paused=true,requesting=false,failed=false,stopped=false,restored=false,limitReached=false;
+        GuidanceRun(boolean chat,boolean automatic,String language,String endpoint,String preference,String[] titles,LocalAi.Model localModel,String company,String scope,String domain){
             this.chat=chat;this.automatic=automatic;this.language=language;this.endpoint=endpoint;this.preference=preference;
-            this.titles=titles.clone();this.answers=new String[titles.length];this.models=new String[titles.length];this.localModel=localModel;
+            this.company=company;this.scope=scope;this.domain=domain;
+            this.titles=titles.clone();this.answers=new String[titles.length];this.models=new String[titles.length];this.dates=new String[titles.length];this.localModel=localModel;
         }
     }
+    private static final int GUIDANCE_MAX_BYTES=300000;
     private GuidanceRun guidance;
+    private boolean guidanceMatches(GuidanceRun r){
+        return r.company.equals(company.getText().toString())&&r.scope.equals(scope.getText().toString())&&r.domain.equals(domain.getText().toString());
+    }
+    private org.json.JSONObject encodeGuidance(GuidanceRun r)throws org.json.JSONException{
+        org.json.JSONArray titles=new org.json.JSONArray(),rows=new org.json.JSONArray();
+        for(String title:r.titles)titles.put(title);
+        for(int i=0;i<r.next;i++)rows.put(new org.json.JSONObject().put("index",i).put("answer",r.answers[i])
+            .put("model",r.models[i]).put("utc",r.dates[i]));
+        // No endpoint, token, model preference, account, permission or executable state.
+        return new org.json.JSONObject().put("schema",1).put("company",r.company).put("scope",r.scope).put("domain",r.domain)
+            .put("chat",r.chat).put("automatic",r.automatic).put("language",r.language).put("titles",titles).put("rows",rows);
+    }
+    private boolean guidanceFits(GuidanceRun r)throws org.json.JSONException{
+        return encodeGuidance(r).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=GUIDANCE_MAX_BYTES;
+    }
+    private GuidanceRun decodeGuidance(org.json.JSONObject o,String c,String s,String d)throws Exception{
+        if(o.getInt("schema")!=1||!c.equals(o.getString("company"))||!s.equals(o.getString("scope"))||!d.equals(o.getString("domain"))
+            ||o.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length>GUIDANCE_MAX_BYTES)throw new java.io.IOException("Guidance scope or size");
+        String language=o.getString("language");if(!supported(language))throw new java.io.IOException("Guidance language");
+        org.json.JSONArray titles=o.getJSONArray("titles"),rows=o.getJSONArray("rows");
+        if(titles.length()!=controls.length||rows.length()==0||rows.length()>titles.length())throw new java.io.IOException("Guidance shape");
+        String[] names=new String[titles.length()];
+        for(int i=0;i<names.length;i++){names[i]=titles.getString(i);if(names[i].trim().isEmpty()||names[i].length()>500)throw new java.io.IOException("Guidance title");}
+        GuidanceRun r=new GuidanceRun(o.getBoolean("chat"),o.getBoolean("automatic"),language,"","",names,null,c,s,d);
+        for(int i=0;i<rows.length();i++){
+            org.json.JSONObject row=rows.getJSONObject(i);
+            String answer=row.getString("answer"),model=row.getString("model"),date=row.getString("utc");
+            if(row.getInt("index")!=i||answer.trim().isEmpty()||answer.length()>24000||model.trim().isEmpty()||model.length()>250||date.length()>64)
+                throw new java.io.IOException("Guidance row");
+            java.time.Instant.parse(date);r.answers[i]=answer;r.models[i]=model;r.dates[i]=date;
+        }
+        r.next=rows.length();r.restored=true;r.stopped=true;return r;
+    }
+    private void appendGuidance(StringBuilder report){
+        GuidanceRun r=guidance;
+        if(r==null||r.next==0||!validScope()||!guidanceMatches(r))return;
+        report.append("\n\n").append(t(R.string.guidance_report_title)).append("\n").append(t(R.string.guidance_report_notice)).append("\n")
+            .append(r.chat?"ChatGPT":"Ollama").append(" | ").append(t(r.automatic?R.string.guidance_auto:R.string.guidance_manual))
+            .append(" | ").append(r.language).append("\n").append(getString(R.string.guidance_progress,r.next,r.titles.length)).append("\n");
+        for(int i=0;i<r.next;i++)report.append("\n").append(i+1).append(". ").append(r.titles[i]).append("\n")
+            .append(r.models[i]).append(" | UTC: ").append(r.dates[i]).append("\n").append(r.answers[i]).append("\n");
+    }
     private AlertDialog guidanceDialog;
     private TextView guidanceStatus;
     private ProgressBar guidanceProgress;
     private Button guidanceAdvance,guidancePause,guidanceStop,guidanceReview;
     private boolean guidanceForeground=false;
     private void guidanceSettings(){
-        if(guidance!=null){showGuidance();return;}
+        if(!validScope()){info(R.string.guidance_title,t(R.string.import_auth));return;}
+        if(guidance!=null){
+            if(!guidanceMatches(guidance)){info(R.string.guidance_title,t(R.string.guidance_scope_mismatch));return;}
+            showGuidance();return;
+        }
         if(aiBusy||localAiBusy){info(R.string.guidance_title,t(R.string.vault_busy));return;}
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         Spinner mode=formSpinner(panel,R.string.guidance_mode,new String[]{t(R.string.guidance_manual),t(R.string.guidance_auto)},0);
@@ -717,11 +765,12 @@ public final class MainActivity extends Activity {
                 LocalAi.Model local=chat?null:LocalAi.select(localModels,localPreference());
                 if(chat&&!ai.permitted()){aiSettings();return;}
                 if(!chat&&(!localAiPrefs().getBoolean("attested",false)||!catalogEndpoint.equals(endpoint)||local==null)){localAiSettings();return;}
-                final GuidanceRun run=new GuidanceRun(chat,automatic,effectiveLanguage,endpoint,modelPreference(),controls,local);
+                final GuidanceRun run=new GuidanceRun(chat,automatic,effectiveLanguage,endpoint,modelPreference(),controls,local,
+                    company.getText().toString(),scope.getText().toString(),domain.getText().toString());
                 new AlertDialog.Builder(this).setTitle(R.string.guidance_title).setMessage(t(R.string.guidance_notice)+"\n\n"+
                     (chat?t(R.string.ai_plan):t(R.string.local_ai_consent))+"\n\n"+getString(R.string.guidance_limit,run.titles.length))
                     .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.guidance_start,(x,y)->{
-                        if(guidance!=null||aiBusy||localAiBusy)return;
+                        if(guidance!=null||aiBusy||localAiBusy||!validScope()||!guidanceMatches(run))return;
                         guidance=run;showGuidance();
                         if(run.automatic){run.paused=false;guidanceStep(run);}
                     }).show();
@@ -763,9 +812,9 @@ public final class MainActivity extends Activity {
     }
     private void renderGuidance(){
         GuidanceRun r=guidance;if(r==null||guidanceDialog==null||!guidanceDialog.isShowing())return;
-        String state=t(r.stopped?R.string.guidance_stopped:r.next==r.titles.length?R.string.guidance_completed:r.failed?R.string.guidance_failed:
+        String state=t(r.restored?R.string.guidance_saved_review:r.limitReached?R.string.guidance_storage_limit:r.next==r.titles.length?R.string.guidance_completed:r.stopped?R.string.guidance_stopped:r.failed?R.string.guidance_failed:
             r.requesting?R.string.guidance_working:r.paused?R.string.guidance_paused:R.string.guidance_ready);
-        String model=r.chat?(r.chatModelName.isEmpty()?"ChatGPT":r.chatModelName):r.localModel.name;
+        String model=r.restored?r.models[r.next-1]:r.chat?(r.chatModelName.isEmpty()?"ChatGPT":r.chatModelName):r.localModel.name;
         guidanceStatus.setText(model+" · "+t(r.automatic?R.string.guidance_auto:R.string.guidance_manual)+"\n"+
             getString(R.string.guidance_progress,r.next,r.titles.length)+"\n"+state+
             (r.next<r.titles.length?"\n\n"+(r.next+1)+". "+r.titles[r.next]:""));
@@ -777,11 +826,11 @@ public final class MainActivity extends Activity {
         guidanceReview.setEnabled(r.next>0);
     }
     private void reviewGuidance(GuidanceRun r){
-        if(r.next==0)return;
+        if(r.next==0||!validScope()||!guidanceMatches(r))return;
         String[] items=new String[r.next];
         for(int i=0;i<items.length;i++)items[i]=(i+1)+". "+r.titles[i];
         new AlertDialog.Builder(this).setTitle(R.string.guidance_review).setItems(items,(d,i)->{
-            String value=t(R.string.guidance_notice)+"\n\n"+r.models[i]+"\n"+items[i]+"\n\n"+r.answers[i];
+            String value=t(R.string.guidance_report_notice)+"\n\n"+r.models[i]+" | "+r.language+" | UTC: "+r.dates[i]+"\n"+items[i]+"\n\n"+r.answers[i];
             new AlertDialog.Builder(this).setTitle(R.string.guidance_review).setMessage(value).setNegativeButton(android.R.string.ok,null)
                 .setPositiveButton(R.string.share,(x,y)->{
                     Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,value);
@@ -790,12 +839,12 @@ public final class MainActivity extends Activity {
         }).setNegativeButton(android.R.string.cancel,null).show();
     }
     private void guidanceStep(GuidanceRun r){
-        if(guidance!=r||r.stopped||r.paused||r.requesting||r.next>=r.titles.length||!guidanceForeground||
+        if(guidance!=r||r.stopped||r.paused||r.requesting||r.next>=r.titles.length||!guidanceForeground||!validScope()||!guidanceMatches(r)||
             guidanceDialog==null||!guidanceDialog.isShowing()||aiBusy||localAiBusy){r.paused=true;renderGuidance();return;}
         if(r.chat&&!ai.permitted()||!r.chat&&(!localAiPrefs().getBoolean("attested",false)||!localEndpoint().equals(r.endpoint))){
             r.failed=true;r.paused=true;renderGuidance();return;
         }
-        final int index=r.next;
+        final int index=r.next, expectedScope=scopeRevision;
         final String chosenId=r.chatModelId,chosenName=r.chatModelName;
         r.requesting=true;if(r.chat)aiBusy=true;else localAiBusy=true;renderGuidance();
         ExecutorService worker=r.chat?aiExecutor:localAiExecutor;
@@ -812,16 +861,20 @@ public final class MainActivity extends Activity {
                     }
                     answer=ai.suggest(modelId,"Respond in language "+r.language+". Provide generic defensive cybersecurity audit guidance: evidence to collect, verification criteria and remediation recommendations. No company-specific conclusions, invented findings, compliance scores, or claims of verified controls. Control: "+r.titles[index]);
                 }else{modelName=r.localModel.name;answer=LocalAi.generate(r.endpoint,r.localModel,r.language,r.titles[index]);}
-                if(answer==null||answer.trim().isEmpty()||answer.length()>24000)throw new IllegalStateException("Response limit");
+                if(answer!=null)answer=answer.replaceAll("[\\p{Cc}&&[^\\n\\t]]|[\\u202A-\\u202E\\u2066-\\u2069]","");
+                if(answer==null||answer.trim().isEmpty()||answer.length()>24000||modelName==null||modelName.trim().isEmpty()||modelName.length()>250)throw new IllegalStateException("Response limit");
             }catch(Exception e){answer=null;}
             final String result=answer,id=modelId,name=modelName;
             runOnUiThread(()->{
                 if(!alive())return;
                 if(r.chat)aiBusy=false;else localAiBusy=false;r.requesting=false;
                 if(guidance!=r||r.stopped){renderGuidance();return;}
+                if(expectedScope!=scopeRevision||!validScope()||!guidanceMatches(r)){r.paused=true;renderGuidance();return;}
                 if(result==null){r.failed=true;r.paused=true;renderGuidance();return;}
                 if(r.chat){r.chatModelId=id;r.chatModelName=name;}
-                r.answers[index]=result;r.models[index]=name;r.next=index+1;r.failed=false;
+                r.answers[index]=result;r.models[index]=name;r.dates[index]=java.time.Instant.now().toString();r.next=index+1;r.failed=false;
+                boolean fits=false;try{fits=guidanceFits(r);}catch(Exception ignored){}
+                if(!fits){r.next=index;r.answers[index]=null;r.models[index]=null;r.dates[index]=null;r.limitReached=true;r.stopped=true;r.paused=true;renderGuidance();return;}
                 if(!r.automatic||r.next==r.titles.length)r.paused=true;
                 renderGuidance();
                 if(r.automatic&&!r.paused)guidanceStep(r);
@@ -874,7 +927,11 @@ public final class MainActivity extends Activity {
             root.put("batch",new org.json.JSONObject().put("company",importedCompany).put("scope",importedScope).put("format",imported.format)
                 .put("source",imported.source).put("sha256",imported.sha256).put("rows",rows));
         }
-        // Never persist authorization flags, AI data, or stale HTTPS observations.
+        if(guidance!=null&&guidance.next>0){
+            if(!guidanceMatches(guidance)||!guidanceFits(guidance))throw new java.io.IOException("Guidance scope or size");
+            root.put("guidance",encodeGuidance(guidance));
+        }
+        // Never persist authorization flags, AI credentials or stale HTTPS observations.
         return root;
     }
     private int bounded(org.json.JSONObject o,String key,int count)throws Exception{
@@ -927,6 +984,7 @@ public final class MainActivity extends Activity {
             w.imported=new EvidenceImport.Batch(b.getString("format"),b.getString("sha256"),b.getString("source"),list);
             w.importedCompany=b.getString("company");w.importedScope=b.getString("scope");
         }
+        if(root.has("guidance"))w.savedGuidance=decodeGuidance(root.getJSONObject("guidance"),w.company,w.scope,w.domain);
         return w;
     }
     private boolean worksheetBusy(){
@@ -935,6 +993,7 @@ public final class MainActivity extends Activity {
     private boolean cleanScope(){
         String c=company.getText().toString(),s=scope.getText().toString();
         if(c.trim().isEmpty()||s.trim().isEmpty())return false;
+        if(guidance!=null&&guidance.next>0&&!guidanceMatches(guidance))return false;
         for(Asset a:records)if(!c.equals(a.company)||!s.equals(a.scope))return false;
         return imported==null||(c.equals(importedCompany)&&s.equals(importedScope));
     }
@@ -1167,6 +1226,7 @@ public final class MainActivity extends Activity {
         EvidenceImport.Batch imported;
         String importedCompany, importedScope;
         java.util.ArrayList<Asset> records;
+        GuidanceRun savedGuidance;
         boolean scopeAuthorized;
         boolean authorized, checking, needsRecheck;
     }
@@ -1205,6 +1265,10 @@ public final class MainActivity extends Activity {
         w.imported=imported;w.importedCompany=importedCompany;w.importedScope=importedScope;w.records=records;
         w.assetNotes=new String[assetNotes.length];w.assetStates=new int[assetStates.length];
         for(int i=0;i<assetStates.length;i++){w.assetNotes[i]=assetNotes[i].getText().toString();w.assetStates[i]=assetStates[i].getSelectedItemPosition();}
+        if(guidance!=null&&guidance.next>0){
+            // Preserve a review-only copy, including original scope even if fields changed.
+            try{w.savedGuidance=decodeGuidance(encodeGuidance(guidance),guidance.company,guidance.scope,guidance.domain);}catch(Exception ignored){}
+        }
         w.notes=new String[evidence.length];w.states=new int[statuses.length];
         for(int i=0;i<statuses.length;i++){w.notes[i]=evidence[i].getText().toString();w.states[i]=statuses[i].getSelectedItemPosition();}
         return w;
@@ -1219,7 +1283,7 @@ public final class MainActivity extends Activity {
         osvResults.clear();nvdResults.clear();scopeRevision++;
         observation="";result.setText(R.string.not_checked);
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
-        scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);
+        scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);guidance=w.savedGuidance;
         imported=w.imported;importedCompany=w.importedCompany;importedScope=w.importedScope;if(w.records!=null)records=w.records;refreshEvidence();updateRecords();
         if(w.assetStates!=null)for(int i=0;i<Math.min(assetStates.length,w.assetStates.length);i++){assetStates[i].setSelection(Math.max(0,w.assetStates[i]));assetNotes[i].setText(w.assetNotes[i]);}
         for(int i=0;i<Math.min(statuses.length,w.states.length);i++){statuses[i].setSelection(Math.max(0,w.states[i]));evidence[i].setText(w.notes[i]);}
@@ -1364,7 +1428,7 @@ public final class MainActivity extends Activity {
         result=new TextView(this);result.setText(R.string.not_checked);result.setTextIsSelectable(true);infoPanel(result);content.addView(result);
         domain.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
-            public void onTextChanged(CharSequence s,int start,int before,int count){revision++;permission.setChecked(false);observation="";result.setText(R.string.not_checked);}
+            public void onTextChanged(CharSequence s,int start,int before,int count){revision++;scopeRevision++;permission.setChecked(false);observation="";result.setText(R.string.not_checked);}
             public void afterTextChanged(android.text.Editable e){}
         });
         section(R.string.enterprise_inventory);label(t(R.string.enterprise_notice),14);
@@ -1466,7 +1530,7 @@ public final class MainActivity extends Activity {
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
         if(validScope())r.append("\n").append(t(R.string.risk_title)).append("\n").append(dashboardText()).append("\n");
         appendRecords(r);appendEvidence(r);
-        r.append(observation.isEmpty()?t(R.string.not_checked):observation).append("\n\n").append(t(R.string.disclaimer));
+        r.append(observation.isEmpty()?t(R.string.not_checked):observation);appendGuidance(r);r.append("\n\n").append(t(R.string.disclaimer));
         return r.toString();
     }
     private void share(){
