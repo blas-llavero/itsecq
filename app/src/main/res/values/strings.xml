@@ -247,4 +247,19 @@
     <string name="svc_empty">No announcements returned. Other devices may still be present.</string>
     <string name="svc_notice">Unverified service announcement. Device identity, IP address, port, product and version are not established.</string>
     <string name="svc_record">Announced service</string>
+    <string name="identity_title">Review identities</string>
+    <string name="identity_verified">Identity attested by auditor</string>
+    <string name="identity_pending">Identity pending review</string>
+    <string name="identity_notice">Verify the asset independently before attesting its identity.</string>
+    <string name="identity_evidence">Verification evidence</string>
+    <string name="identity_revoke">Revoke verification</string>
+    <string name="identity_revoke_notice">Revoke the identity attestation and remove its associated observation links before deletion.</string>
+    <string name="identity_confirm">Confirm identity</string>
+    <string name="identity_link_notice">Link this observation only if independently verified. Records remain separate.</string>
+    <string name="identity_target">Verified asset</string>
+    <string name="risk_title">Risk dashboard</string>
+    <string name="risk_notice">Counts are not a security score. Candidate advisories and manually confirmed findings are separate.</string>
+    <string name="identity_totals">Attested assets: %1$d/%2$d · Linked observations: %3$d/%4$d</string>
+    <string name="risk_candidates">OSV: %1$d candidates (%2$d lookups)\nNVD: %3$d candidates (%4$d lookups)\nPartial lookups: %5$d</string>
+    <string name="risk_confirmed">Auditor-confirmed findings by active priority</string>
 </resources>

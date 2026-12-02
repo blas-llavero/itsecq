@@ -247,4 +247,19 @@
     <string name="svc_empty">Keine Ankündigungen empfangen. Andere Geräte können vorhanden sein.</string>
     <string name="svc_notice">Ungeprüfte Ankündigung. Geräteidentität, IP-Adresse, Port, Produkt und Version sind nicht festgestellt.</string>
     <string name="svc_record">Angekündigter Dienst</string>
+    <string name="identity_title">Anlagen verifizieren</string>
+    <string name="identity_verified">Identität durch Prüfer bestätigt</string>
+    <string name="identity_pending">Identität noch ungeprüft</string>
+    <string name="identity_notice">Anlage vor Bestätigung ihrer Identität unabhängig prüfen.</string>
+    <string name="identity_evidence">Prüfnachweis</string>
+    <string name="identity_revoke">Bestätigung widerrufen</string>
+    <string name="identity_revoke_notice">Bestätigung widerrufen und zugehörige Verknüpfungen vor dem Löschen entfernen.</string>
+    <string name="identity_confirm">Identität bestätigen</string>
+    <string name="identity_link_notice">Beobachtung nur nach unabhängiger Prüfung verknüpfen. Datensätze bleiben getrennt.</string>
+    <string name="identity_target">Verifizierte Anlage</string>
+    <string name="risk_title">Risikoübersicht</string>
+    <string name="risk_notice">Anzahlen sind kein Sicherheitswert. Mögliche Hinweise und bestätigte Befunde sind getrennt.</string>
+    <string name="identity_totals">Bestätigte Anlagen: %1$d/%2$d · Verknüpfte Beobachtungen: %3$d/%4$d</string>
+    <string name="risk_candidates">OSV: %1$d Kandidaten (%2$d Abfragen)\nNVD: %3$d Kandidaten (%4$d Abfragen)\nTeilabfragen: %5$d</string>
+    <string name="risk_confirmed">Bestätigte Befunde nach aktiver Priorität</string>
 </resources>

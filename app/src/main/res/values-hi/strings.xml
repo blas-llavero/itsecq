@@ -247,4 +247,19 @@
     <string name="svc_empty">कोई घोषणा नहीं मिली। अन्य डिवाइस मौजूद हो सकते हैं।</string>
     <string name="svc_notice">असत्यापित सेवा घोषणा। पहचान, IP पता, पोर्ट, उत्पाद और संस्करण स्थापित नहीं हैं।</string>
     <string name="svc_record">घोषित सेवा</string>
+    <string name="identity_title">परिसंपत्ति सत्यापन</string>
+    <string name="identity_verified">ऑडिटर द्वारा पहचान प्रमाणित</string>
+    <string name="identity_pending">पहचान की समीक्षा लंबित</string>
+    <string name="identity_notice">पहचान प्रमाणित करने से पहले परिसंपत्ति की स्वतंत्र जाँच करें।</string>
+    <string name="identity_evidence">सत्यापन साक्ष्य</string>
+    <string name="identity_revoke">सत्यापन रद्द करें</string>
+    <string name="identity_revoke_notice">हटाने से पहले सत्यापन रद्द करें और जुड़े अवलोकन हटाएँ।</string>
+    <string name="identity_confirm">पहचान की पुष्टि करें</string>
+    <string name="identity_link_notice">स्वतंत्र सत्यापन के बाद ही अवलोकन जोड़ें। रिकॉर्ड अलग रहते हैं।</string>
+    <string name="identity_target">सत्यापित परिसंपत्ति</string>
+    <string name="risk_title">जोखिम डैशबोर्ड</string>
+    <string name="risk_notice">गिनती सुरक्षा स्कोर नहीं है। संभावित परामर्श और पुष्ट निष्कर्ष अलग हैं।</string>
+    <string name="identity_totals">प्रमाणित परिसंपत्तियाँ: %1$d/%2$d · जुड़े अवलोकन: %3$d/%4$d</string>
+    <string name="risk_candidates">OSV: %1$d उम्मीदवार (%2$d अनुरोध)\nNVD: %3$d उम्मीदवार (%4$d अनुरोध)\nआंशिक अनुरोध: %5$d</string>
+    <string name="risk_confirmed">सक्रिय प्राथमिकता के अनुसार पुष्ट निष्कर्ष</string>
 </resources>

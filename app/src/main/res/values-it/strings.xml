@@ -247,4 +247,19 @@
     <string name="svc_empty">Nessun annuncio ricevuto. Potrebbero essere presenti altri dispositivi.</string>
     <string name="svc_notice">Annuncio non verificato. Identità, indirizzo IP, porta, prodotto e versione non accertati.</string>
     <string name="svc_record">Servizio annunciato</string>
+    <string name="identity_title">Verifica asset</string>
+    <string name="identity_verified">Identità attestata dal revisore</string>
+    <string name="identity_pending">Identità da verificare</string>
+    <string name="identity_notice">Verifica indipendentemente l’asset prima di attestarne l’identità.</string>
+    <string name="identity_evidence">Evidenza di verifica</string>
+    <string name="identity_revoke">Revoca verifica</string>
+    <string name="identity_revoke_notice">Revoca la verifica e rimuovi i collegamenti associati prima di eliminare.</string>
+    <string name="identity_confirm">Conferma identità</string>
+    <string name="identity_link_notice">Collega questa osservazione solo dopo una verifica indipendente. I record restano separati.</string>
+    <string name="identity_target">Asset verificato</string>
+    <string name="risk_title">Quadro dei rischi</string>
+    <string name="risk_notice">I conteggi non sono un punteggio di sicurezza. Gli avvisi candidati e i risultati confermati sono distinti.</string>
+    <string name="identity_totals">Asset attestati: %1$d/%2$d · Osservazioni collegate: %3$d/%4$d</string>
+    <string name="risk_candidates">OSV: %1$d candidati (%2$d query)\nNVD: %3$d candidati (%4$d query)\nQuery parziali: %5$d</string>
+    <string name="risk_confirmed">Risultati confermati per priorità attiva</string>
 </resources>

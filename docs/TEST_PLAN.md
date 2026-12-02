@@ -33,3 +33,5 @@
 - v0.1.13: execute NETWORK_INVENTORY.md test plan; verify ACCESS_NETWORK_STATE only, no active network traffic from feature, source metadata persisted, authorization/selection/network changes, duplicate and limit handling, older snapshot restore and ten locales. Device tests pending.
 
 - v0.1.14: test DNS-SD browse on authorized test Wi-Fi/Ethernet with known announcements, none, duplicate/lost names, cap, cancellation, pause, network change, older Android, permission denial, snapshot migration, report and ten locales. Confirm no endpoint resolution or connections. Device testing pending.
+
+- v0.1.15: execute identity and risk dashboard tests in RISK_DASHBOARD.md; test snapshot and report, all ten locales, no new network traffic. Device tests pending.

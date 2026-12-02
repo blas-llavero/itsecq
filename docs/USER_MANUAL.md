@@ -29,3 +29,6 @@ Use Network inventory only on an authorized Wi-Fi/Ethernet network. Review local
 
 ## Announced services
 On Android 13 or later use Announced services on an authorized network. Choose one service type, confirm and select candidates after the short local browse. An announcement is not a verified device, software version or vulnerability. See SERVICE_DISCOVERY.md.
+
+## Identity review and risk dashboard
+Attest a manually inventoried asset with evidence, then link network observations to it only after independent verification. The risk dashboard distinguishes candidate advisories and confirmed findings; do not treat counts as a risk score. See RISK_DASHBOARD.md.

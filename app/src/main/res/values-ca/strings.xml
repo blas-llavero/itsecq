@@ -247,4 +247,19 @@
     <string name="svc_empty">No s’han rebut anuncis. Hi pot haver altres dispositius.</string>
     <string name="svc_notice">Anunci de servei no verificat. No s’ha establert la identitat del dispositiu, l’adreça IP, el port, el producte ni la versió.</string>
     <string name="svc_record">Servei anunciat</string>
+    <string name="identity_title">Verifica actius</string>
+    <string name="identity_verified">Identitat acreditada per l’auditor</string>
+    <string name="identity_pending">Identitat pendent de revisió</string>
+    <string name="identity_notice">Verifica l’actiu independentment abans d’acreditar-ne la identitat.</string>
+    <string name="identity_evidence">Evidència de verificació</string>
+    <string name="identity_revoke">Revoca la verificació</string>
+    <string name="identity_revoke_notice">Revoca la verificació i elimina els vincles associats abans d’eliminar l’actiu.</string>
+    <string name="identity_confirm">Confirma la identitat</string>
+    <string name="identity_link_notice">Vincula aquesta observació només si l’has verificat independentment. Els registres es mantenen separats.</string>
+    <string name="identity_target">Actiu verificat</string>
+    <string name="risk_title">Quadre de riscos</string>
+    <string name="risk_notice">Els recomptes no són una puntuació de seguretat. Els avisos candidats i les troballes confirmades manualment són diferents.</string>
+    <string name="identity_totals">Actius acreditats: %1$d/%2$d · Observacions vinculades: %3$d/%4$d</string>
+    <string name="risk_candidates">OSV: %1$d candidats (%2$d consultes)\nNVD: %3$d candidats (%4$d consultes)\nConsultes parcials: %5$d</string>
+    <string name="risk_confirmed">Troballes confirmades per l’auditor per prioritat activa</string>
 </resources>

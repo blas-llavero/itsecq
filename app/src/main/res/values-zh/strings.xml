@@ -247,4 +247,19 @@
     <string name="svc_empty">未收到公告。可能仍有其他设备。</string>
     <string name="svc_notice">未经验证的服务公告。设备身份、IP 地址、端口、产品及版本尚未确定。</string>
     <string name="svc_record">已公告服务</string>
+    <string name="identity_title">核实资产</string>
+    <string name="identity_verified">审核员已确认身份</string>
+    <string name="identity_pending">身份待审核</string>
+    <string name="identity_notice">确认资产身份前请独立核实。</string>
+    <string name="identity_evidence">核实证据</string>
+    <string name="identity_revoke">撤销核实</string>
+    <string name="identity_revoke_notice">删除资产前请撤销核实并移除关联。</string>
+    <string name="identity_confirm">确认身份</string>
+    <string name="identity_link_notice">仅在独立核实后关联此观察。记录保持独立。</string>
+    <string name="identity_target">已核实资产</string>
+    <string name="risk_title">风险仪表板</string>
+    <string name="risk_notice">计数不是安全评分。候选公告与人工确认的发现分开显示。</string>
+    <string name="identity_totals">已确认资产：%1$d/%2$d · 已关联观察：%3$d/%4$d</string>
+    <string name="risk_candidates">OSV：%1$d 个候选（%2$d 次查询）\nNVD：%3$d 个候选（%4$d 次查询）\n部分查询：%5$d</string>
+    <string name="risk_confirmed">按有效优先级显示审核员确认的发现</string>
 </resources>

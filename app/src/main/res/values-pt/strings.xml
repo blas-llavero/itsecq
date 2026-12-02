@@ -247,4 +247,19 @@
     <string name="svc_empty">Nenhum anúncio recebido. Outros dispositivos podem estar presentes.</string>
     <string name="svc_notice">Anúncio não verificado. Identidade, IP, porta, produto e versão não estabelecidos.</string>
     <string name="svc_record">Serviço anunciado</string>
+    <string name="identity_title">Verificar ativos</string>
+    <string name="identity_verified">Identidade atestada pelo auditor</string>
+    <string name="identity_pending">Identidade pendente de revisão</string>
+    <string name="identity_notice">Verifique o ativo independentemente antes de atestar sua identidade.</string>
+    <string name="identity_evidence">Evidência de verificação</string>
+    <string name="identity_revoke">Revogar verificação</string>
+    <string name="identity_revoke_notice">Revogue a verificação e remova os vínculos associados antes de excluir.</string>
+    <string name="identity_confirm">Confirmar identidade</string>
+    <string name="identity_link_notice">Vincule esta observação somente após verificação independente. Os registros permanecem separados.</string>
+    <string name="identity_target">Ativo verificado</string>
+    <string name="risk_title">Painel de riscos</string>
+    <string name="risk_notice">Contagens não são uma pontuação de segurança. Avisos candidatos e achados confirmados são distintos.</string>
+    <string name="identity_totals">Ativos atestados: %1$d/%2$d · Observações vinculadas: %3$d/%4$d</string>
+    <string name="risk_candidates">OSV: %1$d candidatos (%2$d consultas)\nNVD: %3$d candidatos (%4$d consultas)\nConsultas parciais: %5$d</string>
+    <string name="risk_confirmed">Achados confirmados por prioridade ativa</string>
 </resources>

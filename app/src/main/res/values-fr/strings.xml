@@ -247,4 +247,19 @@
     <string name="svc_empty">Aucune annonce reçue. D’autres appareils peuvent être présents.</string>
     <string name="svc_notice">Annonce non vérifiée. Identité, adresse IP, port, produit et version non établis.</string>
     <string name="svc_record">Service annoncé</string>
+    <string name="identity_title">Vérifier les actifs</string>
+    <string name="identity_verified">Identité attestée par l’auditeur</string>
+    <string name="identity_pending">Identité à examiner</string>
+    <string name="identity_notice">Vérifiez indépendamment l’actif avant d’attester son identité.</string>
+    <string name="identity_evidence">Preuve de vérification</string>
+    <string name="identity_revoke">Révoquer la vérification</string>
+    <string name="identity_revoke_notice">Révoquez la vérification et retirez les liens associés avant suppression.</string>
+    <string name="identity_confirm">Confirmer l’identité</string>
+    <string name="identity_link_notice">Associez cette observation uniquement après vérification indépendante. Les enregistrements restent distincts.</string>
+    <string name="identity_target">Actif vérifié</string>
+    <string name="risk_title">Tableau des risques</string>
+    <string name="risk_notice">Les nombres ne constituent pas un score de sécurité. Les avis candidats et les constats confirmés sont distincts.</string>
+    <string name="identity_totals">Actifs attestés : %1$d/%2$d · Observations liées : %3$d/%4$d</string>
+    <string name="risk_candidates">OSV : %1$d candidats (%2$d requêtes)\nNVD : %3$d candidats (%4$d requêtes)\nRequêtes partielles : %5$d</string>
+    <string name="risk_confirmed">Constats confirmés par priorité active</string>
 </resources>

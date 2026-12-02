@@ -38,6 +38,10 @@ On an explicitly authorized active Wi-Fi or Ethernet network, **Network inventor
 
 On Android 13+, browse one selected standard DNS-SD service type on the explicitly authorized current Wi-Fi/Ethernet network. The short browse sends local discovery queries, not port scans. Import selected service announcements as unverified inventory observations, with no automatic product/version mapping. See [service discovery](docs/SERVICE_DISCOVERY.md).
 
+## Identity review and risk dashboard
+
+Review identities lets the auditor attest a manually inventoried asset's identity with an evidence note, or link a network observation to an attested asset with separate evidence. Links do not merge records. The risk dashboard separates manual control statuses, identity review, OSV/NVD advisory candidates and auditor-confirmed open findings by priority. It is not a calculated security score. See [identity and dashboard guide](docs/RISK_DASHBOARD.md).
+
 ## NVD / CPE vulnerability lookup
 
 Use **NVD vulnerabilities** in the inventory to enter an exact CPE 2.3 identifier for an authorized asset. The installed version must equal the CPE version. Only a limited simple CPE subset is supported; verify against the official dictionary. After consent, the public NVD API returns up to 100 candidate CVEs, source CVSS scores where available and dates. No key, paid service or target scan is required. Results are volatile, separately sourced from OSV and included in manual report export. The CPE mapping is stored in the encrypted snapshot. See [NVD guide](docs/NVD_LOOKUP.md).
@@ -60,7 +64,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.14-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. One optional encrypted audit snapshot can be explicitly saved, loaded and deleted; unsaved worksheet changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.15-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. One optional encrypted audit snapshot can be explicitly saved, loaded and deleted; unsaved worksheet changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 

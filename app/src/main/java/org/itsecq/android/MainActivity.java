@@ -44,6 +44,7 @@ public final class MainActivity extends Activity {
         String name="",product="",version="",owner="",osvPackage="",nvdCpe="";
         String networkRole="",networkAddresses="",networkInterface="",networkTransport="",networkObserved="";
         String serviceType="",serviceName="";
+        String identityEvidence="",identityDate="",linkedAsset="",linkEvidence="";
         int osvEcosystem=0;
         int category,criticality;
         Asset(String c,String s){this(c,s,java.util.UUID.randomUUID().toString());}
@@ -328,6 +329,103 @@ public final class MainActivity extends Activity {
         EditText e=new EditText(this);e.setSaveEnabled(false);e.setSingleLine(true);e.setHint(label);e.setContentDescription(t(label));
         e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});e.setText(initial);panel.addView(e);return e;
     }
+    private boolean verifiedIdentity(Asset a){return a.networkRole.isEmpty()&&!a.identityEvidence.isEmpty()&&!a.identityDate.isEmpty();}
+    private Asset verifiedTarget(Asset observation){
+        for(Asset a:scopedRecords())if(a.id.equals(observation.linkedAsset)&&verifiedIdentity(a))return a;
+        return null;
+    }
+    private void clearIdentityLinks(Asset target){
+        for(Asset a:records)if(target.id.equals(a.linkedAsset)){a.linkedAsset="";a.linkEvidence="";}
+    }
+    private void reviewIdentities(){
+        if(!validScope()){info(R.string.identity_title,t(R.string.import_auth));return;}
+        java.util.ArrayList<Asset> list=scopedRecords();
+        if(list.isEmpty()){info(R.string.identity_title,t(R.string.osv_no_assets));return;}
+        String[] items=new String[list.size()];
+        for(int i=0;i<items.length;i++){
+            Asset a=list.get(i);
+            items[i]=a.name+"\n"+(a.networkRole.isEmpty()?(verifiedIdentity(a)?t(R.string.identity_verified):t(R.string.identity_pending)):
+                networkRole(a.networkRole)+" · "+(verifiedTarget(a)==null?t(R.string.record_unlinked):verifiedTarget(a).name));
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.identity_title).setItems(items,(d,i)->{
+            Asset a=list.get(i);
+            if(!records.contains(a)||!sameScope(a.company,a.scope))return;
+            if(a.networkRole.isEmpty())verifyIdentity(a);else linkObservation(a);
+        }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void verifyIdentity(Asset a){
+        final int expected=scopeRevision;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView notice=new TextView(this);notice.setText(a.name+"\n"+t(R.string.identity_notice));panel.addView(notice);
+        EditText evidence=formField(panel,R.string.identity_evidence,a.identityEvidence,500);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.identity_title).setView(panel).setNegativeButton(android.R.string.cancel,null)
+            .setNeutralButton(R.string.identity_revoke,(d,w)->{
+                if(expected!=scopeRevision||!records.contains(a)||!sameScope(a.company,a.scope))return;
+                new AlertDialog.Builder(this).setMessage(R.string.identity_revoke_notice).setNegativeButton(android.R.string.cancel,null)
+                    .setPositiveButton(R.string.language_apply,(x,y)->{if(expected==scopeRevision&&records.contains(a)&&sameScope(a.company,a.scope)){a.identityEvidence="";a.identityDate="";clearIdentityLinks(a);}}).show();
+            }).setPositiveButton(R.string.identity_confirm,null).create();dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(expected!=scopeRevision||!records.contains(a)||!sameScope(a.company,a.scope)){dialog.dismiss();return;}
+            String note=evidence.getText().toString().trim();
+            if(note.isEmpty()){evidence.setError(t(R.string.identity_evidence));return;}
+            a.identityEvidence=note;a.identityDate=java.time.Instant.now().toString();dialog.dismiss();
+        });
+    }
+    private void linkObservation(Asset a){
+        final int expected=scopeRevision;
+        java.util.ArrayList<Asset> targets=new java.util.ArrayList<>();
+        for(Asset b:scopedRecords())if(verifiedIdentity(b))targets.add(b);
+        String[] options=new String[targets.size()+1];options[0]=t(R.string.record_unlinked);int selected=0;
+        for(int i=0;i<targets.size();i++){options[i+1]=targets.get(i).name;if(targets.get(i).id.equals(a.linkedAsset))selected=i+1;}
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView notice=new TextView(this);notice.setText(networkDetails(a)+"\n\n"+t(R.string.identity_link_notice));panel.addView(notice);
+        Spinner target=formSpinner(panel,R.string.identity_target,options,selected);
+        EditText evidence=formField(panel,R.string.identity_evidence,a.linkEvidence,500);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.identity_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.language_apply,null).create();dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(expected!=scopeRevision||!records.contains(a)||!sameScope(a.company,a.scope)){dialog.dismiss();return;}
+            int i=target.getSelectedItemPosition();
+            if(i==0){a.linkedAsset="";a.linkEvidence="";dialog.dismiss();return;}
+            Asset b=targets.get(i-1);String note=evidence.getText().toString().trim();
+            if(note.isEmpty()){evidence.setError(t(R.string.identity_evidence));return;}
+            if(!records.contains(b)||!sameScope(b.company,b.scope)||!verifiedIdentity(b)){dialog.dismiss();return;}
+            a.linkedAsset=b.id;a.linkEvidence=note;dialog.dismiss();
+        });
+    }
+    private String dashboardText(){
+        if(!validScope())return t(R.string.import_auth);
+        int manual=0,verified=0,observed=0,linked=0,osv=0,nvd=0,osvLookups=0,nvdLookups=0,partial=0;
+        java.util.ArrayList<Asset> list=scopedRecords();
+        for(Asset a:list){
+            if(a.networkRole.isEmpty()){manual++;if(verifiedIdentity(a))verified++;}
+            else{observed++;if(verifiedTarget(a)!=null)linked++;}
+            OsvClient.Result o=osvResults.get(a.id);if(o!=null){osvLookups++;osv+=o.entries.size();if(o.partial)partial++;}
+            NvdClient.Result n=nvdResults.get(a.id);if(n!=null){nvdLookups++;nvd+=n.entries.size();if(n.partial)partial++;}
+        }
+        StringBuilder text=new StringBuilder(t(R.string.risk_notice)).append("\n\n")
+            .append(getString(R.string.identity_totals,verified,manual,linked,observed)).append("\n\n");
+        text.append(t(R.string.checklist)).append("\n");
+        int[] counts=new int[stateLabels.length];
+        for(Spinner sp:statuses){int i=sp.getSelectedItemPosition();if(i>=0&&i<counts.length)counts[i]++;}
+        for(int i=0;i<counts.length;i++)text.append(stateLabels[i]).append(": ").append(counts[i]).append("\n");
+        text.append("\n").append(getString(R.string.risk_candidates,osv,osvLookups,nvd,nvdLookups,partial)).append("\n\n");
+        text.append(t(R.string.risk_confirmed)).append("\n");
+        if(imported==null){text.append(t(R.string.import_empty));return text.toString();}
+        if(!sameScope(importedCompany,importedScope)){text.append(t(R.string.import_scope_mismatch));return text.toString();}
+        int[] active=new int[severityLabels.length];int[] pending=new int[reviewLabels.length];int closed=0;
+        for(EvidenceImport.Finding f:imported.findings){
+            if(f.review==2){if(f.remediation==3)closed++;else active[f.severity]++;}
+            else pending[f.review]++;
+        }
+        for(int i=1;i<active.length;i++)text.append(severityLabels[i]).append(": ").append(active[i]).append("\n");
+        text.append(severityLabels[0]).append(": ").append(active[0]).append("\n")
+            .append(remediationStates[3]).append(": ").append(closed).append("\n");
+        for(int i=0;i<pending.length;i++)if(i!=2)text.append(reviewLabels[i]).append(": ").append(pending[i]).append("\n");
+        return text.toString();
+    }
+    private void riskDashboard(){info(R.string.risk_title,dashboardText());}
     private void manageRecords(){
         if(!validScope()){info(R.string.record_title,t(R.string.import_auth));return;}
         java.util.ArrayList<Asset> list=scopedRecords();
@@ -353,6 +451,7 @@ public final class MainActivity extends Activity {
         AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle(R.string.record_title).setView(scroll).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,null);
         if(existing!=null)builder.setNeutralButton(R.string.record_delete,(d,w)->{
             if(!sameScope(a.company,a.scope))return;
+            for(Asset other:records)if(a.id.equals(other.linkedAsset)){info(R.string.identity_title,t(R.string.identity_revoke_notice));return;}
             if(imported!=null)for(EvidenceImport.Finding f:imported.findings)if(a.id.equals(f.assetId)){info(R.string.record_title,t(R.string.record_linked));return;}
             new AlertDialog.Builder(this).setMessage(R.string.record_delete_confirm).setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(R.string.language_apply,(x,y)->{if(sameScope(a.company,a.scope)){records.remove(a);osvResults.remove(a.id);nvdResults.remove(a.id);updateRecords();}}).show();
@@ -365,6 +464,9 @@ public final class MainActivity extends Activity {
             for(Asset other:scopedRecords())if(other!=a&&other.name.equalsIgnoreCase(key)){name.setError(t(R.string.record_duplicate));return;}
             String newProduct=product.getText().toString().trim(),newVersion=version.getText().toString().trim();
             if(!a.product.equals(newProduct)||!a.version.equals(newVersion)){osvResults.remove(a.id);nvdResults.remove(a.id);a.nvdCpe="";if(!a.product.equals(newProduct))a.osvPackage="";}
+            if(!a.name.equals(key)||a.category!=category.getSelectedItemPosition()||!a.product.equals(newProduct)||!a.version.equals(newVersion)){
+                a.identityEvidence="";a.identityDate="";clearIdentityLinks(a);a.linkedAsset="";a.linkEvidence="";
+            }
             a.name=key;a.category=category.getSelectedItemPosition();a.product=newProduct;a.version=newVersion;
             a.owner=owner.getText().toString().trim();a.criticality=critical.getSelectedItemPosition();
             if(existing==null)records.add(a);updateRecords();dialog.dismiss();
@@ -378,7 +480,14 @@ public final class MainActivity extends Activity {
         report.append("\n").append(t(R.string.record_title)).append("\n").append(getString(R.string.record_count,scopedRecords().size())).append("\n");
         for(Asset a:scopedRecords()){report.append(a.name).append(" | ").append(assetCategories[a.category]).append(" | ").append(criticalities[a.criticality]).append("\n")
             .append(t(R.string.record_product)).append(": ").append(a.product).append(" | ").append(t(R.string.record_version)).append(": ").append(a.version).append(" | ").append(t(R.string.record_owner)).append(": ").append(a.owner).append("\n");
-            if(!a.networkRole.isEmpty())report.append(networkDetails(a)).append("\n");
+            if(!a.networkRole.isEmpty()){
+                report.append(networkDetails(a)).append("\n");Asset target=verifiedTarget(a);
+                report.append(t(R.string.identity_target)).append(": ").append(target==null?t(R.string.record_unlinked):target.name).append("\n");
+                if(target!=null)report.append(t(R.string.identity_evidence)).append(": ").append(a.linkEvidence).append("\n");
+            }else{
+                report.append(t(verifiedIdentity(a)?R.string.identity_verified:R.string.identity_pending)).append("\n");
+                if(verifiedIdentity(a))report.append(a.identityDate).append(" | ").append(a.identityEvidence).append("\n");
+            }
             OsvClient.Result r=osvResults.get(a.id);if(r!=null)report.append(osvText(r));
             NvdClient.Result n=nvdResults.get(a.id);if(n!=null)report.append(nvdText(n));
         }
@@ -579,7 +688,8 @@ public final class MainActivity extends Activity {
             .put("product",a.product).put("version",a.version).put("owner",a.owner).put("category",a.category).put("criticality",a.criticality)
             .put("osvPackage",a.osvPackage).put("osvEcosystem",a.osvEcosystem).put("nvdCpe",a.nvdCpe)
             .put("networkRole",a.networkRole).put("networkAddresses",a.networkAddresses).put("networkInterface",a.networkInterface)
-            .put("networkTransport",a.networkTransport).put("networkObserved",a.networkObserved).put("serviceType",a.serviceType).put("serviceName",a.serviceName));
+            .put("networkTransport",a.networkTransport).put("networkObserved",a.networkObserved).put("serviceType",a.serviceType).put("serviceName",a.serviceName)
+            .put("identityEvidence",a.identityEvidence).put("identityDate",a.identityDate).put("linkedAsset",a.linkedAsset).put("linkEvidence",a.linkEvidence));
         root.put("controls",controlsJson).put("categories",assetsJson).put("records",recordsJson);
         if(imported!=null){
             org.json.JSONArray rows=new org.json.JSONArray();
@@ -611,6 +721,9 @@ public final class MainActivity extends Activity {
             Asset v=new Asset(row.getString("company"),row.getString("scope"),id);
             v.name=row.getString("name");v.product=row.getString("product");v.version=row.getString("version");v.owner=row.getString("owner");
             v.category=bounded(row,"category",assetCategories.length);v.criticality=bounded(row,"criticality",criticalities.length);
+            v.identityEvidence=row.optString("identityEvidence","");v.identityDate=row.optString("identityDate","");
+            v.linkedAsset=row.optString("linkedAsset","");v.linkEvidence=row.optString("linkEvidence","");
+            if(v.identityEvidence.length()>500||v.identityDate.length()>64||v.linkedAsset.length()>36||v.linkEvidence.length()>500)throw new java.io.IOException("Identity");
             v.serviceType=row.optString("serviceType","");v.serviceName=row.optString("serviceName","");
             v.networkRole=row.optString("networkRole","");v.networkAddresses=row.optString("networkAddresses","");
             v.networkInterface=row.optString("networkInterface","");v.networkTransport=row.optString("networkTransport","");v.networkObserved=row.optString("networkObserved","");
@@ -618,6 +731,12 @@ public final class MainActivity extends Activity {
             if("service".equals(v.networkRole)&&(!java.util.Arrays.asList(ServiceDiscovery.TYPES).contains(v.serviceType)||v.serviceName.isEmpty()||v.serviceName.length()>128))throw new java.io.IOException("Service observation");
             v.nvdCpe=row.optString("nvdCpe","");if(!NvdClient.valid(v.nvdCpe,v.version))v.nvdCpe="";
             v.osvPackage=row.optString("osvPackage","");v.osvEcosystem=row.has("osvEcosystem")?bounded(row,"osvEcosystem",OsvClient.ECOSYSTEMS.length):0;w.records.add(v);
+        }
+        for(Asset a:w.records){
+            if(!a.linkedAsset.isEmpty()){
+                boolean ok=false;for(Asset b:w.records)if(b.id.equals(a.linkedAsset)&&verifiedIdentity(b)&&a.company.equals(b.company)&&a.scope.equals(b.scope))ok=true;
+                if(!ok||a.networkRole.isEmpty()||a.linkEvidence.trim().isEmpty())throw new java.io.IOException("Identity link");
+            }
         }
         if(root.has("batch")){
             org.json.JSONObject b=root.getJSONObject("batch");org.json.JSONArray rows=b.getJSONArray("rows");
@@ -954,7 +1073,8 @@ public final class MainActivity extends Activity {
         label(t(R.string.record_title),22);label(t(R.string.record_notice),14);
         recordSummary=new TextView(this);content.addView(recordSummary);updateRecords();
         buttonRow(new int[]{R.string.record_manage,R.string.osv_title,R.string.nvd_title},v->manageRecords(),v->chooseOsv(),v->chooseNvd());
-        buttonRow(new int[]{R.string.net_title,R.string.svc_title},v->networkInventory(),v->browseServices());
+        buttonRow(new int[]{R.string.net_title,R.string.svc_title,R.string.identity_title},v->networkInventory(),v->browseServices(),v->reviewIdentities());
+        button(R.string.risk_title,v->riskDashboard());
         label(t(R.string.import_title),22);label(t(R.string.import_notice),14);
         severityLabels=getResources().getStringArray(R.array.import_severities);
         reviewLabels=getResources().getStringArray(R.array.import_reviews);
@@ -1021,6 +1141,7 @@ public final class MainActivity extends Activity {
         for(int i=0;i<assetCategories.length;i++)r.append(assetCategories[i]).append(": ").append(assetStates[i].getSelectedItem()).append("\n").append(assetNotes[i].getText()).append("\n");
         r.append("\n").append(t(R.string.evidence_notice)).append("\n");
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
+        if(validScope())r.append("\n").append(t(R.string.risk_title)).append("\n").append(dashboardText()).append("\n");
         appendRecords(r);appendEvidence(r);
         r.append(observation.isEmpty()?t(R.string.not_checked):observation).append("\n\n").append(t(R.string.disclaimer));
         new AlertDialog.Builder(this).setMessage(R.string.share_warning).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.share,(d,w)->{

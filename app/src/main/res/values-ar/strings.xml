@@ -247,4 +247,19 @@
     <string name="svc_empty">لم ترد إعلانات. قد توجد أجهزة أخرى.</string>
     <string name="svc_notice">إعلان خدمة غير متحقق منه. لم تحدد الهوية أو عنوان IP أو المنفذ أو المنتج أو الإصدار.</string>
     <string name="svc_record">خدمة معلن عنها</string>
+    <string name="identity_title">التحقق من الأصول</string>
+    <string name="identity_verified">الهوية مصادق عليها من المدقق</string>
+    <string name="identity_pending">الهوية قيد المراجعة</string>
+    <string name="identity_notice">تحقق من الأصل بصورة مستقلة قبل المصادقة على هويته.</string>
+    <string name="identity_evidence">دليل التحقق</string>
+    <string name="identity_revoke">إلغاء التحقق</string>
+    <string name="identity_revoke_notice">ألغ التحقق وأزل الروابط المرتبطة قبل الحذف.</string>
+    <string name="identity_confirm">تأكيد الهوية</string>
+    <string name="identity_link_notice">اربط الملاحظة فقط بعد التحقق المستقل. تبقى السجلات منفصلة.</string>
+    <string name="identity_target">أصل متحقق منه</string>
+    <string name="risk_title">لوحة المخاطر</string>
+    <string name="risk_notice">الأعداد ليست درجة أمان. التنبيهات المحتملة والنتائج المؤكدة منفصلة.</string>
+    <string name="identity_totals">الأصول المصادق عليها: %1$d/%2$d · الملاحظات المرتبطة: %3$d/%4$d</string>
+    <string name="risk_candidates">OSV: %1$d مرشح (%2$d استعلام)\nNVD: %3$d مرشح (%4$d استعلام)\nاستعلامات جزئية: %5$d</string>
+    <string name="risk_confirmed">النتائج المؤكدة حسب الأولوية النشطة</string>
 </resources>
