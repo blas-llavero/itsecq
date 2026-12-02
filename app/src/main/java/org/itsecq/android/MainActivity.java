@@ -425,7 +425,32 @@ public final class MainActivity extends Activity {
         for(int i=0;i<pending.length;i++)if(i!=2)text.append(reviewLabels[i]).append(": ").append(pending[i]).append("\n");
         return text.toString();
     }
-    private void riskDashboard(){info(R.string.risk_title,dashboardText());}
+    private int[] activePriorities(){
+        int[] counts=new int[severityLabels.length];
+        if(validScope()&&imported!=null&&sameScope(importedCompany,importedScope))
+            for(EvidenceImport.Finding f:imported.findings)if(f.review==2&&f.remediation!=3)counts[f.severity]++;
+        return counts;
+    }
+    private boolean hasScopedFindings(){return validScope()&&imported!=null&&sameScope(importedCompany,importedScope);}
+    private void riskDashboard(){
+        if(!validScope()){info(R.string.risk_title,t(R.string.import_auth));return;}
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView heading=new TextView(this);heading.setText(R.string.risk_confirmed);heading.setTextSize(18);panel.addView(heading);
+        if(hasScopedFindings()){
+            int[] counts=activePriorities();int max=1;for(int n:counts)max=Math.max(max,n);
+            int[] colors={0xff657588,0xff8b1e3f,0xffc93737,0xffc46a15,0xff9a7800,0xff397a9e};
+            for(int k=0;k<counts.length;k++){
+                int i=(k+1)%counts.length;
+                TextView caption=new TextView(this);caption.setText(severityLabels[i]+": "+counts[i]);panel.addView(caption);
+                ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(max);bar.setProgress(counts[i]);
+                bar.setProgressTintList(android.content.res.ColorStateList.valueOf(colors[i%colors.length]));
+                bar.setContentDescription(severityLabels[i]+": "+counts[i]);panel.addView(bar,new LinearLayout.LayoutParams(-1,dp(16)));
+            }
+        }
+        TextView details=new TextView(this);details.setText(dashboardText());details.setTextIsSelectable(true);details.setPadding(0,dp(12),0,0);panel.addView(details);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        new AlertDialog.Builder(this).setTitle(R.string.risk_title).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
+    }
     private void manageRecords(){
         if(!validScope()){info(R.string.record_title,t(R.string.import_auth));return;}
         java.util.ArrayList<Asset> list=scopedRecords();
@@ -522,6 +547,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int resultCode,Intent data){
         super.onActivityResult(request,resultCode,data);
+        if(request==CREATE_PDF){pdfDestination(resultCode,data);return;}
         if(request!=PICK_EVIDENCE||resultCode!=RESULT_OK||data==null||data.getData()==null||importing)return;
         if(!validScope()){info(R.string.import_title,t(R.string.import_auth));return;}
         Uri uri=data.getData();String c=company.getText().toString(),s=scope.getText().toString();
@@ -732,10 +758,10 @@ public final class MainActivity extends Activity {
             v.nvdCpe=row.optString("nvdCpe","");if(!NvdClient.valid(v.nvdCpe,v.version))v.nvdCpe="";
             v.osvPackage=row.optString("osvPackage","");v.osvEcosystem=row.has("osvEcosystem")?bounded(row,"osvEcosystem",OsvClient.ECOSYSTEMS.length):0;w.records.add(v);
         }
-        for(Asset a:w.records){
-            if(!a.linkedAsset.isEmpty()){
-                boolean ok=false;for(Asset b:w.records)if(b.id.equals(a.linkedAsset)&&verifiedIdentity(b)&&a.company.equals(b.company)&&a.scope.equals(b.scope))ok=true;
-                if(!ok||a.networkRole.isEmpty()||a.linkEvidence.trim().isEmpty())throw new java.io.IOException("Identity link");
+        for(Asset observationRecord:w.records){
+            if(!observationRecord.linkedAsset.isEmpty()){
+                boolean ok=false;for(Asset b:w.records)if(b.id.equals(observationRecord.linkedAsset)&&verifiedIdentity(b)&&observationRecord.company.equals(b.company)&&observationRecord.scope.equals(b.scope))ok=true;
+                if(!ok||observationRecord.networkRole.isEmpty()||observationRecord.linkEvidence.trim().isEmpty())throw new java.io.IOException("Identity link");
             }
         }
         if(root.has("batch")){
@@ -1095,7 +1121,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
@@ -1135,7 +1161,7 @@ public final class MainActivity extends Activity {
             final String output=report;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()){if(requestRevision==revision){observation=output;result.setText(output);}check.setEnabled(true);}});
         });
     }
-    private void share(){
+    private String reportText(){
         updateSummary();StringBuilder r=new StringBuilder(t(R.string.app_name)).append("\n").append(t(R.string.company)).append(": ").append(company.getText()).append("\n").append(t(R.string.domain)).append(": ").append(domain.getText()).append("\n").append(summary.getText()).append("\n\n");
         r.append(t(R.string.enterprise_inventory)).append("\n").append(t(R.string.enterprise_scope)).append(": ").append(scope.getText()).append("\n").append(t(R.string.enterprise_authorization)).append(": ").append(scopeAuthorized.isChecked()?t(R.string.authorization_yes):t(R.string.authorization_no)).append("\n");
         for(int i=0;i<assetCategories.length;i++)r.append(assetCategories[i]).append(": ").append(assetStates[i].getSelectedItem()).append("\n").append(assetNotes[i].getText()).append("\n");
@@ -1144,10 +1170,65 @@ public final class MainActivity extends Activity {
         if(validScope())r.append("\n").append(t(R.string.risk_title)).append("\n").append(dashboardText()).append("\n");
         appendRecords(r);appendEvidence(r);
         r.append(observation.isEmpty()?t(R.string.not_checked):observation).append("\n\n").append(t(R.string.disclaimer));
+        return r.toString();
+    }
+    private void share(){
+        final String report=reportText();
         new AlertDialog.Builder(this).setMessage(R.string.share_warning).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.share,(d,w)->{
-            Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,r.toString());startActivity(Intent.createChooser(i,t(R.string.share)));
+            Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,report);startActivity(Intent.createChooser(i,t(R.string.share)));
         }).show();
     }
+    private static final int CREATE_PDF=411;
+    private final ExecutorService pdfExecutor=Executors.newSingleThreadExecutor();
+    private byte[] pendingPdf;
+    private boolean pdfBusy=false;
+    private int pdfRevision;
+    private void exportPdf(){
+        if(pdfBusy||pendingPdf!=null)return;
+        if(!validScope()){info(R.string.pdf_title,t(R.string.import_auth));return;}
+        new AlertDialog.Builder(this).setTitle(R.string.pdf_title).setMessage(R.string.pdf_warning)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.pdf_title,(d,w)->{
+                if(!validScope()||pdfBusy)return;
+                String report="UTC: "+java.time.Instant.now()+"\n\n"+reportText(),title=t(R.string.pdf_report),chartTitle=t(R.string.risk_confirmed);
+                if(report.length()>AuditPdf.MAX_CHARS){info(R.string.pdf_title,t(R.string.pdf_error));return;}
+                String[] labels=hasScopedFindings()?severityLabels.clone():new String[0];
+                int[] counts=hasScopedFindings()?activePriorities():new int[0];
+                boolean rtl=getResources().getConfiguration().getLayoutDirection()==View.LAYOUT_DIRECTION_RTL;
+                pdfRevision=scopeRevision;pdfBusy=true;
+                Toast.makeText(this,R.string.running,Toast.LENGTH_SHORT).show();
+                pdfExecutor.execute(()->{
+                    try{
+                        android.graphics.Bitmap logo=android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.itsecq_logo);
+                        byte[] bytes;
+                        try{bytes=AuditPdf.render(logo,title,chartTitle,report,labels,counts,rtl);}finally{if(logo!=null)logo.recycle();}
+                        runOnUiThread(()->{
+                            if(!alive())return;pdfBusy=false;
+                            if(pdfRevision!=scopeRevision||!validScope())return;
+                            pendingPdf=bytes;
+                            try{Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                                .setType("application/pdf").putExtra(Intent.EXTRA_TITLE,"ITSECQ-"+java.time.LocalDate.now()+".pdf");
+                                startActivityForResult(intent,CREATE_PDF);
+                            }catch(Exception e){pendingPdf=null;info(R.string.pdf_title,t(R.string.pdf_error));}
+                        });
+                    }catch(Exception e){runOnUiThread(()->{if(alive()){pdfBusy=false;info(R.string.pdf_title,t(R.string.pdf_error));}});}
+                });
+            }).show();
+    }
+    private void pdfDestination(int resultCode,Intent data){
+        byte[] bytes=pendingPdf;pendingPdf=null;
+        if(resultCode!=RESULT_OK)return;
+        if(bytes==null||data==null||data.getData()==null||pdfRevision!=scopeRevision||!validScope()){
+            info(R.string.pdf_title,t(R.string.pdf_error));return;
+        }
+        Uri uri=data.getData();pdfBusy=true;
+        pdfExecutor.execute(()->{
+            boolean ok=false;
+            try(java.io.OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+                if(out==null)throw new java.io.IOException();out.write(bytes);out.flush();ok=true;
+            }catch(Exception e){ok=false;}
+            final boolean saved=ok;runOnUiThread(()->{if(alive()){pdfBusy=false;info(R.string.pdf_title,t(saved?R.string.pdf_saved:R.string.pdf_error));}});
+        });
+    }
     @Override protected void onPause(){if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
-    @Override protected void onDestroy(){if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;super.onDestroy();}
 }

@@ -262,4 +262,9 @@
     <string name="identity_totals">Actifs attestés : %1$d/%2$d · Observations liées : %3$d/%4$d</string>
     <string name="risk_candidates">OSV : %1$d candidats (%2$d requêtes)\nNVD : %3$d candidats (%4$d requêtes)\nRequêtes partielles : %5$d</string>
     <string name="risk_confirmed">Constats confirmés par priorité active</string>
+    <string name="pdf_title">Exporter PDF</string>
+    <string name="pdf_report">Rapport d’audit de sécurité</string>
+    <string name="pdf_warning">Générer un PDF contenant les données d’audit ? Choisissez une destination autorisée. Le PDF n’est pas chiffré ; le fournisseur de stockage peut le synchroniser.</string>
+    <string name="pdf_error">Échec de génération ou d’enregistrement. Supprimez tout fichier partiel de la destination choisie.</string>
+    <string name="pdf_saved">PDF enregistré.</string>
 </resources>

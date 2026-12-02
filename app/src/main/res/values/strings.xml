@@ -262,4 +262,9 @@
     <string name="identity_totals">Attested assets: %1$d/%2$d · Linked observations: %3$d/%4$d</string>
     <string name="risk_candidates">OSV: %1$d candidates (%2$d lookups)\nNVD: %3$d candidates (%4$d lookups)\nPartial lookups: %5$d</string>
     <string name="risk_confirmed">Auditor-confirmed findings by active priority</string>
+    <string name="pdf_title">Export PDF</string>
+    <string name="pdf_report">Security audit report</string>
+    <string name="pdf_warning">Generate a PDF containing audit data? Choose an authorized destination. The PDF is not encrypted; the storage provider may synchronize it.</string>
+    <string name="pdf_error">PDF generation or saving failed. If a partial file was created, delete it from the selected destination.</string>
+    <string name="pdf_saved">PDF saved.</string>
 </resources>

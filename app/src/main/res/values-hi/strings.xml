@@ -262,4 +262,9 @@
     <string name="identity_totals">प्रमाणित परिसंपत्तियाँ: %1$d/%2$d · जुड़े अवलोकन: %3$d/%4$d</string>
     <string name="risk_candidates">OSV: %1$d उम्मीदवार (%2$d अनुरोध)\nNVD: %3$d उम्मीदवार (%4$d अनुरोध)\nआंशिक अनुरोध: %5$d</string>
     <string name="risk_confirmed">सक्रिय प्राथमिकता के अनुसार पुष्ट निष्कर्ष</string>
+    <string name="pdf_title">PDF निर्यात करें</string>
+    <string name="pdf_report">सुरक्षा ऑडिट रिपोर्ट</string>
+    <string name="pdf_warning">ऑडिट डेटा वाला PDF बनाएँ? अधिकृत स्थान चुनें। PDF एन्क्रिप्टेड नहीं है; स्टोरेज प्रदाता इसे सिंक कर सकता है।</string>
+    <string name="pdf_error">PDF बनाने या सहेजने में विफलता। यदि अधूरी फ़ाइल बनी है तो चुने स्थान से हटाएँ।</string>
+    <string name="pdf_saved">PDF सहेजा गया।</string>
 </resources>

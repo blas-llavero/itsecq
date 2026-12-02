@@ -262,4 +262,9 @@
     <string name="identity_totals">已确认资产：%1$d/%2$d · 已关联观察：%3$d/%4$d</string>
     <string name="risk_candidates">OSV：%1$d 个候选（%2$d 次查询）\nNVD：%3$d 个候选（%4$d 次查询）\n部分查询：%5$d</string>
     <string name="risk_confirmed">按有效优先级显示审核员确认的发现</string>
+    <string name="pdf_title">导出 PDF</string>
+    <string name="pdf_report">安全审计报告</string>
+    <string name="pdf_warning">生成包含审计数据的 PDF？请选择授权存储位置。PDF 未加密，存储服务可能同步文件。</string>
+    <string name="pdf_error">生成或保存 PDF 失败。如产生不完整文件，请从所选位置删除。</string>
+    <string name="pdf_saved">PDF 已保存。</string>
 </resources>

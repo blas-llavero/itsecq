@@ -262,4 +262,9 @@
     <string name="identity_totals">Asset attestati: %1$d/%2$d · Osservazioni collegate: %3$d/%4$d</string>
     <string name="risk_candidates">OSV: %1$d candidati (%2$d query)\nNVD: %3$d candidati (%4$d query)\nQuery parziali: %5$d</string>
     <string name="risk_confirmed">Risultati confermati per priorità attiva</string>
+    <string name="pdf_title">Esporta PDF</string>
+    <string name="pdf_report">Rapporto di audit di sicurezza</string>
+    <string name="pdf_warning">Generare un PDF con i dati di audit? Scegli una destinazione autorizzata. Il PDF non è cifrato; il servizio di archiviazione può sincronizzarlo.</string>
+    <string name="pdf_error">Generazione o salvataggio non riusciti. Elimina eventuali file parziali dalla destinazione selezionata.</string>
+    <string name="pdf_saved">PDF salvato.</string>
 </resources>

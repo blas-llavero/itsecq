@@ -262,4 +262,9 @@
     <string name="identity_totals">Activos acreditados: %1$d/%2$d · Observaciones vinculadas: %3$d/%4$d</string>
     <string name="risk_candidates">OSV: %1$d candidatos (%2$d consultas)\nNVD: %3$d candidatos (%4$d consultas)\nConsultas parciales: %5$d</string>
     <string name="risk_confirmed">Hallazgos confirmados por el auditor por prioridad activa</string>
+    <string name="pdf_title">Exportar PDF</string>
+    <string name="pdf_report">Informe de auditoría de seguridad</string>
+    <string name="pdf_warning">¿Generar un PDF con los datos de auditoría? Elige un destino autorizado. El PDF no está cifrado; el proveedor de almacenamiento puede sincronizarlo.</string>
+    <string name="pdf_error">Error al generar o guardar el PDF. Si se creó un archivo parcial, elimínalo del destino seleccionado.</string>
+    <string name="pdf_saved">PDF guardado.</string>
 </resources>

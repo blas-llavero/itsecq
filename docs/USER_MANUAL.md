@@ -32,3 +32,6 @@ On Android 13 or later use Announced services on an authorized network. Choose o
 
 ## Identity review and risk dashboard
 Attest a manually inventoried asset with evidence, then link network observations to it only after independent verification. The risk dashboard distinguishes candidate advisories and confirmed findings; do not treat counts as a risk score. See RISK_DASHBOARD.md.
+
+## PDF report
+Confirm scope and use Export PDF. Review the report and choose an authorized destination. PDF files are not encrypted and the selected storage provider may sync them. A failed write can leave a partial file. See PDF_REPORT.md.

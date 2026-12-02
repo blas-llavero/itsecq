@@ -262,4 +262,9 @@
     <string name="identity_totals">Bestätigte Anlagen: %1$d/%2$d · Verknüpfte Beobachtungen: %3$d/%4$d</string>
     <string name="risk_candidates">OSV: %1$d Kandidaten (%2$d Abfragen)\nNVD: %3$d Kandidaten (%4$d Abfragen)\nTeilabfragen: %5$d</string>
     <string name="risk_confirmed">Bestätigte Befunde nach aktiver Priorität</string>
+    <string name="pdf_title">PDF exportieren</string>
+    <string name="pdf_report">Sicherheitsprüfbericht</string>
+    <string name="pdf_warning">PDF mit Prüfdaten erstellen? Autorisierten Speicherort wählen. Das PDF ist nicht verschlüsselt; der Speicheranbieter kann es synchronisieren.</string>
+    <string name="pdf_error">PDF-Erstellung oder Speicherung fehlgeschlagen. Teildatei am gewählten Speicherort löschen.</string>
+    <string name="pdf_saved">PDF gespeichert.</string>
 </resources>

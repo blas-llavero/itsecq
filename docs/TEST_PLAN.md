@@ -35,3 +35,5 @@
 - v0.1.14: test DNS-SD browse on authorized test Wi-Fi/Ethernet with known announcements, none, duplicate/lost names, cap, cancellation, pause, network change, older Android, permission denial, snapshot migration, report and ten locales. Confirm no endpoint resolution or connections. Device testing pending.
 
 - v0.1.15: execute identity and risk dashboard tests in RISK_DASHBOARD.md; test snapshot and report, all ten locales, no new network traffic. Device tests pending.
+
+- v0.1.16: fix duplicate variable in decode; execute PDF_REPORT.md chart/export tests; inspect actual generated pages, RTL and CJK/Indic glyphs. Device and PDF render checks pending.

@@ -262,4 +262,9 @@
     <string name="identity_totals">الأصول المصادق عليها: %1$d/%2$d · الملاحظات المرتبطة: %3$d/%4$d</string>
     <string name="risk_candidates">OSV: %1$d مرشح (%2$d استعلام)\nNVD: %3$d مرشح (%4$d استعلام)\nاستعلامات جزئية: %5$d</string>
     <string name="risk_confirmed">النتائج المؤكدة حسب الأولوية النشطة</string>
+    <string name="pdf_title">تصدير PDF</string>
+    <string name="pdf_report">تقرير التدقيق الأمني</string>
+    <string name="pdf_warning">إنشاء PDF يحتوي على بيانات التدقيق؟ اختر وجهة مصرحاً بها. الملف غير مشفر وقد يزامنه مزود التخزين.</string>
+    <string name="pdf_error">فشل إنشاء PDF أو حفظه. إذا أنشئ ملف جزئي فاحذفه من الوجهة المحددة.</string>
+    <string name="pdf_saved">تم حفظ PDF.</string>
 </resources>
