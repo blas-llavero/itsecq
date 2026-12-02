@@ -270,4 +270,10 @@
     <string name="ui_tools">Outils et audits</string>
     <string name="ui_identification">Entreprise et domaine</string>
     <string name="ui_reports">Résultats et rapports</string>
+    <string name="audit_new">Nouvel audit</string>
+    <string name="audit_new_confirm">Vider le formulaire actuel ? Les modifications non enregistrées seront perdues. Les audits enregistrés et les fichiers exportés seront conservés.</string>
+    <string name="audit_save_new">Enregistrer comme nouvel audit</string>
+    <string name="audit_unreadable">Audit enregistré illisible</string>
+    <string name="audit_limit">Maximum de 20 audits enregistrés. Supprimez une copie inutile avant d’en créer une autre.</string>
+    <string name="audit_scope_error">Saisissez l’entreprise et le périmètre. Les actifs et constats importés doivent appartenir à ce périmètre. Utilisez Nouvel audit pour un autre périmètre ou une autre entreprise.</string>
 </resources>

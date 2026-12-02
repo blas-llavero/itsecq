@@ -270,4 +270,10 @@
     <string name="ui_tools">الأدوات وعمليات التدقيق</string>
     <string name="ui_identification">الشركة والنطاق</string>
     <string name="ui_reports">النتائج والتقارير</string>
+    <string name="audit_new">تدقيق جديد</string>
+    <string name="audit_new_confirm">مسح النموذج الحالي؟ ستفقد التغييرات غير المحفوظة. ستبقى عمليات التدقيق المحفوظة والملفات المصدرة.</string>
+    <string name="audit_save_new">حفظ كتدقيق جديد</string>
+    <string name="audit_unreadable">تعذر قراءة التدقيق المحفوظ</string>
+    <string name="audit_limit">الحد الأقصى 20 عملية تدقيق محفوظة. احذف نسخة غير مطلوبة قبل إنشاء أخرى.</string>
+    <string name="audit_scope_error">أدخل الشركة والنطاق. يجب أن تنتمي الأصول والنتائج المستوردة إلى هذا النطاق. استخدم تدقيقاً جديداً لشركة أو نطاق آخر.</string>
 </resources>

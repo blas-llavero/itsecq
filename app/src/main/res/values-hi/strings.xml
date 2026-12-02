@@ -270,4 +270,10 @@
     <string name="ui_tools">उपकरण और ऑडिट</string>
     <string name="ui_identification">कंपनी और डोमेन</string>
     <string name="ui_reports">परिणाम और रिपोर्ट</string>
+    <string name="audit_new">नया ऑडिट</string>
+    <string name="audit_new_confirm">वर्तमान फ़ॉर्म साफ़ करें? न सहेजे गए बदलाव खो जाएँगे। सहेजे गए ऑडिट और निर्यात फ़ाइलें बनी रहेंगी।</string>
+    <string name="audit_save_new">नए ऑडिट के रूप में सहेजें</string>
+    <string name="audit_unreadable">सहेजा गया ऑडिट पढ़ने योग्य नहीं</string>
+    <string name="audit_limit">अधिकतम 20 सहेजे गए ऑडिट। नया बनाने से पहले अनावश्यक प्रति हटाएँ।</string>
+    <string name="audit_scope_error">कंपनी और दायरा दर्ज करें। परिसंपत्तियाँ और आयातित निष्कर्ष इसी दायरे के होने चाहिए। दूसरी कंपनी या दायरे के लिए नया ऑडिट चुनें।</string>
 </resources>

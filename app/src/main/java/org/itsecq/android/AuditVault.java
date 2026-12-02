@@ -11,52 +11,114 @@ import java.security.KeyStore;
 import javax.crypto.*;
 import javax.crypto.spec.GCMParameterSpec;
 
-/** Single explicit local snapshot, authenticated encryption and atomic replacement. */
+/** Independent encrypted audit slots with legacy snapshot compatibility. */
 final class AuditVault {
     static final int MAX=1024*1024;
-    private static final String ALIAS="itsecq_audit_v1";
-    private static final byte[] AAD="ITSECQ-AUDIT-1".getBytes(StandardCharsets.US_ASCII);
+    static final int MAX_SLOTS=20;
+    private static final Object LOCK=new Object();
+    private final String alias,id;
+    private final byte[] aad;
     private final AtomicFile file;
-    AuditVault(Context c){file=new AtomicFile(new File(c.getNoBackupFilesDir(),"audit-v1.enc"));}
+    private final File directory;
+    AuditVault(Context c){this(c.getNoBackupFilesDir(),"legacy");}
+    private AuditVault(File directory,String id){
+        if(!"legacy".equals(id)&&!java.util.UUID.fromString(id).toString().equals(id))throw new IllegalArgumentException("Slot");
+        this.directory=directory;this.id=id;
+        boolean legacy="legacy".equals(id);
+        alias=legacy?"itsecq_audit_v1":"itsecq_audit_v2_"+id;
+        aad=(legacy?"ITSECQ-AUDIT-1":"ITSECQ-AUDIT-2:"+id).getBytes(StandardCharsets.US_ASCII);
+        file=new AtomicFile(new File(directory,legacy?"audit-v1.enc":"audit-v2-"+id+".enc"));
+    }
+    static final class Slot {
+        final String id,company,scope,domain,date;final boolean readable;
+        Slot(String id,String company,String scope,String domain,String date,boolean readable){this.id=id;this.company=company;this.scope=scope;this.domain=domain;this.date=date;this.readable=readable;}
+    }
+    private java.util.Set<String> ids()throws IOException{
+        java.util.Set<String> result=new java.util.TreeSet<>();
+        File[] entries=directory.listFiles();if(entries==null)throw new IOException("Directory");
+        for(File entry:entries){
+            String name=entry.getName();
+            if(name.equals("audit-v1.enc")||name.equals("audit-v1.enc.bak"))result.add("legacy");
+            else if(name.matches("audit-v2-[0-9a-f-]{36}\\.enc(?:\\.bak)?")){
+                String value=name.substring(9,45);
+                try{if(java.util.UUID.fromString(value).toString().equals(value))result.add(value);}catch(IllegalArgumentException ignored){}
+            }
+        }
+        if(result.size()>MAX_SLOTS+1)throw new IOException("Slot limit");
+        return result;
+    }
+    java.util.List<Slot> list()throws Exception{
+        synchronized(LOCK){
+            java.util.List<Slot> result=new java.util.ArrayList<>();
+            for(String key:ids()){
+                try{
+                    org.json.JSONObject o=new org.json.JSONObject(new AuditVault(directory,key).loadInternal());
+                    if(o.getInt("schema")!=1)throw new IOException("Schema");
+                    result.add(new Slot(key,o.getString("company"),o.getString("scope"),o.getString("domain"),o.optString("savedUtc",""),true));
+                }catch(Exception e){result.add(new Slot(key,"","","","",false));}
+            }
+            result.sort((a,b)->{int cmp=b.date.compareTo(a.date);return cmp!=0?cmp:a.id.compareTo(b.id);});
+            return result;
+        }
+    }
+    void saveNew(String json)throws Exception{
+        synchronized(LOCK){
+            if(ids().size()>=MAX_SLOTS)throw new IOException("Slot limit");
+            String id=java.util.UUID.randomUUID().toString();
+            AuditVault target=new AuditVault(directory,id);
+            if(target.exists())throw new IOException("Collision");
+            target.saveInternal(json);
+        }
+    }
+    void replace(Slot slot,String json)throws Exception{
+        synchronized(LOCK){
+            AuditVault target=new AuditVault(directory,slot.id);
+            org.json.JSONObject old=new org.json.JSONObject(target.loadInternal()),next=new org.json.JSONObject(json);
+            for(String key:new String[]{"company","scope","domain"})if(!old.getString(key).equals(next.getString(key)))throw new IOException("Scope mismatch");
+            target.saveInternal(json);
+        }
+    }
+    String read(Slot slot)throws Exception{synchronized(LOCK){return new AuditVault(directory,slot.id).loadInternal();}}
+    void remove(Slot slot)throws Exception{synchronized(LOCK){new AuditVault(directory,slot.id).deleteInternal();}}
     boolean exists(){return file.getBaseFile().exists()||new File(file.getBaseFile().getPath()+".bak").exists();}
     private SecretKey key(boolean create)throws Exception{
         KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);
-        if(!ks.containsAlias(ALIAS)){
+        if(!ks.containsAlias(alias)){
             if(!create||exists())throw new IOException("Missing key");
             KeyGenerator gen=KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore");
-            gen.init(new KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
+            gen.init(new KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
                 .setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setRandomizedEncryptionRequired(true).build());
             gen.generateKey();
         }
-        return (SecretKey)ks.getKey(ALIAS,null);
+        return (SecretKey)ks.getKey(alias,null);
     }
-    void save(String json)throws Exception{
+    private void saveInternal(String json)throws Exception{
         byte[] plain=json.getBytes(StandardCharsets.UTF_8);
         if(plain.length>MAX)throw new IOException("Limit");
-        Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.ENCRYPT_MODE,key(true));cipher.updateAAD(AAD);
+        Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.ENCRYPT_MODE,key(true));cipher.updateAAD(aad);
         byte[] iv=cipher.getIV(), encrypted=cipher.doFinal(plain);
         if(iv.length!=12)throw new IOException("IV");
         FileOutputStream out=null;
-        try{out=file.startWrite();out.write(AAD);out.write(iv);out.write(encrypted);file.finishWrite(out);out=null;}
+        try{out=file.startWrite();out.write(aad);out.write(iv);out.write(encrypted);file.finishWrite(out);out=null;}
         finally{if(out!=null)file.failWrite(out);}
         // AtomicFile.finishWrite may log rather than throw on an I/O failure; verify the result.
-        if(!json.equals(load()))throw new IOException("Save verification failed");
+        if(!json.equals(loadInternal()))throw new IOException("Save verification failed");
     }
-    String load()throws Exception{
+    private String loadInternal()throws Exception{
         byte[] bytes;
         try(FileInputStream in=file.openRead();ByteArrayOutputStream out=new ByteArrayOutputStream()){
-            byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(out.size()+n>MAX+64)throw new IOException("Limit");out.write(buf,0,n);}bytes=out.toByteArray();
+            byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(out.size()+n>MAX+128)throw new IOException("Limit");out.write(buf,0,n);}bytes=out.toByteArray();
         }
-        if(bytes.length<AAD.length+12+16)throw new IOException("Format");
-        for(int i=0;i<AAD.length;i++)if(bytes[i]!=AAD[i])throw new IOException("Format");
+        if(bytes.length<aad.length+12+16)throw new IOException("Format");
+        for(int i=0;i<aad.length;i++)if(bytes[i]!=aad[i])throw new IOException("Format");
         Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,bytes,AAD.length,12));cipher.updateAAD(AAD);
-        return new String(cipher.doFinal(bytes,AAD.length+12,bytes.length-AAD.length-12),StandardCharsets.UTF_8);
+        cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,bytes,aad.length,12));cipher.updateAAD(aad);
+        return new String(cipher.doFinal(bytes,aad.length+12,bytes.length-aad.length-12),StandardCharsets.UTF_8);
     }
-    void delete()throws Exception{
+    private void deleteInternal()throws Exception{
         // Destroy key before deleting ciphertext; no claim of forensic erasure of RAM or exports.
-        KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry(ALIAS);file.delete();
+        KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry(alias);file.delete();
         if(exists())throw new IOException("Delete failed");
     }
 }

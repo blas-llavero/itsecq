@@ -270,4 +270,10 @@
     <string name="ui_tools">Strumenti e audit</string>
     <string name="ui_identification">Azienda e dominio</string>
     <string name="ui_reports">Risultati e rapporti</string>
+    <string name="audit_new">Nuovo audit</string>
+    <string name="audit_new_confirm">Svuotare il modulo corrente? Le modifiche non salvate andranno perse. Gli audit salvati e i file esportati verranno conservati.</string>
+    <string name="audit_save_new">Salva come nuovo audit</string>
+    <string name="audit_unreadable">Audit salvato illeggibile</string>
+    <string name="audit_limit">Massimo 20 audit salvati. Elimina una copia non necessaria prima di crearne un’altra.</string>
+    <string name="audit_scope_error">Inserisci azienda e ambito. Asset e risultati importati devono appartenere a questo ambito. Usa Nuovo audit per un’altra azienda o ambito.</string>
 </resources>

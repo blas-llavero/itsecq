@@ -270,4 +270,10 @@
     <string name="ui_tools">Werkzeuge und Prüfungen</string>
     <string name="ui_identification">Unternehmen und Domain</string>
     <string name="ui_reports">Ergebnisse und Berichte</string>
+    <string name="audit_new">Neue Prüfung</string>
+    <string name="audit_new_confirm">Aktuelles Formular leeren? Ungespeicherte Änderungen gehen verloren. Gespeicherte Prüfungen und Exporte bleiben erhalten.</string>
+    <string name="audit_save_new">Als neue Prüfung speichern</string>
+    <string name="audit_unreadable">Gespeicherte Prüfung nicht lesbar</string>
+    <string name="audit_limit">Maximal 20 gespeicherte Prüfungen. Vor einer neuen Prüfung eine nicht benötigte Kopie löschen.</string>
+    <string name="audit_scope_error">Unternehmen und Prüfumfang eingeben. Anlagen und importierte Befunde müssen zum Umfang gehören. Für ein anderes Unternehmen oder einen anderen Umfang Neue Prüfung verwenden.</string>
 </resources>

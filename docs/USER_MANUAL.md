@@ -13,7 +13,7 @@ Import authorized sanitized JSON/SARIF, review source severity, assign priority,
 Choose the language in Settings. The in-app manual is available in ten languages. Videos are not bundled. ChatGPT is optional and requires explicit account authorization. Optional self-hosted Ollama is now experimental. See LOCAL_AI.md for setup and model verification. No hosted AI provider is required.
 
 ## Encrypted save
-Save audit retains one encrypted local copy. Load replaces the current worksheet and requires fresh authorization. Delete saved audit removes the local encrypted copy, not exported reports or the current worksheet. Unsaved changes remain volatile. See AUDIT_VAULT.md.
+Save audit lets you save a new encrypted copy or replace a selected same-scope snapshot. New audit clears the worksheet after confirmation. Load replaces the current worksheet and requires fresh authorization. Delete saved audit removes only the selected local encrypted copy, not exported reports or the current worksheet. Unsaved changes remain volatile. See AUDIT_VAULT.md.
 
 ## Optional ChatGPT connection (v0.1.10)
 The former restriction on proprietary hosted AI has an explicit optional exception for ChatGPT. Open Settings > ChatGPT settings > Continue with ChatGPT and consent in the official browser. Refresh models or select Automatic. ChatGPT uses your plan/credits and is not open source. No separate API key, no audit data upload, no automatic fallback. Sign out from the same screen. The integration requires real-device testing. Ollama remains independent. The main action groups use three columns, reducing columns at large font sizes.
@@ -35,3 +35,6 @@ Attest a manually inventoried asset with evidence, then link network observation
 
 ## PDF report
 Confirm scope and use Export PDF. Review the report and choose an authorized destination. PDF files are not encrypted and the selected storage provider may sync them. A failed write can leave a partial file. See PDF_REPORT.md.
+
+## Multiple audits
+Use New audit for a different company or scope. Save as new keeps other audits; Load and Delete require selection and confirmation. Up to 20 local snapshots. See AUDIT_VAULT.md.

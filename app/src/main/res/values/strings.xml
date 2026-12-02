@@ -270,4 +270,10 @@
     <string name="ui_tools">Tools and audits</string>
     <string name="ui_identification">Company and domain</string>
     <string name="ui_reports">Results and reports</string>
+    <string name="audit_new">New audit</string>
+    <string name="audit_new_confirm">Clear the current worksheet? Unsaved changes will be lost. Saved audits and exported files will remain.</string>
+    <string name="audit_save_new">Save as new audit</string>
+    <string name="audit_unreadable">Unreadable saved audit</string>
+    <string name="audit_limit">Maximum 20 saved audits. Delete an unwanted copy before creating another.</string>
+    <string name="audit_scope_error">Enter company and scope. Records and imported findings must belong to this scope. Use New audit for a different company or scope.</string>
 </resources>

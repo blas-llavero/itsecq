@@ -270,4 +270,10 @@
     <string name="ui_tools">Eines i auditories</string>
     <string name="ui_identification">Empresa i domini</string>
     <string name="ui_reports">Resultats i informes</string>
+    <string name="audit_new">Nova auditoria</string>
+    <string name="audit_new_confirm">Buidar el formulari actual? Es perdran els canvis no desats. Les auditories desades i els fitxers exportats es conservaran.</string>
+    <string name="audit_save_new">Desa com a nova auditoria</string>
+    <string name="audit_unreadable">Auditoria desada no llegible</string>
+    <string name="audit_limit">Màxim de 20 auditories desades. Elimina una còpia que no necessitis abans de crear-ne una altra.</string>
+    <string name="audit_scope_error">Introdueix l’empresa i l’abast. Els actius i les troballes importades han de pertànyer a aquest abast. Utilitza Nova auditoria per a una altra empresa o abast.</string>
 </resources>

@@ -270,4 +270,10 @@
     <string name="ui_tools">Herramientas y auditorías</string>
     <string name="ui_identification">Empresa y dominio</string>
     <string name="ui_reports">Resultados e informes</string>
+    <string name="audit_new">Nueva auditoría</string>
+    <string name="audit_new_confirm">¿Vaciar el formulario actual? Se perderán los cambios no guardados. Las auditorías guardadas y los archivos exportados se conservarán.</string>
+    <string name="audit_save_new">Guardar como nueva auditoría</string>
+    <string name="audit_unreadable">Auditoría guardada ilegible</string>
+    <string name="audit_limit">Máximo de 20 auditorías guardadas. Elimina una copia innecesaria antes de crear otra.</string>
+    <string name="audit_scope_error">Introduce la empresa y el alcance. Los activos y hallazgos importados deben pertenecer a ese alcance. Usa Nueva auditoría para otra empresa o alcance.</string>
 </resources>

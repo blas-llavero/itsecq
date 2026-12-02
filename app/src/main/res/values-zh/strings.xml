@@ -270,4 +270,10 @@
     <string name="ui_tools">工具与审计</string>
     <string name="ui_identification">企业与域名</string>
     <string name="ui_reports">结果与报告</string>
+    <string name="audit_new">新建审计</string>
+    <string name="audit_new_confirm">清空当前表单？未保存的更改将丢失。已保存的审计和导出文件将保留。</string>
+    <string name="audit_save_new">另存为新审计</string>
+    <string name="audit_unreadable">无法读取已保存的审计</string>
+    <string name="audit_limit">最多保存 20 个审计。新建前请删除不需要的副本。</string>
+    <string name="audit_scope_error">输入企业和范围。资产和导入的发现必须属于此范围。不同企业或范围请使用新建审计。</string>
 </resources>

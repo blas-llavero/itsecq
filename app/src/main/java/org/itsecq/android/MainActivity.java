@@ -707,7 +707,7 @@ public final class MainActivity extends Activity {
     private AuditVault vault;
     private boolean vaultBusy=false;
     private org.json.JSONObject snapshot()throws Exception{
-        org.json.JSONObject root=new org.json.JSONObject().put("schema",1).put("company",company.getText().toString())
+        org.json.JSONObject root=new org.json.JSONObject().put("schema",1).put("savedUtc",java.time.Instant.now().toString()).put("company",company.getText().toString())
             .put("domain",domain.getText().toString()).put("scope",scope.getText().toString());
         org.json.JSONArray controlsJson=new org.json.JSONArray(),assetsJson=new org.json.JSONArray(),recordsJson=new org.json.JSONArray();
         for(int i=0;i<statuses.length;i++)controlsJson.put(new org.json.JSONObject().put("state",statuses[i].getSelectedItemPosition()).put("note",evidence[i].getText().toString()));
@@ -782,19 +782,80 @@ public final class MainActivity extends Activity {
         }
         return w;
     }
+    private boolean worksheetBusy(){
+        return vaultBusy||importing||!check.isEnabled()||osvBusy||nvdBusy||pdfBusy||pendingPdf!=null||serviceDiscovery!=null||aiBusy||localAiBusy;
+    }
+    private boolean cleanScope(){
+        String c=company.getText().toString(),s=scope.getText().toString();
+        if(c.trim().isEmpty()||s.trim().isEmpty())return false;
+        for(Asset a:records)if(!c.equals(a.company)||!s.equals(a.scope))return false;
+        return imported==null||(c.equals(importedCompany)&&s.equals(importedScope));
+    }
+    private void newAudit(){
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        new AlertDialog.Builder(this).setTitle(R.string.audit_new).setMessage(R.string.audit_new_confirm)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.audit_new,(d,w)->{
+                if(worksheetBusy())return;
+                Worksheet empty=new Worksheet();empty.company="";empty.domain="";empty.scope="";empty.language=effectiveLanguage;empty.observation="";
+                empty.importedCompany="";empty.importedScope="";empty.records=new java.util.ArrayList<>();
+                empty.states=new int[statuses.length];empty.notes=new String[statuses.length];java.util.Arrays.fill(empty.notes,"");
+                empty.assetStates=new int[assetStates.length];empty.assetNotes=new String[assetStates.length];java.util.Arrays.fill(empty.assetNotes,"");
+                applyWorksheet(empty);updateSummary();pageRoot.requestFocus();
+            }).show();
+    }
+    private String slotLabel(AuditVault.Slot slot){
+        if(!slot.readable)return t(R.string.audit_unreadable)+" · "+slot.id;
+        String name=slot.company.trim().isEmpty()?t(R.string.company):slot.company;
+        if(name.length()>100)name=name.substring(0,100);
+        String scopeLabel=slot.scope.length()>120?slot.scope.substring(0,120):slot.scope;
+        String domainLabel=slot.domain.length()>100?slot.domain.substring(0,100):slot.domain;
+        return name+"\n"+scopeLabel+(domainLabel.isEmpty()?"":" · "+domainLabel)+"\n"+(slot.date.isEmpty()?slot.id:slot.date+" · "+slot.id.substring(0,Math.min(8,slot.id.length())));
+    }
     private void vaultAction(int action){
-        if(vaultBusy||importing||!check.isEnabled()){info(R.string.vault_title,t(R.string.vault_busy));return;}
-        if(action!=0&&!vault.exists()){info(R.string.vault_title,t(R.string.vault_empty));return;}
-        int message=action==0?R.string.vault_save_confirm:action==1?R.string.vault_load_confirm:R.string.vault_delete_confirm;
-        new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(message).setNegativeButton(android.R.string.cancel,null)
-            .setPositiveButton(R.string.language_apply,(d,w)->{
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        if(action==0&&!cleanScope()){info(R.string.vault_title,t(R.string.audit_scope_error));return;}
+        vaultBusy=true;
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+        vaultExecutor.execute(()->{
+            try{
+                java.util.List<AuditVault.Slot> slots=vault.list();
+                runOnUiThread(()->{
+                    if(!alive())return;waiting.dismiss();vaultBusy=false;
+                    showSlots(action,slots);
+                });
+            }catch(Exception e){runOnUiThread(()->{if(alive()){waiting.dismiss();vaultBusy=false;info(R.string.vault_title,t(R.string.vault_error));}});}
+        });
+    }
+    private void showSlots(int action,java.util.List<AuditVault.Slot> slots){
+        if(action!=0&&slots.isEmpty()){info(R.string.vault_title,t(R.string.vault_empty));return;}
+        java.util.List<AuditVault.Slot> eligible=new java.util.ArrayList<>();
+        String c=company.getText().toString(),s=scope.getText().toString(),dom=domain.getText().toString();
+        for(AuditVault.Slot slot:slots)if(action!=0||(slot.readable&&slot.company.equals(c)&&slot.scope.equals(s)&&slot.domain.equals(dom)))eligible.add(slot);
+        int offset=action==0?1:0;String[] labels=new String[eligible.size()+offset];
+        if(action==0)labels[0]=t(R.string.audit_save_new);
+        for(int i=0;i<eligible.size();i++)labels[i+offset]=slotLabel(eligible.get(i));
+        int title=action==0?R.string.vault_save:action==1?R.string.vault_load:R.string.vault_delete;
+        new AlertDialog.Builder(this).setTitle(title).setItems(labels,(d,i)->{
+            AuditVault.Slot slot=action==0&&i==0?null:eligible.get(i-offset);
+            if(action==0&&slot==null&&slots.size()>=AuditVault.MAX_SLOTS){info(R.string.vault_title,t(R.string.audit_limit));return;}
+            if(action==1&&!slot.readable){info(R.string.vault_title,t(R.string.audit_unreadable));return;}
+            confirmSlot(action,slot);
+        }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void confirmSlot(int action,AuditVault.Slot slot){
+        int message=action==0?(slot==null?R.string.audit_save_new:R.string.vault_save_confirm):action==1?R.string.vault_load_confirm:R.string.vault_delete_confirm;
+        new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(t(message)+(slot==null?"":"\n\n"+slotLabel(slot)))
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{
+                if(worksheetBusy())return;
+                if(action==0&&!cleanScope()){info(R.string.vault_title,t(R.string.audit_scope_error));return;}
                 final String data;
                 try{data=action==0?snapshot().toString():"";}catch(Exception e){info(R.string.vault_title,t(R.string.vault_error));return;}
                 vaultBusy=true;
                 AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
                 vaultExecutor.execute(()->{
                     String loaded=null;boolean success=false;
-                    try{if(action==0)vault.save(data);else if(action==1)loaded=vault.load();else vault.delete();success=true;}catch(Exception ignored){}
+                    try{if(action==0){if(slot==null)vault.saveNew(data);else vault.replace(slot,data);}
+                        else if(action==1)loaded=vault.read(slot);else vault.remove(slot);success=true;}catch(Exception ignored){}
                     final boolean ok=success;final String resultJson=loaded;
                     runOnUiThread(()->{
                         if(!alive())return;waiting.dismiss();vaultBusy=false;
@@ -1085,7 +1146,7 @@ public final class MainActivity extends Activity {
     }
     private void styleButton(Button b,int id){
         boolean destructive=id==R.string.vault_delete||id==R.string.import_clear||id==R.string.record_delete;
-        boolean primary=id==R.string.check||id==R.string.vault_save||id==R.string.pdf_title||id==R.string.risk_title;
+        boolean primary=id==R.string.audit_new||id==R.string.check||id==R.string.vault_save||id==R.string.pdf_title||id==R.string.risk_title;
         int fill=destructive?0xfffff5f4:primary?NAVY:0xffeaf3f7;
         int fg=destructive?0xff9a302e:primary?WHITE:NAVY;
         int outline=destructive?0xffe2bcb8:primary?0:LINE;
@@ -1144,6 +1205,7 @@ public final class MainActivity extends Activity {
         subtitle.setGravity(android.view.Gravity.CENTER);subtitle.setPadding(dp(8),0,dp(8),dp(12));content.addView(subtitle);
         section(R.string.ui_tools);
         buttonRow(new int[]{R.string.settings,R.string.help,R.string.manual_title},v->settings(),v->help(),v->showManual());
+        button(R.string.audit_new,v->newAudit());
         buttonRow(new int[]{R.string.vault_save,R.string.vault_load,R.string.vault_delete},v->vaultAction(0),v->vaultAction(1),v->vaultAction(2));
         section(R.string.ui_identification);
         label(t(R.string.company),16);company=edit(R.string.company);label(t(R.string.domain),16);domain=edit(R.string.domain);

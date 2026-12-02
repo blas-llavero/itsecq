@@ -270,4 +270,10 @@
     <string name="ui_tools">Ferramentas e auditorias</string>
     <string name="ui_identification">Empresa e domínio</string>
     <string name="ui_reports">Resultados e relatórios</string>
+    <string name="audit_new">Nova auditoria</string>
+    <string name="audit_new_confirm">Limpar o formulário atual? Alterações não salvas serão perdidas. Auditorias salvas e arquivos exportados serão mantidos.</string>
+    <string name="audit_save_new">Salvar como nova auditoria</string>
+    <string name="audit_unreadable">Auditoria salva ilegível</string>
+    <string name="audit_limit">Máximo de 20 auditorias salvas. Exclua uma cópia desnecessária antes de criar outra.</string>
+    <string name="audit_scope_error">Informe a empresa e o escopo. Ativos e achados importados devem pertencer ao escopo. Use Nova auditoria para outra empresa ou escopo.</string>
 </resources>
