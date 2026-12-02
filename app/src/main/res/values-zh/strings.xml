@@ -304,4 +304,15 @@
     <string name="guidance_saved_review">已保存指导 — 仅供查看。开始新的辅助会话以重新生成。</string>
     <string name="guidance_scope_mismatch">指导属于其他企业、范围或域名。恢复原始字段或新建审计。</string>
     <string name="guidance_storage_limit">已达到指导存储上限。保留之前的回复，最后一条未保存。</string>
+    <string name="corr_title">证据关联</string>
+    <string name="corr_declared">声明的控制状态</string>
+    <string name="corr_note">存在人工备注</string>
+    <string name="corr_pass_note">请审核：声明通过但没有人工备注。</string>
+    <string name="corr_counts">相关资产记录：%1$d · OSV 候选：%2$d · NVD 候选：%3$d · 可用查询：%4$d · 部分查询：%5$d</string>
+    <string name="corr_findings">关联的已确认未关闭发现：%1$d · 关联的待审核发现：%2$d · 未关联的活跃发现：%3$d</string>
+    <string name="corr_https">现有 HTTPS 观察</string>
+    <string name="corr_no_assets">没有可用的相关资产记录。</string>
+    <string name="corr_no_lookup">没有可用的相关漏洞查询结果。</string>
+    <string name="corr_scope">关联证据前请确认一致的授权范围。</string>
+    <string name="corr_notice">仅提供上下文关联，并非已核实的合规或违规。不同控制项的计数可能重叠。缺少记录或结果不代表安全。</string>
 </resources>

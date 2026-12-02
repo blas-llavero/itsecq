@@ -44,3 +44,6 @@ Open Results and reports > Guided audit. Select manual or automatic generic guid
 
 ## Saving AI guidance
 Save the audit explicitly to preserve completed guidance. After loading, authorize the scope and open Guided audit to review saved responses. Restored guidance is read-only and sends no requests. To generate a fresh run, select New guidance run and confirm replacement of the current in-memory guidance. Matching authorized guidance is included separately in text and PDF reports as unverified recommendations.
+
+## Evidence correlation
+Open Results and reports > Evidence correlation in an authorized, consistent scope. Select a control to review related categories, assets and available advisory/finding counts. These are review-context links, not automatic compliance assessments. The report includes the summary. See EVIDENCE_CORRELATION.md.

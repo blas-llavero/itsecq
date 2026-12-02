@@ -304,4 +304,15 @@
     <string name="guidance_saved_review">Indicazioni salvate — sola consultazione. Avvia una nuova sessione per generare di nuovo.</string>
     <string name="guidance_scope_mismatch">Le indicazioni appartengono a un’altra azienda, ambito o dominio. Ripristina i campi originali o crea un nuovo audit.</string>
     <string name="guidance_storage_limit">Limite di archiviazione raggiunto. Le risposte precedenti sono conservate; l’ultima non è stata salvata.</string>
+    <string name="corr_title">Correlazione delle evidenze</string>
+    <string name="corr_declared">Stato dichiarato del controllo</string>
+    <string name="corr_note">Nota manuale presente</string>
+    <string name="corr_pass_note">Rivedere: controllo dichiarato conforme senza nota manuale.</string>
+    <string name="corr_counts">Record asset correlati: %1$d · Candidati OSV: %2$d · Candidati NVD: %3$d · Query disponibili: %4$d · Parziali: %5$d</string>
+    <string name="corr_findings">Risultati collegati confermati aperti: %1$d · Collegati in attesa: %2$d · Attivi non collegati: %3$d</string>
+    <string name="corr_https">Osservazione HTTPS esistente</string>
+    <string name="corr_no_assets">Nessun record asset correlato disponibile.</string>
+    <string name="corr_no_lookup">Nessun risultato di query correlato disponibile.</string>
+    <string name="corr_scope">Conferma un ambito autorizzato coerente prima della correlazione.</string>
+    <string name="corr_notice">Solo associazioni di contesto, non conformità o violazioni verificate. I conteggi possono sovrapporsi tra controlli. L’assenza di dati non prova la sicurezza.</string>
 </resources>

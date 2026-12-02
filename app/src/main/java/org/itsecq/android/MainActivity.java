@@ -396,6 +396,85 @@ public final class MainActivity extends Activity {
             a.linkedAsset=b.id;a.linkEvidence=note;dialog.dismiss();
         });
     }
+    // Stable control/category order from the bundled arrays. These are review-context
+    // mappings, not proof that a particular asset or advisory violates a control.
+    private static final int[][] CONTROL_CONTEXT={
+        {4,5,8},{6,2,3},{4,5,3,6},{5,8},{4,6},{4,5,3},{10},{11,1,5},
+        {0,1,2,3,4,5,6,7,8,9,10,11},{11,10},{4,5,3},{3,8},{0,1,2,3,4,5,6,7,8,9,10,11},
+        {0},{0,6},{0},{1},{2},{6},{7},{3},{9},{8},{8,5},
+        {0,1,2,3,4,5,6,7,8,9,10,11},{11},{11},{6,7,11},{4,5,8},{10,11}
+    };
+    private boolean correlationAvailable(){
+        return validScope()&&cleanScope()&&controls.length==CONTROL_CONTEXT.length&&assetCategories.length==12;
+    }
+    private boolean contextContains(int control,int category){
+        for(int c:CONTROL_CONTEXT[control])if(c==category)return true;
+        return false;
+    }
+    private String correlationText(int index,boolean detail){
+        StringBuilder out=new StringBuilder();
+        out.append(index+1).append(". ").append(controls[index]).append("\n")
+            .append(t(R.string.corr_declared)).append(": ").append(statuses[index].getSelectedItem()).append("\n");
+        boolean notes=!evidence[index].getText().toString().trim().isEmpty();
+        out.append(t(R.string.corr_note)).append(": ").append(t(notes?R.string.authorization_yes:R.string.authorization_no)).append("\n");
+        if(statuses[index].getSelectedItemPosition()==1&&!notes)out.append(t(R.string.corr_pass_note)).append("\n");
+        int mappedAssets=0,osv=0,nvd=0,lookups=0,partial=0,confirmed=0,pending=0,unlinked=0;
+        java.util.Set<String> ids=new java.util.HashSet<>();
+        java.util.ArrayList<Asset> list=scopedRecords();
+        StringBuilder categories=new StringBuilder(),assetDetail=new StringBuilder(),findingDetail=new StringBuilder();
+        for(int category:CONTROL_CONTEXT[index]){
+            if(detail)categories.append(assetCategories[category]).append(": ").append(assetStates[category].getSelectedItem()).append("\n");
+        }
+        for(Asset a:list)if(contextContains(index,a.category)){
+            ids.add(a.id);mappedAssets++;
+            OsvClient.Result o=osvResults.get(a.id);NvdClient.Result n=nvdResults.get(a.id);
+            if(o!=null){osv+=o.entries.size();lookups++;if(o.partial)partial++;}
+            if(n!=null){nvd+=n.entries.size();lookups++;if(n.partial)partial++;}
+            if(detail)assetDetail.append(a.name).append(" | ").append(assetCategories[a.category]).append(" | ")
+                .append(a.networkRole.isEmpty()?t(verifiedIdentity(a)?R.string.identity_verified:R.string.identity_pending):networkRole(a.networkRole))
+                .append(" | OSV: ").append(o==null?"—":Integer.toString(o.entries.size()))
+                .append(" | NVD: ").append(n==null?"—":Integer.toString(n.entries.size())).append("\n");
+        }
+        if(imported!=null&&sameScope(importedCompany,importedScope)){
+            for(EvidenceImport.Finding f:imported.findings){
+                if(f.review==3||f.review==2&&f.remediation==3)continue;
+                if(f.assetId.isEmpty()||!ids.contains(f.assetId)){
+                    // Only the cross-cutting vulnerability/patch controls receive an
+                    // unlinked finding count, and it is not included in linked totals.
+                    if((index==8||index==24)&&f.assetId.isEmpty())unlinked++;
+                    continue;
+                }
+                if(f.review==2)confirmed++;else pending++;
+                if(detail)findingDetail.append(reviewLabels[f.review]).append(" | ").append(f.title)
+                    .append(" | ").append(linkedName(f.assetId)).append("\n");
+            }
+        }
+        out.append(getString(R.string.corr_counts,mappedAssets,osv,nvd,lookups,partial)).append("\n")
+            .append(getString(R.string.corr_findings,confirmed,pending,unlinked)).append("\n");
+        if(detail){
+            out.append("\n").append(t(R.string.enterprise_inventory)).append("\n").append(categories);
+            if(assetDetail.length()>0)out.append("\n").append(t(R.string.record_title)).append("\n").append(assetDetail);
+            if(findingDetail.length()>0)out.append("\n").append(t(R.string.import_title)).append("\n").append(findingDetail);
+            if(index==22&&!observation.isEmpty()&&permission.isChecked())
+                out.append("\n").append(t(R.string.corr_https)).append("\n").append(observation).append("\n");
+        }
+        if(mappedAssets==0)out.append(t(R.string.corr_no_assets)).append("\n");
+        if(lookups==0)out.append(t(R.string.corr_no_lookup)).append("\n");
+        return out.toString();
+    }
+    private void correlateEvidence(){
+        if(!correlationAvailable()){info(R.string.corr_title,t(R.string.corr_scope));return;}
+        String[] items=new String[controls.length];
+        for(int i=0;i<items.length;i++)items[i]=(i+1)+". "+controls[i]+" — "+statuses[i].getSelectedItem();
+        new AlertDialog.Builder(this).setTitle(R.string.corr_title).setItems(items,(d,i)->{
+            if(correlationAvailable())info(R.string.corr_title,t(R.string.corr_notice)+"\n\n"+correlationText(i,true));
+        }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void appendCorrelation(StringBuilder report){
+        if(!correlationAvailable())return;
+        report.append("\n\n").append(t(R.string.corr_title)).append("\n").append(t(R.string.corr_notice)).append("\n");
+        for(int i=0;i<controls.length;i++)report.append("\n").append(correlationText(i,false));
+    }
     private String dashboardText(){
         if(!validScope())return t(R.string.import_auth);
         int manual=0,verified=0,observed=0,linked=0,osv=0,nvd=0,osvLookups=0,nvdLookups=0,partial=0;
@@ -1482,7 +1561,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();button(R.string.guidance_title,v->guidanceSettings());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title},v->guidanceSettings(),v->correlateEvidence());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
@@ -1529,7 +1608,7 @@ public final class MainActivity extends Activity {
         r.append("\n").append(t(R.string.evidence_notice)).append("\n");
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
         if(validScope())r.append("\n").append(t(R.string.risk_title)).append("\n").append(dashboardText()).append("\n");
-        appendRecords(r);appendEvidence(r);
+        appendRecords(r);appendEvidence(r);appendCorrelation(r);
         r.append(observation.isEmpty()?t(R.string.not_checked):observation);appendGuidance(r);r.append("\n\n").append(t(R.string.disclaimer));
         return r.toString();
     }

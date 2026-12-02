@@ -304,4 +304,15 @@
     <string name="guidance_saved_review">सहेजा गया मार्गदर्शन — केवल देखने के लिए। फिर बनाने हेतु नया सत्र शुरू करें।</string>
     <string name="guidance_scope_mismatch">मार्गदर्शन किसी अन्य कंपनी, दायरे या डोमेन का है। मूल फ़ील्ड बहाल करें या नया ऑडिट बनाएँ।</string>
     <string name="guidance_storage_limit">मार्गदर्शन संग्रहण सीमा पूरी हुई। पुराने उत्तर सुरक्षित हैं; अंतिम उत्तर नहीं सहेजा गया।</string>
+    <string name="corr_title">साक्ष्य सहसंबंध</string>
+    <string name="corr_declared">घोषित नियंत्रण स्थिति</string>
+    <string name="corr_note">मैनुअल नोट मौजूद</string>
+    <string name="corr_pass_note">समीक्षा करें: बिना मैनुअल नोट के पास घोषित।</string>
+    <string name="corr_counts">संबंधित परिसंपत्ति रिकॉर्ड: %1$d · OSV उम्मीदवार: %2$d · NVD उम्मीदवार: %3$d · उपलब्ध क्वेरी: %4$d · आंशिक: %5$d</string>
+    <string name="corr_findings">जुड़े पुष्ट खुले निष्कर्ष: %1$d · जुड़े लंबित निष्कर्ष: %2$d · असंबद्ध सक्रिय निष्कर्ष: %3$d</string>
+    <string name="corr_https">मौजूदा HTTPS अवलोकन</string>
+    <string name="corr_no_assets">कोई संबंधित परिसंपत्ति रिकॉर्ड उपलब्ध नहीं।</string>
+    <string name="corr_no_lookup">कोई संबंधित क्वेरी परिणाम उपलब्ध नहीं।</string>
+    <string name="corr_scope">सहसंबंध से पहले सुसंगत अधिकृत दायरे की पुष्टि करें।</string>
+    <string name="corr_notice">केवल संदर्भ संबंध, सत्यापित अनुपालन या उल्लंघन नहीं। अलग नियंत्रणों की गिनती ओवरलैप हो सकती है। डेटा न होना सुरक्षा का प्रमाण नहीं है।</string>
 </resources>

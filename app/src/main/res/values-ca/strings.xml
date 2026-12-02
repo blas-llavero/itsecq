@@ -304,4 +304,15 @@
     <string name="guidance_saved_review">Orientacions desades — només consulta. Inicia una nova sessió assistida per tornar a generar.</string>
     <string name="guidance_scope_mismatch">Les orientacions pertanyen a una altra empresa, abast o domini. Recupera els camps originals o crea una nova auditoria.</string>
     <string name="guidance_storage_limit">S’ha assolit el límit d’emmagatzematge de les orientacions. Es conserven les respostes anteriors; l’última no s’ha desat.</string>
+    <string name="corr_title">Correlació d’evidències</string>
+    <string name="corr_declared">Estat declarat del control</string>
+    <string name="corr_note">Nota manual present</string>
+    <string name="corr_pass_note">Revisa: control declarat conforme sense nota manual.</string>
+    <string name="corr_counts">Registres d’actius relacionats: %1$d · Candidats OSV: %2$d · Candidats NVD: %3$d · Consultes disponibles: %4$d · Parcials: %5$d</string>
+    <string name="corr_findings">Troballes vinculades confirmades obertes: %1$d · Vinculades pendents: %2$d · Actives no vinculades: %3$d</string>
+    <string name="corr_https">Observació HTTPS existent</string>
+    <string name="corr_no_assets">No hi ha registres d’actius relacionats disponibles.</string>
+    <string name="corr_no_lookup">No hi ha resultats de consultes de vulnerabilitats relacionades.</string>
+    <string name="corr_scope">Confirma un abast autoritzat i coherent abans de correlacionar les evidències.</string>
+    <string name="corr_notice">Només associacions de context, no conformitats ni incompliments verificats. Els recomptes poden coincidir entre controls. L’absència de registres o resultats no demostra seguretat.</string>
 </resources>

@@ -304,4 +304,15 @@
     <string name="guidance_saved_review">Saved guidance — review only. Start a new guidance run to generate again.</string>
     <string name="guidance_scope_mismatch">The guidance belongs to another company, scope or domain. Restore the original fields or create a new audit.</string>
     <string name="guidance_storage_limit">Guidance storage limit reached. Earlier responses are retained; the last response was not saved.</string>
+    <string name="corr_title">Evidence correlation</string>
+    <string name="corr_declared">Declared control status</string>
+    <string name="corr_note">Manual note present</string>
+    <string name="corr_pass_note">Review: declared pass without a manual note.</string>
+    <string name="corr_counts">Related asset records: %1$d · OSV candidates: %2$d · NVD candidates: %3$d · Available lookups: %4$d · Partial: %5$d</string>
+    <string name="corr_findings">Linked confirmed open findings: %1$d · Linked pending findings: %2$d · Unlinked active findings: %3$d</string>
+    <string name="corr_https">Existing HTTPS observation</string>
+    <string name="corr_no_assets">No related asset records available.</string>
+    <string name="corr_no_lookup">No related advisory lookup results available.</string>
+    <string name="corr_scope">Confirm a consistent authorized scope before correlating evidence.</string>
+    <string name="corr_notice">Context associations only, not verified compliance or violations. Counts can overlap across controls. Missing records or results do not prove security.</string>
 </resources>

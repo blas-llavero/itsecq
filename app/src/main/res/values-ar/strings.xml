@@ -304,4 +304,15 @@
     <string name="guidance_saved_review">إرشادات محفوظة — للمراجعة فقط. ابدأ جلسة جديدة لإنشاء إرشادات أخرى.</string>
     <string name="guidance_scope_mismatch">تنتمي الإرشادات إلى شركة أو نطاق تدقيق أو نطاق إنترنت مختلف. استعد الحقول الأصلية أو أنشئ تدقيقاً جديداً.</string>
     <string name="guidance_storage_limit">تم بلوغ حد تخزين الإرشادات. بقيت الإجابات السابقة ولم تحفظ الإجابة الأخيرة.</string>
+    <string name="corr_title">ربط الأدلة</string>
+    <string name="corr_declared">حالة الضابط المعلنة</string>
+    <string name="corr_note">توجد ملاحظة يدوية</string>
+    <string name="corr_pass_note">راجع: ضابط معلن ناجح دون ملاحظة يدوية.</string>
+    <string name="corr_counts">سجلات الأصول ذات الصلة: %1$d · مرشحو OSV: %2$d · مرشحو NVD: %3$d · الاستعلامات المتاحة: %4$d · الجزئية: %5$d</string>
+    <string name="corr_findings">نتائج مرتبطة مؤكدة مفتوحة: %1$d · مرتبطة معلقة: %2$d · نشطة غير مرتبطة: %3$d</string>
+    <string name="corr_https">ملاحظة HTTPS الحالية</string>
+    <string name="corr_no_assets">لا توجد سجلات أصول ذات صلة متاحة.</string>
+    <string name="corr_no_lookup">لا توجد نتائج استعلام ذات صلة متاحة.</string>
+    <string name="corr_scope">أكد نطاقاً مصرحاً به ومتسقاً قبل ربط الأدلة.</string>
+    <string name="corr_notice">ارتباطات سياقية فقط، وليست امتثالاً أو مخالفات متحققاً منها. قد تتداخل الأعداد بين الضوابط. غياب البيانات لا يثبت الأمان.</string>
 </resources>

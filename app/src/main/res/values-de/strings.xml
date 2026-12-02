@@ -304,4 +304,15 @@
     <string name="guidance_saved_review">Gespeicherte Hinweise — nur zur Ansicht. Für neue Antworten eine neue Sitzung starten.</string>
     <string name="guidance_scope_mismatch">Die Hinweise gehören zu einem anderen Unternehmen, Prüfumfang oder einer anderen Domain. Ursprüngliche Felder wiederherstellen oder neue Prüfung erstellen.</string>
     <string name="guidance_storage_limit">Speichergrenze erreicht. Frühere Antworten bleiben erhalten; die letzte wurde nicht gespeichert.</string>
+    <string name="corr_title">Nachweiskorrelation</string>
+    <string name="corr_declared">Deklarierter Kontrollstatus</string>
+    <string name="corr_note">Manuelle Notiz vorhanden</string>
+    <string name="corr_pass_note">Prüfen: als bestanden deklariert, ohne manuelle Notiz.</string>
+    <string name="corr_counts">Relevante Anlagen: %1$d · OSV-Kandidaten: %2$d · NVD-Kandidaten: %3$d · Verfügbare Abfragen: %4$d · Teilabfragen: %5$d</string>
+    <string name="corr_findings">Verknüpfte bestätigte offene Befunde: %1$d · Verknüpfte ausstehende: %2$d · Aktive unverknüpfte: %3$d</string>
+    <string name="corr_https">Vorhandene HTTPS-Beobachtung</string>
+    <string name="corr_no_assets">Keine relevanten Anlagendatensätze vorhanden.</string>
+    <string name="corr_no_lookup">Keine relevanten Abfrageergebnisse vorhanden.</string>
+    <string name="corr_scope">Vor der Korrelation einen konsistenten autorisierten Prüfumfang bestätigen.</string>
+    <string name="corr_notice">Nur Kontextzuordnungen, keine verifizierte Konformität oder Verstöße. Anzahlen können sich zwischen Kontrollen überschneiden. Fehlende Daten beweisen keine Sicherheit.</string>
 </resources>

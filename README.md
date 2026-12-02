@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.22-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.23-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -107,3 +107,7 @@ Before release, run the device test plan, verify dependency licenses, establish 
 In Results and reports, **Guided audit** selects manual or automatic generic guidance using Ollama or optional ChatGPT. Automatic mode generates one response per control in sequence, up to 30 successful control responses, with pause/resume/stop and per-control review. Only runs while the guidance dialog is visible and the activity is foregrounded. No automatic technical verification, evidence updates or scoring. See [guided review](docs/GUIDED_AUDIT.md).
 
 Completed guided responses are now retained in the encrypted audit when explicitly saved and included in authorized text/PDF reports under a separate unverified AI guidance section. Restored responses are review-only, with no automatic request or credentials persisted. See [guided review](docs/GUIDED_AUDIT.md).
+
+## Evidence correlation
+
+Local deterministic review-context mappings relate all 30 controls to relevant infrastructure categories, scoped asset records, available OSV/NVD candidates and linked imported findings. Review per-control details and separate report counts. No external requests or automatic status changes. See [correlation guide](docs/EVIDENCE_CORRELATION.md).

@@ -304,4 +304,15 @@
     <string name="guidance_saved_review">Conseils enregistrés — consultation seule. Démarrez une nouvelle session pour générer à nouveau.</string>
     <string name="guidance_scope_mismatch">Ces conseils correspondent à une autre entreprise, un autre périmètre ou domaine. Rétablissez les champs originaux ou créez un nouvel audit.</string>
     <string name="guidance_storage_limit">Limite de stockage atteinte. Les réponses précédentes sont conservées ; la dernière n’a pas été enregistrée.</string>
+    <string name="corr_title">Corrélation des preuves</string>
+    <string name="corr_declared">État déclaré du contrôle</string>
+    <string name="corr_note">Note manuelle présente</string>
+    <string name="corr_pass_note">À examiner : conformité déclarée sans note manuelle.</string>
+    <string name="corr_counts">Actifs liés au contexte : %1$d · Candidats OSV : %2$d · Candidats NVD : %3$d · Requêtes disponibles : %4$d · Partielles : %5$d</string>
+    <string name="corr_findings">Constats liés confirmés ouverts : %1$d · Liés en attente : %2$d · Actifs non liés : %3$d</string>
+    <string name="corr_https">Observation HTTPS existante</string>
+    <string name="corr_no_assets">Aucun enregistrement d’actif pertinent disponible.</string>
+    <string name="corr_no_lookup">Aucun résultat de requête pertinent disponible.</string>
+    <string name="corr_scope">Confirmez un périmètre autorisé cohérent avant la corrélation.</string>
+    <string name="corr_notice">Associations de contexte uniquement, sans conformité ni violation vérifiée. Les comptages peuvent se chevaucher entre contrôles. L’absence de données ne prouve pas la sécurité.</string>
 </resources>

@@ -304,4 +304,15 @@
     <string name="guidance_saved_review">Orientações salvas — somente consulta. Inicie uma nova sessão para gerar novamente.</string>
     <string name="guidance_scope_mismatch">As orientações pertencem a outra empresa, escopo ou domínio. Restaure os campos originais ou crie uma nova auditoria.</string>
     <string name="guidance_storage_limit">Limite de armazenamento atingido. As respostas anteriores foram mantidas; a última não foi salva.</string>
+    <string name="corr_title">Correlação de evidências</string>
+    <string name="corr_declared">Estado declarado do controle</string>
+    <string name="corr_note">Nota manual presente</string>
+    <string name="corr_pass_note">Revisar: controle declarado conforme sem nota manual.</string>
+    <string name="corr_counts">Registros de ativos relacionados: %1$d · Candidatos OSV: %2$d · Candidatos NVD: %3$d · Consultas disponíveis: %4$d · Parciais: %5$d</string>
+    <string name="corr_findings">Achados vinculados confirmados abertos: %1$d · Vinculados pendentes: %2$d · Ativos não vinculados: %3$d</string>
+    <string name="corr_https">Observação HTTPS existente</string>
+    <string name="corr_no_assets">Nenhum registro de ativo relacionado disponível.</string>
+    <string name="corr_no_lookup">Nenhum resultado de consulta relacionado disponível.</string>
+    <string name="corr_scope">Confirme um escopo autorizado e consistente antes de correlacionar evidências.</string>
+    <string name="corr_notice">Apenas associações de contexto, não conformidade ou violações verificadas. Contagens podem se sobrepor entre controles. Ausência de dados não prova segurança.</string>
 </resources>
