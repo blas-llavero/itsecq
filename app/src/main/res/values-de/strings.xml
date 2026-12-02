@@ -267,4 +267,7 @@
     <string name="pdf_warning">PDF mit Prüfdaten erstellen? Autorisierten Speicherort wählen. Das PDF ist nicht verschlüsselt; der Speicheranbieter kann es synchronisieren.</string>
     <string name="pdf_error">PDF-Erstellung oder Speicherung fehlgeschlagen. Teildatei am gewählten Speicherort löschen.</string>
     <string name="pdf_saved">PDF gespeichert.</string>
+    <string name="ui_tools">Werkzeuge und Prüfungen</string>
+    <string name="ui_identification">Unternehmen und Domain</string>
+    <string name="ui_reports">Ergebnisse und Berichte</string>
 </resources>

@@ -267,4 +267,7 @@
     <string name="pdf_warning">生成包含审计数据的 PDF？请选择授权存储位置。PDF 未加密，存储服务可能同步文件。</string>
     <string name="pdf_error">生成或保存 PDF 失败。如产生不完整文件，请从所选位置删除。</string>
     <string name="pdf_saved">PDF 已保存。</string>
+    <string name="ui_tools">工具与审计</string>
+    <string name="ui_identification">企业与域名</string>
+    <string name="ui_reports">结果与报告</string>
 </resources>

@@ -267,4 +267,7 @@
     <string name="pdf_warning">Generar un PDF amb les dades de l’auditoria? Tria una destinació autoritzada. El PDF no està xifrat; el proveïdor d’emmagatzematge el pot sincronitzar.</string>
     <string name="pdf_error">Error en generar o desar el PDF. Si s’ha creat un fitxer parcial, elimina’l de la destinació seleccionada.</string>
     <string name="pdf_saved">PDF desat.</string>
+    <string name="ui_tools">Eines i auditories</string>
+    <string name="ui_identification">Empresa i domini</string>
+    <string name="ui_reports">Resultats i informes</string>
 </resources>

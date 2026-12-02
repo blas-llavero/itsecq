@@ -267,4 +267,7 @@
     <string name="pdf_warning">Gerar PDF com dados da auditoria? Escolha um destino autorizado. O PDF não está criptografado; o provedor pode sincronizá-lo.</string>
     <string name="pdf_error">Falha ao gerar ou salvar o PDF. Exclua qualquer arquivo parcial do destino selecionado.</string>
     <string name="pdf_saved">PDF salvo.</string>
+    <string name="ui_tools">Ferramentas e auditorias</string>
+    <string name="ui_identification">Empresa e domínio</string>
+    <string name="ui_reports">Resultados e relatórios</string>
 </resources>

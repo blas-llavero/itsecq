@@ -37,3 +37,5 @@
 - v0.1.15: execute identity and risk dashboard tests in RISK_DASHBOARD.md; test snapshot and report, all ten locales, no new network traffic. Device tests pending.
 
 - v0.1.16: fix duplicate variable in decode; execute PDF_REPORT.md chart/export tests; inspect actual generated pages, RTL and CJK/Indic glyphs. Device and PDF render checks pending.
+
+- v0.1.17: verify report-inspired interface in UI_STYLE.md, including action row height, text wrapping, system bars, all languages, accessibility and existing audit workflows. Actual visual/device testing pending.

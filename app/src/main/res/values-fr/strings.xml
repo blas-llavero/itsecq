@@ -267,4 +267,7 @@
     <string name="pdf_warning">Générer un PDF contenant les données d’audit ? Choisissez une destination autorisée. Le PDF n’est pas chiffré ; le fournisseur de stockage peut le synchroniser.</string>
     <string name="pdf_error">Échec de génération ou d’enregistrement. Supprimez tout fichier partiel de la destination choisie.</string>
     <string name="pdf_saved">PDF enregistré.</string>
+    <string name="ui_tools">Outils et audits</string>
+    <string name="ui_identification">Entreprise et domaine</string>
+    <string name="ui_reports">Résultats et rapports</string>
 </resources>

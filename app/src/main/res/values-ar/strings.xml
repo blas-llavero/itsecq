@@ -267,4 +267,7 @@
     <string name="pdf_warning">إنشاء PDF يحتوي على بيانات التدقيق؟ اختر وجهة مصرحاً بها. الملف غير مشفر وقد يزامنه مزود التخزين.</string>
     <string name="pdf_error">فشل إنشاء PDF أو حفظه. إذا أنشئ ملف جزئي فاحذفه من الوجهة المحددة.</string>
     <string name="pdf_saved">تم حفظ PDF.</string>
+    <string name="ui_tools">الأدوات وعمليات التدقيق</string>
+    <string name="ui_identification">الشركة والنطاق</string>
+    <string name="ui_reports">النتائج والتقارير</string>
 </resources>

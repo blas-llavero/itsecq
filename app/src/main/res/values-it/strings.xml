@@ -267,4 +267,7 @@
     <string name="pdf_warning">Generare un PDF con i dati di audit? Scegli una destinazione autorizzata. Il PDF non è cifrato; il servizio di archiviazione può sincronizzarlo.</string>
     <string name="pdf_error">Generazione o salvataggio non riusciti. Elimina eventuali file parziali dalla destinazione selezionata.</string>
     <string name="pdf_saved">PDF salvato.</string>
+    <string name="ui_tools">Strumenti e audit</string>
+    <string name="ui_identification">Azienda e dominio</string>
+    <string name="ui_reports">Risultati e rapporti</string>
 </resources>
