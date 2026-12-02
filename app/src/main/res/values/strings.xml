@@ -276,4 +276,27 @@
     <string name="audit_unreadable">Unreadable saved audit</string>
     <string name="audit_limit">Maximum 20 saved audits. Delete an unwanted copy before creating another.</string>
     <string name="audit_scope_error">Enter company and scope. Records and imported findings must belong to this scope. Use New audit for a different company or scope.</string>
+    <string name="guidance_title">Guided audit</string>
+    <string name="guidance_mode">Mode</string>
+    <string name="guidance_manual">Manual</string>
+    <string name="guidance_auto">Automatic</string>
+    <string name="guidance_engine">AI provider</string>
+    <string name="guidance_notice">Generic guidance only. The auditor must verify evidence and results. No audit data is sent.</string>
+    <string name="guidance_start">Start</string>
+    <string name="guidance_limit">Up to %1$d successful control responses; explicit retries may add requests.</string>
+    <string name="guidance_next">Next control</string>
+    <string name="guidance_pause">Pause</string>
+    <string name="guidance_resume">Resume</string>
+    <string name="guidance_stop">Stop</string>
+    <string name="guidance_stop_notice">Stop new requests? An in-flight request may finish and count towards usage. Completed guidance remains available.</string>
+    <string name="guidance_reset">New guidance run</string>
+    <string name="guidance_reset_notice">Discard current guidance and start a new run?</string>
+    <string name="guidance_review">Review guidance</string>
+    <string name="guidance_stopped">Stopped</string>
+    <string name="guidance_completed">Guidance completed</string>
+    <string name="guidance_failed">Request failed; resume to retry.</string>
+    <string name="guidance_working">Generating guidance…</string>
+    <string name="guidance_paused">Paused</string>
+    <string name="guidance_ready">Ready</string>
+    <string name="guidance_progress">Controls with guidance: %1$d/%2$d</string>
 </resources>

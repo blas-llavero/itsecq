@@ -276,4 +276,27 @@
     <string name="audit_unreadable">Audit enregistré illisible</string>
     <string name="audit_limit">Maximum de 20 audits enregistrés. Supprimez une copie inutile avant d’en créer une autre.</string>
     <string name="audit_scope_error">Saisissez l’entreprise et le périmètre. Les actifs et constats importés doivent appartenir à ce périmètre. Utilisez Nouvel audit pour un autre périmètre ou une autre entreprise.</string>
+    <string name="guidance_title">Audit assisté</string>
+    <string name="guidance_mode">Mode</string>
+    <string name="guidance_manual">Manuel</string>
+    <string name="guidance_auto">Automatique</string>
+    <string name="guidance_engine">Moteur IA</string>
+    <string name="guidance_notice">Conseils génériques uniquement. L’auditeur doit vérifier les preuves et les résultats. Aucune donnée d’audit envoyée.</string>
+    <string name="guidance_start">Démarrer</string>
+    <string name="guidance_limit">Jusqu’à %1$d contrôles avec réponse ; les nouvelles tentatives explicites peuvent ajouter des requêtes.</string>
+    <string name="guidance_next">Contrôle suivant</string>
+    <string name="guidance_pause">Pause</string>
+    <string name="guidance_resume">Reprendre</string>
+    <string name="guidance_stop">Arrêter</string>
+    <string name="guidance_stop_notice">Arrêter les nouvelles requêtes ? Une requête en cours peut aboutir et être comptabilisée. Les conseils terminés restent disponibles.</string>
+    <string name="guidance_reset">Nouvelle session</string>
+    <string name="guidance_reset_notice">Abandonner les conseils actuels et démarrer une nouvelle session ?</string>
+    <string name="guidance_review">Examiner les conseils</string>
+    <string name="guidance_stopped">Arrêté</string>
+    <string name="guidance_completed">Conseils terminés</string>
+    <string name="guidance_failed">Échec de la requête ; reprenez pour réessayer.</string>
+    <string name="guidance_working">Génération des conseils…</string>
+    <string name="guidance_paused">En pause</string>
+    <string name="guidance_ready">Prêt</string>
+    <string name="guidance_progress">Contrôles avec conseils : %1$d/%2$d</string>
 </resources>

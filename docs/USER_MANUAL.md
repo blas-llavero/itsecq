@@ -38,3 +38,6 @@ Confirm scope and use Export PDF. Review the report and choose an authorized des
 
 ## Multiple audits
 Use New audit for a different company or scope. Save as new keeps other audits; Load and Delete require selection and confirmation. Up to 20 local snapshots. See AUDIT_VAULT.md.
+
+## Guided audit
+Open Results and reports > Guided audit. Select manual or automatic generic guidance and an authorized AI provider. Review every suggestion independently; no control is automatically verified. Pause/stop controls prevent new requests; an in-flight request may finish. See GUIDED_AUDIT.md.

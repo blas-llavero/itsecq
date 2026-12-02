@@ -681,6 +681,153 @@ public final class MainActivity extends Activity {
             }catch(Exception e){runOnUiThread(()->{if(alive()){localAiBusy=false;localModels.clear();catalogEndpoint="";info(R.string.local_ai_title,t(R.string.local_ai_error));}});}
         });
     }
+    /** Foreground-only generic guidance, deliberately separate from actual audit findings. */
+    private static final class GuidanceRun {
+        final boolean chat,automatic;
+        final String language,endpoint,preference;
+        final String[] titles,answers,models;
+        final LocalAi.Model localModel;
+        String chatModelId="",chatModelName="";
+        int next=0;
+        boolean paused=true,requesting=false,failed=false,stopped=false;
+        GuidanceRun(boolean chat,boolean automatic,String language,String endpoint,String preference,String[] titles,LocalAi.Model localModel){
+            this.chat=chat;this.automatic=automatic;this.language=language;this.endpoint=endpoint;this.preference=preference;
+            this.titles=titles.clone();this.answers=new String[titles.length];this.models=new String[titles.length];this.localModel=localModel;
+        }
+    }
+    private GuidanceRun guidance;
+    private AlertDialog guidanceDialog;
+    private TextView guidanceStatus;
+    private ProgressBar guidanceProgress;
+    private Button guidanceAdvance,guidancePause,guidanceStop,guidanceReview;
+    private boolean guidanceForeground=false;
+    private void guidanceSettings(){
+        if(guidance!=null){showGuidance();return;}
+        if(aiBusy||localAiBusy){info(R.string.guidance_title,t(R.string.vault_busy));return;}
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        Spinner mode=formSpinner(panel,R.string.guidance_mode,new String[]{t(R.string.guidance_manual),t(R.string.guidance_auto)},0);
+        Spinner engine=formSpinner(panel,R.string.guidance_engine,new String[]{"Ollama","ChatGPT"},0);
+        TextView note=new TextView(this);note.setText(R.string.guidance_notice);infoPanel(note);panel.addView(note);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        new AlertDialog.Builder(this).setTitle(R.string.guidance_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.guidance_start,(d,w)->{
+                final boolean chat=engine.getSelectedItemPosition()==1,automatic=mode.getSelectedItemPosition()==1;
+                if(aiBusy||localAiBusy||guidance!=null)return;
+                String endpoint=localEndpoint();
+                LocalAi.Model local=chat?null:LocalAi.select(localModels,localPreference());
+                if(chat&&!ai.permitted()){aiSettings();return;}
+                if(!chat&&(!localAiPrefs().getBoolean("attested",false)||!catalogEndpoint.equals(endpoint)||local==null)){localAiSettings();return;}
+                final GuidanceRun run=new GuidanceRun(chat,automatic,effectiveLanguage,endpoint,modelPreference(),controls,local);
+                new AlertDialog.Builder(this).setTitle(R.string.guidance_title).setMessage(t(R.string.guidance_notice)+"\n\n"+
+                    (chat?t(R.string.ai_plan):t(R.string.local_ai_consent))+"\n\n"+getString(R.string.guidance_limit,run.titles.length))
+                    .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.guidance_start,(x,y)->{
+                        if(guidance!=null||aiBusy||localAiBusy)return;
+                        guidance=run;showGuidance();
+                        if(run.automatic){run.paused=false;guidanceStep(run);}
+                    }).show();
+            }).show();
+    }
+    private void showGuidance(){
+        GuidanceRun run=guidance;if(run==null||guidanceDialog!=null)return;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        guidanceStatus=new TextView(this);infoPanel(guidanceStatus);panel.addView(guidanceStatus);
+        guidanceProgress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+        guidanceProgress.setMax(run.titles.length);panel.addView(guidanceProgress,new LinearLayout.LayoutParams(-1,dp(18)));
+        guidanceAdvance=aiButton(panel,R.string.guidance_next,v->{
+            if(guidance!=run||run.stopped||run.requesting)return;
+            run.paused=false;run.failed=false;guidanceStep(run);
+        });
+        guidancePause=aiButton(panel,R.string.guidance_pause,v->{run.paused=true;renderGuidance();});
+        guidanceReview=aiButton(panel,R.string.guidance_review,v->{run.paused=true;renderGuidance();reviewGuidance(run);});
+        guidanceStop=aiButton(panel,R.string.guidance_stop,v->{
+            new AlertDialog.Builder(this).setTitle(R.string.guidance_stop).setMessage(R.string.guidance_stop_notice)
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.guidance_stop,(d,w)->{
+                    run.stopped=true;run.paused=true;renderGuidance();
+                }).show();
+            // Pause before the confirmation, so no additional request starts behind it.
+            run.paused=true;renderGuidance();
+        });
+        aiButton(panel,R.string.guidance_reset,v->{
+            run.paused=true;renderGuidance();
+            new AlertDialog.Builder(this).setMessage(R.string.guidance_reset_notice).setNegativeButton(android.R.string.cancel,null)
+                .setPositiveButton(R.string.guidance_reset,(d,w)->{
+                    if(guidance!=run)return;
+                    run.stopped=true;guidance=null;
+                    if(guidanceDialog!=null)guidanceDialog.dismiss();guidanceSettings();
+                }).show();
+        });
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        guidanceDialog=new AlertDialog.Builder(this).setTitle(R.string.guidance_title).setView(scroll).setPositiveButton(android.R.string.ok,null).create();
+        guidanceDialog.setOnDismissListener(d->{run.paused=true;guidanceDialog=null;});
+        guidanceDialog.show();renderGuidance();
+    }
+    private void renderGuidance(){
+        GuidanceRun r=guidance;if(r==null||guidanceDialog==null||!guidanceDialog.isShowing())return;
+        String state=t(r.stopped?R.string.guidance_stopped:r.next==r.titles.length?R.string.guidance_completed:r.failed?R.string.guidance_failed:
+            r.requesting?R.string.guidance_working:r.paused?R.string.guidance_paused:R.string.guidance_ready);
+        String model=r.chat?(r.chatModelName.isEmpty()?"ChatGPT":r.chatModelName):r.localModel.name;
+        guidanceStatus.setText(model+" · "+t(r.automatic?R.string.guidance_auto:R.string.guidance_manual)+"\n"+
+            getString(R.string.guidance_progress,r.next,r.titles.length)+"\n"+state+
+            (r.next<r.titles.length?"\n\n"+(r.next+1)+". "+r.titles[r.next]:""));
+        guidanceProgress.setProgress(r.next);
+        guidanceAdvance.setText(r.automatic?R.string.guidance_resume:R.string.guidance_next);
+        guidanceAdvance.setEnabled(!r.stopped&&!r.requesting&&!aiBusy&&!localAiBusy&&r.next<r.titles.length);
+        guidancePause.setEnabled(!r.stopped&&!r.paused&&r.next<r.titles.length);
+        guidanceStop.setEnabled(!r.stopped&&r.next<r.titles.length);
+        guidanceReview.setEnabled(r.next>0);
+    }
+    private void reviewGuidance(GuidanceRun r){
+        if(r.next==0)return;
+        String[] items=new String[r.next];
+        for(int i=0;i<items.length;i++)items[i]=(i+1)+". "+r.titles[i];
+        new AlertDialog.Builder(this).setTitle(R.string.guidance_review).setItems(items,(d,i)->{
+            String value=t(R.string.guidance_notice)+"\n\n"+r.models[i]+"\n"+items[i]+"\n\n"+r.answers[i];
+            new AlertDialog.Builder(this).setTitle(R.string.guidance_review).setMessage(value).setNegativeButton(android.R.string.ok,null)
+                .setPositiveButton(R.string.share,(x,y)->{
+                    Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,value);
+                    startActivity(Intent.createChooser(share,t(R.string.share)));
+                }).show();
+        }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void guidanceStep(GuidanceRun r){
+        if(guidance!=r||r.stopped||r.paused||r.requesting||r.next>=r.titles.length||!guidanceForeground||
+            guidanceDialog==null||!guidanceDialog.isShowing()||aiBusy||localAiBusy){r.paused=true;renderGuidance();return;}
+        if(r.chat&&!ai.permitted()||!r.chat&&(!localAiPrefs().getBoolean("attested",false)||!localEndpoint().equals(r.endpoint))){
+            r.failed=true;r.paused=true;renderGuidance();return;
+        }
+        final int index=r.next;
+        final String chosenId=r.chatModelId,chosenName=r.chatModelName;
+        r.requesting=true;if(r.chat)aiBusy=true;else localAiBusy=true;renderGuidance();
+        ExecutorService worker=r.chat?aiExecutor:localAiExecutor;
+        worker.execute(()->{
+            String answer=null,modelId=chosenId,modelName=chosenName;
+            try{
+                if(r.chat){
+                    if(modelId.isEmpty()){
+                        java.util.List<ChatGptClient.Model> list=ai.models();ChatGptClient.Model model=null;
+                        for(ChatGptClient.Model m:list)if(m.id.equals(r.preference)){model=m;break;}
+                        if(model==null&&"auto".equals(r.preference))model=ChatGptClient.latest(list);
+                        if(model==null)throw new IllegalStateException("Model");
+                        modelId=model.id;modelName=model.name;
+                    }
+                    answer=ai.suggest(modelId,"Respond in language "+r.language+". Provide generic defensive cybersecurity audit guidance: evidence to collect, verification criteria and remediation recommendations. No company-specific conclusions, invented findings, compliance scores, or claims of verified controls. Control: "+r.titles[index]);
+                }else{modelName=r.localModel.name;answer=LocalAi.generate(r.endpoint,r.localModel,r.language,r.titles[index]);}
+                if(answer==null||answer.trim().isEmpty()||answer.length()>24000)throw new IllegalStateException("Response limit");
+            }catch(Exception e){answer=null;}
+            final String result=answer,id=modelId,name=modelName;
+            runOnUiThread(()->{
+                if(!alive())return;
+                if(r.chat)aiBusy=false;else localAiBusy=false;r.requesting=false;
+                if(guidance!=r||r.stopped){renderGuidance();return;}
+                if(result==null){r.failed=true;r.paused=true;renderGuidance();return;}
+                if(r.chat){r.chatModelId=id;r.chatModelName=name;}
+                r.answers[index]=result;r.models[index]=name;r.next=index+1;r.failed=false;
+                if(!r.automatic||r.next==r.titles.length)r.paused=true;
+                renderGuidance();
+                if(r.automatic&&!r.paused)guidanceStep(r);
+            });
+        });
+    }
     private void localAiDraft(){
         if(localAiBusy){info(R.string.local_ai_title,t(R.string.local_ai_busy));return;}
         final String base=localEndpoint();
@@ -1068,6 +1215,7 @@ public final class MainActivity extends Activity {
         applyWorksheet((Worksheet)old);
     }
     private void applyWorksheet(Worksheet w){
+        if(guidance!=null){guidance.stopped=true;guidance=null;if(guidanceDialog!=null)guidanceDialog.dismiss();}
         osvResults.clear();nvdResults.clear();scopeRevision++;
         observation="";result.setText(R.string.not_checked);
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
@@ -1147,7 +1295,7 @@ public final class MainActivity extends Activity {
     }
     private void styleButton(Button b,int id){
         boolean destructive=id==R.string.vault_delete||id==R.string.import_clear||id==R.string.record_delete;
-        boolean primary=id==R.string.audit_new||id==R.string.check||id==R.string.vault_save||id==R.string.pdf_title||id==R.string.risk_title;
+        boolean primary=id==R.string.guidance_title||id==R.string.audit_new||id==R.string.check||id==R.string.vault_save||id==R.string.pdf_title||id==R.string.risk_title;
         int fill=destructive?0xfffff5f4:primary?NAVY:0xffeaf3f7;
         int fg=destructive?0xff9a302e:primary?WHITE:NAVY;
         int outline=destructive?0xffe2bcb8:primary?0:LINE;
@@ -1270,7 +1418,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();button(R.string.guidance_title,v->guidanceSettings());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
@@ -1378,6 +1526,7 @@ public final class MainActivity extends Activity {
             final boolean saved=ok;runOnUiThread(()->{if(alive()){pdfBusy=false;info(R.string.pdf_title,t(saved?R.string.pdf_saved:R.string.pdf_error));}});
         });
     }
-    @Override protected void onPause(){if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
+    @Override protected void onResume(){super.onResume();guidanceForeground=true;}
+    @Override protected void onPause(){guidanceForeground=false;if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
     @Override protected void onDestroy(){if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;super.onDestroy();}
 }

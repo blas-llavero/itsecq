@@ -276,4 +276,27 @@
     <string name="audit_unreadable">Gespeicherte Prüfung nicht lesbar</string>
     <string name="audit_limit">Maximal 20 gespeicherte Prüfungen. Vor einer neuen Prüfung eine nicht benötigte Kopie löschen.</string>
     <string name="audit_scope_error">Unternehmen und Prüfumfang eingeben. Anlagen und importierte Befunde müssen zum Umfang gehören. Für ein anderes Unternehmen oder einen anderen Umfang Neue Prüfung verwenden.</string>
+    <string name="guidance_title">Assistierte Prüfung</string>
+    <string name="guidance_mode">Modus</string>
+    <string name="guidance_manual">Manuell</string>
+    <string name="guidance_auto">Automatisch</string>
+    <string name="guidance_engine">KI-Anbieter</string>
+    <string name="guidance_notice">Nur allgemeine Hinweise. Prüfer müssen Nachweise und Ergebnisse verifizieren. Keine Prüfdaten werden gesendet.</string>
+    <string name="guidance_start">Starten</string>
+    <string name="guidance_limit">Bis zu %1$d Kontrollen mit Antwort; ausdrückliche Wiederholungen können weitere Anfragen erzeugen.</string>
+    <string name="guidance_next">Nächste Kontrolle</string>
+    <string name="guidance_pause">Pause</string>
+    <string name="guidance_resume">Fortsetzen</string>
+    <string name="guidance_stop">Stoppen</string>
+    <string name="guidance_stop_notice">Neue Anfragen stoppen? Eine laufende Anfrage kann abgeschlossen und angerechnet werden. Fertige Hinweise bleiben erhalten.</string>
+    <string name="guidance_reset">Neue Assistenzsitzung</string>
+    <string name="guidance_reset_notice">Aktuelle Hinweise verwerfen und neue Sitzung starten?</string>
+    <string name="guidance_review">Hinweise prüfen</string>
+    <string name="guidance_stopped">Gestoppt</string>
+    <string name="guidance_completed">Hinweise fertig</string>
+    <string name="guidance_failed">Anfrage fehlgeschlagen; zum Wiederholen fortsetzen.</string>
+    <string name="guidance_working">Hinweise werden erstellt…</string>
+    <string name="guidance_paused">Pausiert</string>
+    <string name="guidance_ready">Bereit</string>
+    <string name="guidance_progress">Kontrollen mit Hinweisen: %1$d/%2$d</string>
 </resources>

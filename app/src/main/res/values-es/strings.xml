@@ -276,4 +276,27 @@
     <string name="audit_unreadable">Auditoría guardada ilegible</string>
     <string name="audit_limit">Máximo de 20 auditorías guardadas. Elimina una copia innecesaria antes de crear otra.</string>
     <string name="audit_scope_error">Introduce la empresa y el alcance. Los activos y hallazgos importados deben pertenecer a ese alcance. Usa Nueva auditoría para otra empresa o alcance.</string>
+    <string name="guidance_title">Auditoría asistida</string>
+    <string name="guidance_mode">Modo</string>
+    <string name="guidance_manual">Manual</string>
+    <string name="guidance_auto">Automático</string>
+    <string name="guidance_engine">Motor de IA</string>
+    <string name="guidance_notice">Solo orientaciones genéricas. El auditor debe verificar evidencias y resultados. No se envían datos de la auditoría.</string>
+    <string name="guidance_start">Iniciar</string>
+    <string name="guidance_limit">Hasta %1$d controles con respuesta; los reintentos explícitos pueden añadir solicitudes.</string>
+    <string name="guidance_next">Siguiente control</string>
+    <string name="guidance_pause">Pausar</string>
+    <string name="guidance_resume">Reanudar</string>
+    <string name="guidance_stop">Detener</string>
+    <string name="guidance_stop_notice">¿Detener nuevas solicitudes? Una solicitud en curso puede finalizar y contar en el uso. Se conservan las orientaciones completadas.</string>
+    <string name="guidance_reset">Nueva sesión asistida</string>
+    <string name="guidance_reset_notice">¿Descartar las orientaciones actuales e iniciar otra sesión?</string>
+    <string name="guidance_review">Revisar orientaciones</string>
+    <string name="guidance_stopped">Detenido</string>
+    <string name="guidance_completed">Orientaciones completadas</string>
+    <string name="guidance_failed">La solicitud falló; reanuda para reintentar.</string>
+    <string name="guidance_working">Generando orientaciones…</string>
+    <string name="guidance_paused">En pausa</string>
+    <string name="guidance_ready">Preparado</string>
+    <string name="guidance_progress">Controles con orientación: %1$d/%2$d</string>
 </resources>

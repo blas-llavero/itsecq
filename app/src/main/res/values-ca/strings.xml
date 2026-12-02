@@ -276,4 +276,27 @@
     <string name="audit_unreadable">Auditoria desada no llegible</string>
     <string name="audit_limit">Màxim de 20 auditories desades. Elimina una còpia que no necessitis abans de crear-ne una altra.</string>
     <string name="audit_scope_error">Introdueix l’empresa i l’abast. Els actius i les troballes importades han de pertànyer a aquest abast. Utilitza Nova auditoria per a una altra empresa o abast.</string>
+    <string name="guidance_title">Auditoria assistida</string>
+    <string name="guidance_mode">Mode</string>
+    <string name="guidance_manual">Manual</string>
+    <string name="guidance_auto">Automàtic</string>
+    <string name="guidance_engine">Motor d’IA</string>
+    <string name="guidance_notice">Només orientacions genèriques. L’auditor ha de verificar les evidències i els resultats. No s’envien dades de l’auditoria.</string>
+    <string name="guidance_start">Inicia</string>
+    <string name="guidance_limit">Fins a %1$d controls amb resposta; els reintents explícits poden afegir peticions.</string>
+    <string name="guidance_next">Control següent</string>
+    <string name="guidance_pause">Pausa</string>
+    <string name="guidance_resume">Reprèn</string>
+    <string name="guidance_stop">Atura</string>
+    <string name="guidance_stop_notice">Aturar les noves peticions? Una petició en curs pot finalitzar i comptar en l’ús. Les orientacions completades es conserven.</string>
+    <string name="guidance_reset">Nova sessió assistida</string>
+    <string name="guidance_reset_notice">Descartar les orientacions actuals i iniciar una sessió nova?</string>
+    <string name="guidance_review">Revisa les orientacions</string>
+    <string name="guidance_stopped">Aturat</string>
+    <string name="guidance_completed">Orientacions completades</string>
+    <string name="guidance_failed">La petició ha fallat; reprèn per tornar-ho a provar.</string>
+    <string name="guidance_working">Generant orientacions…</string>
+    <string name="guidance_paused">En pausa</string>
+    <string name="guidance_ready">Preparat</string>
+    <string name="guidance_progress">Controls amb orientacions: %1$d/%2$d</string>
 </resources>

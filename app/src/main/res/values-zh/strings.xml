@@ -276,4 +276,27 @@
     <string name="audit_unreadable">无法读取已保存的审计</string>
     <string name="audit_limit">最多保存 20 个审计。新建前请删除不需要的副本。</string>
     <string name="audit_scope_error">输入企业和范围。资产和导入的发现必须属于此范围。不同企业或范围请使用新建审计。</string>
+    <string name="guidance_title">辅助审计</string>
+    <string name="guidance_mode">模式</string>
+    <string name="guidance_manual">手动</string>
+    <string name="guidance_auto">自动</string>
+    <string name="guidance_engine">AI 提供方</string>
+    <string name="guidance_notice">仅提供通用指导。审核员必须核实证据和结果。不发送审计数据。</string>
+    <string name="guidance_start">开始</string>
+    <string name="guidance_limit">最多为 %1$d 个控制项生成成功回复；显式重试可能增加请求。</string>
+    <string name="guidance_next">下一控制项</string>
+    <string name="guidance_pause">暂停</string>
+    <string name="guidance_resume">继续</string>
+    <string name="guidance_stop">停止</string>
+    <string name="guidance_stop_notice">停止新请求？进行中的请求可能完成并计入用量。已完成的指导仍可查看。</string>
+    <string name="guidance_reset">新建辅助会话</string>
+    <string name="guidance_reset_notice">丢弃当前指导并开始新会话？</string>
+    <string name="guidance_review">查看指导</string>
+    <string name="guidance_stopped">已停止</string>
+    <string name="guidance_completed">指导已完成</string>
+    <string name="guidance_failed">请求失败；继续以重试。</string>
+    <string name="guidance_working">正在生成指导…</string>
+    <string name="guidance_paused">已暂停</string>
+    <string name="guidance_ready">就绪</string>
+    <string name="guidance_progress">已有指导的控制项：%1$d/%2$d</string>
 </resources>

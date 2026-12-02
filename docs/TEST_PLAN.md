@@ -45,3 +45,5 @@
 - v0.1.19: execute multiple-audit and legacy compatibility tests in AUDIT_VAULT.md. Verify per-slot key and AAD isolation, no plaintext index, explicit replacement/deletion, fresh authorization and clean workspace on New audit. Device testing pending.
 
 - v0.1.20: confirm controls 1–30 are followed by 31 · Results and reports in every locale; verify existing actions and earlier section headings are unchanged.
+
+- v0.1.21: run GUIDED_AUDIT.md tests including foreground-only progression, errors, pause/resume/stop, provider model choice, no worksheet modifications or private data transmission, all ten locales. Device tests pending.

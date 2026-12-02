@@ -276,4 +276,27 @@
     <string name="audit_unreadable">सहेजा गया ऑडिट पढ़ने योग्य नहीं</string>
     <string name="audit_limit">अधिकतम 20 सहेजे गए ऑडिट। नया बनाने से पहले अनावश्यक प्रति हटाएँ।</string>
     <string name="audit_scope_error">कंपनी और दायरा दर्ज करें। परिसंपत्तियाँ और आयातित निष्कर्ष इसी दायरे के होने चाहिए। दूसरी कंपनी या दायरे के लिए नया ऑडिट चुनें।</string>
+    <string name="guidance_title">सहायता प्राप्त ऑडिट</string>
+    <string name="guidance_mode">मोड</string>
+    <string name="guidance_manual">मैनुअल</string>
+    <string name="guidance_auto">स्वचालित</string>
+    <string name="guidance_engine">AI प्रदाता</string>
+    <string name="guidance_notice">केवल सामान्य मार्गदर्शन। ऑडिटर को साक्ष्य और परिणाम सत्यापित करने होंगे। ऑडिट डेटा नहीं भेजा जाता।</string>
+    <string name="guidance_start">शुरू करें</string>
+    <string name="guidance_limit">अधिकतम %1$d नियंत्रणों के सफल उत्तर; स्पष्ट पुनः प्रयास अनुरोध बढ़ा सकते हैं।</string>
+    <string name="guidance_next">अगला नियंत्रण</string>
+    <string name="guidance_pause">रोकें</string>
+    <string name="guidance_resume">जारी रखें</string>
+    <string name="guidance_stop">बंद करें</string>
+    <string name="guidance_stop_notice">नए अनुरोध बंद करें? जारी अनुरोध पूरा हो सकता है और उपयोग में गिना जा सकता है। पूर्ण मार्गदर्शन उपलब्ध रहेगा।</string>
+    <string name="guidance_reset">नया सहायता सत्र</string>
+    <string name="guidance_reset_notice">वर्तमान मार्गदर्शन हटाकर नया सत्र शुरू करें?</string>
+    <string name="guidance_review">मार्गदर्शन देखें</string>
+    <string name="guidance_stopped">बंद</string>
+    <string name="guidance_completed">मार्गदर्शन पूर्ण</string>
+    <string name="guidance_failed">अनुरोध विफल; पुनः प्रयास के लिए जारी रखें।</string>
+    <string name="guidance_working">मार्गदर्शन बन रहा है…</string>
+    <string name="guidance_paused">रुका हुआ</string>
+    <string name="guidance_ready">तैयार</string>
+    <string name="guidance_progress">मार्गदर्शन वाले नियंत्रण: %1$d/%2$d</string>
 </resources>

@@ -276,4 +276,27 @@
     <string name="audit_unreadable">تعذر قراءة التدقيق المحفوظ</string>
     <string name="audit_limit">الحد الأقصى 20 عملية تدقيق محفوظة. احذف نسخة غير مطلوبة قبل إنشاء أخرى.</string>
     <string name="audit_scope_error">أدخل الشركة والنطاق. يجب أن تنتمي الأصول والنتائج المستوردة إلى هذا النطاق. استخدم تدقيقاً جديداً لشركة أو نطاق آخر.</string>
+    <string name="guidance_title">تدقيق بمساعدة الذكاء الاصطناعي</string>
+    <string name="guidance_mode">الوضع</string>
+    <string name="guidance_manual">يدوي</string>
+    <string name="guidance_auto">تلقائي</string>
+    <string name="guidance_engine">مزود الذكاء الاصطناعي</string>
+    <string name="guidance_notice">إرشادات عامة فقط. يجب على المدقق التحقق من الأدلة والنتائج. لا ترسل بيانات التدقيق.</string>
+    <string name="guidance_start">ابدأ</string>
+    <string name="guidance_limit">حتى %1$d ضابطاً بإجابات ناجحة؛ قد تزيد إعادة المحاولة الصريحة عدد الطلبات.</string>
+    <string name="guidance_next">الضابط التالي</string>
+    <string name="guidance_pause">إيقاف مؤقت</string>
+    <string name="guidance_resume">استئناف</string>
+    <string name="guidance_stop">إيقاف</string>
+    <string name="guidance_stop_notice">إيقاف الطلبات الجديدة؟ قد يكتمل الطلب الجاري ويحتسب ضمن الاستخدام. تبقى الإرشادات المكتملة متاحة.</string>
+    <string name="guidance_reset">جلسة مساعدة جديدة</string>
+    <string name="guidance_reset_notice">حذف الإرشادات الحالية وبدء جلسة جديدة؟</string>
+    <string name="guidance_review">مراجعة الإرشادات</string>
+    <string name="guidance_stopped">متوقف</string>
+    <string name="guidance_completed">اكتملت الإرشادات</string>
+    <string name="guidance_failed">فشل الطلب؛ استأنف لإعادة المحاولة.</string>
+    <string name="guidance_working">جار إنشاء الإرشادات…</string>
+    <string name="guidance_paused">متوقف مؤقتاً</string>
+    <string name="guidance_ready">جاهز</string>
+    <string name="guidance_progress">الضوابط ذات الإرشادات: %1$d/%2$d</string>
 </resources>

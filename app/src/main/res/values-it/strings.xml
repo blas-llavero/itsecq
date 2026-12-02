@@ -276,4 +276,27 @@
     <string name="audit_unreadable">Audit salvato illeggibile</string>
     <string name="audit_limit">Massimo 20 audit salvati. Elimina una copia non necessaria prima di crearne un’altra.</string>
     <string name="audit_scope_error">Inserisci azienda e ambito. Asset e risultati importati devono appartenere a questo ambito. Usa Nuovo audit per un’altra azienda o ambito.</string>
+    <string name="guidance_title">Audit assistito</string>
+    <string name="guidance_mode">Modalità</string>
+    <string name="guidance_manual">Manuale</string>
+    <string name="guidance_auto">Automatica</string>
+    <string name="guidance_engine">Motore IA</string>
+    <string name="guidance_notice">Solo indicazioni generiche. Il revisore deve verificare evidenze e risultati. Nessun dato di audit viene inviato.</string>
+    <string name="guidance_start">Avvia</string>
+    <string name="guidance_limit">Fino a %1$d controlli con risposta; i tentativi espliciti possono aggiungere richieste.</string>
+    <string name="guidance_next">Controllo successivo</string>
+    <string name="guidance_pause">Pausa</string>
+    <string name="guidance_resume">Riprendi</string>
+    <string name="guidance_stop">Arresta</string>
+    <string name="guidance_stop_notice">Arrestare le nuove richieste? Una richiesta in corso può terminare ed essere conteggiata. Le indicazioni completate restano disponibili.</string>
+    <string name="guidance_reset">Nuova sessione assistita</string>
+    <string name="guidance_reset_notice">Eliminare le indicazioni attuali e avviare una nuova sessione?</string>
+    <string name="guidance_review">Rivedi indicazioni</string>
+    <string name="guidance_stopped">Arrestato</string>
+    <string name="guidance_completed">Indicazioni completate</string>
+    <string name="guidance_failed">Richiesta fallita; riprendi per riprovare.</string>
+    <string name="guidance_working">Generazione indicazioni…</string>
+    <string name="guidance_paused">In pausa</string>
+    <string name="guidance_ready">Pronto</string>
+    <string name="guidance_progress">Controlli con indicazioni: %1$d/%2$d</string>
 </resources>
