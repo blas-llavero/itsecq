@@ -39,3 +39,5 @@
 - v0.1.16: fix duplicate variable in decode; execute PDF_REPORT.md chart/export tests; inspect actual generated pages, RTL and CJK/Indic glyphs. Device and PDF render checks pending.
 
 - v0.1.17: verify report-inspired interface in UI_STYLE.md, including action row height, text wrapping, system bars, all languages, accessibility and existing audit workflows. Actual visual/device testing pending.
+
+- v0.1.18: verify API 26 navy navigation bar and API 27+ light navigation bar, status/navigation icon contrast, insets and keyboard. Run full lint and debug APK build without suppressing NewApi.
