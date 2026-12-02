@@ -6,3 +6,6 @@ Test on Android 8 and 13–35, portrait/landscape/tablet, normal and large font 
 
 ## Compatibility patch (v0.1.18-alpha)
 Android API 26 retains a navy navigation bar with system light icons. API 27+ uses the light paper navigation bar with dark icons through a version-qualified theme. The base theme no longer declares windowLightNavigationBar. Lint remains enabled; minSdk stays 26. No worksheet, branding or data changes.
+
+## Report numbering (v0.1.20-alpha)
+The final Results and reports heading follows the control numbering: number of controls + 1 (currently 31). The preceding six section headers remain unchanged. No change to the control set, report contents or saved audit format.

@@ -43,3 +43,5 @@
 - v0.1.18: verify API 26 navy navigation bar and API 27+ light navigation bar, status/navigation icon contrast, insets and keyboard. Run full lint and debug APK build without suppressing NewApi.
 
 - v0.1.19: execute multiple-audit and legacy compatibility tests in AUDIT_VAULT.md. Verify per-slot key and AAD isolation, no plaintext index, explicit replacement/deletion, fresh authorization and clean workspace on New audit. Device testing pending.
+
+- v0.1.20: confirm controls 1–30 are followed by 31 · Results and reports in every locale; verify existing actions and earlier section headings are unchanged.

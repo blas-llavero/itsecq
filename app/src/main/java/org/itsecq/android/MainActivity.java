@@ -1097,9 +1097,10 @@ public final class MainActivity extends Activity {
         panel.setBackground(surface(WHITE,LINE,12));panel.setPadding(dp(12),dp(12),dp(12),dp(12));
         pageRoot.addView(panel,verticalParams(0,12));return panel;
     }
-    private void section(int title){
+    private void section(int title){section(title,++sectionNumber);}
+    private void section(int title,int number){
         content=paperPanel();
-        TextView heading=new TextView(this);heading.setText(String.format(Locale.ROOT,"%02d  ·  %s",++sectionNumber,t(title)));
+        TextView heading=new TextView(this);heading.setText(String.format(Locale.ROOT,"%02d  ·  %s",number,t(title)));
         heading.setTextColor(WHITE);heading.setTextSize(18);bold(heading);accessibleHeading(heading);
         heading.setPadding(dp(12),dp(12),dp(12),dp(12));heading.setBackground(surface(NAVY,0,8));
         content.addView(heading,verticalParams(0,8));
@@ -1263,7 +1264,7 @@ public final class MainActivity extends Activity {
             Spinner s=new Spinner(this);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);content.addView(s);statuses[i]=s;
             evidence[i]=edit(R.string.evidence);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
         }
-        section(R.string.ui_reports);summary=new TextView(this);infoPanel(summary);content.addView(summary);
+        section(R.string.ui_reports,controls.length+1);summary=new TextView(this);infoPanel(summary);content.addView(summary);
         for(EditText e:evidence)e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){updateSummary();}public void afterTextChanged(android.text.Editable e){}});
         for(Spinner s:statuses)s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
