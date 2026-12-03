@@ -128,4 +128,102 @@
         <item>https://ai.example.org</item>
         <item>https://local-ai.example.com:8443</item>
     </string-array>
+    <string-array name="field_choice_more">
+        <item>Example Logistics Ltd.</item>
+        <item>Example Education Ltd.</item>
+        <item>Example Health Ltd.</item>
+        <item>Example Manufacturing Ltd.</item>
+        <item>Example Retail Ltd.</item>
+        <item>Example Data Services Ltd.</item>
+        <item>www.example.com</item>
+        <item>example.net</item>
+        <item>intranet.example.org</item>
+        <item>portal.example.net</item>
+        <item>test.example.com</item>
+        <item>services.example.org</item>
+        <item>Authorized database and storage systems; customer data excluded.</item>
+        <item>Approved cloud resources; other tenants excluded.</item>
+        <item>Internal identity services; privileged tests excluded.</item>
+        <item>Backup environment and recovery documentation only.</item>
+        <item>Authorized application and API test environment.</item>
+        <item>Approved source repositories and CI/CD configuration; production excluded.</item>
+        <item>Location: [site]; owner: [team].</item>
+        <item>Product: [name]; installed version: [version].</item>
+        <item>Asset type: [type]; status: [actual status].</item>
+        <item>Inventory comparison pending; source: [reference].</item>
+        <item>Dependencies: [IDs]; business impact: [impact].</item>
+        <item>Last inventory review: [date]; discrepancies: [details].</item>
+        <item>Required configuration evidence: [reference]; review pending.</item>
+        <item>Interview: [role]; date: [date]; observations: [details].</item>
+        <item>Sample: [scope]; method: [method]; findings: [actual findings].</item>
+        <item>Policy reference: [ID]; implementation check pending.</item>
+        <item>Exception: [details]; approval: [reference]; expiry: [date].</item>
+        <item>Retest needed; criterion: [criterion]; evidence: [reference].</item>
+        <item>DB-02</item>
+        <item>FW-01</item>
+        <item>PC-03</item>
+        <item>BKP-01</item>
+        <item>K8S-01</item>
+        <item>API-01</item>
+        <item>Debian GNU/Linux</item>
+        <item>Microsoft Windows Server</item>
+        <item>nginx</item>
+        <item>MariaDB</item>
+        <item>Redis</item>
+        <item>OpenSSH</item>
+        <item>12.7</item>
+        <item>2022</item>
+        <item>1.26.2</item>
+        <item>10.11.9</item>
+        <item>7.2.5</item>
+        <item>9.8p1</item>
+        <item>Database administration team</item>
+        <item>Cloud operations team</item>
+        <item>Application development team</item>
+        <item>Incident response team</item>
+        <item>Backup and recovery team</item>
+        <item>IT service management team</item>
+        <item>Document the affected assets and agree a correction plan.</item>
+        <item>Review access permissions against the approved role matrix.</item>
+        <item>Schedule a configuration review in an approved maintenance window.</item>
+        <item>Prepare a rollback plan and verify backups before changes.</item>
+        <item>Test the vendor-supported mitigation in an isolated environment.</item>
+        <item>Document the correction and arrange independent retesting.</item>
+        <item>2027-01-31</item>
+        <item>2027-02-15</item>
+        <item>2027-03-01</item>
+        <item>2027-04-01</item>
+        <item>2027-05-01</item>
+        <item>2027-06-01</item>
+        <item>Retest scope: [assets]; approval: [reference].</item>
+        <item>Expected criterion: [criterion]; observed result: [result].</item>
+        <item>Retest evidence reference: [ID]; reviewer: [role].</item>
+        <item>Recheck after change [ID]; status pending.</item>
+        <item>Regression test: [method]; outcome: [actual outcome].</item>
+        <item>Remaining limitations: [details]; follow-up: [date].</item>
+        <item>Asset identifier: [ID]; source record: [reference].</item>
+        <item>Physical label check pending; location: [site].</item>
+        <item>Authorized inventory comparison: [method]; outcome: [result].</item>
+        <item>Owner confirmation pending; role: [role].</item>
+        <item>System record reference: [ID]; discrepancy: [details].</item>
+        <item>Observation association pending; supporting evidence: [reference].</item>
+        <item>numpy</item>
+        <item>pandas</item>
+        <item>urllib3</item>
+        <item>pillow</item>
+        <item>fastapi</item>
+        <item>pytest</item>
+        <item>cpe:2.3:o:debian:debian_linux:12.7:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:o:microsoft:windows_server_2022:2022:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:f5:nginx:1.26.2:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:mariadb:mariadb:10.11.9:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:redis:redis:7.2.5:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:openbsd:openssh:9.8p1:*:*:*:*:*:*:*</item>
+        <item>https://ollama.example.net</item>
+        <item>https://inference.example.org</item>
+        <item>https://models.example.com</item>
+        <item>https://ai.example.net:9443</item>
+        <item>https://llm.example.org:8443</item>
+        <item>https://test-ai.example.com</item>
+    </string-array>
 </resources>

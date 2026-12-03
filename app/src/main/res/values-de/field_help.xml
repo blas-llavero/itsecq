@@ -128,4 +128,102 @@
         <item>https://ai.example.org</item>
         <item>https://local-ai.example.com:8443</item>
     </string-array>
+    <string-array name="field_choice_more">
+        <item>Beispiel Logistik GmbH</item>
+        <item>Beispiel Bildung GmbH</item>
+        <item>Beispiel Gesundheit GmbH</item>
+        <item>Beispiel Industrie GmbH</item>
+        <item>Beispiel Handel GmbH</item>
+        <item>Beispiel Datendienste GmbH</item>
+        <item>www.example.com</item>
+        <item>example.net</item>
+        <item>intranet.example.org</item>
+        <item>portal.example.net</item>
+        <item>test.example.com</item>
+        <item>services.example.org</item>
+        <item>Autorisierte Datenbanken und Speicher; Kundendaten ausgeschlossen.</item>
+        <item>Genehmigte Cloud-Ressourcen; andere Mandanten ausgeschlossen.</item>
+        <item>Interne Identitätsdienste; privilegierte Tests ausgeschlossen.</item>
+        <item>Nur Backup-Umgebung und Wiederherstellungsdokumentation.</item>
+        <item>Autorisierte Testumgebung für Anwendungen und APIs.</item>
+        <item>Genehmigte Repositories und CI/CD; Produktion ausgeschlossen.</item>
+        <item>Standort: [Ort]; verantwortlich: [Team].</item>
+        <item>Produkt: [Name]; installierte Version: [Version].</item>
+        <item>Anlagentyp: [Typ]; Zustand: [Istzustand].</item>
+        <item>Inventarabgleich ausstehend; Quelle: [Referenz].</item>
+        <item>Abhängigkeiten: [IDs]; Geschäftsauswirkung: [Auswirkung].</item>
+        <item>Letzte Inventarprüfung: [Datum]; Abweichungen: [Details].</item>
+        <item>Konfigurationsnachweis benötigt: [Referenz]; Prüfung ausstehend.</item>
+        <item>Interview: [Rolle]; Datum: [Datum]; Beobachtungen: [Details].</item>
+        <item>Stichprobe: [Umfang]; Methode: [Methode]; Befunde: [tatsächliche Befunde].</item>
+        <item>Richtlinie: [ID]; Umsetzungsprüfung ausstehend.</item>
+        <item>Ausnahme: [Details]; Genehmigung: [Referenz]; Ablauf: [Datum].</item>
+        <item>Nachprüfung erforderlich; Kriterium: [Kriterium]; Nachweis: [Referenz].</item>
+        <item>DB-02</item>
+        <item>FW-01</item>
+        <item>PC-03</item>
+        <item>BKP-01</item>
+        <item>K8S-01</item>
+        <item>API-01</item>
+        <item>Debian GNU/Linux</item>
+        <item>Microsoft Windows Server</item>
+        <item>nginx</item>
+        <item>MariaDB</item>
+        <item>Redis</item>
+        <item>OpenSSH</item>
+        <item>12.7</item>
+        <item>2022</item>
+        <item>1.26.2</item>
+        <item>10.11.9</item>
+        <item>7.2.5</item>
+        <item>9.8p1</item>
+        <item>Datenbankadministrationsteam</item>
+        <item>Cloud-Betriebsteam</item>
+        <item>Anwendungsentwicklungsteam</item>
+        <item>Incident-Response-Team</item>
+        <item>Backup- und Wiederherstellungsteam</item>
+        <item>IT-Service-Management-Team</item>
+        <item>Betroffene Anlagen dokumentieren und Korrekturplan vereinbaren.</item>
+        <item>Zugriffsrechte mit genehmigter Rollenmatrix vergleichen.</item>
+        <item>Konfigurationsprüfung im genehmigten Zeitfenster planen.</item>
+        <item>Rollback vorbereiten und Backups vor Änderungen prüfen.</item>
+        <item>Herstellermaßnahme in isolierter Umgebung testen.</item>
+        <item>Korrektur dokumentieren und unabhängige Nachprüfung planen.</item>
+        <item>2027-01-31</item>
+        <item>2027-02-15</item>
+        <item>2027-03-01</item>
+        <item>2027-04-01</item>
+        <item>2027-05-01</item>
+        <item>2027-06-01</item>
+        <item>Nachprüfumfang: [Anlagen]; Genehmigung: [Referenz].</item>
+        <item>Erwartetes Kriterium: [Kriterium]; beobachtetes Ergebnis: [Ergebnis].</item>
+        <item>Nachprüfreferenz: [ID]; Prüferrolle: [Rolle].</item>
+        <item>Prüfung nach Änderung [ID] wiederholen; ausstehend.</item>
+        <item>Regressionstest: [Methode]; Ergebnis: [tatsächliches Ergebnis].</item>
+        <item>Verbleibende Grenzen: [Details]; Nachverfolgung: [Datum].</item>
+        <item>Anlagenkennung: [ID]; Quelldatensatz: [Referenz].</item>
+        <item>Physische Kennzeichnung prüfen; Standort: [Ort].</item>
+        <item>Autorisierter Inventarabgleich: [Methode]; Ergebnis: [Ergebnis].</item>
+        <item>Bestätigung durch Verantwortlichen ausstehend; Rolle: [Rolle].</item>
+        <item>Systemdatensatz: [ID]; Abweichung: [Details].</item>
+        <item>Beobachtungszuordnung ausstehend; Nachweis: [Referenz].</item>
+        <item>numpy</item>
+        <item>pandas</item>
+        <item>urllib3</item>
+        <item>pillow</item>
+        <item>fastapi</item>
+        <item>pytest</item>
+        <item>cpe:2.3:o:debian:debian_linux:12.7:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:o:microsoft:windows_server_2022:2022:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:f5:nginx:1.26.2:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:mariadb:mariadb:10.11.9:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:redis:redis:7.2.5:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:openbsd:openssh:9.8p1:*:*:*:*:*:*:*</item>
+        <item>https://ollama.example.net</item>
+        <item>https://inference.example.org</item>
+        <item>https://models.example.com</item>
+        <item>https://ai.example.net:9443</item>
+        <item>https://llm.example.org:8443</item>
+        <item>https://test-ai.example.com</item>
+    </string-array>
 </resources>

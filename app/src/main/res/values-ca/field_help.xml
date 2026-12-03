@@ -128,4 +128,102 @@
         <item>https://ai.example.org</item>
         <item>https://local-ai.example.com:8443</item>
     </string-array>
+    <string-array name="field_choice_more">
+        <item>Logística Exemple, SL</item>
+        <item>Educació Exemple, SL</item>
+        <item>Salut Exemple, SL</item>
+        <item>Indústria Exemple, SL</item>
+        <item>Comerç Exemple, SL</item>
+        <item>Serveis de Dades Exemple, SL</item>
+        <item>www.example.com</item>
+        <item>example.net</item>
+        <item>intranet.example.org</item>
+        <item>portal.example.net</item>
+        <item>test.example.com</item>
+        <item>services.example.org</item>
+        <item>Bases de dades i emmagatzematge autoritzats; dades de clients excloses.</item>
+        <item>Recursos al núvol aprovats; altres tenants exclosos.</item>
+        <item>Serveis interns d’identitat; proves privilegiades excloses.</item>
+        <item>Entorn de còpies i documentació de recuperació únicament.</item>
+        <item>Entorn de proves autoritzat d’aplicacions i API.</item>
+        <item>Repositoris i configuració CI/CD aprovats; producció exclosa.</item>
+        <item>Ubicació: [lloc]; responsable: [equip].</item>
+        <item>Producte: [nom]; versió instal·lada: [versió].</item>
+        <item>Tipus d’actiu: [tipus]; estat: [estat real].</item>
+        <item>Comparació d’inventari pendent; font: [referència].</item>
+        <item>Dependències: [ID]; impacte empresarial: [impacte].</item>
+        <item>Darrera revisió d’inventari: [data]; discrepàncies: [detalls].</item>
+        <item>Evidència de configuració requerida: [referència]; revisió pendent.</item>
+        <item>Entrevista: [rol]; data: [data]; observacions: [detalls].</item>
+        <item>Mostra: [abast]; mètode: [mètode]; troballes: [troballes reals].</item>
+        <item>Referència de política: [ID]; verificació de la implementació pendent.</item>
+        <item>Excepció: [detalls]; aprovació: [referència]; caducitat: [data].</item>
+        <item>Cal reavaluació; criteri: [criteri]; evidència: [referència].</item>
+        <item>DB-02</item>
+        <item>FW-01</item>
+        <item>PC-03</item>
+        <item>BKP-01</item>
+        <item>K8S-01</item>
+        <item>API-01</item>
+        <item>Debian GNU/Linux</item>
+        <item>Microsoft Windows Server</item>
+        <item>nginx</item>
+        <item>MariaDB</item>
+        <item>Redis</item>
+        <item>OpenSSH</item>
+        <item>12.7</item>
+        <item>2022</item>
+        <item>1.26.2</item>
+        <item>10.11.9</item>
+        <item>7.2.5</item>
+        <item>9.8p1</item>
+        <item>Equip d’administració de bases de dades</item>
+        <item>Equip d’operacions al núvol</item>
+        <item>Equip de desenvolupament d’aplicacions</item>
+        <item>Equip de resposta a incidents</item>
+        <item>Equip de còpies i recuperació</item>
+        <item>Equip de gestió de serveis TI</item>
+        <item>Documentar els actius afectats i acordar un pla de correcció.</item>
+        <item>Revisar els permisos segons la matriu de rols aprovada.</item>
+        <item>Programar una revisió de configuració en una finestra autoritzada.</item>
+        <item>Preparar un pla de reversió i verificar les còpies abans dels canvis.</item>
+        <item>Provar la mitigació del fabricant en un entorn aïllat.</item>
+        <item>Documentar la correcció i planificar una reavaluació independent.</item>
+        <item>2027-01-31</item>
+        <item>2027-02-15</item>
+        <item>2027-03-01</item>
+        <item>2027-04-01</item>
+        <item>2027-05-01</item>
+        <item>2027-06-01</item>
+        <item>Abast de reavaluació: [actius]; aprovació: [referència].</item>
+        <item>Criteri esperat: [criteri]; resultat observat: [resultat].</item>
+        <item>Referència de reavaluació: [ID]; revisor: [rol].</item>
+        <item>Repetir la comprovació després del canvi [ID]; pendent.</item>
+        <item>Prova de regressió: [mètode]; resultat: [resultat real].</item>
+        <item>Limitacions restants: [detalls]; seguiment: [data].</item>
+        <item>Identificador de l’actiu: [ID]; registre font: [referència].</item>
+        <item>Comprovació de l’etiqueta física pendent; ubicació: [lloc].</item>
+        <item>Comparació d’inventari autoritzada: [mètode]; resultat: [resultat].</item>
+        <item>Confirmació del responsable pendent; rol: [rol].</item>
+        <item>Referència del registre del sistema: [ID]; discrepància: [detalls].</item>
+        <item>Vinculació de l’observació pendent; evidència de suport: [referència].</item>
+        <item>numpy</item>
+        <item>pandas</item>
+        <item>urllib3</item>
+        <item>pillow</item>
+        <item>fastapi</item>
+        <item>pytest</item>
+        <item>cpe:2.3:o:debian:debian_linux:12.7:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:o:microsoft:windows_server_2022:2022:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:f5:nginx:1.26.2:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:mariadb:mariadb:10.11.9:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:redis:redis:7.2.5:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:openbsd:openssh:9.8p1:*:*:*:*:*:*:*</item>
+        <item>https://ollama.example.net</item>
+        <item>https://inference.example.org</item>
+        <item>https://models.example.com</item>
+        <item>https://ai.example.net:9443</item>
+        <item>https://llm.example.org:8443</item>
+        <item>https://test-ai.example.com</item>
+    </string-array>
 </resources>

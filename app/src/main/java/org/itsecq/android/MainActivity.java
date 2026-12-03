@@ -1606,7 +1606,14 @@ public final class MainActivity extends Activity {
         String a=alternatives[group*2],b=alternatives[group*2+1];
         // Retain the localized, specific control or inventory title in templates.
         if(index==3||index==4){a=title+" — "+a;b=title+" — "+b;}
-        return new String[]{original,a,b};
+        String[] more=getResources().getStringArray(R.array.field_choice_more);
+        String[] result=new String[9];
+        result[0]=original;result[1]=a;result[2]=b;
+        for(int i=0;i<6;i++){
+            String value=more[group*6+i];
+            result[i+3]=(index==3||index==4)?title+" — "+value:value;
+        }
+        return result;
     }
     private void chooseFieldExample(EditText field,String title,int index,String example){
         String[] values=fieldExamples(index,title,example);

@@ -128,4 +128,102 @@
         <item>https://ai.example.org</item>
         <item>https://local-ai.example.com:8443</item>
     </string-array>
+    <string-array name="field_choice_more">
+        <item>شركة المثال للخدمات اللوجستية</item>
+        <item>شركة المثال للتعليم</item>
+        <item>شركة المثال للصحة</item>
+        <item>شركة المثال للصناعة</item>
+        <item>شركة المثال للتجارة</item>
+        <item>شركة المثال لخدمات البيانات</item>
+        <item>www.example.com</item>
+        <item>example.net</item>
+        <item>intranet.example.org</item>
+        <item>portal.example.net</item>
+        <item>test.example.com</item>
+        <item>services.example.org</item>
+        <item>قواعد البيانات والتخزين المصرح بها؛ بيانات العملاء مستثناة.</item>
+        <item>موارد سحابية معتمدة؛ المستأجرون الآخرون مستثنون.</item>
+        <item>خدمات الهوية الداخلية؛ اختبارات الامتياز مستثناة.</item>
+        <item>بيئة النسخ الاحتياطي ووثائق الاستعادة فقط.</item>
+        <item>بيئة اختبار مصرح بها للتطبيقات وواجهات API.</item>
+        <item>المستودعات وCI/CD المعتمدة؛ الإنتاج مستثنى.</item>
+        <item>الموقع: [موقع]؛ المسؤول: [فريق].</item>
+        <item>المنتج: [اسم]؛ الإصدار المثبت: [إصدار].</item>
+        <item>نوع الأصل: [نوع]؛ الحالة: [حالة فعلية].</item>
+        <item>مقارنة الجرد معلقة؛ المصدر: [مرجع].</item>
+        <item>التبعيات: [ID]؛ أثر الأعمال: [أثر].</item>
+        <item>آخر مراجعة: [تاريخ]؛ الفروق: [تفاصيل].</item>
+        <item>دليل الإعدادات المطلوب: [مرجع]؛ المراجعة معلقة.</item>
+        <item>مقابلة: [دور]؛ التاريخ: [تاريخ]؛ الملاحظات: [تفاصيل].</item>
+        <item>عينة: [نطاق]؛ الطريقة: [طريقة]؛ النتائج: [نتائج فعلية].</item>
+        <item>السياسة: [ID]؛ التحقق من التنفيذ معلق.</item>
+        <item>استثناء: [تفاصيل]؛ موافقة: [مرجع]؛ انتهاء: [تاريخ].</item>
+        <item>يلزم إعادة الاختبار؛ المعيار: [معيار]؛ الدليل: [مرجع].</item>
+        <item>DB-02</item>
+        <item>FW-01</item>
+        <item>PC-03</item>
+        <item>BKP-01</item>
+        <item>K8S-01</item>
+        <item>API-01</item>
+        <item>Debian GNU/Linux</item>
+        <item>Microsoft Windows Server</item>
+        <item>nginx</item>
+        <item>MariaDB</item>
+        <item>Redis</item>
+        <item>OpenSSH</item>
+        <item>12.7</item>
+        <item>2022</item>
+        <item>1.26.2</item>
+        <item>10.11.9</item>
+        <item>7.2.5</item>
+        <item>9.8p1</item>
+        <item>فريق إدارة قواعد البيانات</item>
+        <item>فريق العمليات السحابية</item>
+        <item>فريق تطوير التطبيقات</item>
+        <item>فريق الاستجابة للحوادث</item>
+        <item>فريق النسخ الاحتياطي والاستعادة</item>
+        <item>فريق إدارة خدمات تقنية المعلومات</item>
+        <item>وثق الأصول المتأثرة واتفق على خطة تصحيح.</item>
+        <item>راجع الصلاحيات وفق مصفوفة الأدوار المعتمدة.</item>
+        <item>جدول مراجعة الإعدادات ضمن نافذة مصرح بها.</item>
+        <item>جهز خطة تراجع وتحقق من النسخ قبل التغييرات.</item>
+        <item>اختبر إجراء المورد في بيئة معزولة.</item>
+        <item>وثق التصحيح وخطط لإعادة اختبار مستقلة.</item>
+        <item>2027-01-31</item>
+        <item>2027-02-15</item>
+        <item>2027-03-01</item>
+        <item>2027-04-01</item>
+        <item>2027-05-01</item>
+        <item>2027-06-01</item>
+        <item>نطاق إعادة الاختبار: [أصول]؛ الموافقة: [مرجع].</item>
+        <item>المعيار المتوقع: [معيار]؛ النتيجة المرصودة: [نتيجة].</item>
+        <item>مرجع إعادة الاختبار: [ID]؛ المراجع: [دور].</item>
+        <item>كرر الفحص بعد التغيير [ID]؛ معلق.</item>
+        <item>اختبار الانحدار: [طريقة]؛ النتيجة: [نتيجة فعلية].</item>
+        <item>القيود المتبقية: [تفاصيل]؛ المتابعة: [تاريخ].</item>
+        <item>معرف الأصل: [ID]؛ سجل المصدر: [مرجع].</item>
+        <item>فحص الملصق المادي معلق؛ الموقع: [موقع].</item>
+        <item>مقارنة الجرد المصرح بها: [طريقة]؛ النتيجة: [نتيجة].</item>
+        <item>تأكيد المسؤول معلق؛ الدور: [دور].</item>
+        <item>سجل النظام: [ID]؛ الفرق: [تفاصيل].</item>
+        <item>ربط الملاحظة معلق؛ الدليل الداعم: [مرجع].</item>
+        <item>numpy</item>
+        <item>pandas</item>
+        <item>urllib3</item>
+        <item>pillow</item>
+        <item>fastapi</item>
+        <item>pytest</item>
+        <item>cpe:2.3:o:debian:debian_linux:12.7:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:o:microsoft:windows_server_2022:2022:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:f5:nginx:1.26.2:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:mariadb:mariadb:10.11.9:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:redis:redis:7.2.5:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:openbsd:openssh:9.8p1:*:*:*:*:*:*:*</item>
+        <item>https://ollama.example.net</item>
+        <item>https://inference.example.org</item>
+        <item>https://models.example.com</item>
+        <item>https://ai.example.net:9443</item>
+        <item>https://llm.example.org:8443</item>
+        <item>https://test-ai.example.com</item>
+    </string-array>
 </resources>

@@ -128,4 +128,102 @@
         <item>https://ai.example.org</item>
         <item>https://local-ai.example.com:8443</item>
     </string-array>
+    <string-array name="field_choice_more">
+        <item>Logística Exemplo Ltda.</item>
+        <item>Educação Exemplo Ltda.</item>
+        <item>Saúde Exemplo Ltda.</item>
+        <item>Indústria Exemplo Ltda.</item>
+        <item>Comércio Exemplo Ltda.</item>
+        <item>Serviços de Dados Exemplo Ltda.</item>
+        <item>www.example.com</item>
+        <item>example.net</item>
+        <item>intranet.example.org</item>
+        <item>portal.example.net</item>
+        <item>test.example.com</item>
+        <item>services.example.org</item>
+        <item>Bancos e armazenamento autorizados; dados de clientes excluídos.</item>
+        <item>Recursos em nuvem aprovados; outros tenants excluídos.</item>
+        <item>Serviços internos de identidade; testes privilegiados excluídos.</item>
+        <item>Somente ambiente de backup e documentação de recuperação.</item>
+        <item>Ambiente de testes autorizado de aplicações e APIs.</item>
+        <item>Repositórios e CI/CD aprovados; produção excluída.</item>
+        <item>Localização: [local]; responsável: [equipe].</item>
+        <item>Produto: [nome]; versão instalada: [versão].</item>
+        <item>Tipo de ativo: [tipo]; estado: [estado real].</item>
+        <item>Comparação de inventário pendente; fonte: [referência].</item>
+        <item>Dependências: [IDs]; impacto no negócio: [impacto].</item>
+        <item>Última revisão: [data]; divergências: [detalhes].</item>
+        <item>Evidência de configuração necessária: [referência]; revisão pendente.</item>
+        <item>Entrevista: [função]; data: [data]; observações: [detalhes].</item>
+        <item>Amostra: [escopo]; método: [método]; achados: [achados reais].</item>
+        <item>Política: [ID]; verificação da implementação pendente.</item>
+        <item>Exceção: [detalhes]; aprovação: [referência]; validade: [data].</item>
+        <item>Reteste necessário; critério: [critério]; evidência: [referência].</item>
+        <item>DB-02</item>
+        <item>FW-01</item>
+        <item>PC-03</item>
+        <item>BKP-01</item>
+        <item>K8S-01</item>
+        <item>API-01</item>
+        <item>Debian GNU/Linux</item>
+        <item>Microsoft Windows Server</item>
+        <item>nginx</item>
+        <item>MariaDB</item>
+        <item>Redis</item>
+        <item>OpenSSH</item>
+        <item>12.7</item>
+        <item>2022</item>
+        <item>1.26.2</item>
+        <item>10.11.9</item>
+        <item>7.2.5</item>
+        <item>9.8p1</item>
+        <item>Equipe de administração de bancos de dados</item>
+        <item>Equipe de operações em nuvem</item>
+        <item>Equipe de desenvolvimento de aplicações</item>
+        <item>Equipe de resposta a incidentes</item>
+        <item>Equipe de backup e recuperação</item>
+        <item>Equipe de gestão de serviços de TI</item>
+        <item>Documentar ativos afetados e acordar plano de correção.</item>
+        <item>Revisar permissões conforme a matriz de papéis aprovada.</item>
+        <item>Agendar revisão de configuração em janela autorizada.</item>
+        <item>Preparar reversão e verificar backups antes das mudanças.</item>
+        <item>Testar mitigação do fabricante em ambiente isolado.</item>
+        <item>Documentar correção e planejar reteste independente.</item>
+        <item>2027-01-31</item>
+        <item>2027-02-15</item>
+        <item>2027-03-01</item>
+        <item>2027-04-01</item>
+        <item>2027-05-01</item>
+        <item>2027-06-01</item>
+        <item>Escopo do reteste: [ativos]; aprovação: [referência].</item>
+        <item>Critério esperado: [critério]; resultado observado: [resultado].</item>
+        <item>Referência do reteste: [ID]; revisor: [função].</item>
+        <item>Repetir verificação após mudança [ID]; pendente.</item>
+        <item>Teste de regressão: [método]; resultado: [resultado real].</item>
+        <item>Limitações restantes: [detalhes]; acompanhamento: [data].</item>
+        <item>Identificador do ativo: [ID]; registro fonte: [referência].</item>
+        <item>Verificação de etiqueta física pendente; local: [local].</item>
+        <item>Comparação de inventário autorizada: [método]; resultado: [resultado].</item>
+        <item>Confirmação do responsável pendente; função: [função].</item>
+        <item>Registro do sistema: [ID]; divergência: [detalhes].</item>
+        <item>Vínculo da observação pendente; evidência: [referência].</item>
+        <item>numpy</item>
+        <item>pandas</item>
+        <item>urllib3</item>
+        <item>pillow</item>
+        <item>fastapi</item>
+        <item>pytest</item>
+        <item>cpe:2.3:o:debian:debian_linux:12.7:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:o:microsoft:windows_server_2022:2022:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:f5:nginx:1.26.2:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:mariadb:mariadb:10.11.9:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:redis:redis:7.2.5:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:openbsd:openssh:9.8p1:*:*:*:*:*:*:*</item>
+        <item>https://ollama.example.net</item>
+        <item>https://inference.example.org</item>
+        <item>https://models.example.com</item>
+        <item>https://ai.example.net:9443</item>
+        <item>https://llm.example.org:8443</item>
+        <item>https://test-ai.example.com</item>
+    </string-array>
 </resources>

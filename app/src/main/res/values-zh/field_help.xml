@@ -128,4 +128,102 @@
         <item>https://ai.example.org</item>
         <item>https://local-ai.example.com:8443</item>
     </string-array>
+    <string-array name="field_choice_more">
+        <item>示例物流公司</item>
+        <item>示例教育公司</item>
+        <item>示例医疗公司</item>
+        <item>示例制造公司</item>
+        <item>示例零售公司</item>
+        <item>示例数据服务公司</item>
+        <item>www.example.com</item>
+        <item>example.net</item>
+        <item>intranet.example.org</item>
+        <item>portal.example.net</item>
+        <item>test.example.com</item>
+        <item>services.example.org</item>
+        <item>已授权数据库和存储；排除客户数据。</item>
+        <item>获批云资源；排除其他租户。</item>
+        <item>内部身份服务；排除特权测试。</item>
+        <item>仅备份环境与恢复文档。</item>
+        <item>已授权应用和 API 测试环境。</item>
+        <item>获批代码仓库与 CI/CD 配置；排除生产环境。</item>
+        <item>位置：[地点]；负责人：[团队]。</item>
+        <item>产品：[名称]；安装版本：[版本]。</item>
+        <item>资产类型：[类型]；状态：[实际状态]。</item>
+        <item>清单核对待完成；来源：[编号]。</item>
+        <item>依赖项：[ID]；业务影响：[影响]。</item>
+        <item>上次清单审查：[日期]；差异：[详情]。</item>
+        <item>所需配置证据：[编号]；待审阅。</item>
+        <item>访谈：[角色]；日期：[日期]；观察：[详情]。</item>
+        <item>样本：[范围]；方法：[方法]；发现：[实际发现]。</item>
+        <item>策略编号：[ID]；实施验证待完成。</item>
+        <item>例外：[详情]；批准：[编号]；到期：[日期]。</item>
+        <item>需要复测；标准：[标准]；证据：[编号]。</item>
+        <item>DB-02</item>
+        <item>FW-01</item>
+        <item>PC-03</item>
+        <item>BKP-01</item>
+        <item>K8S-01</item>
+        <item>API-01</item>
+        <item>Debian GNU/Linux</item>
+        <item>Microsoft Windows Server</item>
+        <item>nginx</item>
+        <item>MariaDB</item>
+        <item>Redis</item>
+        <item>OpenSSH</item>
+        <item>12.7</item>
+        <item>2022</item>
+        <item>1.26.2</item>
+        <item>10.11.9</item>
+        <item>7.2.5</item>
+        <item>9.8p1</item>
+        <item>数据库管理团队</item>
+        <item>云运维团队</item>
+        <item>应用开发团队</item>
+        <item>事件响应团队</item>
+        <item>备份和恢复团队</item>
+        <item>IT 服务管理团队</item>
+        <item>记录受影响资产并商定整改计划。</item>
+        <item>根据获批角色矩阵审查权限。</item>
+        <item>在授权维护窗口安排配置审查。</item>
+        <item>准备回滚计划并在变更前验证备份。</item>
+        <item>在隔离环境中测试供应商缓解措施。</item>
+        <item>记录整改并安排独立复测。</item>
+        <item>2027-01-31</item>
+        <item>2027-02-15</item>
+        <item>2027-03-01</item>
+        <item>2027-04-01</item>
+        <item>2027-05-01</item>
+        <item>2027-06-01</item>
+        <item>复测范围：[资产]；批准：[编号]。</item>
+        <item>预期标准：[标准]；观察结果：[结果]。</item>
+        <item>复测证据编号：[ID]；审核人：[角色]。</item>
+        <item>变更 [ID] 后重新检查；待完成。</item>
+        <item>回归测试：[方法]；结果：[实际结果]。</item>
+        <item>剩余限制：[详情]；跟进：[日期]。</item>
+        <item>资产标识：[ID]；来源记录：[编号]。</item>
+        <item>实体标签检查待完成；位置：[地点]。</item>
+        <item>授权清单核对：[方法]；结果：[结果]。</item>
+        <item>负责人确认待完成；角色：[角色]。</item>
+        <item>系统记录：[ID]；差异：[详情]。</item>
+        <item>观察关联待完成；支持证据：[编号]。</item>
+        <item>numpy</item>
+        <item>pandas</item>
+        <item>urllib3</item>
+        <item>pillow</item>
+        <item>fastapi</item>
+        <item>pytest</item>
+        <item>cpe:2.3:o:debian:debian_linux:12.7:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:o:microsoft:windows_server_2022:2022:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:f5:nginx:1.26.2:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:mariadb:mariadb:10.11.9:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:redis:redis:7.2.5:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:openbsd:openssh:9.8p1:*:*:*:*:*:*:*</item>
+        <item>https://ollama.example.net</item>
+        <item>https://inference.example.org</item>
+        <item>https://models.example.com</item>
+        <item>https://ai.example.net:9443</item>
+        <item>https://llm.example.org:8443</item>
+        <item>https://test-ai.example.com</item>
+    </string-array>
 </resources>

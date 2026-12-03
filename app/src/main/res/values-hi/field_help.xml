@@ -128,4 +128,102 @@
         <item>https://ai.example.org</item>
         <item>https://local-ai.example.com:8443</item>
     </string-array>
+    <string-array name="field_choice_more">
+        <item>उदाहरण लॉजिस्टिक्स कंपनी</item>
+        <item>उदाहरण शिक्षा कंपनी</item>
+        <item>उदाहरण स्वास्थ्य कंपनी</item>
+        <item>उदाहरण विनिर्माण कंपनी</item>
+        <item>उदाहरण खुदरा कंपनी</item>
+        <item>उदाहरण डेटा सेवा कंपनी</item>
+        <item>www.example.com</item>
+        <item>example.net</item>
+        <item>intranet.example.org</item>
+        <item>portal.example.net</item>
+        <item>test.example.com</item>
+        <item>services.example.org</item>
+        <item>अधिकृत डेटाबेस और भंडारण; ग्राहक डेटा बाहर।</item>
+        <item>स्वीकृत क्लाउड संसाधन; अन्य टेनेंट बाहर।</item>
+        <item>आंतरिक पहचान सेवाएँ; विशेषाधिकार परीक्षण बाहर।</item>
+        <item>केवल बैकअप वातावरण और पुनर्प्राप्ति दस्तावेज़।</item>
+        <item>अधिकृत ऐप और API परीक्षण वातावरण।</item>
+        <item>स्वीकृत रिपॉजिटरी और CI/CD; प्रोडक्शन बाहर।</item>
+        <item>स्थान: [स्थान]; जिम्मेदार: [टीम]।</item>
+        <item>उत्पाद: [नाम]; स्थापित संस्करण: [संस्करण]।</item>
+        <item>परिसंपत्ति प्रकार: [प्रकार]; स्थिति: [वास्तविक स्थिति]।</item>
+        <item>इन्वेंटरी मिलान लंबित; स्रोत: [संदर्भ]।</item>
+        <item>निर्भरताएँ: [ID]; व्यावसायिक प्रभाव: [प्रभाव]।</item>
+        <item>अंतिम समीक्षा: [तारीख]; अंतर: [विवरण]।</item>
+        <item>आवश्यक कॉन्फ़िगरेशन साक्ष्य: [संदर्भ]; समीक्षा लंबित।</item>
+        <item>साक्षात्कार: [भूमिका]; तारीख: [तारीख]; अवलोकन: [विवरण]।</item>
+        <item>नमूना: [दायरा]; विधि: [विधि]; निष्कर्ष: [वास्तविक निष्कर्ष]।</item>
+        <item>नीति: [ID]; कार्यान्वयन सत्यापन लंबित।</item>
+        <item>अपवाद: [विवरण]; स्वीकृति: [संदर्भ]; समाप्ति: [तारीख]।</item>
+        <item>पुनः परीक्षण आवश्यक; मानदंड: [मानदंड]; साक्ष्य: [संदर्भ]।</item>
+        <item>DB-02</item>
+        <item>FW-01</item>
+        <item>PC-03</item>
+        <item>BKP-01</item>
+        <item>K8S-01</item>
+        <item>API-01</item>
+        <item>Debian GNU/Linux</item>
+        <item>Microsoft Windows Server</item>
+        <item>nginx</item>
+        <item>MariaDB</item>
+        <item>Redis</item>
+        <item>OpenSSH</item>
+        <item>12.7</item>
+        <item>2022</item>
+        <item>1.26.2</item>
+        <item>10.11.9</item>
+        <item>7.2.5</item>
+        <item>9.8p1</item>
+        <item>डेटाबेस प्रशासन टीम</item>
+        <item>क्लाउड संचालन टीम</item>
+        <item>ऐप विकास टीम</item>
+        <item>घटना प्रतिक्रिया टीम</item>
+        <item>बैकअप और पुनर्प्राप्ति टीम</item>
+        <item>आईटी सेवा प्रबंधन टीम</item>
+        <item>प्रभावित परिसंपत्तियाँ दर्ज करें और सुधार योजना तय करें।</item>
+        <item>स्वीकृत भूमिका मैट्रिक्स से अनुमतियों की समीक्षा करें।</item>
+        <item>अधिकृत समय में कॉन्फ़िगरेशन समीक्षा तय करें।</item>
+        <item>बदलाव से पहले रोलबैक योजना और बैकअप जाँचें।</item>
+        <item>अलग वातावरण में विक्रेता के उपाय का परीक्षण करें।</item>
+        <item>सुधार दर्ज करें और स्वतंत्र पुनः परीक्षण तय करें।</item>
+        <item>2027-01-31</item>
+        <item>2027-02-15</item>
+        <item>2027-03-01</item>
+        <item>2027-04-01</item>
+        <item>2027-05-01</item>
+        <item>2027-06-01</item>
+        <item>पुनः परीक्षण दायरा: [परिसंपत्तियाँ]; स्वीकृति: [संदर्भ]।</item>
+        <item>अपेक्षित मानदंड: [मानदंड]; देखा गया परिणाम: [परिणाम]।</item>
+        <item>पुनः परीक्षण संदर्भ: [ID]; समीक्षक: [भूमिका]।</item>
+        <item>बदलाव [ID] के बाद जाँच दोहराएँ; लंबित।</item>
+        <item>रिग्रेशन परीक्षण: [विधि]; परिणाम: [वास्तविक परिणाम]।</item>
+        <item>शेष सीमाएँ: [विवरण]; आगे की कार्रवाई: [तारीख]।</item>
+        <item>परिसंपत्ति ID: [ID]; स्रोत रिकॉर्ड: [संदर्भ]।</item>
+        <item>भौतिक लेबल जाँच लंबित; स्थान: [स्थान]।</item>
+        <item>अधिकृत इन्वेंटरी मिलान: [विधि]; परिणाम: [परिणाम]।</item>
+        <item>जिम्मेदार की पुष्टि लंबित; भूमिका: [भूमिका]।</item>
+        <item>सिस्टम रिकॉर्ड: [ID]; अंतर: [विवरण]।</item>
+        <item>अवलोकन संबंध लंबित; सहायक साक्ष्य: [संदर्भ]।</item>
+        <item>numpy</item>
+        <item>pandas</item>
+        <item>urllib3</item>
+        <item>pillow</item>
+        <item>fastapi</item>
+        <item>pytest</item>
+        <item>cpe:2.3:o:debian:debian_linux:12.7:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:o:microsoft:windows_server_2022:2022:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:f5:nginx:1.26.2:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:mariadb:mariadb:10.11.9:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:redis:redis:7.2.5:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:openbsd:openssh:9.8p1:*:*:*:*:*:*:*</item>
+        <item>https://ollama.example.net</item>
+        <item>https://inference.example.org</item>
+        <item>https://models.example.com</item>
+        <item>https://ai.example.net:9443</item>
+        <item>https://llm.example.org:8443</item>
+        <item>https://test-ai.example.com</item>
+    </string-array>
 </resources>

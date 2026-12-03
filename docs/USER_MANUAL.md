@@ -60,3 +60,5 @@ Tap the ? beside a field to see an explanation and a fictional example. Replace 
 Long-press any explanation or example to select and copy text. Copy example copies only the fictional sample. Close help and paste in an editable field, then adapt it to actual verified information.
 
 Tap ▾ beside an editable field to choose a suggested value or example template. Confirm before replacing the current text, then adapt it to actual authorized information. Existing selectors and ? help are unchanged.
+
+Each editable field now offers nine suggested values or templates: the three original choices plus six new ones. Confirm and adapt to the actual audit.

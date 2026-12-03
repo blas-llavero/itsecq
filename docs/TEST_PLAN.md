@@ -61,3 +61,5 @@
 - v0.1.27: verify native text selection and copy in field help, dedicated example clipboard action, paste into main and nested editable fields, no automatic modification, Android 8–35 feedback and all locales. Device testing pending.
 
 - v0.1.28: verify three choices in each editable field, 10 locales, specific control/category templates, confirmation and cancellation, length limits, existing validation and authorization resets, editing and paste, no status or checkbox auto-selection. Device tests pending.
+
+- v0.1.29: verify all nine options for every editable field, preserving the original three, localization, distinct choices, scrolling, replacement confirmation, limits and manual editing. Device testing pending.

@@ -128,4 +128,102 @@
         <item>https://ai.example.org</item>
         <item>https://local-ai.example.com:8443</item>
     </string-array>
+    <string-array name="field_choice_more">
+        <item>Logistique Exemple</item>
+        <item>Éducation Exemple</item>
+        <item>Santé Exemple</item>
+        <item>Industrie Exemple</item>
+        <item>Commerce Exemple</item>
+        <item>Services de données Exemple</item>
+        <item>www.example.com</item>
+        <item>example.net</item>
+        <item>intranet.example.org</item>
+        <item>portal.example.net</item>
+        <item>test.example.com</item>
+        <item>services.example.org</item>
+        <item>Bases et stockage autorisés ; données clients exclues.</item>
+        <item>Ressources cloud approuvées ; autres locataires exclus.</item>
+        <item>Services internes d’identité ; tests privilégiés exclus.</item>
+        <item>Sauvegardes et documentation de reprise uniquement.</item>
+        <item>Environnement de test autorisé des applications et API.</item>
+        <item>Dépôts et CI/CD approuvés ; production exclue.</item>
+        <item>Emplacement : [site] ; responsable : [équipe].</item>
+        <item>Produit : [nom] ; version installée : [version].</item>
+        <item>Type : [type] ; état : [état réel].</item>
+        <item>Comparaison inventaire en attente ; source : [référence].</item>
+        <item>Dépendances : [ID] ; impact métier : [impact].</item>
+        <item>Dernière revue : [date] ; écarts : [détails].</item>
+        <item>Preuve de configuration requise : [référence] ; revue en attente.</item>
+        <item>Entretien : [rôle] ; date : [date] ; observations : [détails].</item>
+        <item>Échantillon : [périmètre] ; méthode : [méthode] ; constats : [constats réels].</item>
+        <item>Politique : [ID] ; vérification de mise en œuvre en attente.</item>
+        <item>Exception : [détails] ; approbation : [référence] ; expiration : [date].</item>
+        <item>Nouveau test requis ; critère : [critère] ; preuve : [référence].</item>
+        <item>DB-02</item>
+        <item>FW-01</item>
+        <item>PC-03</item>
+        <item>BKP-01</item>
+        <item>K8S-01</item>
+        <item>API-01</item>
+        <item>Debian GNU/Linux</item>
+        <item>Microsoft Windows Server</item>
+        <item>nginx</item>
+        <item>MariaDB</item>
+        <item>Redis</item>
+        <item>OpenSSH</item>
+        <item>12.7</item>
+        <item>2022</item>
+        <item>1.26.2</item>
+        <item>10.11.9</item>
+        <item>7.2.5</item>
+        <item>9.8p1</item>
+        <item>Équipe d’administration des bases</item>
+        <item>Équipe opérations cloud</item>
+        <item>Équipe développement applicatif</item>
+        <item>Équipe réponse aux incidents</item>
+        <item>Équipe sauvegarde et reprise</item>
+        <item>Équipe gestion des services informatiques</item>
+        <item>Documenter les actifs affectés et convenir d’un plan de correction.</item>
+        <item>Revoir les droits selon la matrice de rôles approuvée.</item>
+        <item>Planifier une revue de configuration dans une fenêtre autorisée.</item>
+        <item>Préparer un retour arrière et vérifier les sauvegardes avant les changements.</item>
+        <item>Tester la mesure du fournisseur dans un environnement isolé.</item>
+        <item>Documenter la correction et planifier un nouveau test indépendant.</item>
+        <item>2027-01-31</item>
+        <item>2027-02-15</item>
+        <item>2027-03-01</item>
+        <item>2027-04-01</item>
+        <item>2027-05-01</item>
+        <item>2027-06-01</item>
+        <item>Périmètre du nouveau test : [actifs] ; approbation : [référence].</item>
+        <item>Critère attendu : [critère] ; résultat observé : [résultat].</item>
+        <item>Référence du nouveau test : [ID] ; réviseur : [rôle].</item>
+        <item>Répéter le contrôle après changement [ID] ; en attente.</item>
+        <item>Test de régression : [méthode] ; résultat : [résultat réel].</item>
+        <item>Limites restantes : [détails] ; suivi : [date].</item>
+        <item>Identifiant de l’actif : [ID] ; source : [référence].</item>
+        <item>Étiquette physique à contrôler ; emplacement : [site].</item>
+        <item>Comparaison autorisée : [méthode] ; résultat : [résultat].</item>
+        <item>Confirmation du responsable en attente ; rôle : [rôle].</item>
+        <item>Registre système : [ID] ; écart : [détails].</item>
+        <item>Association de l’observation en attente ; preuve : [référence].</item>
+        <item>numpy</item>
+        <item>pandas</item>
+        <item>urllib3</item>
+        <item>pillow</item>
+        <item>fastapi</item>
+        <item>pytest</item>
+        <item>cpe:2.3:o:debian:debian_linux:12.7:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:o:microsoft:windows_server_2022:2022:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:f5:nginx:1.26.2:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:mariadb:mariadb:10.11.9:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:redis:redis:7.2.5:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:openbsd:openssh:9.8p1:*:*:*:*:*:*:*</item>
+        <item>https://ollama.example.net</item>
+        <item>https://inference.example.org</item>
+        <item>https://models.example.com</item>
+        <item>https://ai.example.net:9443</item>
+        <item>https://llm.example.org:8443</item>
+        <item>https://test-ai.example.com</item>
+    </string-array>
 </resources>
