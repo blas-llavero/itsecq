@@ -63,3 +63,5 @@
 - v0.1.28: verify three choices in each editable field, 10 locales, specific control/category templates, confirmation and cancellation, length limits, existing validation and authorization resets, editing and paste, no status or checkbox auto-selection. Device tests pending.
 
 - v0.1.29: verify all nine options for every editable field, preserving the original three, localization, distinct choices, scrolling, replacement confirmation, limits and manual editing. Device testing pending.
+
+- v0.1.30: verify AUTOMATIC_AUDIT.md scenarios; ensure Copy example appears only in editable field help. Device and live endpoint tests pending.

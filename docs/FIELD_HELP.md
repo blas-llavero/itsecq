@@ -10,3 +10,5 @@ Each editable text field has a separate ▾ button next to the existing ? button
 
 ## Nine choices (v0.1.29-alpha)
 The existing three choices remain unchanged and first in the same order. Six additional distinct choices are available for each of the 16 editable field types, including every individual control note and asset category note. For these notes, the six new localized templates include the original control or category title and placeholders or pending-review wording, not claims of verified evidence. Product names, versions, package names, CPEs, dates and endpoints are illustrative and must be checked against actual installed products and authorized scope. No automatic insertion, status or authorization changes. CI checks 96 new resource entries per locale, distinct choices and bounded field lengths. Android device testing pending.
+
+Since v0.1.30 the dedicated Copy example button is shown only for editable text fields. Selector and checkbox help remains explanatory and selectable.

@@ -333,4 +333,27 @@
     <string name="priority_no_due">Sans échéance</string>
     <string name="priority_invalid">Échéance invalide</string>
     <string name="priority_missing">Non attribué</string>
+    <string name="auto_title">Analyse automatique de sécurité</string>
+    <string name="auto_start">Démarrer l’analyse</string>
+    <string name="auto_results">Résultats de l’analyse</string>
+    <string name="auto_no_mapping">Aucun actif ne possède de coordonnées publiques OSV paquet/version ou CPE NVD valides. Configurez les identifiants et versions installées.</string>
+    <string name="auto_select">Choisir les actifs : %1$d enregistrements, %2$d avec identifiants compatibles</string>
+    <string name="auto_consent">Confirmez les identifiants publics sélectionnés et le périmètre autorisé. OSV reçoit écosystème, paquet et version publics ; NVD le CPE public ; PyPI le nom public du projet. Les services reçoivent les métadonnées réseau normales. Aucune donnée privée de l’entreprise ou de l’inventaire n’est envoyée intentionnellement. Aucune mise à jour automatique.</string>
+    <string name="auto_progress">Requêtes de sources tentées : %1$d / %2$d</string>
+    <string name="auto_stopping">Arrêt après la requête en cours…</string>
+    <string name="auto_stopped">Analyse arrêtée ; requêtes restantes non exécutées.</string>
+    <string name="auto_ok">Requête terminée</string>
+    <string name="auto_error">Échec de requête — non concluant</string>
+    <string name="auto_pending">Non tenté</string>
+    <string name="auto_latest">Version publiée sur PyPI</string>
+    <string name="auto_equal">Les chaînes de version installée et publiée correspondent ; ne prouve pas la sécurité.</string>
+    <string name="auto_different">Les chaînes de version diffèrent. Vérifiez l’ordre, la compatibilité et la sécurité auprès du mainteneur.</string>
+    <string name="auto_vendor">Vérifiez les mises à jour auprès du fournisseur ; recherche de dernière version indisponible pour ce produit.</string>
+    <string name="auto_more">Autres candidats omis du résumé ; voir le détail de l’actif.</string>
+    <string name="auto_notice">Candidats propres à chaque source, pas des vulnérabilités vérifiées ni une conformité. Zéro résultat ne prouve pas la sécurité. Les correctifs peuvent concerner différentes branches. Les comptages peuvent se chevaucher.</string>
+    <string name="auto_coverage">Inventaire : %1$d · Identifiants compatibles : %2$d · Sélectionnés : %3$d</string>
+    <string name="auto_summary">Résumé de couverture</string>
+    <string name="auto_fixed">Versions correctives documentées par OSV (vérifier l’applicabilité)</string>
+    <string name="auto_all">Tout sélectionner</string>
+    <string name="auto_mapping_save">Enregistrer l’identifiant sans requête</string>
 </resources>

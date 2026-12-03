@@ -333,4 +333,27 @@
     <string name="priority_no_due">Nessuna scadenza</string>
     <string name="priority_invalid">Scadenza non valida</string>
     <string name="priority_missing">Non assegnato</string>
+    <string name="auto_title">Analisi automatica di sicurezza</string>
+    <string name="auto_start">Avvia analisi</string>
+    <string name="auto_results">Risultati dell’analisi</string>
+    <string name="auto_no_mapping">Nessun asset ha coordinate pubbliche OSV pacchetto/versione o CPE NVD valide. Configura identificatori e versioni installate.</string>
+    <string name="auto_select">Seleziona asset: %1$d record, %2$d con identificatori supportati</string>
+    <string name="auto_consent">Conferma gli identificatori pubblici selezionati e l’ambito autorizzato. OSV riceve ecosistema, pacchetto e versione pubblici; NVD il CPE pubblico; PyPI il nome pubblico del progetto. I servizi ricevono normali metadati di rete. Nessun dato privato aziendale o di inventario viene inviato intenzionalmente. Nessun aggiornamento automatico.</string>
+    <string name="auto_progress">Query delle fonti tentate: %1$d / %2$d</string>
+    <string name="auto_stopping">Arresto dopo la query corrente…</string>
+    <string name="auto_stopped">Analisi arrestata; query rimanenti non eseguite.</string>
+    <string name="auto_ok">Query completata</string>
+    <string name="auto_error">Query fallita — inconcludente</string>
+    <string name="auto_pending">Non tentata</string>
+    <string name="auto_latest">Versione pubblicata su PyPI</string>
+    <string name="auto_equal">Le stringhe delle versioni installata e pubblicata coincidono; non prova sicurezza.</string>
+    <string name="auto_different">Le stringhe di versione differiscono. Verifica ordine, compatibilità e sicurezza con il manutentore.</string>
+    <string name="auto_vendor">Verifica aggiornamenti supportati con il produttore; ricerca ultima versione non disponibile per questo prodotto.</string>
+    <string name="auto_more">Altri candidati omessi dal riepilogo; consulta dettagli asset.</string>
+    <string name="auto_notice">Candidati delle singole fonti, non vulnerabilità verificate né conformità. Zero risultati non prova sicurezza. Le versioni correttive possono riguardare rami diversi. I conteggi possono sovrapporsi.</string>
+    <string name="auto_coverage">Inventario: %1$d · Identificatori supportati: %2$d · Selezionati: %3$d</string>
+    <string name="auto_summary">Riepilogo copertura</string>
+    <string name="auto_fixed">Versioni correttive documentate da OSV (verifica applicabilità)</string>
+    <string name="auto_all">Seleziona tutto</string>
+    <string name="auto_mapping_save">Salva identificatore senza query</string>
 </resources>

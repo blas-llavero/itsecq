@@ -333,4 +333,27 @@
     <string name="priority_no_due">No deadline assigned</string>
     <string name="priority_invalid">Invalid deadline</string>
     <string name="priority_missing">Not assigned</string>
+    <string name="auto_title">Automatic security analysis</string>
+    <string name="auto_start">Start analysis</string>
+    <string name="auto_results">Analysis results</string>
+    <string name="auto_no_mapping">No asset has valid public OSV package/version or NVD CPE coordinates. Configure identifiers and installed versions first.</string>
+    <string name="auto_select">Select assets: %1$d inventory records, %2$d with supported identifiers</string>
+    <string name="auto_consent">Confirm that every selected identifier is public and the scope is authorized. OSV receives public ecosystem, package and version; NVD receives public CPE; PyPI receives public project name. Services receive normal network metadata. No company or private inventory data is intentionally sent. No automatic patching.</string>
+    <string name="auto_progress">Source checks attempted: %1$d / %2$d</string>
+    <string name="auto_stopping">Stopping after the current source check…</string>
+    <string name="auto_stopped">Analysis stopped; remaining checks were not run.</string>
+    <string name="auto_ok">Query completed</string>
+    <string name="auto_error">Query failed — inconclusive</string>
+    <string name="auto_pending">Not attempted</string>
+    <string name="auto_latest">Published PyPI version</string>
+    <string name="auto_equal">Installed and published version strings match; not proof of security.</string>
+    <string name="auto_different">Installed and published version strings differ. Verify version order, compatibility and security with the maintainer.</string>
+    <string name="auto_vendor">Verify supported updates with the software vendor; latest release lookup unavailable for this product.</string>
+    <string name="auto_more">Additional candidates omitted from summary; see asset details.</string>
+    <string name="auto_notice">Results are source-specific candidates, not verified vulnerabilities or compliance. Zero matches does not prove security. Fixed-version hints may refer to different release branches. Counts may overlap.</string>
+    <string name="auto_coverage">Inventory: %1$d · Supported identifiers: %2$d · Selected: %3$d</string>
+    <string name="auto_summary">Coverage summary</string>
+    <string name="auto_fixed">Fixed versions documented by OSV (verify applicability)</string>
+    <string name="auto_all">Select all</string>
+    <string name="auto_mapping_save">Save identifier without querying</string>
 </resources>

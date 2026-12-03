@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.29-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.30-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -125,3 +125,7 @@ Review confirmed non-closed imported findings in a transparent local queue using
 Tap the question mark beside an editable field, selector or authorization checkbox to read its explanation and a fictional example in the application language. The 30 security control evidence fields and 12 asset categories have individual examples. Help is offline and selectable; Copy example copies only the fictional example to the Android clipboard. Nothing is inserted automatically. See [field help](docs/FIELD_HELP.md).
 
 Editable fields also have an offline example selector (▾). Choose one of nine suggested values or templates, confirm replacing the current text, then edit freely. No automatic verification or authorization.
+
+## Automatic vulnerability and update review
+
+Select authorized public package/CPE coordinates from the inventory. ITSECQ queries current OSV, NVD and (for PyPI packages) published PyPI project version metadata sequentially. Review source-specific candidate results and fixed-version hints; no automated patching or confirmed findings. See [automatic audit](docs/AUTOMATIC_AUDIT.md).

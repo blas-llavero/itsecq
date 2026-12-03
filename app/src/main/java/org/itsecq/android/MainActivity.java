@@ -179,8 +179,189 @@ public final class MainActivity extends Activity {
     private final ExecutorService nvdExecutor=Executors.newSingleThreadExecutor();
     private final java.util.Map<String,NvdClient.Result> nvdResults=new java.util.HashMap<>();
     private boolean nvdBusy=false;
+    private final ExecutorService autoAuditExecutor=Executors.newSingleThreadExecutor();
+    private AutoAuditRun autoAuditActive,autoAuditLast;
+    private static final class AutoAsset {
+        final String id,name,product,version,eco,pkg,cpe;
+        final boolean osv,nvd,pypi;
+        OsvClient.Result osvResult;NvdClient.Result nvdResult;
+        String pypiVersion="",pypiChecked="";
+        // 0 pending/not run, 1 success, 2 failed, 3 partial.
+        int osvState,nvdState,pypiState;
+        AutoAsset(Asset a){
+            id=a.id;name=a.name;product=a.product;version=a.version;pkg=a.osvPackage;cpe=a.nvdCpe;
+            eco=a.osvEcosystem>=0&&a.osvEcosystem<OsvClient.ECOSYSTEMS.length?OsvClient.ECOSYSTEMS[a.osvEcosystem]:"";
+            osv=OsvClient.valid(eco,pkg,version);nvd=NvdClient.valid(cpe,version);
+            pypi=osv&&"PyPI".equals(eco)&&PypiClient.valid(pkg);
+        }
+        int queries(){return (osv?1:0)+(nvd?1:0)+(pypi?1:0);}
+        boolean matches(Asset a){
+            AutoAsset now=new AutoAsset(a);return id.equals(now.id)&&name.equals(now.name)&&product.equals(now.product)&&version.equals(now.version)
+                &&eco.equals(now.eco)&&pkg.equals(now.pkg)&&cpe.equals(now.cpe);
+        }
+    }
+    private static final class AutoAuditRun {
+        final int revision,total,eligible,queries;
+        final java.util.List<AutoAsset> rows;
+        final String started=java.time.Instant.now().toString();
+        String finished="";
+        volatile boolean stop=false;
+        int done=0;
+        AutoAuditRun(int rev,int total,int eligible,java.util.List<AutoAsset> rows){
+            revision=rev;this.total=total;this.eligible=eligible;this.rows=rows;
+            int n=0;for(AutoAsset a:rows)n+=a.queries();queries=n;
+        }
+    }
+    private boolean autoAuditCurrent(AutoAuditRun r){
+        if(r==null||r.revision!=scopeRevision||!validScope()||!cleanScope())return false;
+        java.util.List<Asset> current=scopedRecords();if(current.size()!=r.total)return false;
+        int eligible=0;for(Asset a:current)if(new AutoAsset(a).queries()>0)eligible++;
+        if(eligible!=r.eligible)return false;
+        for(AutoAsset row:r.rows){boolean found=false;for(Asset a:current)if(row.matches(a)){found=true;break;}if(!found)return false;}
+        return true;
+    }
+    private void automaticAudit(){
+        if(worksheetBusy()){info(R.string.auto_title,t(R.string.vault_busy));return;}
+        if(!validScope()||!cleanScope()){info(R.string.auto_title,t(R.string.corr_scope));return;}
+        if(autoAuditCurrent(autoAuditLast)){
+            new AlertDialog.Builder(this).setTitle(R.string.auto_title)
+                .setItems(new String[]{t(R.string.auto_start),t(R.string.auto_results)},(d,i)->{if(i==0)selectAutoAudit();else showAutoResults(autoAuditLast);})
+                .setNegativeButton(android.R.string.cancel,null).show();
+        }else selectAutoAudit();
+    }
+    private void selectAutoAudit(){
+        if(worksheetBusy()||!validScope()||!cleanScope())return;
+        java.util.List<Asset> all=scopedRecords();java.util.List<AutoAsset> choices=new java.util.ArrayList<>();
+        for(Asset a:all){AutoAsset row=new AutoAsset(a);if(row.queries()>0)choices.add(row);}
+        if(choices.isEmpty()){info(R.string.auto_title,t(R.string.auto_no_mapping));return;}
+        String[] labels=new String[choices.size()];boolean[] selected=new boolean[choices.size()];
+        for(int i=0;i<labels.length;i++){
+            AutoAsset a=choices.get(i);labels[i]=a.name+" | "+a.version+
+                (a.osv?"\nOSV: "+a.eco+" / "+a.pkg+" / "+a.version:"")+(a.nvd?"\nNVD: "+a.cpe:"")+(a.pypi?"\nPyPI: "+a.pkg:"");
+        }
+        final int rev=scopeRevision;
+        AlertDialog picker=new AlertDialog.Builder(this).setTitle(getString(R.string.auto_select,all.size(),choices.size()))
+            .setMultiChoiceItems(labels,selected,(d,i,on)->selected[i]=on)
+            .setNeutralButton(R.string.auto_all,null)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.auto_start,(d,w)->{
+                java.util.List<AutoAsset> rows=new java.util.ArrayList<>();
+                for(int i=0;i<selected.length;i++)if(selected[i])rows.add(choices.get(i));
+                if(rows.isEmpty())return;
+                AutoAuditRun run=new AutoAuditRun(rev,all.size(),choices.size(),rows);
+                if(!autoAuditCurrent(run)||worksheetBusy())return;
+                new AlertDialog.Builder(this).setTitle(R.string.auto_title).setMessage(t(R.string.auto_consent)+"\n\n"+getString(R.string.auto_progress,0,run.queries))
+                    .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.auto_start,(x,y)->{
+                        if(autoAuditCurrent(run)&&!worksheetBusy()&&guidanceForeground)startAutoAudit(run);
+                    }).show();
+            }).create();
+        picker.show();
+        picker.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
+            for(int i=0;i<selected.length;i++){selected[i]=true;picker.getListView().setItemChecked(i,true);}
+        });
+    }
+    private AlertDialog autoAuditDialog;
+    private TextView autoAuditProgress;
+    private void startAutoAudit(AutoAuditRun r){
+        autoAuditActive=r;autoAuditLast=null;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        autoAuditProgress=new TextView(this);autoAuditProgress.setText(getString(R.string.auto_progress,0,r.queries));infoPanel(autoAuditProgress);panel.addView(autoAuditProgress);
+        autoAuditDialog=new AlertDialog.Builder(this).setTitle(R.string.auto_title).setView(panel).setCancelable(false).setNegativeButton(R.string.guidance_stop,null).create();
+        autoAuditDialog.show();
+        autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{r.stop=true;autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);autoAuditProgress.setText(R.string.auto_stopping);});
+        autoAuditExecutor.execute(()->{
+            try{
+                for(AutoAsset a:r.rows){
+                    if(r.stop||Thread.currentThread().isInterrupted())break;
+                    if(a.osv){
+                        try{a.osvResult=OsvClient.query(a.eco,a.pkg,a.version);a.osvState=a.osvResult.partial?3:1;}catch(Exception e){a.osvState=2;}
+                        autoTick(r);
+                    }
+                    if(r.stop||Thread.currentThread().isInterrupted())break;
+                    if(a.nvd){
+                        try{Thread.sleep(6100);if(r.stop)break;a.nvdResult=NvdClient.query(a.cpe,a.version);a.nvdState=a.nvdResult.partial?3:1;}catch(Exception e){a.nvdState=2;}
+                        autoTick(r);
+                    }
+                    if(r.stop||Thread.currentThread().isInterrupted())break;
+                    if(a.pypi){
+                        try{a.pypiVersion=PypiClient.query(a.pkg);a.pypiChecked=java.time.Instant.now().toString();a.pypiState=1;}catch(Exception e){a.pypiState=2;}
+                        autoTick(r);
+                    }
+                }
+            }finally{
+                r.finished=java.time.Instant.now().toString();
+                runOnUiThread(()->{
+                    if(!alive()||autoAuditActive!=r)return;
+                    autoAuditActive=null;if(autoAuditDialog!=null){autoAuditDialog.dismiss();autoAuditDialog=null;}
+                    if(!autoAuditCurrent(r))return;
+                    autoAuditLast=r;
+                    if(guidanceForeground&&!r.stop)showAutoResults(r);
+                });
+            }
+        });
+    }
+    private void autoTick(AutoAuditRun r){
+        int n=++r.done;
+        runOnUiThread(()->{if(alive()&&autoAuditActive==r&&autoAuditProgress!=null&&!r.stop)autoAuditProgress.setText(getString(R.string.auto_progress,n,r.queries));});
+    }
+    private String autoState(int state){
+        return t(state==1?R.string.auto_ok:state==2?R.string.auto_error:state==3?R.string.osv_partial:R.string.auto_pending);
+    }
+    private String autoRow(AutoAsset a,boolean details){
+        StringBuilder s=new StringBuilder(a.name).append(" | ").append(a.product).append(" | ").append(a.version).append("\n");
+        if(a.osv){
+            s.append("OSV: ").append(autoState(a.osvState));
+            if(a.osvResult!=null)s.append(" | ").append(getString(R.string.osv_count,a.osvResult.entries.size())).append(" | UTC: ").append(a.osvResult.checked);
+            s.append("\n");
+            if(details&&a.osvResult!=null)s.append(osvText(a.osvResult));
+        }
+        if(a.nvd){
+            s.append("NVD: ").append(autoState(a.nvdState));
+            if(a.nvdResult!=null)s.append(" | ").append(getString(R.string.osv_count,a.nvdResult.entries.size())).append(" | UTC: ").append(a.nvdResult.checked);
+            s.append("\n");
+            if(details&&a.nvdResult!=null)s.append(nvdText(a.nvdResult));
+        }
+        if(a.pypi){
+            s.append("PyPI: ").append(autoState(a.pypiState)).append("\n");
+            if(a.pypiState==1)s.append(t(R.string.auto_latest)).append(": ").append(a.pypiVersion).append(" | UTC: ").append(a.pypiChecked).append("\n")
+                .append(t(a.version.equals(a.pypiVersion)?R.string.auto_equal:R.string.auto_different)).append("\n");
+        }
+        if(!a.pypi)s.append(t(R.string.auto_vendor)).append("\n");
+        if(a.osvResult!=null&&!details){
+            int count=0;for(OsvClient.Advisory advisory:a.osvResult.entries){
+                if(count++==10){s.append(t(R.string.auto_more)).append("\n");break;}
+                s.append(advisory.id);if(!advisory.fixed.isEmpty())s.append(" | ").append(t(R.string.auto_fixed)).append(": ").append(advisory.fixed);s.append("\n");
+            }
+        }
+        if(a.nvdResult!=null&&!details){
+            int count=0;for(NvdClient.Advisory advisory:a.nvdResult.entries){if(count++==10){s.append(t(R.string.auto_more)).append("\n");break;}
+                s.append(advisory.id).append(" | ").append(advisory.score).append("\n");
+            }
+        }
+        return s.toString();
+    }
+    private String autoSummary(AutoAuditRun r){
+        return t(R.string.auto_notice)+"\nUTC: "+r.started+" — "+r.finished+"\n"+
+            getString(R.string.auto_coverage,r.total,r.eligible,r.rows.size())+"\n"+getString(R.string.auto_progress,r.done,r.queries)+"\n"+
+            (r.stop?t(R.string.auto_stopped)+"\n":"");
+    }
+    private void showAutoResults(AutoAuditRun r){
+        if(!autoAuditCurrent(r))return;
+        String[] labels=new String[r.rows.size()];
+        for(int i=0;i<labels.length;i++)labels[i]=autoRow(r.rows.get(i),false);
+        new AlertDialog.Builder(this).setTitle(R.string.auto_results).setItems(labels,(d,i)->{
+            if(autoAuditCurrent(r))info(R.string.auto_results,autoSummary(r)+"\n"+autoRow(r.rows.get(i),true));
+        }).setNeutralButton(R.string.auto_summary,(d,w)->info(R.string.auto_results,autoSummary(r)))
+            .setPositiveButton(android.R.string.ok,null).show();
+    }
+    private void appendAutoAudit(StringBuilder report){
+        AutoAuditRun r=autoAuditLast;if(!autoAuditCurrent(r))return;
+        report.append("\n\n").append(t(R.string.auto_title)).append("\n").append(autoSummary(r)).append("\n")
+            .append(t(R.string.nvd_attribution)).append("\n");
+        for(AutoAsset a:r.rows)report.append("\n").append(autoRow(a,false));
+    }
     private void chooseNvd(){
-        if(nvdBusy){info(R.string.nvd_title,t(R.string.running));return;}
+        if(nvdBusy||autoAuditActive!=null){info(R.string.nvd_title,t(R.string.running));return;}
         if(!validScope()){info(R.string.nvd_title,t(R.string.import_auth));return;}
         java.util.ArrayList<Asset> list=scopedRecords();
         if(list.isEmpty()){info(R.string.nvd_title,t(R.string.osv_no_assets));return;}
@@ -200,12 +381,19 @@ public final class MainActivity extends Activity {
         TextView notice=new TextView(this);notice.setText(R.string.nvd_notice);panel.addView(notice);
         Button dictionary=new Button(this);dictionary.setText(R.string.nvd_dictionary);styleButton(dictionary,R.string.nvd_dictionary);panel.addView(dictionary,verticalParams(4,4));
         dictionary.setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://nvd.nist.gov/products/cpe/search")));}catch(Exception e){info(R.string.nvd_title,t(R.string.nvd_error));}});
+        Button saveMapping=aiButton(panel,R.string.auto_mapping_save,v->{});
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
         AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle(R.string.nvd_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.nvd_query,null);
         NvdClient.Result previous=nvdResults.get(asset.id);
         if(previous!=null)builder.setNeutralButton(R.string.osv_results,(d,w)->info(R.string.nvd_title,nvdText(previous)));
         AlertDialog dialog=builder.create();dialog.show();
+        saveMapping.setOnClickListener(v->{
+            String value=cpe.getText().toString().trim();
+            if(!NvdClient.valid(value,asset.version)){cpe.setError(t(R.string.nvd_invalid));return;}
+            if(!sameScope(asset.company,asset.scope)||!records.contains(asset)||nvdBusy||autoAuditActive!=null)return;
+            asset.nvdCpe=value;nvdResults.remove(asset.id);autoAuditLast=null;dialog.dismiss();
+        });
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String value=cpe.getText().toString().trim(),version=asset.version,product=asset.product;
             if(!NvdClient.valid(value,version)){cpe.setError(t(R.string.nvd_invalid));return;}
@@ -248,7 +436,7 @@ public final class MainActivity extends Activity {
     private final java.util.Map<String,OsvClient.Result> osvResults=new java.util.HashMap<>();
     private boolean osvBusy=false;
     private void chooseOsv(){
-        if(osvBusy){info(R.string.osv_title,t(R.string.running));return;}
+        if(osvBusy||autoAuditActive!=null){info(R.string.osv_title,t(R.string.running));return;}
         if(!validScope()){info(R.string.osv_title,t(R.string.import_auth));return;}
         java.util.ArrayList<Asset> list=scopedRecords();
         if(list.isEmpty()){info(R.string.osv_title,t(R.string.osv_no_assets));return;}
@@ -267,12 +455,19 @@ public final class MainActivity extends Activity {
         EditText pkg=formField(panel,R.string.osv_package,asset.osvPackage,150);
         TextView versionLabel=new TextView(this);versionLabel.setText(t(R.string.record_version)+": "+asset.version);panel.addView(versionLabel);
         TextView notice=new TextView(this);notice.setText(R.string.osv_notice);panel.addView(notice);
+        Button saveMapping=aiButton(panel,R.string.auto_mapping_save,v->{});
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
         AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle(R.string.osv_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.osv_query,null);
         OsvClient.Result previous=osvResults.get(asset.id);
         if(previous!=null)builder.setNeutralButton(R.string.osv_results,(d,w)->showOsv(previous));
         AlertDialog dialog=builder.create();dialog.show();
+        saveMapping.setOnClickListener(v->{
+            String name=pkg.getText().toString().trim();int index=eco.getSelectedItemPosition();
+            if(!OsvClient.valid(OsvClient.ECOSYSTEMS[index],name,asset.version)){pkg.setError(t(R.string.osv_invalid));return;}
+            if(!sameScope(asset.company,asset.scope)||!records.contains(asset)||osvBusy||autoAuditActive!=null)return;
+            asset.osvPackage=name;asset.osvEcosystem=index;osvResults.remove(asset.id);autoAuditLast=null;dialog.dismiss();
+        });
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String name=pkg.getText().toString().trim();int index=eco.getSelectedItemPosition();
             String ecosystem=OsvClient.ECOSYSTEMS[index],version=asset.version;
@@ -308,6 +503,7 @@ public final class MainActivity extends Activity {
             text.append("\n").append(a.id).append("\n");
             if(!a.aliases.isEmpty())text.append(a.aliases).append("\n");
             text.append(a.summary).append("\n").append(a.modified).append("\nhttps://osv.dev/vulnerability/").append(a.id).append("\n");
+            if(!a.fixed.isEmpty())text.append(t(R.string.auto_fixed)).append(": ").append(a.fixed).append("\n");
         }
         return text.toString();
     }
@@ -1167,7 +1363,7 @@ public final class MainActivity extends Activity {
         return w;
     }
     private boolean worksheetBusy(){
-        return vaultBusy||importing||!check.isEnabled()||osvBusy||nvdBusy||pdfBusy||pendingPdf!=null||serviceDiscovery!=null||aiBusy||localAiBusy;
+        return autoAuditActive!=null||vaultBusy||importing||!check.isEnabled()||osvBusy||nvdBusy||pdfBusy||pendingPdf!=null||serviceDiscovery!=null||aiBusy||localAiBusy;
     }
     private boolean cleanScope(){
         String c=company.getText().toString(),s=scope.getText().toString();
@@ -1459,7 +1655,7 @@ public final class MainActivity extends Activity {
     }
     private void applyWorksheet(Worksheet w){
         if(guidance!=null){guidance.stopped=true;guidance=null;if(guidanceDialog!=null)guidanceDialog.dismiss();}
-        osvResults.clear();nvdResults.clear();scopeRevision++;
+        osvResults.clear();nvdResults.clear();autoAuditLast=null;scopeRevision++;
         invalidateHttps();
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
         scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);guidance=w.savedGuidance;
@@ -1537,7 +1733,7 @@ public final class MainActivity extends Activity {
     }
     private void styleButton(Button b,int id){
         boolean destructive=id==R.string.vault_delete||id==R.string.import_clear||id==R.string.record_delete;
-        boolean primary=id==R.string.priority_title||id==R.string.guidance_title||id==R.string.audit_new||id==R.string.check||id==R.string.vault_save||id==R.string.pdf_title||id==R.string.risk_title;
+        boolean primary=id==R.string.auto_title||id==R.string.priority_title||id==R.string.guidance_title||id==R.string.audit_new||id==R.string.check||id==R.string.vault_save||id==R.string.pdf_title||id==R.string.risk_title;
         int fill=destructive?0xfffff5f4:primary?NAVY:0xffeaf3f7;
         int fg=destructive?0xff9a302e:primary?WHITE:NAVY;
         int outline=destructive?0xffe2bcb8:primary?0:LINE;
@@ -1582,7 +1778,7 @@ public final class MainActivity extends Activity {
         Button help=new Button(this);help.setText("?");styleButton(help,R.string.help);
         help.setTextSize(20);help.setMinHeight(dp(48));help.setMinimumHeight(dp(48));help.setPadding(0,0,0,0);
         help.setContentDescription(getString(R.string.field_help_access,title));
-        help.setOnClickListener(v->showFieldHelp(title,parts[0],example));
+        help.setOnClickListener(v->showFieldHelp(title,parts[0],example,field instanceof EditText));
         LinearLayout.LayoutParams helpParams=new LinearLayout.LayoutParams(dp(48),dp(48));helpParams.setMarginStart(dp(6));
         if(field instanceof EditText){
             Button choices=new Button(this);choices.setText("▾");styleButton(choices,R.string.help);
@@ -1635,7 +1831,7 @@ public final class MainActivity extends Activity {
                     }).show();
             }).setNegativeButton(android.R.string.cancel,null).show();
     }
-    private void showFieldHelp(String title,String explanation,String example){
+    private void showFieldHelp(String title,String explanation,String example,boolean copyAllowed){
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         TextView description=new TextView(this);description.setText(explanation);
@@ -1645,7 +1841,7 @@ public final class MainActivity extends Activity {
         heading.setTextSize(16);bold(heading);accessibleHeading(heading);panel.addView(heading,verticalParams(4,4));
         TextView sample=new TextView(this);sample.setText(example);infoPanel(sample);sample.setTextIsSelectable(true);
         panel.addView(sample);
-        aiButton(panel,R.string.field_help_copy_example,v->copyHelpText(example));
+        if(copyAllowed)aiButton(panel,R.string.field_help_copy_example,v->copyHelpText(example));
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
         new AlertDialog.Builder(this).setTitle(title).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
     }
@@ -1754,7 +1950,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.priority_title,v->priorityQueue());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
@@ -1821,7 +2017,7 @@ public final class MainActivity extends Activity {
         r.append("\n").append(t(R.string.evidence_notice)).append("\n");
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
         if(validScope())r.append("\n").append(t(R.string.risk_title)).append("\n").append(dashboardText()).append("\n");
-        appendRecords(r);appendEvidence(r);appendCorrelation(r);appendPriorities(r);
+        appendRecords(r);appendEvidence(r);appendCorrelation(r);appendPriorities(r);appendAutoAudit(r);
         r.append(observation.isEmpty()||!permission.isChecked()?t(R.string.not_checked):observation);
         if(validScope()&&permission.isChecked()&&httpsCriteria!=null)r.append("\n\n").append(t(R.string.tech_title)).append("\n").append(technicalText());
         appendGuidance(r);r.append("\n\n").append(t(R.string.disclaimer));
@@ -1885,6 +2081,6 @@ public final class MainActivity extends Activity {
         });
     }
     @Override protected void onResume(){super.onResume();guidanceForeground=true;}
-    @Override protected void onPause(){guidanceForeground=false;if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
-    @Override protected void onDestroy(){if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;super.onDestroy();}
+    @Override protected void onPause(){guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.stop=true;if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
+    @Override protected void onDestroy(){if(autoAuditActive!=null)autoAuditActive.stop=true;autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;super.onDestroy();}
 }

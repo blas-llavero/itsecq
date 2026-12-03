@@ -333,4 +333,27 @@
     <string name="priority_no_due">لا موعد محدد</string>
     <string name="priority_invalid">موعد غير صالح</string>
     <string name="priority_missing">غير معين</string>
+    <string name="auto_title">تحليل الأمان التلقائي</string>
+    <string name="auto_start">بدء التحليل</string>
+    <string name="auto_results">نتائج التحليل</string>
+    <string name="auto_no_mapping">لا توجد أصول ذات بيانات عامة صالحة لحزمة وإصدار OSV أو CPE NVD. هيئ المعرفات والإصدارات المثبتة أولاً.</string>
+    <string name="auto_select">اختر الأصول: %1$d سجل جرد، %2$d بمعرفات مدعومة</string>
+    <string name="auto_consent">أكد أن المعرفات المختارة عامة والنطاق مصرح به. يتلقى OSV النظام البيئي والحزمة والإصدار العام؛ NVD معرف CPE العام؛ PyPI اسم المشروع العام. تتلقى الخدمات بيانات الشبكة الوصفية العادية. لا ترسل عمداً بيانات المؤسسة أو الجرد الخاصة. لا تثبت تحديثات تلقائياً.</string>
+    <string name="auto_progress">استعلامات المصادر التي تمت محاولة تنفيذها: %1$d / %2$d</string>
+    <string name="auto_stopping">إيقاف بعد الاستعلام الحالي…</string>
+    <string name="auto_stopped">توقف التحليل؛ لم تنفذ الاستعلامات المتبقية.</string>
+    <string name="auto_ok">اكتمل الاستعلام</string>
+    <string name="auto_error">فشل الاستعلام — غير حاسم</string>
+    <string name="auto_pending">لم تتم المحاولة</string>
+    <string name="auto_latest">الإصدار المنشور على PyPI</string>
+    <string name="auto_equal">سلاسل الإصدار المثبت والمنشور متطابقة؛ لا يثبت الأمان.</string>
+    <string name="auto_different">سلاسل الإصدار مختلفة. تحقق من ترتيب الإصدارات والتوافق والأمان مع المسؤول عن الصيانة.</string>
+    <string name="auto_vendor">تحقق من التحديثات المدعومة لدى المورد؛ لا يتوفر استعلام عن أحدث إصدار لهذا المنتج.</string>
+    <string name="auto_more">حذفت مرشحات إضافية من الملخص؛ راجع تفاصيل الأصل.</string>
+    <string name="auto_notice">مرشحات خاصة بكل مصدر وليست ثغرات مؤكدة أو امتثالاً. عدم وجود مطابقات لا يثبت الأمان. قد تخص إصدارات الإصلاح فروعاً مختلفة. قد تتداخل الأعداد.</string>
+    <string name="auto_coverage">الجرد: %1$d · معرفات مدعومة: %2$d · مختارة: %3$d</string>
+    <string name="auto_summary">ملخص التغطية</string>
+    <string name="auto_fixed">إصدارات الإصلاح الموثقة في OSV (تحقق من الانطباق)</string>
+    <string name="auto_all">تحديد الكل</string>
+    <string name="auto_mapping_save">حفظ المعرف دون استعلام</string>
 </resources>

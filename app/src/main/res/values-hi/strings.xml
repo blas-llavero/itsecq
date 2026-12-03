@@ -333,4 +333,27 @@
     <string name="priority_no_due">समयसीमा नहीं</string>
     <string name="priority_invalid">अमान्य समयसीमा</string>
     <string name="priority_missing">आवंटित नहीं</string>
+    <string name="auto_title">स्वचालित सुरक्षा विश्लेषण</string>
+    <string name="auto_start">विश्लेषण शुरू करें</string>
+    <string name="auto_results">विश्लेषण परिणाम</string>
+    <string name="auto_no_mapping">किसी परिसंपत्ति में वैध सार्वजनिक OSV पैकेज/संस्करण या NVD CPE नहीं है। पहले पहचान और स्थापित संस्करण कॉन्फ़िगर करें।</string>
+    <string name="auto_select">परिसंपत्तियाँ चुनें: %1$d रिकॉर्ड, %2$d समर्थित पहचान वाले</string>
+    <string name="auto_consent">पुष्टि करें कि चुनी पहचान सार्वजनिक हैं और दायरा अधिकृत है। OSV सार्वजनिक इकोसिस्टम, पैकेज और संस्करण लेता है; NVD सार्वजनिक CPE; PyPI सार्वजनिक प्रोजेक्ट नाम। सेवाओं को सामान्य नेटवर्क मेटाडेटा मिलता है। निजी कंपनी या इन्वेंटरी डेटा जानबूझकर नहीं भेजा जाता। अपडेट स्वतः स्थापित नहीं होते।</string>
+    <string name="auto_progress">प्रयास की गई स्रोत क्वेरी: %1$d / %2$d</string>
+    <string name="auto_stopping">वर्तमान क्वेरी के बाद रोक रहे हैं…</string>
+    <string name="auto_stopped">विश्लेषण रुका; बाकी क्वेरी नहीं चलीं।</string>
+    <string name="auto_ok">क्वेरी पूर्ण</string>
+    <string name="auto_error">क्वेरी विफल — अनिर्णायक</string>
+    <string name="auto_pending">प्रयास नहीं किया</string>
+    <string name="auto_latest">PyPI पर प्रकाशित संस्करण</string>
+    <string name="auto_equal">स्थापित और प्रकाशित संस्करण स्ट्रिंग समान हैं; सुरक्षा का प्रमाण नहीं।</string>
+    <string name="auto_different">संस्करण स्ट्रिंग अलग हैं। मेंटेनर से क्रम, संगतता और सुरक्षा सत्यापित करें।</string>
+    <string name="auto_vendor">विक्रेता से समर्थित अपडेट सत्यापित करें; इस उत्पाद के नवीनतम संस्करण की क्वेरी उपलब्ध नहीं।</string>
+    <string name="auto_more">अन्य उम्मीदवार सारांश में नहीं हैं; परिसंपत्ति विवरण देखें।</string>
+    <string name="auto_notice">स्रोत-विशिष्ट उम्मीदवार हैं, सत्यापित भेद्यताएँ या अनुपालन नहीं। शून्य मिलान सुरक्षा सिद्ध नहीं करता। सुधार संस्करण अलग शाखाओं के हो सकते हैं। गिनती ओवरलैप हो सकती है।</string>
+    <string name="auto_coverage">इन्वेंटरी: %1$d · समर्थित पहचान: %2$d · चयनित: %3$d</string>
+    <string name="auto_summary">कवरेज सारांश</string>
+    <string name="auto_fixed">OSV में दर्ज सुधार संस्करण (प्रयोज्यता सत्यापित करें)</string>
+    <string name="auto_all">सभी चुनें</string>
+    <string name="auto_mapping_save">बिना क्वेरी पहचान सहेजें</string>
 </resources>

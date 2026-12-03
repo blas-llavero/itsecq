@@ -333,4 +333,27 @@
     <string name="priority_no_due">Keine Frist</string>
     <string name="priority_invalid">Ungültige Frist</string>
     <string name="priority_missing">Nicht zugewiesen</string>
+    <string name="auto_title">Automatische Sicherheitsanalyse</string>
+    <string name="auto_start">Analyse starten</string>
+    <string name="auto_results">Analyseergebnisse</string>
+    <string name="auto_no_mapping">Keine gültigen öffentlichen OSV-Paket-/Versionsdaten oder NVD-CPE für Anlagen. Zuerst Kennungen und installierte Versionen konfigurieren.</string>
+    <string name="auto_select">Anlagen auswählen: %1$d Inventareinträge, %2$d mit unterstützten Kennungen</string>
+    <string name="auto_consent">Öffentliche Kennungen und autorisierten Umfang bestätigen. OSV erhält öffentliches Ökosystem, Paket und Version; NVD öffentlichen CPE; PyPI öffentlichen Projektnamen. Dienste erhalten übliche Netzwerkmetadaten. Keine absichtliche Übermittlung privater Unternehmens- oder Inventardaten. Keine automatische Installation.</string>
+    <string name="auto_progress">Versuchte Quellenabfragen: %1$d / %2$d</string>
+    <string name="auto_stopping">Stopp nach aktueller Abfrage…</string>
+    <string name="auto_stopped">Analyse gestoppt; übrige Abfragen nicht ausgeführt.</string>
+    <string name="auto_ok">Abfrage abgeschlossen</string>
+    <string name="auto_error">Abfrage fehlgeschlagen — nicht eindeutig</string>
+    <string name="auto_pending">Nicht versucht</string>
+    <string name="auto_latest">Auf PyPI veröffentlichte Version</string>
+    <string name="auto_equal">Installierte und veröffentlichte Versionszeichenfolgen stimmen überein; kein Sicherheitsnachweis.</string>
+    <string name="auto_different">Versionszeichenfolgen unterscheiden sich. Reihenfolge, Kompatibilität und Sicherheit beim Anbieter prüfen.</string>
+    <string name="auto_vendor">Unterstützte Updates beim Hersteller prüfen; Abfrage der neuesten Version für dieses Produkt nicht verfügbar.</string>
+    <string name="auto_more">Weitere Kandidaten im Überblick ausgelassen; Anlagendetails prüfen.</string>
+    <string name="auto_notice">Quellenspezifische Kandidaten, keine bestätigten Schwachstellen oder Konformität. Null Treffer beweisen keine Sicherheit. Korrekturversionen können verschiedene Zweige betreffen. Zählungen können sich überschneiden.</string>
+    <string name="auto_coverage">Inventar: %1$d · Unterstützte Kennungen: %2$d · Ausgewählt: %3$d</string>
+    <string name="auto_summary">Abdeckungsübersicht</string>
+    <string name="auto_fixed">Von OSV dokumentierte Korrekturversionen (Anwendbarkeit prüfen)</string>
+    <string name="auto_all">Alle auswählen</string>
+    <string name="auto_mapping_save">Kennung ohne Abfrage speichern</string>
 </resources>

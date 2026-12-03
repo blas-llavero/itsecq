@@ -13,8 +13,8 @@ final class OsvClient {
     static final String[] ECOSYSTEMS={"PyPI","npm","Maven","Go","NuGet","crates.io","Packagist","RubyGems"};
     static final int MAX_RESULTS=100;
     static final class Advisory {
-        final String id,aliases,summary,modified;
-        Advisory(String id,String aliases,String summary,String modified){this.id=id;this.aliases=aliases;this.summary=summary;this.modified=modified;}
+        final String id,aliases,summary,modified,fixed;
+        Advisory(String id,String aliases,String summary,String modified,String fixed){this.id=id;this.aliases=aliases;this.summary=summary;this.modified=modified;this.fixed=fixed;}
     }
     static final class Result {
         final String ecosystem,pkg,version,checked;
@@ -47,6 +47,26 @@ final class OsvClient {
             }
         }finally{c.disconnect();}
     }
+    // Report explicit fixed events only for the exact affected package, without
+    // guessing which release branch applies or assuming the fix is sufficient.
+    private static String fixedHints(JSONObject row,String eco,String pkg){
+        JSONArray affected=row.optJSONArray("affected");Set<String> versions=new LinkedHashSet<>();
+        if(affected!=null)for(int i=0;i<Math.min(affected.length(),100);i++){
+            JSONObject a=affected.optJSONObject(i);if(a==null)continue;
+            JSONObject p=a.optJSONObject("package");if(p==null||!eco.equals(p.optString("ecosystem"))||!pkg.equals(p.optString("name")))continue;
+            JSONArray ranges=a.optJSONArray("ranges");if(ranges==null)continue;
+            for(int j=0;j<Math.min(ranges.length(),100);j++){
+                JSONObject r=ranges.optJSONObject(j);if(r==null||!Arrays.asList("SEMVER","ECOSYSTEM").contains(r.optString("type")))continue;
+                JSONArray events=r.optJSONArray("events");if(events==null)continue;
+                for(int k=0;k<Math.min(events.length(),100);k++){
+                    JSONObject e=events.optJSONObject(k);if(e==null)continue;String f=e.optString("fixed");
+                    if(f.matches("[A-Za-z0-9][A-Za-z0-9._:+!~-]{0,79}"))versions.add(f);
+                    if(versions.size()>=8)return String.join(", ",versions)+" …";
+                }
+            }
+        }
+        return String.join(", ",versions);
+    }
     static Result query(String eco,String pkg,String version)throws Exception{
         if(!valid(eco,pkg,version))throw new IOException("Invalid coordinates");
         List<Advisory> found=new ArrayList<>();Set<String> seen=new HashSet<>(),tokens=new HashSet<>();
@@ -69,7 +89,7 @@ final class OsvClient {
                 if(aliases!=null)for(int k=0;k<Math.min(aliases.length(),100);k++){
                     String alias=aliases.optString(k);if(alias.matches("CVE-[0-9]{4}-[0-9]{4,}")){if(cv.length()>0)cv.append(", ");cv.append(alias);if(cv.length()>500)break;}
                 }
-                found.add(new Advisory(id,cv.toString(),safe(row.optString("summary"),300),safe(row.optString("modified"),40)));
+                found.add(new Advisory(id,cv.toString(),safe(row.optString("summary"),300),safe(row.optString("modified"),40),fixedHints(row,eco,pkg)));
             }
             token=response.optString("next_page_token","");
             if(partial||token.isEmpty())return new Result(eco,pkg,version,found,partial);

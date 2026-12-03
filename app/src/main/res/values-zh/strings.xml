@@ -333,4 +333,27 @@
     <string name="priority_no_due">未设截止日期</string>
     <string name="priority_invalid">截止日期无效</string>
     <string name="priority_missing">未分配</string>
+    <string name="auto_title">自动安全分析</string>
+    <string name="auto_start">开始分析</string>
+    <string name="auto_results">分析结果</string>
+    <string name="auto_no_mapping">没有资产具有有效的公开 OSV 软件包及版本或 NVD CPE 坐标。请先配置标识与安装版本。</string>
+    <string name="auto_select">选择资产：%1$d 条清单记录，%2$d 条具有支持的标识</string>
+    <string name="auto_consent">确认所选标识均为公开信息且范围已获授权。OSV 接收公开生态、包名和版本；NVD 接收公开 CPE；PyPI 接收公开项目名。服务接收正常网络元数据。不会有意发送企业或私有清单数据。不自动安装更新。</string>
+    <string name="auto_progress">已尝试来源查询：%1$d / %2$d</string>
+    <string name="auto_stopping">当前查询结束后停止…</string>
+    <string name="auto_stopped">分析已停止；其余查询未执行。</string>
+    <string name="auto_ok">查询完成</string>
+    <string name="auto_error">查询失败 — 无法确定</string>
+    <string name="auto_pending">未尝试</string>
+    <string name="auto_latest">PyPI 发布版本</string>
+    <string name="auto_equal">安装与发布版本字符串相同；不代表安全。</string>
+    <string name="auto_different">安装与发布版本字符串不同。请向维护者核实版本顺序、兼容性与安全性。</string>
+    <string name="auto_vendor">请向供应商核实支持的更新；此产品无法查询最新版本。</string>
+    <string name="auto_more">摘要省略其他候选项；请查看资产详情。</string>
+    <string name="auto_notice">各来源的候选结果，不是已验证漏洞或合规证明。无匹配不代表安全。修复版本可能属于不同分支。计数可能重叠。</string>
+    <string name="auto_coverage">清单：%1$d · 支持的标识：%2$d · 已选择：%3$d</string>
+    <string name="auto_summary">覆盖摘要</string>
+    <string name="auto_fixed">OSV 记录的修复版本（核实适用性）</string>
+    <string name="auto_all">全选</string>
+    <string name="auto_mapping_save">保存标识而不查询</string>
 </resources>

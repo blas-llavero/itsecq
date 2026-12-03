@@ -62,3 +62,6 @@ Long-press any explanation or example to select and copy text. Copy example copi
 Tap ▾ beside an editable field to choose a suggested value or example template. Confirm before replacing the current text, then adapt it to actual authorized information. Existing selectors and ? help are unchanged.
 
 Each editable field now offers nine suggested values or templates: the three original choices plus six new ones. Confirm and adapt to the actual audit.
+
+## Automatic security analysis
+Register exact installed versions and public OSV/NVD coordinates, authorize scope, select assets and confirm disclosure. Review current candidate advisories, fixed-version hints and PyPI published version. Stop when necessary. Consult vendor updates for unsupported products. See AUTOMATIC_AUDIT.md.

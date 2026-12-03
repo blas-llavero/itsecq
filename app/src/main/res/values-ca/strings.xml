@@ -333,4 +333,27 @@
     <string name="priority_no_due">Sense data límit</string>
     <string name="priority_invalid">Data límit no vàlida</string>
     <string name="priority_missing">Sense assignar</string>
+    <string name="auto_title">Anàlisi automàtica de seguretat</string>
+    <string name="auto_start">Inicia l’anàlisi</string>
+    <string name="auto_results">Resultats de l’anàlisi</string>
+    <string name="auto_no_mapping">Cap actiu té coordenades públiques OSV de paquet i versió o CPE NVD vàlides. Configura primer els identificadors i les versions instal·lades.</string>
+    <string name="auto_select">Selecciona actius: %1$d registres d’inventari, %2$d amb identificadors compatibles</string>
+    <string name="auto_consent">Confirma que tots els identificadors seleccionats són públics i que l’abast està autoritzat. OSV rep l’ecosistema, paquet i versió públics; NVD rep el CPE públic; PyPI rep el nom públic del projecte. Els serveis reben metadades normals de xarxa. No s’envien intencionadament dades d’empresa ni d’inventari privat. No s’instal·len actualitzacions automàticament.</string>
+    <string name="auto_progress">Consultes de fonts intentades: %1$d / %2$d</string>
+    <string name="auto_stopping">Aturant després de la consulta actual…</string>
+    <string name="auto_stopped">Anàlisi aturada; no s’han executat les consultes restants.</string>
+    <string name="auto_ok">Consulta completada</string>
+    <string name="auto_error">Consulta fallida — no concloent</string>
+    <string name="auto_pending">No intentada</string>
+    <string name="auto_latest">Versió publicada a PyPI</string>
+    <string name="auto_equal">Les cadenes de versió instal·lada i publicada coincideixen; no demostra seguretat.</string>
+    <string name="auto_different">Les cadenes de versió instal·lada i publicada difereixen. Verifica l’ordre, la compatibilitat i la seguretat amb el mantenidor.</string>
+    <string name="auto_vendor">Verifica les actualitzacions admeses amb el fabricant; no està disponible la consulta de la darrera versió d’aquest producte.</string>
+    <string name="auto_more">Altres candidats omesos del resum; consulta el detall de l’actiu.</string>
+    <string name="auto_notice">Els resultats són candidats de cada font, no vulnerabilitats verificades ni conformitat. Zero coincidències no demostra seguretat. Les versions correctores poden correspondre a branques diferents. Els recomptes poden solapar-se.</string>
+    <string name="auto_coverage">Inventari: %1$d · Identificadors compatibles: %2$d · Seleccionats: %3$d</string>
+    <string name="auto_summary">Resum de cobertura</string>
+    <string name="auto_fixed">Versions correctores documentades per OSV (verifica l’aplicabilitat)</string>
+    <string name="auto_all">Selecciona-ho tot</string>
+    <string name="auto_mapping_save">Desa l’identificador sense consultar</string>
 </resources>
