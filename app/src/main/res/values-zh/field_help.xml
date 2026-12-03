@@ -86,4 +86,7 @@
         <item>2 × BKP-01, DR-01</item>
         <item>2 × MON-01, PHY-01</item>
     </string-array>
+    <string name="field_help_copy_example">复制示例</string>
+    <string name="field_help_copied">已复制示例</string>
+    <string name="field_help_copy_error">无法复制示例。</string>
 </resources>

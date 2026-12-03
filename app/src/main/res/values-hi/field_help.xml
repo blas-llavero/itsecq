@@ -86,4 +86,7 @@
         <item>2 × BKP-01, DR-01</item>
         <item>2 × MON-01, PHY-01</item>
     </string-array>
+    <string name="field_help_copy_example">उदाहरण कॉपी करें</string>
+    <string name="field_help_copied">उदाहरण कॉपी किया गया</string>
+    <string name="field_help_copy_error">उदाहरण कॉपी नहीं किया जा सका।</string>
 </resources>

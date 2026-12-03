@@ -1574,7 +1574,7 @@ public final class MainActivity extends Activity {
     private void addFieldHelp(LinearLayout panel,View field,String title,int index,String exampleOverride){
         if(fieldHelpTexts==null)fieldHelpTexts=getResources().getStringArray(R.array.field_help_texts);
         String[] parts=fieldHelpTexts[index].split("\\|",2);
-        String message=parts[0]+"\n\n"+t(R.string.field_help_example)+"\n"+(exampleOverride==null?parts[1]:exampleOverride);
+        String example=exampleOverride==null?parts[1]:exampleOverride;
         LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(android.view.Gravity.CENTER_VERTICAL);
         row.setBaselineAligned(false);
         LinearLayout.LayoutParams fieldParams=new LinearLayout.LayoutParams(0,-2,1f);
@@ -1582,9 +1582,33 @@ public final class MainActivity extends Activity {
         Button help=new Button(this);help.setText("?");styleButton(help,R.string.help);
         help.setTextSize(20);help.setMinHeight(dp(48));help.setMinimumHeight(dp(48));help.setPadding(0,0,0,0);
         help.setContentDescription(getString(R.string.field_help_access,title));
-        help.setOnClickListener(v->new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton(android.R.string.ok,null).show());
+        help.setOnClickListener(v->showFieldHelp(title,parts[0],example));
         LinearLayout.LayoutParams helpParams=new LinearLayout.LayoutParams(dp(48),dp(48));helpParams.setMarginStart(dp(6));
         row.addView(help,helpParams);panel.addView(row,verticalParams(3,3));
+    }
+    private void showFieldHelp(String title,String explanation,String example){
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView description=new TextView(this);description.setText(explanation);
+        description.setTextColor(INK);description.setTextSize(16);description.setTextIsSelectable(true);
+        description.setLineSpacing(dp(2),1.05f);panel.addView(description,verticalParams(2,8));
+        TextView heading=new TextView(this);heading.setText(R.string.field_help_example);heading.setTextColor(NAVY);
+        heading.setTextSize(16);bold(heading);accessibleHeading(heading);panel.addView(heading,verticalParams(4,4));
+        TextView sample=new TextView(this);sample.setText(example);infoPanel(sample);sample.setTextIsSelectable(true);
+        panel.addView(sample);
+        aiButton(panel,R.string.field_help_copy_example,v->copyHelpText(example));
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        new AlertDialog.Builder(this).setTitle(title).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
+    }
+    private void copyHelpText(String example){
+        // Only the bundled fictional example is copied; no field value or audit evidence.
+        android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
+        if(clipboard==null){Toast.makeText(this,R.string.field_help_copy_error,Toast.LENGTH_SHORT).show();return;}
+        try{
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText(t(R.string.field_help_example),example));
+            // Android 13+ already displays the system clipboard confirmation.
+            if(Build.VERSION.SDK_INT<33)Toast.makeText(this,R.string.field_help_copied,Toast.LENGTH_SHORT).show();
+        }catch(RuntimeException e){Toast.makeText(this,R.string.field_help_copy_error,Toast.LENGTH_SHORT).show();}
     }
     private EditText edit(int hint){return editWithHelp(hint,t(hint),null);}
     private EditText editWithHelp(int hint,String title,String example){
