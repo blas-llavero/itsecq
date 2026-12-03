@@ -89,4 +89,43 @@
     <string name="field_help_copy_example">Copier l’exemple</string>
     <string name="field_help_copied">Exemple copié</string>
     <string name="field_help_copy_error">Impossible de copier l’exemple.</string>
+    <string name="field_choices_title">Valeurs suggérées</string>
+    <string name="field_choices_access">Valeurs suggérées pour %1$s</string>
+    <string name="field_choices_insert">Insérer l’exemple</string>
+    <string name="field_choices_warning">Le texte actuel du champ sera remplacé. Adaptez l’exemple fictif ou le modèle aux informations réelles vérifiées avant enregistrement. Cela ne vérifie aucun constat et n’autorise aucun contrôle.</string>
+    <string name="field_choices_too_long">Cet exemple dépasse la longueur maximale du champ.</string>
+    <string-array name="field_choice_alternatives">
+        <item>Recherche Exemple</item>
+        <item>Technologie Exemple</item>
+        <item>example.org</item>
+        <item>audit.example.com</item>
+        <item>Serveurs de test autorisés ; production et tiers exclus.</item>
+        <item>Réseau de bureau et postes autorisés ; services externes exclus.</item>
+        <item>Quantité : [nombre] ; identifiants de registre : [ID].</item>
+        <item>Référence de registre : [ID] ; vérification en attente.</item>
+        <item>Référence de preuve : [ID] ; date : [date] ; méthode : [méthode] ; résultat : [résultat réel].</item>
+        <item>Vérification en attente ; recueillir [preuve] et documenter le résultat.</item>
+        <item>SRV-APP-01</item>
+        <item>NET-SW-01</item>
+        <item>Ubuntu Server</item>
+        <item>Apache HTTP Server</item>
+        <item>24.04</item>
+        <item>2.4.62</item>
+        <item>Équipe de sécurité de l’information</item>
+        <item>Équipe d’administration réseau</item>
+        <item>Comparer la configuration à la référence approuvée et documenter les changements.</item>
+        <item>Attribuer un responsable et planifier un nouveau test autorisé.</item>
+        <item>2027-02-01</item>
+        <item>2027-03-15</item>
+        <item>Nouveau test en attente ; méthode : [méthode] ; date cible : [date].</item>
+        <item>Date du nouveau test : [date] ; référence : [ID] ; résultat réel : [résultat].</item>
+        <item>Vérification en attente ; référence de registre : [ID].</item>
+        <item>Méthode : [méthode] ; registre autorisé : [ID] ; résultat réel : [résultat].</item>
+        <item>flask</item>
+        <item>django</item>
+        <item>cpe:2.3:o:canonical:ubuntu_linux:24.04:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:apache:http_server:2.4.62:*:*:*:*:*:*:*</item>
+        <item>https://ai.example.org</item>
+        <item>https://local-ai.example.com:8443</item>
+    </string-array>
 </resources>

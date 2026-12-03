@@ -89,4 +89,43 @@
     <string name="field_help_copy_example">Copia l’exemple</string>
     <string name="field_help_copied">Exemple copiat</string>
     <string name="field_help_copy_error">No s’ha pogut copiar l’exemple.</string>
+    <string name="field_choices_title">Valors suggerits</string>
+    <string name="field_choices_access">Valors suggerits per a %1$s</string>
+    <string name="field_choices_insert">Insereix l’exemple</string>
+    <string name="field_choices_warning">Això substituirà el text actual del camp. Adapta l’exemple fictici o la plantilla a la informació real verificada abans de desar. No verifica cap troballa ni autoritza cap comprovació.</string>
+    <string name="field_choices_too_long">Aquest exemple supera el límit de longitud del camp.</string>
+    <string-array name="field_choice_alternatives">
+        <item>Recerca Exemple, SL</item>
+        <item>Tecnologia Exemple, SL</item>
+        <item>example.org</item>
+        <item>audit.example.com</item>
+        <item>Servidors de proves autoritzats; producció i tercers exclosos.</item>
+        <item>Xarxa d’oficina i equips autoritzats; serveis externs exclosos.</item>
+        <item>Quantitat: [nombre]; identificadors d’inventari: [ID].</item>
+        <item>Referència d’inventari: [ID]; verificació pendent.</item>
+        <item>Referència d’evidència: [ID]; data: [data]; mètode: [mètode]; resultat: [resultat real].</item>
+        <item>Verificació pendent; recollir [evidència] i documentar el resultat.</item>
+        <item>SRV-APP-01</item>
+        <item>NET-SW-01</item>
+        <item>Ubuntu Server</item>
+        <item>Apache HTTP Server</item>
+        <item>24.04</item>
+        <item>2.4.62</item>
+        <item>Equip de seguretat de la informació</item>
+        <item>Equip d’administració de xarxes</item>
+        <item>Revisar la configuració segons la línia base aprovada i documentar els canvis.</item>
+        <item>Assignar un responsable i planificar una reavaluació autoritzada.</item>
+        <item>2027-02-01</item>
+        <item>2027-03-15</item>
+        <item>Reavaluació pendent; mètode: [mètode]; data objectiu: [data].</item>
+        <item>Data de reavaluació: [data]; referència: [ID]; resultat real: [resultat].</item>
+        <item>Verificació pendent; referència d’inventari: [ID].</item>
+        <item>Mètode: [mètode]; registre autoritzat: [ID]; resultat real: [resultat].</item>
+        <item>flask</item>
+        <item>django</item>
+        <item>cpe:2.3:o:canonical:ubuntu_linux:24.04:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:apache:http_server:2.4.62:*:*:*:*:*:*:*</item>
+        <item>https://ai.example.org</item>
+        <item>https://local-ai.example.com:8443</item>
+    </string-array>
 </resources>

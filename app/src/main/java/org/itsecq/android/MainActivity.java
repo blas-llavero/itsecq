@@ -1584,7 +1584,49 @@ public final class MainActivity extends Activity {
         help.setContentDescription(getString(R.string.field_help_access,title));
         help.setOnClickListener(v->showFieldHelp(title,parts[0],example));
         LinearLayout.LayoutParams helpParams=new LinearLayout.LayoutParams(dp(48),dp(48));helpParams.setMarginStart(dp(6));
+        if(field instanceof EditText){
+            Button choices=new Button(this);choices.setText("▾");styleButton(choices,R.string.help);
+            choices.setTextSize(20);choices.setMinHeight(dp(48));choices.setMinimumHeight(dp(48));choices.setPadding(0,0,0,0);
+            choices.setContentDescription(getString(R.string.field_choices_access,title));
+            choices.setOnClickListener(v->chooseFieldExample((EditText)field,title,index,example));
+            LinearLayout.LayoutParams choiceParams=new LinearLayout.LayoutParams(dp(48),dp(48));choiceParams.setMarginStart(dp(6));
+            row.addView(choices,choiceParams);
+        }
         row.addView(help,helpParams);panel.addView(row,verticalParams(3,3));
+    }
+    // Only editable fields receive this selector. Existing native spinners and
+    // consent checkboxes remain unchanged. Examples are not verified findings.
+    private String[] fieldExamples(int index,String title,String example){
+        int[] editable={0,1,2,3,4,5,7,8,9,12,13,15,16,19,20,21};
+        int group=-1;for(int i=0;i<editable.length;i++)if(editable[i]==index){group=i;break;}
+        if(group<0)throw new IllegalArgumentException("Unmapped editable field");
+        String[] alternatives=getResources().getStringArray(R.array.field_choice_alternatives);
+        boolean evidenceLike=index==3||index==4||index==15||index==16;
+        String original=evidenceLike?t(R.string.field_help_example)+": "+example:example;
+        String a=alternatives[group*2],b=alternatives[group*2+1];
+        // Retain the localized, specific control or inventory title in templates.
+        if(index==3||index==4){a=title+" — "+a;b=title+" — "+b;}
+        return new String[]{original,a,b};
+    }
+    private void chooseFieldExample(EditText field,String title,int index,String example){
+        String[] values=fieldExamples(index,title,example);
+        new AlertDialog.Builder(this).setTitle(getString(R.string.field_choices_access,title))
+            .setItems(values,(dialog,selected)->{
+                String next=values[selected];
+                // Do not silently truncate examples for length-limited fields.
+                for(android.text.InputFilter filter:field.getFilters()){
+                    if(filter instanceof android.text.InputFilter.LengthFilter&&next.length()>((android.text.InputFilter.LengthFilter)filter).getMax()){
+                        info(R.string.field_choices_title,t(R.string.field_choices_too_long));return;
+                    }
+                }
+                new AlertDialog.Builder(this).setTitle(R.string.field_choices_insert)
+                    .setMessage(t(R.string.field_choices_warning)+"\n\n"+next)
+                    .setNegativeButton(android.R.string.cancel,null)
+                    .setPositiveButton(R.string.field_choices_insert,(confirm,which)->{
+                        if(!alive()||!field.isAttachedToWindow()||!field.isEnabled())return;
+                        field.setText(next);field.setSelection(field.getText().length());
+                    }).show();
+            }).setNegativeButton(android.R.string.cancel,null).show();
     }
     private void showFieldHelp(String title,String explanation,String example){
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);

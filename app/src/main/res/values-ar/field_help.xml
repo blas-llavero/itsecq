@@ -89,4 +89,43 @@
     <string name="field_help_copy_example">نسخ المثال</string>
     <string name="field_help_copied">تم نسخ المثال</string>
     <string name="field_help_copy_error">تعذر نسخ المثال.</string>
+    <string name="field_choices_title">قيم مقترحة</string>
+    <string name="field_choices_access">قيم مقترحة لـ %1$s</string>
+    <string name="field_choices_insert">إدراج المثال</string>
+    <string name="field_choices_warning">سيستبدل هذا النص الحالي للحقل. عدّل المثال الافتراضي أو القالب وفق المعلومات الفعلية المتحقق منها قبل الحفظ. لا يتحقق هذا من النتائج ولا يمنح إذناً بالفحص.</string>
+    <string name="field_choices_too_long">يتجاوز المثال الحد الأقصى لطول الحقل.</string>
+    <string-array name="field_choice_alternatives">
+        <item>شركة المثال للأبحاث</item>
+        <item>شركة المثال للتقنية</item>
+        <item>example.org</item>
+        <item>audit.example.com</item>
+        <item>خوادم اختبار مصرح بها؛ الإنتاج والأطراف الخارجية مستثناة.</item>
+        <item>شبكة المكتب والأجهزة المصرح بها؛ الخدمات الخارجية مستثناة.</item>
+        <item>العدد: [عدد]؛ معرفات الجرد: [ID].</item>
+        <item>مرجع الجرد: [ID]؛ التحقق معلق.</item>
+        <item>مرجع الدليل: [ID]؛ التاريخ: [تاريخ]؛ الطريقة: [طريقة]؛ النتيجة: [نتيجة فعلية].</item>
+        <item>التحقق معلق؛ اجمع [الدليل] ووثق النتيجة.</item>
+        <item>SRV-APP-01</item>
+        <item>NET-SW-01</item>
+        <item>Ubuntu Server</item>
+        <item>Apache HTTP Server</item>
+        <item>24.04</item>
+        <item>2.4.62</item>
+        <item>فريق أمن المعلومات</item>
+        <item>فريق إدارة الشبكات</item>
+        <item>راجع الإعدادات وفق الخط الأساسي المعتمد ووثق التغييرات.</item>
+        <item>عيّن مسؤولاً وخطط لإعادة اختبار مصرح بها.</item>
+        <item>2027-02-01</item>
+        <item>2027-03-15</item>
+        <item>إعادة الاختبار معلقة؛ الطريقة: [طريقة]؛ التاريخ المستهدف: [تاريخ].</item>
+        <item>تاريخ إعادة الاختبار: [تاريخ]؛ المرجع: [ID]؛ النتيجة الفعلية: [نتيجة].</item>
+        <item>التحقق معلق؛ مرجع الجرد: [ID].</item>
+        <item>الطريقة: [طريقة]؛ السجل المصرح به: [ID]؛ النتيجة الفعلية: [نتيجة].</item>
+        <item>flask</item>
+        <item>django</item>
+        <item>cpe:2.3:o:canonical:ubuntu_linux:24.04:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:apache:http_server:2.4.62:*:*:*:*:*:*:*</item>
+        <item>https://ai.example.org</item>
+        <item>https://local-ai.example.com:8443</item>
+    </string-array>
 </resources>

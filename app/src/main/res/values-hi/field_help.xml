@@ -89,4 +89,43 @@
     <string name="field_help_copy_example">उदाहरण कॉपी करें</string>
     <string name="field_help_copied">उदाहरण कॉपी किया गया</string>
     <string name="field_help_copy_error">उदाहरण कॉपी नहीं किया जा सका।</string>
+    <string name="field_choices_title">सुझाए गए मान</string>
+    <string name="field_choices_access">%1$s के लिए सुझाए गए मान</string>
+    <string name="field_choices_insert">उदाहरण डालें</string>
+    <string name="field_choices_warning">यह वर्तमान फ़ील्ड टेक्स्ट को बदल देगा। सहेजने से पहले काल्पनिक उदाहरण या टेम्पलेट को वास्तविक सत्यापित जानकारी के अनुसार बदलें। इससे निष्कर्ष सत्यापित नहीं होता और जाँच की अनुमति नहीं मिलती।</string>
+    <string name="field_choices_too_long">यह उदाहरण फ़ील्ड की लंबाई सीमा से अधिक है।</string>
+    <string-array name="field_choice_alternatives">
+        <item>उदाहरण अनुसंधान कंपनी</item>
+        <item>उदाहरण प्रौद्योगिकी कंपनी</item>
+        <item>example.org</item>
+        <item>audit.example.com</item>
+        <item>अधिकृत परीक्षण सर्वर; प्रोडक्शन और तृतीय पक्ष बाहर।</item>
+        <item>कार्यालय नेटवर्क और अधिकृत उपकरण; बाहरी सेवाएँ बाहर।</item>
+        <item>संख्या: [संख्या]; इन्वेंटरी ID: [ID]।</item>
+        <item>इन्वेंटरी संदर्भ: [ID]; सत्यापन लंबित।</item>
+        <item>साक्ष्य संदर्भ: [ID]; तारीख: [तारीख]; विधि: [विधि]; परिणाम: [वास्तविक परिणाम]।</item>
+        <item>सत्यापन लंबित; [साक्ष्य] जुटाएँ और परिणाम दर्ज करें।</item>
+        <item>SRV-APP-01</item>
+        <item>NET-SW-01</item>
+        <item>Ubuntu Server</item>
+        <item>Apache HTTP Server</item>
+        <item>24.04</item>
+        <item>2.4.62</item>
+        <item>सूचना सुरक्षा टीम</item>
+        <item>नेटवर्क प्रशासन टीम</item>
+        <item>स्वीकृत बेसलाइन से कॉन्फ़िगरेशन की समीक्षा करें और बदलाव दर्ज करें।</item>
+        <item>जिम्मेदार व्यक्ति तय करें और अधिकृत पुनः परीक्षण की योजना बनाएँ।</item>
+        <item>2027-02-01</item>
+        <item>2027-03-15</item>
+        <item>पुनः परीक्षण लंबित; विधि: [विधि]; लक्ष्य तारीख: [तारीख]।</item>
+        <item>पुनः परीक्षण तारीख: [तारीख]; संदर्भ: [ID]; वास्तविक परिणाम: [परिणाम]।</item>
+        <item>सत्यापन लंबित; इन्वेंटरी संदर्भ: [ID]।</item>
+        <item>विधि: [विधि]; अधिकृत रिकॉर्ड: [ID]; वास्तविक परिणाम: [परिणाम]।</item>
+        <item>flask</item>
+        <item>django</item>
+        <item>cpe:2.3:o:canonical:ubuntu_linux:24.04:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:apache:http_server:2.4.62:*:*:*:*:*:*:*</item>
+        <item>https://ai.example.org</item>
+        <item>https://local-ai.example.com:8443</item>
+    </string-array>
 </resources>

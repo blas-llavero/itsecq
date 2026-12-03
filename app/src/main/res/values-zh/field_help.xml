@@ -89,4 +89,43 @@
     <string name="field_help_copy_example">复制示例</string>
     <string name="field_help_copied">已复制示例</string>
     <string name="field_help_copy_error">无法复制示例。</string>
+    <string name="field_choices_title">建议值</string>
+    <string name="field_choices_access">%1$s 的建议值</string>
+    <string name="field_choices_insert">插入示例</string>
+    <string name="field_choices_warning">这将替换当前字段内容。保存前请将虚构示例或模板改为真实且已核实的信息。这不验证发现，也不授予检查权限。</string>
+    <string name="field_choices_too_long">此示例超出字段长度限制。</string>
+    <string-array name="field_choice_alternatives">
+        <item>示例研究公司</item>
+        <item>示例科技公司</item>
+        <item>example.org</item>
+        <item>audit.example.com</item>
+        <item>已授权测试服务器；排除生产环境和第三方。</item>
+        <item>办公网络及已授权终端；排除外部服务。</item>
+        <item>数量：[数量]；清单标识：[ID]。</item>
+        <item>清单编号：[ID]；待验证。</item>
+        <item>证据编号：[ID]；日期：[日期]；方法：[方法]；结果：[实际结果]。</item>
+        <item>待验证；收集[证据]并记录结果。</item>
+        <item>SRV-APP-01</item>
+        <item>NET-SW-01</item>
+        <item>Ubuntu Server</item>
+        <item>Apache HTTP Server</item>
+        <item>24.04</item>
+        <item>2.4.62</item>
+        <item>信息安全团队</item>
+        <item>网络管理团队</item>
+        <item>根据获批基线审查配置并记录变更。</item>
+        <item>指定负责人并安排授权复测。</item>
+        <item>2027-02-01</item>
+        <item>2027-03-15</item>
+        <item>复测待完成；方法：[方法]；目标日期：[日期]。</item>
+        <item>复测日期：[日期]；编号：[ID]；实际结果：[结果]。</item>
+        <item>待验证；清单编号：[ID]。</item>
+        <item>方法：[方法]；授权记录：[ID]；实际结果：[结果]。</item>
+        <item>flask</item>
+        <item>django</item>
+        <item>cpe:2.3:o:canonical:ubuntu_linux:24.04:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:apache:http_server:2.4.62:*:*:*:*:*:*:*</item>
+        <item>https://ai.example.org</item>
+        <item>https://local-ai.example.com:8443</item>
+    </string-array>
 </resources>

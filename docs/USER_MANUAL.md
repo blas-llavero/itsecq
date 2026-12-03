@@ -58,3 +58,5 @@ Open Results and reports > Remediation priority to review confirmed open finding
 Tap the ? beside a field to see an explanation and a fictional example. Replace the example with real, authorized non-secret evidence; help never fills the field or changes its status.
 
 Long-press any explanation or example to select and copy text. Copy example copies only the fictional sample. Close help and paste in an editable field, then adapt it to actual verified information.
+
+Tap ▾ beside an editable field to choose a suggested value or example template. Confirm before replacing the current text, then adapt it to actual authorized information. Existing selectors and ? help are unchanged.

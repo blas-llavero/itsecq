@@ -89,4 +89,43 @@
     <string name="field_help_copy_example">Copy example</string>
     <string name="field_help_copied">Example copied</string>
     <string name="field_help_copy_error">Could not copy the example.</string>
+    <string name="field_choices_title">Suggested values</string>
+    <string name="field_choices_access">Suggested values for %1$s</string>
+    <string name="field_choices_insert">Insert example</string>
+    <string name="field_choices_warning">This replaces the current field text. Adapt the fictional example or template to actual verified information before saving. It does not verify a finding or authorize a check.</string>
+    <string name="field_choices_too_long">This example exceeds the field length limit.</string>
+    <string-array name="field_choice_alternatives">
+        <item>Example Research Ltd.</item>
+        <item>Example Technology Ltd.</item>
+        <item>example.org</item>
+        <item>audit.example.com</item>
+        <item>Authorized test servers; production and third parties excluded.</item>
+        <item>Office network and approved endpoints; external services excluded.</item>
+        <item>Quantity: [number]; inventory IDs: [IDs].</item>
+        <item>Inventory reference: [ID]; verification pending.</item>
+        <item>Evidence reference: [ID]; date: [date]; method: [method]; result: [actual result].</item>
+        <item>Verification pending; collect [evidence] and document the result.</item>
+        <item>SRV-APP-01</item>
+        <item>NET-SW-01</item>
+        <item>Ubuntu Server</item>
+        <item>Apache HTTP Server</item>
+        <item>24.04</item>
+        <item>2.4.62</item>
+        <item>Information security team</item>
+        <item>Network administration team</item>
+        <item>Review configuration against the approved baseline; document changes.</item>
+        <item>Assign an owner and plan an authorized retest.</item>
+        <item>2027-02-01</item>
+        <item>2027-03-15</item>
+        <item>Retest pending; method: [method]; target date: [date].</item>
+        <item>Retest date: [date]; reference: [ID]; actual result: [result].</item>
+        <item>Verification pending; inventory reference: [ID].</item>
+        <item>Method: [method]; authorized record: [ID]; actual result: [result].</item>
+        <item>flask</item>
+        <item>django</item>
+        <item>cpe:2.3:o:canonical:ubuntu_linux:24.04:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:apache:http_server:2.4.62:*:*:*:*:*:*:*</item>
+        <item>https://ai.example.org</item>
+        <item>https://local-ai.example.com:8443</item>
+    </string-array>
 </resources>

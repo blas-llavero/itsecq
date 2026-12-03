@@ -89,4 +89,43 @@
     <string name="field_help_copy_example">Beispiel kopieren</string>
     <string name="field_help_copied">Beispiel kopiert</string>
     <string name="field_help_copy_error">Beispiel konnte nicht kopiert werden.</string>
+    <string name="field_choices_title">Vorgeschlagene Werte</string>
+    <string name="field_choices_access">Vorgeschlagene Werte für %1$s</string>
+    <string name="field_choices_insert">Beispiel einfügen</string>
+    <string name="field_choices_warning">Der aktuelle Feldtext wird ersetzt. Fiktives Beispiel oder Vorlage vor dem Speichern an tatsächlich geprüfte Informationen anpassen. Dies bestätigt keinen Befund und erteilt keine Berechtigung.</string>
+    <string name="field_choices_too_long">Das Beispiel überschreitet die maximale Feldlänge.</string>
+    <string-array name="field_choice_alternatives">
+        <item>Beispiel Forschung GmbH</item>
+        <item>Beispiel Technologie GmbH</item>
+        <item>example.org</item>
+        <item>audit.example.com</item>
+        <item>Autorisierte Testserver; Produktion und Dritte ausgeschlossen.</item>
+        <item>Büronetz und genehmigte Endgeräte; externe Dienste ausgeschlossen.</item>
+        <item>Anzahl: [Zahl]; Inventarkennungen: [ID].</item>
+        <item>Inventarreferenz: [ID]; Prüfung ausstehend.</item>
+        <item>Nachweisreferenz: [ID]; Datum: [Datum]; Methode: [Methode]; Ergebnis: [tatsächliches Ergebnis].</item>
+        <item>Prüfung ausstehend; [Nachweis] sammeln und Ergebnis dokumentieren.</item>
+        <item>SRV-APP-01</item>
+        <item>NET-SW-01</item>
+        <item>Ubuntu Server</item>
+        <item>Apache HTTP Server</item>
+        <item>24.04</item>
+        <item>2.4.62</item>
+        <item>Informationssicherheitsteam</item>
+        <item>Netzwerkadministration</item>
+        <item>Konfiguration mit genehmigter Basislinie vergleichen und Änderungen dokumentieren.</item>
+        <item>Verantwortung zuweisen und autorisierte Nachprüfung planen.</item>
+        <item>2027-02-01</item>
+        <item>2027-03-15</item>
+        <item>Nachprüfung ausstehend; Methode: [Methode]; Zieldatum: [Datum].</item>
+        <item>Nachprüfdatum: [Datum]; Referenz: [ID]; tatsächliches Ergebnis: [Ergebnis].</item>
+        <item>Prüfung ausstehend; Inventarreferenz: [ID].</item>
+        <item>Methode: [Methode]; autorisierter Datensatz: [ID]; tatsächliches Ergebnis: [Ergebnis].</item>
+        <item>flask</item>
+        <item>django</item>
+        <item>cpe:2.3:o:canonical:ubuntu_linux:24.04:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:apache:http_server:2.4.62:*:*:*:*:*:*:*</item>
+        <item>https://ai.example.org</item>
+        <item>https://local-ai.example.com:8443</item>
+    </string-array>
 </resources>

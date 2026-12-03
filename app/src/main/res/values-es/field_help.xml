@@ -89,4 +89,43 @@
     <string name="field_help_copy_example">Copiar el ejemplo</string>
     <string name="field_help_copied">Ejemplo copiado</string>
     <string name="field_help_copy_error">No se ha podido copiar el ejemplo.</string>
+    <string name="field_choices_title">Valores sugeridos</string>
+    <string name="field_choices_access">Valores sugeridos para %1$s</string>
+    <string name="field_choices_insert">Insertar ejemplo</string>
+    <string name="field_choices_warning">Esto sustituirá el texto actual del campo. Adapta el ejemplo ficticio o la plantilla a información real verificada antes de guardar. No verifica hallazgos ni autoriza comprobaciones.</string>
+    <string name="field_choices_too_long">Este ejemplo supera el límite de longitud del campo.</string>
+    <string-array name="field_choice_alternatives">
+        <item>Investigación Ejemplo, SL</item>
+        <item>Tecnología Ejemplo, SL</item>
+        <item>example.org</item>
+        <item>audit.example.com</item>
+        <item>Servidores de prueba autorizados; producción y terceros excluidos.</item>
+        <item>Red de oficina y equipos autorizados; servicios externos excluidos.</item>
+        <item>Cantidad: [número]; identificadores de inventario: [ID].</item>
+        <item>Referencia de inventario: [ID]; verificación pendiente.</item>
+        <item>Referencia de evidencia: [ID]; fecha: [fecha]; método: [método]; resultado: [resultado real].</item>
+        <item>Verificación pendiente; recopilar [evidencia] y documentar el resultado.</item>
+        <item>SRV-APP-01</item>
+        <item>NET-SW-01</item>
+        <item>Ubuntu Server</item>
+        <item>Apache HTTP Server</item>
+        <item>24.04</item>
+        <item>2.4.62</item>
+        <item>Equipo de seguridad de la información</item>
+        <item>Equipo de administración de redes</item>
+        <item>Revisar configuración según línea base aprobada y documentar cambios.</item>
+        <item>Asignar responsable y planificar una reevaluación autorizada.</item>
+        <item>2027-02-01</item>
+        <item>2027-03-15</item>
+        <item>Reevaluación pendiente; método: [método]; fecha objetivo: [fecha].</item>
+        <item>Fecha de reevaluación: [fecha]; referencia: [ID]; resultado real: [resultado].</item>
+        <item>Verificación pendiente; referencia de inventario: [ID].</item>
+        <item>Método: [método]; registro autorizado: [ID]; resultado real: [resultado].</item>
+        <item>flask</item>
+        <item>django</item>
+        <item>cpe:2.3:o:canonical:ubuntu_linux:24.04:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:apache:http_server:2.4.62:*:*:*:*:*:*:*</item>
+        <item>https://ai.example.org</item>
+        <item>https://local-ai.example.com:8443</item>
+    </string-array>
 </resources>

@@ -89,4 +89,43 @@
     <string name="field_help_copy_example">Copia esempio</string>
     <string name="field_help_copied">Esempio copiato</string>
     <string name="field_help_copy_error">Impossibile copiare l’esempio.</string>
+    <string name="field_choices_title">Valori suggeriti</string>
+    <string name="field_choices_access">Valori suggeriti per %1$s</string>
+    <string name="field_choices_insert">Inserisci esempio</string>
+    <string name="field_choices_warning">Il testo corrente verrà sostituito. Adatta l’esempio fittizio o il modello a informazioni reali verificate prima di salvare. Non verifica risultati né autorizza controlli.</string>
+    <string name="field_choices_too_long">Questo esempio supera il limite di lunghezza del campo.</string>
+    <string-array name="field_choice_alternatives">
+        <item>Ricerca Esempio Srl</item>
+        <item>Tecnologia Esempio Srl</item>
+        <item>example.org</item>
+        <item>audit.example.com</item>
+        <item>Server di test autorizzati; produzione e terzi esclusi.</item>
+        <item>Rete ufficio e dispositivi autorizzati; servizi esterni esclusi.</item>
+        <item>Quantità: [numero]; ID inventario: [ID].</item>
+        <item>Riferimento inventario: [ID]; verifica in sospeso.</item>
+        <item>Riferimento evidenza: [ID]; data: [data]; metodo: [metodo]; risultato: [risultato reale].</item>
+        <item>Verifica in sospeso; raccogliere [evidenza] e documentare il risultato.</item>
+        <item>SRV-APP-01</item>
+        <item>NET-SW-01</item>
+        <item>Ubuntu Server</item>
+        <item>Apache HTTP Server</item>
+        <item>24.04</item>
+        <item>2.4.62</item>
+        <item>Team sicurezza delle informazioni</item>
+        <item>Team amministrazione reti</item>
+        <item>Verificare configurazione rispetto alla baseline approvata e documentare modifiche.</item>
+        <item>Assegnare responsabile e pianificare un nuovo test autorizzato.</item>
+        <item>2027-02-01</item>
+        <item>2027-03-15</item>
+        <item>Nuovo test in sospeso; metodo: [metodo]; data obiettivo: [data].</item>
+        <item>Data nuovo test: [data]; riferimento: [ID]; risultato reale: [risultato].</item>
+        <item>Verifica in sospeso; riferimento inventario: [ID].</item>
+        <item>Metodo: [metodo]; registro autorizzato: [ID]; risultato reale: [risultato].</item>
+        <item>flask</item>
+        <item>django</item>
+        <item>cpe:2.3:o:canonical:ubuntu_linux:24.04:*:*:*:*:*:*:*</item>
+        <item>cpe:2.3:a:apache:http_server:2.4.62:*:*:*:*:*:*:*</item>
+        <item>https://ai.example.org</item>
+        <item>https://local-ai.example.com:8443</item>
+    </string-array>
 </resources>
