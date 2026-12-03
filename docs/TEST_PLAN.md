@@ -55,3 +55,5 @@
 - v0.1.24: execute TECHNICAL_CHECKS.md cases on authorized test endpoints, verify no new requests, no automatic control updates and stale observations cleared. Device testing pending.
 
 - v0.1.25: pure Java priority tests in CI; verify scoped list, unknown classifications, linked network observations, date flags, missing owners/actions, exclusion of candidates and closed findings, editor and PDF. Real-device tests pending.
+
+- v0.1.26: verify all question marks, examples and ten locales as in FIELD_HELP.md; ensure field values, authorization and focus/keyboard state are not inadvertently changed, and test RTL/large fonts. Device testing pending.

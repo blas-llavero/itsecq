@@ -63,6 +63,8 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/RemediationPriority.java tests/RemediationPriorityTest.java
           java -cp "$classes" org.itsecq.android.RemediationPriorityTest
+      - name: Validate contextual help resources
+        run: python3 tests/field_help_test.py
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

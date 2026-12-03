@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="field_help_example">Exemple fictici</string>
+    <string name="field_help_access">Ajuda sobre %1$s</string>
+    <string-array name="field_help_texts">
+        <item>Introdueix el nom de l’organització auditada, no el de l’auditor.|Empresa Exemple, SL</item>
+        <item>Introdueix només el nom del domini autoritzat, sense protocol ni ruta.|example.com</item>
+        <item>Descriu els sistemes autoritzats, els límits i les exclusions.|Xarxa d’oficina i servidor de còpies; producció exclosa.</item>
+        <item>Anota quantitats, identificadors i observacions dels actius sense secrets.|2 dispositius, referència INV-01.</item>
+        <item>Documenta l’evidència real, la data, el mètode i el resultat. No copiïs exemples com si fossin fets.|2026-01-15: revisada l’evidència REF-01; verificació pendent.</item>
+        <item>Utilitza un identificador intern únic per a l’actiu.|SRV-DB-01</item>
+        <item>Selecciona la categoria principal de l’actiu.|Bases de dades i emmagatzematge</item>
+        <item>Indica el nom exacte del producte o sistema operatiu.|PostgreSQL</item>
+        <item>Indica la versió instal·lada, no la darrera disponible.|16.3</item>
+        <item>Indica el rol o equip responsable, sense dades personals innecessàries.|Equip d’administració de sistemes</item>
+        <item>Avalua l’impacte de perdre l’actiu en l’activitat empresarial; si no s’ha avaluat, marca desconeguda.|Alta si una interrupció prolongada afecta un servei essencial.</item>
+        <item>Vincula la troballa al registre exacte després de verificar-ne la identitat; si no, deixa-la sense vincular.|SRV-DB-01</item>
+        <item>Descriu una acció correctiva concreta per a la troballa confirmada.|Provar i aplicar l’actualització de seguretat del fabricant en una finestra autoritzada.</item>
+        <item>Indica la data objectiu acordada en format AAAA-MM-DD; si no s’ha acordat, deixa-la buida.|2027-01-15</item>
+        <item>Selecciona el progrés real, no el previst.|En curs quan s’ha iniciat l’aplicació de la mesura.</item>
+        <item>Registra el mètode, la data i el resultat real de la nova prova. Per tancar cal una troballa confirmada i una nota de reavaluació.|2026-01-15: repetir comprovació autoritzada; resultat a RET-01.</item>
+        <item>Documenta com has verificat independentment la identitat o la vinculació.|Comparar l’ID d’inventari amb el registre autoritzat del sistema; referència INV-01.</item>
+        <item>Tria l’actiu verificat independentment que correspon a l’observació.|SRV-DB-01, només si s’ha verificat.</item>
+        <item>Selecciona l’ecosistema del paquet instal·lat.|PyPI</item>
+        <item>Introdueix el nom públic exacte del paquet; no enviïs identificadors privats.|requests</item>
+        <item>Introdueix un CPE 2.3 verificat al diccionari que coincideixi amb la versió instal·lada.|cpe:2.3:a:postgresql:postgresql:16.3:*:*:*:*:*:*:*</item>
+        <item>Indica l’adreça base HTTPS del servidor Ollama propi i autoritzat.|https://ollama.example.com</item>
+        <item>Confirma només si confies en el servidor, el núvol està desactivat i els models s’han verificat.|Marca la casella després de revisar la configuració del servidor i els models.</item>
+        <item>Tria un model Ollama admès disponible o la selecció automàtica.|Automàtic</item>
+        <item>Tria un model ChatGPT disponible o la selecció automàtica.|Automàtic</item>
+        <item>Selecciona l’idioma de la interfície.|Català</item>
+        <item>Tria si vols generar orientacions control a control o de forma seqüencial automàtica.|Manual</item>
+        <item>Selecciona un motor d’IA configurat. ChatGPT és opcional i subjecte als límits del compte.|Ollama</item>
+        <item>Confirma que tens permís explícit per comprovar aquest domini; la casella no concedeix autorització.|Marca-la després d’obtenir autorització escrita per a example.com.</item>
+        <item>Confirma que l’autorització escrita cobreix l’abast empresarial i les exclusions.|Marca-la després de revisar l’abast aprovat.</item>
+        <item>Selecciona la gravetat avaluada per l’auditor; desconeguda si no està establerta.|Alta, només si l’impacte verificat ho justifica.</item>
+        <item>Indica l’estat de revisió; una troballa importada no es verifica automàticament.|Pendent de verificació fins a comprovar-la independentment.</item>
+        <item>Tria present, absent confirmat, fora d’abast o desconegut. Desconegut no vol dir absent.|Present si l’inventari confirma que existeix la categoria.</item>
+        <item>Tria l’estat del control després de verificar-lo. Si falten evidències, marca no avaluat.|Parcial si només s’ha verificat una part del requisit.</item>
+        <item>Selecciona només l’observació local autoritzada per importar; no n’has verificat la identitat automàticament.|Selecciona el dispositiu local observat si és dins de l’abast.</item>
+        <item>Selecciona un servei anunciat autoritzat; l’anunci no demostra la identitat.|Selecciona un servei d’impressió anunciat dins de l’abast.</item>
+    </string-array>
+    <string-array name="field_help_control_examples">
+        <item>Registre DATA-01 revisat; classificació contrastada amb una mostra de registres.</item>
+        <item>IAM-01: configuració MFA revisada; mostra de comptes privilegiats pendent.</item>
+        <item>KEY-01: configuració de xifratge revisada; rotació de claus pendent.</item>
+        <item>PIPE-01: referències al gestor de secrets revisades; sense registrar secrets.</item>
+        <item>DB-01: rols d’accés contrastats amb la matriu autoritzada.</item>
+        <item>ISO-01: configuració d’aïllament de clients revisada; prova pendent.</item>
+        <item>BKP-01: exercici de restauració documentat; resultat pendent de revisió.</item>
+        <item>LOG-01: mostra d’alertes revisada; evidència de retenció pendent.</item>
+        <item>PATCH-01: versió instal·lada contrastada amb l’inventari d’actualitzacions.</item>
+        <item>IR-01: pla de resposta a incidents revisat; simulacre pendent.</item>
+        <item>RET-01: calendari de retenció revisat; prova d’eliminació pendent.</item>
+        <item>SUP-01: revisió de seguretat del proveïdor registrada; contracte pendent.</item>
+        <item>INV-01: inventari contrastat amb la llista de dispositius aprovada.</item>
+        <item>NET-01: diagrama de segmentació contrastat amb regles del tallafoc.</item>
+        <item>VPN-01: política d’accés remot i configuració MFA revisades.</item>
+        <item>WIFI-01: configuració sense fils revisada; aïllament de convidats pendent.</item>
+        <item>SRV-01: llista d’enduriment contrastada amb una mostra de configuració.</item>
+        <item>EDR-01: informe de cobertura de protecció dels dispositius revisat.</item>
+        <item>DIR-01: grups privilegiats contrastats amb la llista autoritzada.</item>
+        <item>MAIL-01: evidències de configuració SPF, DKIM i DMARC revisades.</item>
+        <item>CLOUD-01: exposició pública revisada per als recursos autoritzats.</item>
+        <item>K8S-01: configuració de namespaces i RBAC revisada.</item>
+        <item>APP-01: comprovació HTTPS autoritzada registrada; revisió d’accés API pendent.</item>
+        <item>CI-01: protecció de branques i permisos del pipeline revisats.</item>
+        <item>VULN-01: troballa confirmada vinculada a la mesura correctiva i reavaluació.</item>
+        <item>MON-01: informe de cobertura de monitoratge revisat; simulacre pendent.</item>
+        <item>PHY-01: registre d’accés autoritzat revisat; comprovació ambiental pendent.</item>
+        <item>GOV-01: registre de formació i política de seguretat revisats.</item>
+        <item>FLOW-01: diagrama de flux de dades contrastat amb les fonts documentades.</item>
+        <item>BCP-01: registre del simulacre revisat; objectius de recuperació pendents.</item>
+    </string-array>
+    <string-array name="field_help_asset_examples">
+        <item>2 × SW-01, SW-02</item>
+        <item>2 × SRV-01, SRV-02</item>
+        <item>2 × PC-01, PC-02</item>
+        <item>2 × CLOUD-01, CLOUD-02</item>
+        <item>2 × DB-01, DB-02</item>
+        <item>2 × PIPE-01, PIPE-02</item>
+        <item>2 × IAM-01, DIR-01</item>
+        <item>2 × MAIL-01, COLLAB-01</item>
+        <item>2 × APP-01, API-01</item>
+        <item>2 × K8S-01, CTR-01</item>
+        <item>2 × BKP-01, DR-01</item>
+        <item>2 × MON-01, PHY-01</item>
+    </string-array>
+</resources>

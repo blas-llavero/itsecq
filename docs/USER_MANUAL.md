@@ -53,3 +53,6 @@ Confirm the enterprise scope and domain authorization before Check HTTPS and hea
 
 ## Remediation priority
 Open Results and reports > Remediation priority to review confirmed open findings in a transparent local queue. Unknown classifications require review; the queue is not an absolute risk score. Select Review to edit an existing finding. See REMEDIATION_PRIORITY.md.
+
+## Contextual help
+Tap the ? beside a field to see an explanation and a fictional example. Replace the example with real, authorized non-secret evidence; help never fills the field or changes its status.

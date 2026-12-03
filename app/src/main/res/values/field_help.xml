@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="field_help_example">Fictional example</string>
+    <string name="field_help_access">Help for %1$s</string>
+    <string-array name="field_help_texts">
+        <item>Enter the organization being audited, not the auditor.|Example Company Ltd.</item>
+        <item>Enter only the authorized hostname, without scheme or path.|example.com</item>
+        <item>Describe authorized systems, boundaries and exclusions.|Office LAN and backup server; production excluded.</item>
+        <item>Record asset counts, identifiers and relevant observations without secrets.|2 devices, inventory reference INV-01.</item>
+        <item>Describe actual evidence, date, method and result. Do not copy fictional results as facts.|2026-01-15: evidence REF-01 reviewed; verification pending.</item>
+        <item>Use a unique internal identifier for the asset.|SRV-DB-01</item>
+        <item>Choose the asset\'s main infrastructure category.|Databases and data storage</item>
+        <item>Enter the exact product or operating system name.|PostgreSQL</item>
+        <item>Enter the installed version, not the latest advertised version.|16.3</item>
+        <item>Enter a responsible role or team, not unnecessary personal data.|Systems administration team</item>
+        <item>Select the impact of asset loss on business operations; use unknown if not assessed.|High if a prolonged outage disrupts a critical service.</item>
+        <item>Link to the exact inventory record after verifying identity; otherwise leave unlinked.|SRV-DB-01</item>
+        <item>Describe a concrete corrective action for the confirmed finding.|Test and apply the vendor security update during an approved window.</item>
+        <item>Set the agreed target date in YYYY-MM-DD format; leave empty if not agreed.|2027-01-15</item>
+        <item>Choose actual remediation progress, not intended progress.|In progress when implementation has started.</item>
+        <item>Record the actual retest method, date and result. Closure requires a confirmed finding and retest note.|2026-01-15: repeat authorized check; result recorded in RET-01.</item>
+        <item>Document how identity or association was independently verified.|Compare inventory ID and authorized system record; reference INV-01.</item>
+        <item>Choose the independently attested asset corresponding to the observation.|SRV-DB-01, only if verified.</item>
+        <item>Choose the package ecosystem matching the installed package.|PyPI</item>
+        <item>Enter the exact public package name; never submit private coordinates.|requests</item>
+        <item>Enter a verified CPE 2.3 from the dictionary matching the installed version.|cpe:2.3:a:postgresql:postgresql:16.3:*:*:*:*:*:*:*</item>
+        <item>Enter your authorized self-hosted Ollama HTTPS base address.|https://ollama.example.com</item>
+        <item>Confirm only if you trust the server, cloud is disabled and models are verified.|Select only after independently reviewing server and model settings.</item>
+        <item>Choose an approved available Ollama model or automatic selection.|Automatic</item>
+        <item>Choose an available ChatGPT model or automatic selection.|Automatic</item>
+        <item>Choose the language of the interface.|English</item>
+        <item>Choose one control at a time or sequential automatic guidance.|Manual</item>
+        <item>Select a configured AI provider. ChatGPT is optional and subject to account usage limits.|Ollama</item>
+        <item>Confirm explicit permission to check this exact hostname; the box does not grant permission.|Select after written authorization for example.com.</item>
+        <item>Confirm written authorization covers the enterprise scope and exclusions.|Select after reviewing the approved scope.</item>
+        <item>Choose the auditor\'s assessed severity; unknown if not established.|High only if justified by verified impact.</item>
+        <item>Choose the review status; imported claims are not verified automatically.|Needs verification until independently checked.</item>
+        <item>Select present, confirmed absent, out of scope or unknown. Unknown is not absent.|Present when inventory verifies the category exists.</item>
+        <item>Choose the control\'s assessed status only after verification. Not assessed if evidence is missing.|Partial when only part of the requirement is verified.</item>
+        <item>Select only the local observation authorized for import; it is not verified identity.|Select the observed local endpoint if in scope.</item>
+        <item>Select an authorized service observation; the announcement is not proof of identity.|Select an announced printer service within scope.</item>
+    </string-array>
+    <string-array name="field_help_control_examples">
+        <item>Data register DATA-01 reviewed; classifications checked against sample records.</item>
+        <item>IAM-01: MFA settings reviewed; privileged account sample pending.</item>
+        <item>KEY-01: encryption configuration reviewed; key rotation evidence pending.</item>
+        <item>PIPE-01: secret-store references reviewed; no secret values recorded.</item>
+        <item>DB-01: access role list compared with approved matrix.</item>
+        <item>ISO-01: tenant separation configuration reviewed; isolation test pending.</item>
+        <item>BKP-01: restoration exercise recorded; recovery result pending review.</item>
+        <item>LOG-01: alert sample checked; retention evidence pending.</item>
+        <item>PATCH-01: installed version compared with approved update inventory.</item>
+        <item>IR-01: incident response plan reviewed; exercise not yet completed.</item>
+        <item>RET-01: retention schedule reviewed; deletion test pending.</item>
+        <item>SUP-01: supplier security review recorded; contract review pending.</item>
+        <item>INV-01: asset inventory compared with approved device list.</item>
+        <item>NET-01: segmentation diagram compared with approved firewall rules.</item>
+        <item>VPN-01: remote access policy and MFA configuration reviewed.</item>
+        <item>WIFI-01: wireless security settings reviewed; guest isolation pending.</item>
+        <item>SRV-01: hardening checklist reviewed against configuration sample.</item>
+        <item>EDR-01: endpoint protection coverage report reviewed.</item>
+        <item>DIR-01: privileged group membership compared with approved list.</item>
+        <item>MAIL-01: SPF, DKIM and DMARC configuration evidence reviewed.</item>
+        <item>CLOUD-01: public exposure settings reviewed for authorized resources.</item>
+        <item>K8S-01: namespace and RBAC configuration reviewed.</item>
+        <item>APP-01: authorized HTTPS check recorded; API authorization review pending.</item>
+        <item>CI-01: branch protection and pipeline permissions reviewed.</item>
+        <item>VULN-01: confirmed finding linked to correction and retest plan.</item>
+        <item>MON-01: monitoring coverage report reviewed; alert exercise pending.</item>
+        <item>PHY-01: authorized access log reviewed; environmental check pending.</item>
+        <item>GOV-01: training record and security policy reviewed.</item>
+        <item>FLOW-01: data-flow diagram compared with documented sources.</item>
+        <item>BCP-01: continuity exercise record reviewed; recovery objectives pending.</item>
+    </string-array>
+    <string-array name="field_help_asset_examples">
+        <item>2 × SW-01, SW-02</item>
+        <item>2 × SRV-01, SRV-02</item>
+        <item>2 × PC-01, PC-02</item>
+        <item>2 × CLOUD-01, CLOUD-02</item>
+        <item>2 × DB-01, DB-02</item>
+        <item>2 × PIPE-01, PIPE-02</item>
+        <item>2 × IAM-01, DIR-01</item>
+        <item>2 × MAIL-01, COLLAB-01</item>
+        <item>2 × APP-01, API-01</item>
+        <item>2 × K8S-01, CTR-01</item>
+        <item>2 × BKP-01, DR-01</item>
+        <item>2 × MON-01, PHY-01</item>
+    </string-array>
+</resources>

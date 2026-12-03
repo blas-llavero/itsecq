@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="field_help_example">虚构示例</string>
+    <string name="field_help_access">%1$s 的帮助</string>
+    <string-array name="field_help_texts">
+        <item>填写被审计组织的名称，而非审核员姓名。|示例公司</item>
+        <item>仅输入已授权的主机名，不含协议或路径。|example.com</item>
+        <item>说明已授权的系统、边界及排除项。|办公网络与备份服务器；不含生产环境。</item>
+        <item>记录资产数量、标识和观察结果，不记录秘密。|2 台设备，清单编号 INV-01。</item>
+        <item>记录真实证据、日期、方法和结果。不要将虚构示例当作事实。|2026-01-15：已审阅 REF-01，待验证。</item>
+        <item>使用唯一的内部资产标识。|SRV-DB-01</item>
+        <item>选择资产的主要类别。|数据库和数据存储</item>
+        <item>填写准确的产品或操作系统名称。|PostgreSQL</item>
+        <item>填写实际安装版本，而非最新发布版本。|16.3</item>
+        <item>填写负责角色或团队，不记录不必要的个人信息。|系统管理团队</item>
+        <item>评估资产丢失对业务的影响；未评估则选未知。|长期中断会影响关键服务时选高。</item>
+        <item>验证身份后关联准确资产记录，否则不关联。|SRV-DB-01</item>
+        <item>描述针对已确认发现的具体整改措施。|在授权维护窗口测试并安装安全更新。</item>
+        <item>输入约定的目标日期，格式 YYYY-MM-DD；未约定则留空。|2027-01-15</item>
+        <item>选择实际整改进度，而非计划进度。|已开始实施时选进行中。</item>
+        <item>记录复测的实际方法、日期与结果。关闭须有已确认发现和复测记录。|2026-01-15：重复授权检查，结果见 RET-01。</item>
+        <item>记录独立验证身份或关联的方法。|对比清单标识与授权系统记录，编号 INV-01。</item>
+        <item>选择与观察对应且已独立验证的资产。|SRV-DB-01，仅在已验证时选择。</item>
+        <item>选择实际安装包所属生态系统。|PyPI</item>
+        <item>输入准确的公开包名，不提交私有标识。|requests</item>
+        <item>输入字典中经验证且与安装版本一致的 CPE 2.3。|cpe:2.3:a:postgresql:postgresql:16.3:*:*:*:*:*:*:*</item>
+        <item>输入已授权的自托管 Ollama HTTPS 基础地址。|https://ollama.example.com</item>
+        <item>仅在信任服务器、关闭云功能并验证模型后确认。|独立检查服务器和模型设置后勾选。</item>
+        <item>选择已批准的可用 Ollama 模型或自动选择。|自动</item>
+        <item>选择可用的 ChatGPT 模型或自动选择。|自动</item>
+        <item>选择界面语言。|中文</item>
+        <item>选择逐项生成指导或自动顺序生成。|手动</item>
+        <item>选择已配置的 AI 提供方。ChatGPT 为可选服务，受账户额度限制。|Ollama</item>
+        <item>确认拥有检查该域名的明确授权；勾选并不授予权限。|获得 example.com 的书面授权后勾选。</item>
+        <item>确认书面授权涵盖企业范围与排除项。|审查获批范围后勾选。</item>
+        <item>选择审核员评估的严重性；未确定则选未知。|已验证影响足以支持时选高。</item>
+        <item>选择审核状态；导入不等于验证。|独立检查前选择待验证。</item>
+        <item>选择存在、确认不存在、超出范围或未知。未知不等于不存在。|清单确认该类别存在时选择存在。</item>
+        <item>验证后选择控制状态；无证据时选未评估。|仅验证部分要求时选择部分通过。</item>
+        <item>仅选择获授权的本地观察记录；这不是身份验证。|范围内观察到的本地设备。</item>
+        <item>选择获授权的已通告服务；通告不证明身份。|范围内已通告的打印服务。</item>
+    </string-array>
+    <string-array name="field_help_control_examples">
+        <item>DATA-01：已审阅清单，抽样核对数据分类。</item>
+        <item>IAM-01：已审阅 MFA，特权账号抽样待查。</item>
+        <item>KEY-01：已审阅加密配置，密钥轮换待查。</item>
+        <item>PIPE-01：已审阅秘密管理器引用，未记录秘密值。</item>
+        <item>DB-01：访问角色与获批矩阵核对。</item>
+        <item>ISO-01：已审阅客户隔离配置，测试待完成。</item>
+        <item>BKP-01：已记录恢复演练，结果待审阅。</item>
+        <item>LOG-01：已审阅告警样本，保留证据待查。</item>
+        <item>PATCH-01：已安装版本与更新清单核对。</item>
+        <item>IR-01：已审阅响应计划，演练待完成。</item>
+        <item>RET-01：已审阅保留计划，删除测试待完成。</item>
+        <item>SUP-01：已记录供应商安全审查，合同待查。</item>
+        <item>INV-01：资产清单与获批设备列表核对。</item>
+        <item>NET-01：分段图与防火墙规则核对。</item>
+        <item>VPN-01：已审阅远程访问策略和 MFA。</item>
+        <item>WIFI-01：已审阅无线配置，访客隔离待查。</item>
+        <item>SRV-01：加固清单与配置样本核对。</item>
+        <item>EDR-01：已审阅终端保护覆盖报告。</item>
+        <item>DIR-01：特权组成员与获批列表核对。</item>
+        <item>MAIL-01：已审阅 SPF、DKIM 和 DMARC 证据。</item>
+        <item>CLOUD-01：已审阅授权资源公开暴露设置。</item>
+        <item>K8S-01：已审阅命名空间和 RBAC。</item>
+        <item>APP-01：已记录授权 HTTPS 检查，API 授权待查。</item>
+        <item>CI-01：已审阅分支保护与流水线权限。</item>
+        <item>VULN-01：已确认发现关联整改与复测计划。</item>
+        <item>MON-01：已审阅监控覆盖，告警演练待完成。</item>
+        <item>PHY-01：已审阅访问日志，环境检查待完成。</item>
+        <item>GOV-01：已审阅培训记录及安全策略。</item>
+        <item>FLOW-01：数据流图与记录的来源核对。</item>
+        <item>BCP-01：已审阅连续性演练，恢复目标待查。</item>
+    </string-array>
+    <string-array name="field_help_asset_examples">
+        <item>2 × SW-01, SW-02</item>
+        <item>2 × SRV-01, SRV-02</item>
+        <item>2 × PC-01, PC-02</item>
+        <item>2 × CLOUD-01, CLOUD-02</item>
+        <item>2 × DB-01, DB-02</item>
+        <item>2 × PIPE-01, PIPE-02</item>
+        <item>2 × IAM-01, DIR-01</item>
+        <item>2 × MAIL-01, COLLAB-01</item>
+        <item>2 × APP-01, API-01</item>
+        <item>2 × K8S-01, CTR-01</item>
+        <item>2 × BKP-01, DR-01</item>
+        <item>2 × MON-01, PHY-01</item>
+    </string-array>
+</resources>

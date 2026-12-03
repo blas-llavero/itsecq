@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="field_help_example">Fiktives Beispiel</string>
+    <string name="field_help_access">Hilfe zu %1$s</string>
+    <string-array name="field_help_texts">
+        <item>Name der geprüften Organisation, nicht des Prüfers.|Beispiel GmbH</item>
+        <item>Nur den autorisierten Hostnamen ohne Protokoll oder Pfad eingeben.|example.com</item>
+        <item>Autorisierte Systeme, Grenzen und Ausschlüsse beschreiben.|Büronetz und Backupserver; Produktion ausgeschlossen.</item>
+        <item>Anzahl, Kennungen und Beobachtungen ohne Geheimnisse dokumentieren.|2 Geräte, Referenz INV-01.</item>
+        <item>Reale Nachweise, Datum, Methode und Ergebnis erfassen. Beispiele nicht als Tatsachen übernehmen.|2026-01-15: REF-01 geprüft; Verifizierung ausstehend.</item>
+        <item>Eindeutige interne Anlagenkennung verwenden.|SRV-DB-01</item>
+        <item>Hauptkategorie der Anlage auswählen.|Datenbanken und Datenspeicher</item>
+        <item>Exakten Produkt- oder Systemnamen eingeben.|PostgreSQL</item>
+        <item>Installierte Version statt neuester verfügbarer Version eingeben.|16.3</item>
+        <item>Verantwortliche Rolle oder Team ohne unnötige personenbezogene Daten angeben.|Systemadministration</item>
+        <item>Auswirkung eines Ausfalls bewerten; unbekannt, falls nicht bewertet.|Hoch, wenn längerer Ausfall einen wesentlichen Dienst stört.</item>
+        <item>Genauen Datensatz nach Identitätsprüfung verknüpfen; sonst unverknüpft lassen.|SRV-DB-01</item>
+        <item>Konkrete Korrekturmaßnahme für den bestätigten Befund beschreiben.|Sicherheitsupdate testen und im genehmigten Zeitfenster installieren.</item>
+        <item>Vereinbartes Zieldatum JJJJ-MM-TT eingeben; sonst leer lassen.|2027-01-15</item>
+        <item>Tatsächlichen Fortschritt auswählen, nicht geplanten.|In Bearbeitung, sobald Umsetzung begonnen hat.</item>
+        <item>Methode, Datum und reales Ergebnis der Nachprüfung erfassen. Abschluss erfordert bestätigten Befund und Nachprüfnotiz.|2026-01-15: autorisierte Prüfung wiederholen; Ergebnis RET-01.</item>
+        <item>Unabhängige Identitäts- oder Verknüpfungsprüfung dokumentieren.|Inventar-ID mit autorisiertem Systemdatensatz vergleichen; INV-01.</item>
+        <item>Unabhängig bestätigte Anlage zur Beobachtung auswählen.|SRV-DB-01, nur wenn verifiziert.</item>
+        <item>Ökosystem des installierten Pakets auswählen.|PyPI</item>
+        <item>Exakten öffentlichen Paketnamen eingeben; keine privaten Namen.|requests</item>
+        <item>Verifizierten CPE 2.3 passend zur installierten Version eingeben.|cpe:2.3:a:postgresql:postgresql:16.3:*:*:*:*:*:*:*</item>
+        <item>HTTPS-Basisadresse des eigenen autorisierten Ollama-Servers eingeben.|https://ollama.example.com</item>
+        <item>Nur bei vertrauenswürdigem Server, deaktivierter Cloud und geprüften Modellen bestätigen.|Nach Prüfung der Server- und Modelleinstellungen markieren.</item>
+        <item>Zugelassenes Ollama-Modell oder automatische Auswahl wählen.|Automatisch</item>
+        <item>Verfügbares ChatGPT-Modell oder automatische Auswahl wählen.|Automatisch</item>
+        <item>Sprache der Oberfläche auswählen.|Deutsch</item>
+        <item>Einzelne oder automatische sequenzielle Hinweise wählen.|Manuell</item>
+        <item>Konfigurierten Anbieter wählen. ChatGPT ist optional und unterliegt Kontolimits.|Ollama</item>
+        <item>Ausdrückliche Berechtigung für diesen Host bestätigen; das Kästchen erteilt keine Berechtigung.|Nach schriftlicher Genehmigung für example.com markieren.</item>
+        <item>Schriftliche Genehmigung für Umfang und Ausschlüsse bestätigen.|Nach Prüfung des genehmigten Umfangs markieren.</item>
+        <item>Bewerteten Schweregrad wählen; unbekannt, wenn nicht festgestellt.|Hoch, wenn nachgewiesene Auswirkungen dies rechtfertigen.</item>
+        <item>Prüfstatus wählen; Import bestätigt keinen Befund.|Prüfung erforderlich bis zur unabhängigen Verifizierung.</item>
+        <item>Vorhanden, bestätigt abwesend, außerhalb des Umfangs oder unbekannt wählen. Unbekannt ist nicht abwesend.|Vorhanden, wenn Inventar Kategorie bestätigt.</item>
+        <item>Status nach Verifizierung wählen; nicht bewertet bei fehlenden Nachweisen.|Teilweise, wenn nur ein Teil verifiziert wurde.</item>
+        <item>Nur autorisierte lokale Beobachtung auswählen; Identität bleibt ungeprüft.|Lokales beobachtetes Gerät im Umfang auswählen.</item>
+        <item>Autorisierten angekündigten Dienst auswählen; Ankündigung beweist keine Identität.|Angekündigten Druckdienst im Umfang auswählen.</item>
+    </string-array>
+    <string-array name="field_help_control_examples">
+        <item>DATA-01: Register geprüft; Klassifizierung mit Stichprobe verglichen.</item>
+        <item>IAM-01: MFA geprüft; privilegierte Konten ausstehend.</item>
+        <item>KEY-01: Verschlüsselung geprüft; Schlüsselrotation ausstehend.</item>
+        <item>PIPE-01: Secret-Store-Verweise geprüft; keine Geheimnisse erfasst.</item>
+        <item>DB-01: Rollen mit genehmigter Matrix verglichen.</item>
+        <item>ISO-01: Mandantentrennung geprüft; Test ausstehend.</item>
+        <item>BKP-01: Wiederherstellung dokumentiert; Ergebnisprüfung ausstehend.</item>
+        <item>LOG-01: Alarmstichprobe geprüft; Aufbewahrung ausstehend.</item>
+        <item>PATCH-01: installierte Version mit Updateinventar verglichen.</item>
+        <item>IR-01: Reaktionsplan geprüft; Übung ausstehend.</item>
+        <item>RET-01: Aufbewahrungsplan geprüft; Löschtest ausstehend.</item>
+        <item>SUP-01: Lieferantenprüfung dokumentiert; Vertrag ausstehend.</item>
+        <item>INV-01: Inventar mit genehmigter Liste verglichen.</item>
+        <item>NET-01: Segmentierung mit Firewallregeln verglichen.</item>
+        <item>VPN-01: Fernzugriffsrichtlinie und MFA geprüft.</item>
+        <item>WIFI-01: Konfiguration geprüft; Gästeisolation ausstehend.</item>
+        <item>SRV-01: Härtung mit Konfigurationsstichprobe verglichen.</item>
+        <item>EDR-01: Schutzabdeckungsbericht geprüft.</item>
+        <item>DIR-01: privilegierte Gruppen mit genehmigter Liste verglichen.</item>
+        <item>MAIL-01: SPF-, DKIM- und DMARC-Nachweise geprüft.</item>
+        <item>CLOUD-01: öffentliche Exposition autorisierter Ressourcen geprüft.</item>
+        <item>K8S-01: Namespaces und RBAC geprüft.</item>
+        <item>APP-01: autorisiertes HTTPS dokumentiert; API-Zugriff ausstehend.</item>
+        <item>CI-01: Branch-Schutz und Pipelineberechtigungen geprüft.</item>
+        <item>VULN-01: bestätigter Befund mit Korrektur und Nachprüfung verknüpft.</item>
+        <item>MON-01: Überwachungsabdeckung geprüft; Alarmübung ausstehend.</item>
+        <item>PHY-01: Zutrittsprotokoll geprüft; Umgebungskontrolle ausstehend.</item>
+        <item>GOV-01: Schulungsnachweis und Richtlinie geprüft.</item>
+        <item>FLOW-01: Datenfluss mit dokumentierten Quellen verglichen.</item>
+        <item>BCP-01: Übung geprüft; Wiederherstellungsziele ausstehend.</item>
+    </string-array>
+    <string-array name="field_help_asset_examples">
+        <item>2 × SW-01, SW-02</item>
+        <item>2 × SRV-01, SRV-02</item>
+        <item>2 × PC-01, PC-02</item>
+        <item>2 × CLOUD-01, CLOUD-02</item>
+        <item>2 × DB-01, DB-02</item>
+        <item>2 × PIPE-01, PIPE-02</item>
+        <item>2 × IAM-01, DIR-01</item>
+        <item>2 × MAIL-01, COLLAB-01</item>
+        <item>2 × APP-01, API-01</item>
+        <item>2 × K8S-01, CTR-01</item>
+        <item>2 × BKP-01, DR-01</item>
+        <item>2 × MON-01, PHY-01</item>
+    </string-array>
+</resources>

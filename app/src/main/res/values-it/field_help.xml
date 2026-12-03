@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="field_help_example">Esempio fittizio</string>
+    <string name="field_help_access">Aiuto per %1$s</string>
+    <string-array name="field_help_texts">
+        <item>Inserisci il nome dell’organizzazione sottoposta ad audit, non del revisore.|Azienda Esempio Srl</item>
+        <item>Inserisci solo il dominio autorizzato, senza protocollo o percorso.|example.com</item>
+        <item>Descrivi sistemi autorizzati, limiti ed esclusioni.|Rete ufficio e server backup; produzione esclusa.</item>
+        <item>Registra quantità, identificatori e osservazioni senza segreti.|2 dispositivi, riferimento INV-01.</item>
+        <item>Documenta evidenze reali, data, metodo e risultato. Non copiare esempi come fatti.|2026-01-15: REF-01 esaminato; verifica in sospeso.</item>
+        <item>Usa un identificatore interno univoco dell’asset.|SRV-DB-01</item>
+        <item>Scegli la categoria principale dell’asset.|Database e archiviazione</item>
+        <item>Indica il nome esatto del prodotto o sistema operativo.|PostgreSQL</item>
+        <item>Indica la versione installata, non l’ultima disponibile.|16.3</item>
+        <item>Indica ruolo o team responsabile senza dati personali superflui.|Team amministrazione sistemi</item>
+        <item>Valuta l’impatto della perdita dell’asset; sconosciuto se non valutato.|Alto se un’interruzione prolungata compromette un servizio essenziale.</item>
+        <item>Collega il record esatto dopo aver verificato l’identità; altrimenti lascia scollegato.|SRV-DB-01</item>
+        <item>Descrivi un’azione correttiva concreta per il risultato confermato.|Testare e applicare l’aggiornamento in una finestra autorizzata.</item>
+        <item>Indica la data concordata AAAA-MM-GG; vuoto se non definita.|2027-01-15</item>
+        <item>Scegli l’avanzamento reale, non previsto.|In corso quando l’implementazione è iniziata.</item>
+        <item>Registra metodo, data e risultato reale del nuovo test. La chiusura richiede conferma e nota di riesame.|2026-01-15: ripetere verifica autorizzata; risultato RET-01.</item>
+        <item>Documenta la verifica indipendente dell’identità o del collegamento.|Confrontare ID inventario e registro autorizzato; INV-01.</item>
+        <item>Scegli l’asset verificato corrispondente all’osservazione.|SRV-DB-01, solo se verificato.</item>
+        <item>Scegli l’ecosistema del pacchetto installato.|PyPI</item>
+        <item>Inserisci il nome pubblico esatto del pacchetto, mai privato.|requests</item>
+        <item>Inserisci un CPE 2.3 verificato corrispondente alla versione installata.|cpe:2.3:a:postgresql:postgresql:16.3:*:*:*:*:*:*:*</item>
+        <item>Indica l’indirizzo HTTPS base del server Ollama autorizzato.|https://ollama.example.com</item>
+        <item>Conferma solo se il server è affidabile, il cloud disattivato e i modelli verificati.|Seleziona dopo aver esaminato server e modelli.</item>
+        <item>Scegli un modello Ollama approvato o la selezione automatica.|Automatico</item>
+        <item>Scegli un modello ChatGPT disponibile o la selezione automatica.|Automatico</item>
+        <item>Scegli la lingua dell’interfaccia.|Italiano</item>
+        <item>Scegli indicazioni per singolo controllo o sequenza automatica.|Manuale</item>
+        <item>Scegli un fornitore configurato. ChatGPT è facoltativo e soggetto ai limiti del conto.|Ollama</item>
+        <item>Conferma il permesso esplicito per il dominio; la casella non concede permessi.|Seleziona dopo autorizzazione scritta per example.com.</item>
+        <item>Conferma autorizzazione scritta per ambito ed esclusioni.|Seleziona dopo esame dell’ambito approvato.</item>
+        <item>Scegli la gravità valutata; sconosciuta se non stabilita.|Alta se l’impatto verificato lo giustifica.</item>
+        <item>Scegli lo stato di revisione; l’importazione non verifica il risultato.|Da verificare fino al controllo indipendente.</item>
+        <item>Scegli presente, assente confermato, fuori ambito o sconosciuto. Sconosciuto non significa assente.|Presente se l’inventario conferma la categoria.</item>
+        <item>Scegli lo stato dopo verifica; non valutato se manca evidenza.|Parziale se solo una parte è verificata.</item>
+        <item>Seleziona solo osservazione locale autorizzata; identità non verificata.|Seleziona il dispositivo locale osservato se nell’ambito.</item>
+        <item>Seleziona servizio annunciato autorizzato; annuncio non prova identità.|Seleziona servizio di stampa annunciato nell’ambito.</item>
+    </string-array>
+    <string-array name="field_help_control_examples">
+        <item>DATA-01: registro esaminato; classificazione confrontata con campione.</item>
+        <item>IAM-01: MFA esaminata; account privilegiati in sospeso.</item>
+        <item>KEY-01: cifratura esaminata; rotazione chiavi in sospeso.</item>
+        <item>PIPE-01: riferimenti al gestore segreti esaminati; nessun segreto registrato.</item>
+        <item>DB-01: ruoli confrontati con matrice approvata.</item>
+        <item>ISO-01: isolamento clienti esaminato; test in sospeso.</item>
+        <item>BKP-01: ripristino documentato; risultato da esaminare.</item>
+        <item>LOG-01: campione allarmi esaminato; conservazione in sospeso.</item>
+        <item>PATCH-01: versione installata confrontata con inventario aggiornamenti.</item>
+        <item>IR-01: piano esaminato; esercitazione in sospeso.</item>
+        <item>RET-01: calendario conservazione esaminato; eliminazione da testare.</item>
+        <item>SUP-01: revisione fornitore registrata; contratto in sospeso.</item>
+        <item>INV-01: inventario confrontato con lista approvata.</item>
+        <item>NET-01: segmentazione confrontata con regole firewall.</item>
+        <item>VPN-01: politica accesso remoto e MFA esaminate.</item>
+        <item>WIFI-01: configurazione esaminata; isolamento ospiti in sospeso.</item>
+        <item>SRV-01: hardening confrontato con campione configurazione.</item>
+        <item>EDR-01: rapporto copertura esaminato.</item>
+        <item>DIR-01: gruppi privilegiati confrontati con lista approvata.</item>
+        <item>MAIL-01: evidenze SPF, DKIM e DMARC esaminate.</item>
+        <item>CLOUD-01: esposizione pubblica risorse autorizzate esaminata.</item>
+        <item>K8S-01: namespace e RBAC esaminati.</item>
+        <item>APP-01: HTTPS autorizzato registrato; accesso API in sospeso.</item>
+        <item>CI-01: protezione branch e permessi pipeline esaminati.</item>
+        <item>VULN-01: risultato confermato collegato a correzione e nuovo test.</item>
+        <item>MON-01: copertura monitoraggio esaminata; esercitazione in sospeso.</item>
+        <item>PHY-01: registro accesso esaminato; ambiente da verificare.</item>
+        <item>GOV-01: formazione e politica esaminate.</item>
+        <item>FLOW-01: flusso dati confrontato con fonti documentate.</item>
+        <item>BCP-01: esercitazione esaminata; obiettivi ripristino in sospeso.</item>
+    </string-array>
+    <string-array name="field_help_asset_examples">
+        <item>2 × SW-01, SW-02</item>
+        <item>2 × SRV-01, SRV-02</item>
+        <item>2 × PC-01, PC-02</item>
+        <item>2 × CLOUD-01, CLOUD-02</item>
+        <item>2 × DB-01, DB-02</item>
+        <item>2 × PIPE-01, PIPE-02</item>
+        <item>2 × IAM-01, DIR-01</item>
+        <item>2 × MAIL-01, COLLAB-01</item>
+        <item>2 × APP-01, API-01</item>
+        <item>2 × K8S-01, CTR-01</item>
+        <item>2 × BKP-01, DR-01</item>
+        <item>2 × MON-01, PHY-01</item>
+    </string-array>
+</resources>

@@ -93,7 +93,7 @@ public final class MainActivity extends Activity {
         boolean[] selected=new boolean[names.size()];
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         TextView notice=new TextView(this);notice.setText(type+"\n"+t(R.string.svc_notice)+(partial?"\n"+t(R.string.osv_partial):""));panel.addView(notice);
-        for(int i=0;i<names.size();i++){final int index=i;CheckBox cb=new CheckBox(this);cb.setText(names.get(i));cb.setOnCheckedChangeListener((v,on)->selected[index]=on);panel.addView(cb);}
+        for(int i=0;i<names.size();i++){final int index=i;CheckBox cb=new CheckBox(this);cb.setText(names.get(i));cb.setOnCheckedChangeListener((v,on)->selected[index]=on);addFieldHelp(panel,cb,names.get(i),34,null);}
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.svc_title).setView(scroll).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.net_import,null).create();dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
@@ -145,7 +145,7 @@ public final class MainActivity extends Activity {
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         TextView details=new TextView(this);details.setText(header);details.setTextIsSelectable(true);panel.addView(details);
         for(int i=0;i<items.length;i++){
-            final int idx=i;CheckBox choice=new CheckBox(this);choice.setText(items[i]);choice.setOnCheckedChangeListener((v,on)->selected[idx]=on);panel.addView(choice);
+            final int idx=i;CheckBox choice=new CheckBox(this);choice.setText(items[i]);choice.setOnCheckedChangeListener((v,on)->selected[idx]=on);addFieldHelp(panel,choice,items[i],35,null);
         }
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.net_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
@@ -323,15 +323,50 @@ public final class MainActivity extends Activity {
         return list;
     }
     private void updateRecords(){if(recordSummary!=null)recordSummary.setText(getString(R.string.record_count,scopedRecords().size()));}
+    private int fieldHelpIndex(int label){
+        if(label==R.string.company)return 0;
+        if(label==R.string.domain)return 1;
+        if(label==R.string.enterprise_scope)return 2;
+        if(label==R.string.asset_note)return 3;
+        if(label==R.string.evidence)return 4;
+        if(label==R.string.record_name)return 5;
+        if(label==R.string.record_category)return 6;
+        if(label==R.string.record_product)return 7;
+        if(label==R.string.record_version)return 8;
+        if(label==R.string.record_owner)return 9;
+        if(label==R.string.record_criticality)return 10;
+        if(label==R.string.record_link)return 11;
+        if(label==R.string.fix_action)return 12;
+        if(label==R.string.fix_due)return 13;
+        if(label==R.string.fix_state)return 14;
+        if(label==R.string.fix_retest)return 15;
+        if(label==R.string.identity_evidence)return 16;
+        if(label==R.string.identity_target)return 17;
+        if(label==R.string.osv_ecosystem)return 18;
+        if(label==R.string.osv_package)return 19;
+        if(label==R.string.nvd_cpe)return 20;
+        if(label==R.string.local_ai_endpoint)return 21;
+        if(label==R.string.local_ai_attest)return 22;
+        if(label==R.string.local_ai_model)return 23;
+        if(label==R.string.ai_model)return 24;
+        if(label==R.string.language_settings)return 25;
+        if(label==R.string.guidance_mode)return 26;
+        if(label==R.string.guidance_engine)return 27;
+        if(label==R.string.permission)return 28;
+        if(label==R.string.enterprise_authorization)return 29;
+        if(label==R.string.import_severity)return 30;
+        if(label==R.string.import_review_status)return 31;
+        throw new IllegalArgumentException("Unmapped help field");
+    }
     private Spinner formSpinner(LinearLayout panel,int label,String[] values,int selection){
         TextView heading=new TextView(this);heading.setText(label);heading.setTextColor(NAVY);bold(heading);heading.setPadding(0,dp(6),0,dp(3));panel.addView(heading);
         Spinner s=new Spinner(this);s.setAdapter(styledChoices(values));styleSpinner(s);
-        s.setSelection(Math.max(0,selection));s.setContentDescription(t(label));panel.addView(s);return s;
+        s.setSelection(Math.max(0,selection));s.setContentDescription(t(label));addFieldHelp(panel,s,t(label),fieldHelpIndex(label),null);return s;
     }
     private EditText formField(LinearLayout panel,int label,String initial,int max){
         TextView heading=new TextView(this);heading.setText(label);heading.setTextColor(NAVY);bold(heading);heading.setPadding(0,dp(6),0,dp(3));panel.addView(heading);
         EditText e=new EditText(this);styleField(e);e.setSaveEnabled(false);e.setSingleLine(true);e.setHint(label);e.setContentDescription(t(label));
-        e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});e.setText(initial);panel.addView(e);return e;
+        e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});e.setText(initial);addFieldHelp(panel,e,t(label),fieldHelpIndex(label),null);return e;
     }
     private boolean verifiedIdentity(Asset a){return a.networkRole.isEmpty()&&!a.identityEvidence.isEmpty()&&!a.identityDate.isEmpty();}
     private Asset verifiedTarget(Asset observation){
@@ -734,10 +769,8 @@ public final class MainActivity extends Activity {
     private void reviewFinding(EvidenceImport.Finding f){
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         TextView details=new TextView(this);details.setText(f.title+"\n"+f.asset+"\n"+f.reference+"\n"+t(R.string.import_source_severity)+": "+f.sourceSeverity);panel.addView(details);
-        TextView a=new TextView(this);a.setText(R.string.import_severity);panel.addView(a);
-        Spinner sev=new Spinner(this);ArrayAdapter<String> sa=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,severityLabels);sev.setAdapter(sa);sev.setSelection(f.severity);sev.setContentDescription(t(R.string.import_severity));panel.addView(sev);
-        TextView b=new TextView(this);b.setText(R.string.import_review_status);panel.addView(b);
-        Spinner status=new Spinner(this);ArrayAdapter<String> sb=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,reviewLabels);status.setAdapter(sb);status.setSelection(f.review);status.setContentDescription(t(R.string.import_review_status));panel.addView(status);
+        Spinner sev=formSpinner(panel,R.string.import_severity,severityLabels,f.severity);
+        Spinner status=formSpinner(panel,R.string.import_review_status,reviewLabels,f.review);
         java.util.ArrayList<Asset> assets=scopedRecords();
         String[] choices=new String[assets.size()+1];choices[0]=t(R.string.record_unlinked);int selected=0,exact=0;
         for(int i=0;i<assets.size();i++){Asset asset=assets.get(i);choices[i+1]=asset.name;if(asset.id.equals(f.assetId))selected=i+1;if(!f.asset.isEmpty()&&asset.name.equalsIgnoreCase(f.asset))exact=i+1;}
@@ -788,7 +821,7 @@ public final class MainActivity extends Activity {
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         EditText url=formField(panel,R.string.local_ai_endpoint,localEndpoint(),300);
         CheckBox attestation=new CheckBox(this);attestation.setText(R.string.local_ai_attest);
-        attestation.setChecked(localAiPrefs().getBoolean("attested",false));panel.addView(attestation);
+        attestation.setChecked(localAiPrefs().getBoolean("attested",false));addFieldHelp(panel,attestation,t(R.string.local_ai_attest),fieldHelpIndex(R.string.local_ai_attest),null);
         String[] names=new String[localModels.size()+1];names[0]=t(R.string.local_ai_auto);
         int selected=0;for(int i=0;i<localModels.size();i++){names[i+1]=localModels.get(i).name;if(names[i+1].equals(localPreference()))selected=i+1;}
         Spinner model=formSpinner(panel,R.string.local_ai_model,names,selected);
@@ -1537,7 +1570,27 @@ public final class MainActivity extends Activity {
             content.addView(row,verticalParams(5,5));
         }
     }
-    private EditText edit(int hint){EditText e=new EditText(this);e.setHint(hint);e.setSingleLine(true);e.setSaveEnabled(false);styleField(e);content.addView(e);return e;}
+    private String[] fieldHelpTexts;
+    private void addFieldHelp(LinearLayout panel,View field,String title,int index,String exampleOverride){
+        if(fieldHelpTexts==null)fieldHelpTexts=getResources().getStringArray(R.array.field_help_texts);
+        String[] parts=fieldHelpTexts[index].split("\\|",2);
+        String message=parts[0]+"\n\n"+t(R.string.field_help_example)+"\n"+(exampleOverride==null?parts[1]:exampleOverride);
+        LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setBaselineAligned(false);
+        LinearLayout.LayoutParams fieldParams=new LinearLayout.LayoutParams(0,-2,1f);
+        row.addView(field,fieldParams);
+        Button help=new Button(this);help.setText("?");styleButton(help,R.string.help);
+        help.setTextSize(20);help.setMinHeight(dp(48));help.setMinimumHeight(dp(48));help.setPadding(0,0,0,0);
+        help.setContentDescription(getString(R.string.field_help_access,title));
+        help.setOnClickListener(v->new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton(android.R.string.ok,null).show());
+        LinearLayout.LayoutParams helpParams=new LinearLayout.LayoutParams(dp(48),dp(48));helpParams.setMarginStart(dp(6));
+        row.addView(help,helpParams);panel.addView(row,verticalParams(3,3));
+    }
+    private EditText edit(int hint){return editWithHelp(hint,t(hint),null);}
+    private EditText editWithHelp(int hint,String title,String example){
+        EditText e=new EditText(this);e.setHint(hint);e.setSingleLine(true);e.setSaveEnabled(false);styleField(e);
+        addFieldHelp(content,e,title,fieldHelpIndex(hint),example);return e;
+    }
 
     @Override public void onCreate(Bundle saved){
         super.onCreate(saved);
@@ -1568,7 +1621,7 @@ public final class MainActivity extends Activity {
         section(R.string.ui_identification);
         label(t(R.string.company),16);company=edit(R.string.company);label(t(R.string.domain),16);domain=edit(R.string.domain);
         domain.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        permission=new CheckBox(this);permission.setText(R.string.permission);permission.setMinimumHeight(dp(48));content.addView(permission);
+        permission=new CheckBox(this);permission.setText(R.string.permission);permission.setMinimumHeight(dp(48));addFieldHelp(content,permission,t(R.string.permission),fieldHelpIndex(R.string.permission),null);
         check=button(R.string.check,v->checkDomain());
         result=new TextView(this);result.setText(R.string.not_checked);result.setTextIsSelectable(true);infoPanel(result);content.addView(result);
         permission.setOnCheckedChangeListener((v,checked)->invalidateHttps());
@@ -1579,7 +1632,7 @@ public final class MainActivity extends Activity {
         });
         section(R.string.enterprise_inventory);label(t(R.string.enterprise_notice),14);
         label(t(R.string.enterprise_scope),16);scope=edit(R.string.enterprise_scope);
-        scopeAuthorized=new CheckBox(this);scopeAuthorized.setText(R.string.enterprise_authorization);scopeAuthorized.setMinimumHeight(dp(48));content.addView(scopeAuthorized);
+        scopeAuthorized=new CheckBox(this);scopeAuthorized.setText(R.string.enterprise_authorization);scopeAuthorized.setMinimumHeight(dp(48));addFieldHelp(content,scopeAuthorized,t(R.string.enterprise_authorization),fieldHelpIndex(R.string.enterprise_authorization),null);
         scope.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
             public void onTextChanged(CharSequence s,int start,int before,int count){scopeRevision++;scopeAuthorized.setChecked(false);permission.setChecked(false);invalidateHttps();}
@@ -1598,8 +1651,8 @@ public final class MainActivity extends Activity {
         for(int i=0;i<assetCategories.length;i++){
             item(inventorySection);label(assetCategories[i],16);
             Spinner s=new Spinner(this);s.setContentDescription(assetCategories[i]);
-            s.setAdapter(styledChoices(assetStateLabels));styleSpinner(s);content.addView(s);assetStates[i]=s;
-            assetNotes[i]=edit(R.string.asset_note);assetNotes[i].setContentDescription(assetCategories[i]+": "+t(R.string.asset_note));
+            s.setAdapter(styledChoices(assetStateLabels));styleSpinner(s);addFieldHelp(content,s,assetCategories[i],32,null);assetStates[i]=s;
+            assetNotes[i]=editWithHelp(R.string.asset_note,assetCategories[i]+": "+t(R.string.asset_note),assetCategories[i]+": "+getResources().getStringArray(R.array.field_help_asset_examples)[i]);assetNotes[i].setContentDescription(assetCategories[i]+": "+t(R.string.asset_note));
         }
         criticalities=getResources().getStringArray(R.array.record_criticalities);remediationStates=getResources().getStringArray(R.array.fix_states);
         section(R.string.record_title);label(t(R.string.record_notice),14);
@@ -1619,8 +1672,8 @@ public final class MainActivity extends Activity {
         LinearLayout controlsSection=content;
         for(int i=0;i<controls.length;i++){
             item(controlsSection);label((i+1)+". "+controls[i],16);
-            Spinner s=new Spinner(this);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);content.addView(s);statuses[i]=s;
-            evidence[i]=edit(R.string.evidence);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
+            Spinner s=new Spinner(this);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);addFieldHelp(content,s,controls[i],33,null);statuses[i]=s;
+            evidence[i]=editWithHelp(R.string.evidence,controls[i]+": "+t(R.string.evidence),getResources().getStringArray(R.array.field_help_control_examples)[i]);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
         }
         section(R.string.ui_reports,controls.length+1);summary=new TextView(this);infoPanel(summary);content.addView(summary);
         for(EditText e:evidence)e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){updateSummary();}public void afterTextChanged(android.text.Editable e){}});
