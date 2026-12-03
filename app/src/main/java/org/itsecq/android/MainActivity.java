@@ -39,6 +39,8 @@ public final class MainActivity extends Activity {
     private EditText scope;
     private CheckBox scopeAuthorized;
     private String observation = "";
+    private HttpsCriteria httpsCriteria;
+    private String httpsCompany="",httpsScope="";
     private int revision = 0;
     private static final class Asset {
         final String id;
@@ -1360,15 +1362,14 @@ public final class MainActivity extends Activity {
     private void applyWorksheet(Worksheet w){
         if(guidance!=null){guidance.stopped=true;guidance=null;if(guidanceDialog!=null)guidanceDialog.dismiss();}
         osvResults.clear();nvdResults.clear();scopeRevision++;
-        observation="";result.setText(R.string.not_checked);
+        invalidateHttps();
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
         scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);guidance=w.savedGuidance;
         imported=w.imported;importedCompany=w.importedCompany;importedScope=w.importedScope;if(w.records!=null)records=w.records;refreshEvidence();updateRecords();
         if(w.assetStates!=null)for(int i=0;i<Math.min(assetStates.length,w.assetStates.length);i++){assetStates[i].setSelection(Math.max(0,w.assetStates[i]));assetNotes[i].setText(w.assetNotes[i]);}
         for(int i=0;i<Math.min(statuses.length,w.states.length);i++){statuses[i].setSelection(Math.max(0,w.states[i]));evidence[i].setText(w.notes[i]);}
-        if(effectiveLanguage.equals(w.language)&&!w.checking&&!w.needsRecheck&&!w.observation.isEmpty()){
-            observation=w.observation;result.setText(observation);
-        }else if(w.checking||w.needsRecheck||!w.observation.isEmpty()){
+        // Technical observations require a fresh authorized check after restoration.
+        if(w.checking||w.needsRecheck||!w.observation.isEmpty()){
             observation="";result.setText(R.string.language_recheck);
         }
     }
@@ -1505,9 +1506,10 @@ public final class MainActivity extends Activity {
         permission=new CheckBox(this);permission.setText(R.string.permission);permission.setMinimumHeight(dp(48));content.addView(permission);
         check=button(R.string.check,v->checkDomain());
         result=new TextView(this);result.setText(R.string.not_checked);result.setTextIsSelectable(true);infoPanel(result);content.addView(result);
+        permission.setOnCheckedChangeListener((v,checked)->invalidateHttps());
         domain.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
-            public void onTextChanged(CharSequence s,int start,int before,int count){revision++;scopeRevision++;permission.setChecked(false);observation="";result.setText(R.string.not_checked);}
+            public void onTextChanged(CharSequence s,int start,int before,int count){scopeRevision++;permission.setChecked(false);invalidateHttps();}
             public void afterTextChanged(android.text.Editable e){}
         });
         section(R.string.enterprise_inventory);label(t(R.string.enterprise_notice),14);
@@ -1515,15 +1517,15 @@ public final class MainActivity extends Activity {
         scopeAuthorized=new CheckBox(this);scopeAuthorized.setText(R.string.enterprise_authorization);scopeAuthorized.setMinimumHeight(dp(48));content.addView(scopeAuthorized);
         scope.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
-            public void onTextChanged(CharSequence s,int start,int before,int count){scopeRevision++;scopeAuthorized.setChecked(false);}
+            public void onTextChanged(CharSequence s,int start,int before,int count){scopeRevision++;scopeAuthorized.setChecked(false);permission.setChecked(false);invalidateHttps();}
             public void afterTextChanged(android.text.Editable e){}
         });
         company.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
-            public void onTextChanged(CharSequence s,int start,int before,int count){scopeRevision++;scopeAuthorized.setChecked(false);}
+            public void onTextChanged(CharSequence s,int start,int before,int count){scopeRevision++;scopeAuthorized.setChecked(false);permission.setChecked(false);invalidateHttps();}
             public void afterTextChanged(android.text.Editable e){}
         });
-        scopeAuthorized.setOnCheckedChangeListener((v,checked)->{scopeRevision++;updateRecords();});
+        scopeAuthorized.setOnCheckedChangeListener((v,checked)->{scopeRevision++;if(!checked){permission.setChecked(false);invalidateHttps();}updateRecords();});
         assetCategories=getResources().getStringArray(R.array.asset_categories);
         assetStateLabels=getResources().getStringArray(R.array.asset_states);
         assetNotes=new EditText[assetCategories.length];assetStates=new Spinner[assetCategories.length];
@@ -1561,7 +1563,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title},v->guidanceSettings(),v->correlateEvidence());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
@@ -1579,6 +1581,25 @@ public final class MainActivity extends Activity {
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.help).setView(video).setPositiveButton(android.R.string.ok,null).create();
         dialog.setOnDismissListener(d->video.stopPlayback());dialog.show();video.start();
     }
+    private void invalidateHttps(){
+        revision++;httpsCriteria=null;httpsCompany="";httpsScope="";observation="";
+        if(result!=null)result.setText(R.string.not_checked);
+    }
+    private String technicalText(){
+        if(!validScope()||!permission.isChecked()||httpsCriteria==null||!httpsCompany.equals(company.getText().toString())||!httpsScope.equals(scope.getText().toString()))
+            return t(R.string.tech_missing);
+        HttpsCriteria r=httpsCriteria;
+        StringBuilder out=new StringBuilder(t(R.string.tech_notice)).append("\n\n").append(r.host).append(" | UTC: ").append(r.utc)
+            .append("\nHTTP ").append(r.status).append("\n").append(t(R.string.https_observed)).append("\n\n");
+        int[] criteria={R.string.tech_hsts,R.string.tech_nosniff,R.string.tech_frame};
+        for(int i=0;i<r.outcomes.length;i++){
+            int state=r.outcomes[i];
+            out.append(HttpsCriteria.HEADERS[i]).append("\n").append(t(criteria[i])).append("\n")
+                .append(t(state==HttpsCriteria.MATCH?R.string.tech_match:state==HttpsCriteria.REVIEW?R.string.tech_review:R.string.tech_unknown)).append("\n\n");
+        }
+        return out.toString();
+    }
+    private void showTechnical(){info(R.string.tech_title,technicalText());}
     private void checkDomain(){
         if(!permission.isChecked()){result.setText(R.string.need_permission);return;}
         final String host;
@@ -1587,18 +1608,19 @@ public final class MainActivity extends Activity {
             if(host.length()>253||!host.matches("[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+")||host.matches("[0-9.]+"))throw new IllegalArgumentException();
             for(String part:host.split("\\."))if(part.length()>63)throw new IllegalArgumentException();
         }catch(Exception e){result.setText(R.string.invalid_domain);return;}
-        final int requestRevision=revision;check.setEnabled(false);observation="";result.setText(R.string.running);
+        final int requestRevision=revision,requestScope=scopeRevision;final String requestCompany=company.getText().toString(),requestScopeText=scope.getText().toString();
+        final boolean scoped=validScope();check.setEnabled(false);httpsCriteria=null;observation="";result.setText(R.string.running);
         executor.execute(()->{
-            HttpsURLConnection c=null;String report;
+            HttpsURLConnection c=null;String report;HttpsCriteria assessed=null;
             try{
                 c=(HttpsURLConnection)new URL("https://"+host+"/").openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(8000);c.setReadTimeout(8000);c.setRequestMethod("HEAD");c.setUseCaches(false);
-                int code=c.getResponseCode();StringBuilder out=new StringBuilder(host).append("\n").append(t(R.string.https_observed)).append("\nHTTP ").append(code).append("\n");
+                int code=c.getResponseCode();assessed=new HttpsCriteria(host,java.time.Instant.now().toString(),code,c.getHeaderFields());StringBuilder out=new StringBuilder(host).append("\n").append(t(R.string.https_observed)).append("\nHTTP ").append(code).append("\n");
                 for(String header:new String[]{"Strict-Transport-Security","Content-Security-Policy","X-Content-Type-Options","Referrer-Policy","Permissions-Policy","X-Frame-Options"}){
                     String value=c.getHeaderField(header);out.append(header).append(": ").append(t(value==null||value.trim().isEmpty()?R.string.absent:R.string.present)).append("\n");
                 }
                 report=out.append(t(R.string.observation_limit)).toString();
             }catch(Exception e){report=host+"\n"+t(R.string.failed);}finally{if(c!=null)c.disconnect();}
-            final String output=report;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()){if(requestRevision==revision){observation=output;result.setText(output);}check.setEnabled(true);}});
+            final String output=report;final HttpsCriteria measured=assessed;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()){if(requestRevision==revision&&requestScope==scopeRevision&&permission.isChecked()){observation=output;result.setText(output);if(scoped&&sameScope(requestCompany,requestScopeText)){httpsCriteria=measured;httpsCompany=requestCompany;httpsScope=requestScopeText;}}else result.setText(R.string.not_checked);check.setEnabled(true);}});
         });
     }
     private String reportText(){
@@ -1609,7 +1631,9 @@ public final class MainActivity extends Activity {
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
         if(validScope())r.append("\n").append(t(R.string.risk_title)).append("\n").append(dashboardText()).append("\n");
         appendRecords(r);appendEvidence(r);appendCorrelation(r);
-        r.append(observation.isEmpty()?t(R.string.not_checked):observation);appendGuidance(r);r.append("\n\n").append(t(R.string.disclaimer));
+        r.append(observation.isEmpty()||!permission.isChecked()?t(R.string.not_checked):observation);
+        if(validScope()&&permission.isChecked()&&httpsCriteria!=null)r.append("\n\n").append(t(R.string.tech_title)).append("\n").append(technicalText());
+        appendGuidance(r);r.append("\n\n").append(t(R.string.disclaimer));
         return r.toString();
     }
     private void share(){

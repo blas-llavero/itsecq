@@ -315,4 +315,13 @@
     <string name="corr_no_lookup">没有可用的相关漏洞查询结果。</string>
     <string name="corr_scope">关联证据前请确认一致的授权范围。</string>
     <string name="corr_notice">仅提供上下文关联，并非已核实的合规或违规。不同控制项的计数可能重叠。缺少记录或结果不代表安全。</string>
+    <string name="tech_title">技术检查</string>
+    <string name="tech_missing">当前授权范围内没有有效技术结果。请确认企业范围和域名授权后执行 HTTPS 检查。</string>
+    <string name="tech_notice">仅针对一次 HTTPS HEAD 响应的有限标准。符合标准不证明合规；需要复核不证明存在漏洞。</string>
+    <string name="tech_hsts">标准：一个受支持且大于零的 HSTS max-age。</string>
+    <string name="tech_nosniff">标准：恰好为 nosniff。</string>
+    <string name="tech_frame">标准：恰好为 DENY 或 SAMEORIGIN。CSP frame-ancestors 可能是替代方案。</string>
+    <string name="tech_match">符合标准</string>
+    <string name="tech_review">需要复核</string>
+    <string name="tech_unknown">无法确定 — 未评估</string>
 </resources>

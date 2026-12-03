@@ -315,4 +315,13 @@
     <string name="corr_no_lookup">لا توجد نتائج استعلام ذات صلة متاحة.</string>
     <string name="corr_scope">أكد نطاقاً مصرحاً به ومتسقاً قبل ربط الأدلة.</string>
     <string name="corr_notice">ارتباطات سياقية فقط، وليست امتثالاً أو مخالفات متحققاً منها. قد تتداخل الأعداد بين الضوابط. غياب البيانات لا يثبت الأمان.</string>
+    <string name="tech_title">الفحوص التقنية</string>
+    <string name="tech_missing">لا توجد نتيجة تقنية حالية ضمن النطاق. أكد نطاق المؤسسة وتصريح النطاق ثم شغل فحص HTTPS.</string>
+    <string name="tech_notice">معايير محدودة لاستجابة HTTPS HEAD واحدة. التطابق لا يثبت الامتثال والحاجة إلى المراجعة لا تثبت وجود ثغرة.</string>
+    <string name="tech_hsts">المعيار: قيمة HSTS max-age واحدة مدعومة أكبر من الصفر.</string>
+    <string name="tech_nosniff">المعيار: nosniff بالضبط.</string>
+    <string name="tech_frame">المعيار: DENY أو SAMEORIGIN بالضبط. قد يكون CSP frame-ancestors بديلاً.</string>
+    <string name="tech_match">المعيار مستوفى</string>
+    <string name="tech_review">تستلزم المراجعة</string>
+    <string name="tech_unknown">غير حاسم — لم يقيم</string>
 </resources>

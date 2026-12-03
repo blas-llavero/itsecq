@@ -315,4 +315,13 @@
     <string name="corr_no_lookup">Keine relevanten Abfrageergebnisse vorhanden.</string>
     <string name="corr_scope">Vor der Korrelation einen konsistenten autorisierten Prüfumfang bestätigen.</string>
     <string name="corr_notice">Nur Kontextzuordnungen, keine verifizierte Konformität oder Verstöße. Anzahlen können sich zwischen Kontrollen überschneiden. Fehlende Daten beweisen keine Sicherheit.</string>
+    <string name="tech_title">Technische Prüfungen</string>
+    <string name="tech_missing">Kein aktuelles technisches Ergebnis im Prüfumfang. Prüfumfang und Domainberechtigung bestätigen und HTTPS prüfen.</string>
+    <string name="tech_notice">Begrenzte Kriterien für eine HTTPS-HEAD-Antwort. Übereinstimmung beweist keine Konformität; Prüfbedarf beweist keine Schwachstelle.</string>
+    <string name="tech_hsts">Kriterium: genau ein unterstütztes HSTS max-age größer als null.</string>
+    <string name="tech_nosniff">Kriterium: genau nosniff.</string>
+    <string name="tech_frame">Kriterium: genau DENY oder SAMEORIGIN. CSP frame-ancestors kann eine Alternative sein.</string>
+    <string name="tech_match">Kriterium erfüllt</string>
+    <string name="tech_review">Prüfung erforderlich</string>
+    <string name="tech_unknown">Nicht eindeutig — nicht bewertet</string>
 </resources>

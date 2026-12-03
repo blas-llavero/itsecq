@@ -315,4 +315,13 @@
     <string name="corr_no_lookup">Nessun risultato di query correlato disponibile.</string>
     <string name="corr_scope">Conferma un ambito autorizzato coerente prima della correlazione.</string>
     <string name="corr_notice">Solo associazioni di contesto, non conformità o violazioni verificate. I conteggi possono sovrapporsi tra controlli. L’assenza di dati non prova la sicurezza.</string>
+    <string name="tech_title">Verifiche tecniche</string>
+    <string name="tech_missing">Nessun risultato tecnico corrente nell’ambito. Conferma l’ambito e l’autorizzazione del dominio, poi esegui la verifica HTTPS.</string>
+    <string name="tech_notice">Criteri limitati a una risposta HTTPS HEAD. Una corrispondenza non prova conformità; una revisione non prova vulnerabilità.</string>
+    <string name="tech_hsts">Criterio: un solo max-age HSTS supportato maggiore di zero.</string>
+    <string name="tech_nosniff">Criterio: esattamente nosniff.</string>
+    <string name="tech_frame">Criterio: esattamente DENY o SAMEORIGIN. CSP frame-ancestors può essere un’alternativa.</string>
+    <string name="tech_match">Criterio soddisfatto</string>
+    <string name="tech_review">Revisione necessaria</string>
+    <string name="tech_unknown">Inconcludente — non valutato</string>
 </resources>

@@ -51,6 +51,12 @@ jobs:
           fi
           test -f "$sdk/platforms/android-35/android.jar"
           test -x "$sdk/build-tools/35.0.0/aapt2"
+      - name: Test deterministic HTTPS criteria
+        shell: bash
+        run: |
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/HttpsCriteria.java tests/HttpsCriteriaTest.java
+          java -cp "$classes" org.itsecq.android.HttpsCriteriaTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

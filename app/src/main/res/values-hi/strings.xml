@@ -315,4 +315,13 @@
     <string name="corr_no_lookup">कोई संबंधित क्वेरी परिणाम उपलब्ध नहीं।</string>
     <string name="corr_scope">सहसंबंध से पहले सुसंगत अधिकृत दायरे की पुष्टि करें।</string>
     <string name="corr_notice">केवल संदर्भ संबंध, सत्यापित अनुपालन या उल्लंघन नहीं। अलग नियंत्रणों की गिनती ओवरलैप हो सकती है। डेटा न होना सुरक्षा का प्रमाण नहीं है।</string>
+    <string name="tech_title">तकनीकी जाँच</string>
+    <string name="tech_missing">दायरे में कोई वर्तमान तकनीकी परिणाम नहीं है। उद्यम दायरे और डोमेन अनुमति की पुष्टि करके HTTPS जाँच चलाएँ।</string>
+    <string name="tech_notice">एक HTTPS HEAD प्रतिक्रिया के सीमित मानदंड। मेल अनुपालन सिद्ध नहीं करता; समीक्षा की आवश्यकता भेद्यता सिद्ध नहीं करती।</string>
+    <string name="tech_hsts">मानदंड: एक समर्थित HSTS max-age शून्य से अधिक।</string>
+    <string name="tech_nosniff">मानदंड: ठीक nosniff।</string>
+    <string name="tech_frame">मानदंड: ठीक DENY या SAMEORIGIN। CSP frame-ancestors एक विकल्प हो सकता है।</string>
+    <string name="tech_match">मानदंड पूरा</string>
+    <string name="tech_review">समीक्षा आवश्यक</string>
+    <string name="tech_unknown">अनिर्णायक — मूल्यांकन नहीं हुआ</string>
 </resources>

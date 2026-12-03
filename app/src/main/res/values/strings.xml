@@ -315,4 +315,13 @@
     <string name="corr_no_lookup">No related advisory lookup results available.</string>
     <string name="corr_scope">Confirm a consistent authorized scope before correlating evidence.</string>
     <string name="corr_notice">Context associations only, not verified compliance or violations. Counts can overlap across controls. Missing records or results do not prove security.</string>
+    <string name="tech_title">Technical checks</string>
+    <string name="tech_missing">No current scoped technical result. Confirm enterprise scope and domain authorization, then run Check HTTPS and headers.</string>
+    <string name="tech_notice">Limited criteria for one HTTPS HEAD response. A match does not establish compliance; review does not establish a vulnerability.</string>
+    <string name="tech_hsts">Criterion: one supported HSTS max-age greater than zero.</string>
+    <string name="tech_nosniff">Criterion: exactly nosniff.</string>
+    <string name="tech_frame">Criterion: exactly DENY or SAMEORIGIN. CSP frame-ancestors may be an alternative.</string>
+    <string name="tech_match">Criterion matched</string>
+    <string name="tech_review">Review required</string>
+    <string name="tech_unknown">Inconclusive — not evaluated</string>
 </resources>

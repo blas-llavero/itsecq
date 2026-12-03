@@ -315,4 +315,13 @@
     <string name="corr_no_lookup">No hi ha resultats de consultes de vulnerabilitats relacionades.</string>
     <string name="corr_scope">Confirma un abast autoritzat i coherent abans de correlacionar les evidències.</string>
     <string name="corr_notice">Només associacions de context, no conformitats ni incompliments verificats. Els recomptes poden coincidir entre controls. L’absència de registres o resultats no demostra seguretat.</string>
+    <string name="tech_title">Comprovacions tècniques</string>
+    <string name="tech_missing">No hi ha cap resultat tècnic vigent dins de l’abast. Confirma l’abast empresarial i l’autorització del domini i executa Comprova HTTPS i capçaleres.</string>
+    <string name="tech_notice">Criteris limitats per a una resposta HTTPS HEAD. Una coincidència no demostra conformitat; una revisió no demostra una vulnerabilitat.</string>
+    <string name="tech_hsts">Criteri: un únic max-age HSTS admès superior a zero.</string>
+    <string name="tech_nosniff">Criteri: exactament nosniff.</string>
+    <string name="tech_frame">Criteri: exactament DENY o SAMEORIGIN. CSP frame-ancestors pot ser una alternativa.</string>
+    <string name="tech_match">Criteri satisfet</string>
+    <string name="tech_review">Cal revisar</string>
+    <string name="tech_unknown">No concloent — no avaluat</string>
 </resources>

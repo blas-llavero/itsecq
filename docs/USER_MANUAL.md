@@ -47,3 +47,6 @@ Save the audit explicitly to preserve completed guidance. After loading, authori
 
 ## Evidence correlation
 Open Results and reports > Evidence correlation in an authorized, consistent scope. Select a control to review related categories, assets and available advisory/finding counts. These are review-context links, not automatic compliance assessments. The report includes the summary. See EVIDENCE_CORRELATION.md.
+
+## Objective technical checks
+Confirm the enterprise scope and domain authorization before Check HTTPS and headers. Open Technical checks under Results and reports. The three limited criteria describe one response only and are not control compliance. See TECHNICAL_CHECKS.md.
