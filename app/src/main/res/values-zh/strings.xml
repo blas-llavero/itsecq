@@ -324,4 +324,13 @@
     <string name="tech_match">符合标准</string>
     <string name="tech_review">需要复核</string>
     <string name="tech_unknown">无法确定 — 未评估</string>
+    <string name="priority_title">整改优先级</string>
+    <string name="priority_notice">审核队列：先对未知严重性进行分类，再按已知严重性从严重到信息级排序。同一严重性内，先审核未知资产关键性，再按已知关键性从高到低、截止日期和整改阶段排序。这不是风险评分或强制期限。</string>
+    <string name="priority_empty">此范围内没有已确认且未关闭的发现。</string>
+    <string name="priority_overdue">已逾期</string>
+    <string name="priority_today">今日到期</string>
+    <string name="priority_upcoming">未来截止日期</string>
+    <string name="priority_no_due">未设截止日期</string>
+    <string name="priority_invalid">截止日期无效</string>
+    <string name="priority_missing">未分配</string>
 </resources>

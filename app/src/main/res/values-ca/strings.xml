@@ -324,4 +324,13 @@
     <string name="tech_match">Criteri satisfet</string>
     <string name="tech_review">Cal revisar</string>
     <string name="tech_unknown">No concloent — no avaluat</string>
+    <string name="priority_title">Priorització de mesures correctives</string>
+    <string name="priority_notice">Cua de revisió: primer la gravetat desconeguda per classificar-la i després la gravetat coneguda de crítica a informativa. Dins de cada gravetat, primer la criticitat desconeguda per revisar-la, després la criticitat coneguda més alta, el termini i l’estat de resolució. No és una puntuació de risc ni un termini obligatori.</string>
+    <string name="priority_empty">No hi ha troballes confirmades pendents de tancament en aquest abast.</string>
+    <string name="priority_overdue">Termini vençut</string>
+    <string name="priority_today">Venciment avui</string>
+    <string name="priority_upcoming">Termini futur</string>
+    <string name="priority_no_due">Sense data límit</string>
+    <string name="priority_invalid">Data límit no vàlida</string>
+    <string name="priority_missing">Sense assignar</string>
 </resources>

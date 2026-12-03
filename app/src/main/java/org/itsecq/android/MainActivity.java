@@ -477,6 +477,71 @@ public final class MainActivity extends Activity {
         report.append("\n\n").append(t(R.string.corr_title)).append("\n").append(t(R.string.corr_notice)).append("\n");
         for(int i=0;i<controls.length;i++)report.append("\n").append(correlationText(i,false));
     }
+    private static final class PriorityRow{
+        final EvidenceImport.Finding finding;final Asset asset;final RemediationPriority.Rank rank;
+        PriorityRow(EvidenceImport.Finding finding,Asset asset,RemediationPriority.Rank rank){this.finding=finding;this.asset=asset;this.rank=rank;}
+    }
+    private java.util.List<PriorityRow> priorityRows(java.time.LocalDate today){
+        java.util.List<PriorityRow> rows=new java.util.ArrayList<>();
+        if(!validScope()||!cleanScope()||imported==null||!sameScope(importedCompany,importedScope))return rows;
+        java.util.Map<String,Asset> byId=new java.util.HashMap<>();
+        for(Asset a:scopedRecords())byId.put(a.id,a);
+        for(EvidenceImport.Finding f:imported.findings)if(RemediationPriority.eligible(f.review,f.remediation)){
+            Asset linked=byId.get(f.assetId),business=linked;
+            if(linked!=null&&!linked.networkRole.isEmpty())business=verifiedTarget(linked);
+            // Do not infer business criticality from an unverified network observation.
+            int criticality=business==null?0:business.criticality;
+            rows.add(new PriorityRow(f,business,new RemediationPriority.Rank(f.severity,criticality,f.due,f.remediation,today)));
+        }
+        rows.sort((a,b)->a.rank.compareTo(b.rank));return rows;
+    }
+    private int deadlineLabel(int deadline){
+        switch(deadline){
+            case RemediationPriority.OVERDUE:return R.string.priority_overdue;
+            case RemediationPriority.TODAY:return R.string.priority_today;
+            case RemediationPriority.UPCOMING:return R.string.priority_upcoming;
+            case RemediationPriority.INVALID_DATE:return R.string.priority_invalid;
+            default:return R.string.priority_no_due;
+        }
+    }
+    private String priorityRowText(PriorityRow row){
+        EvidenceImport.Finding f=row.finding;
+        return f.title+"\n"+t(R.string.import_severity)+": "+severityLabels[f.severity]+" | "+t(R.string.record_criticality)+": "+criticalities[row.rank.criticality]+
+            "\n"+t(R.string.record_link)+": "+linkedName(f.assetId)+
+            (row.asset!=null&&!row.asset.id.equals(f.assetId)?" → "+row.asset.name:"")+
+            "\n"+t(R.string.fix_state)+": "+remediationStates[f.remediation]+
+            " | "+t(deadlineLabel(row.rank.deadline))+(f.due.isEmpty()?"":" ("+f.due+")")+
+            "\n"+t(R.string.record_owner)+": "+(f.responsible.trim().isEmpty()?t(R.string.priority_missing):f.responsible)+
+            "\n"+t(R.string.fix_action)+": "+(f.action.trim().isEmpty()?t(R.string.priority_missing):f.action);
+    }
+    private void priorityQueue(){
+        if(!validScope()||!cleanScope()){info(R.string.priority_title,t(R.string.corr_scope));return;}
+        if(!hasScopedFindings()){info(R.string.priority_title,t(R.string.import_empty));return;}
+        java.time.LocalDate today=java.time.LocalDate.now();
+        java.util.List<PriorityRow> rows=priorityRows(today);
+        if(rows.isEmpty()){info(R.string.priority_title,t(R.string.priority_empty));return;}
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView notice=new TextView(this);notice.setText(t(R.string.priority_notice)+"\n"+today);infoPanel(notice);panel.addView(notice);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.priority_title).setPositiveButton(android.R.string.ok,null).create();
+        int expected=scopeRevision;EvidenceImport.Batch batch=imported;
+        int n=0;
+        for(PriorityRow row:rows){
+            TextView detail=new TextView(this);detail.setText((++n)+". "+priorityRowText(row));infoPanel(detail);panel.addView(detail);
+            aiButton(panel,R.string.import_review,v->{
+                if(expected!=scopeRevision||imported!=batch||!sameScope(importedCompany,importedScope))return;
+                dialog.dismiss();reviewFinding(row.finding);
+            });
+        }
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);dialog.setView(scroll);dialog.show();
+    }
+    private void appendPriorities(StringBuilder report){
+        if(!validScope()||!cleanScope()||!hasScopedFindings())return;
+        java.time.LocalDate today=java.time.LocalDate.now();
+        report.append("\n\n").append(t(R.string.priority_title)).append("\n").append(t(R.string.priority_notice)).append("\n").append(today).append("\n");
+        java.util.List<PriorityRow> rows=priorityRows(today);
+        if(rows.isEmpty()){report.append(t(R.string.priority_empty)).append("\n");return;}
+        int n=0;for(PriorityRow row:rows)report.append("\n").append(++n).append(". ").append(priorityRowText(row)).append("\n");
+    }
     private String dashboardText(){
         if(!validScope())return t(R.string.import_auth);
         int manual=0,verified=0,observed=0,linked=0,osv=0,nvd=0,osvLookups=0,nvdLookups=0,partial=0;
@@ -1439,7 +1504,7 @@ public final class MainActivity extends Activity {
     }
     private void styleButton(Button b,int id){
         boolean destructive=id==R.string.vault_delete||id==R.string.import_clear||id==R.string.record_delete;
-        boolean primary=id==R.string.guidance_title||id==R.string.audit_new||id==R.string.check||id==R.string.vault_save||id==R.string.pdf_title||id==R.string.risk_title;
+        boolean primary=id==R.string.priority_title||id==R.string.guidance_title||id==R.string.audit_new||id==R.string.check||id==R.string.vault_save||id==R.string.pdf_title||id==R.string.risk_title;
         int fill=destructive?0xfffff5f4:primary?NAVY:0xffeaf3f7;
         int fg=destructive?0xff9a302e:primary?WHITE:NAVY;
         int outline=destructive?0xffe2bcb8:primary?0:LINE;
@@ -1563,7 +1628,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.priority_title,v->priorityQueue());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
@@ -1630,7 +1695,7 @@ public final class MainActivity extends Activity {
         r.append("\n").append(t(R.string.evidence_notice)).append("\n");
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
         if(validScope())r.append("\n").append(t(R.string.risk_title)).append("\n").append(dashboardText()).append("\n");
-        appendRecords(r);appendEvidence(r);appendCorrelation(r);
+        appendRecords(r);appendEvidence(r);appendCorrelation(r);appendPriorities(r);
         r.append(observation.isEmpty()||!permission.isChecked()?t(R.string.not_checked):observation);
         if(validScope()&&permission.isChecked()&&httpsCriteria!=null)r.append("\n\n").append(t(R.string.tech_title)).append("\n").append(technicalText());
         appendGuidance(r);r.append("\n\n").append(t(R.string.disclaimer));

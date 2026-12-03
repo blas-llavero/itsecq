@@ -53,3 +53,5 @@
 - v0.1.23: execute EVIDENCE_CORRELATION.md tests, including no network traffic, all mappings, scope isolation, distinct candidate/confirmed counts and no status changes. Device testing pending.
 
 - v0.1.24: execute TECHNICAL_CHECKS.md cases on authorized test endpoints, verify no new requests, no automatic control updates and stale observations cleared. Device testing pending.
+
+- v0.1.25: pure Java priority tests in CI; verify scoped list, unknown classifications, linked network observations, date flags, missing owners/actions, exclusion of candidates and closed findings, editor and PDF. Real-device tests pending.

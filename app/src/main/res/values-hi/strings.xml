@@ -324,4 +324,13 @@
     <string name="tech_match">मानदंड पूरा</string>
     <string name="tech_review">समीक्षा आवश्यक</string>
     <string name="tech_unknown">अनिर्णायक — मूल्यांकन नहीं हुआ</string>
+    <string name="priority_title">सुधारात्मक उपायों की प्राथमिकता</string>
+    <string name="priority_notice">समीक्षा क्रम: पहले अज्ञात गंभीरता का वर्गीकरण, फिर ज्ञात गंभीरता अत्यंत गंभीर से सूचनात्मक तक। प्रत्येक गंभीरता में पहले अज्ञात परिसंपत्ति महत्त्व, फिर उच्चतम ज्ञात महत्त्व, समयसीमा और समाधान चरण। यह जोखिम स्कोर या अनिवार्य समयसीमा नहीं है।</string>
+    <string name="priority_empty">इस दायरे में कोई पुष्ट खुला निष्कर्ष नहीं है।</string>
+    <string name="priority_overdue">समयसीमा बीत गई</string>
+    <string name="priority_today">आज देय</string>
+    <string name="priority_upcoming">आगामी समयसीमा</string>
+    <string name="priority_no_due">समयसीमा नहीं</string>
+    <string name="priority_invalid">अमान्य समयसीमा</string>
+    <string name="priority_missing">आवंटित नहीं</string>
 </resources>

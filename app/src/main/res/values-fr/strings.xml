@@ -324,4 +324,13 @@
     <string name="tech_match">Critère satisfait</string>
     <string name="tech_review">Révision nécessaire</string>
     <string name="tech_unknown">Non concluant — non évalué</string>
+    <string name="priority_title">Priorisation des mesures correctives</string>
+    <string name="priority_notice">File de révision : gravité inconnue à classifier en premier, puis gravité connue de critique à informative. Pour chaque gravité, criticité inconnue à réviser, puis criticité connue décroissante, échéance et état de résolution. Ceci ne constitue ni un score de risque ni un délai obligatoire.</string>
+    <string name="priority_empty">Aucun constat confirmé non clôturé dans ce périmètre.</string>
+    <string name="priority_overdue">Échéance dépassée</string>
+    <string name="priority_today">Échéance aujourd’hui</string>
+    <string name="priority_upcoming">Échéance future</string>
+    <string name="priority_no_due">Sans échéance</string>
+    <string name="priority_invalid">Échéance invalide</string>
+    <string name="priority_missing">Non attribué</string>
 </resources>

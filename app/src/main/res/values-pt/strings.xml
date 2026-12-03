@@ -324,4 +324,13 @@
     <string name="tech_match">Critério satisfeito</string>
     <string name="tech_review">Revisão necessária</string>
     <string name="tech_unknown">Inconclusivo — não avaliado</string>
+    <string name="priority_title">Priorização de medidas corretivas</string>
+    <string name="priority_notice">Fila de revisão: primeiro a gravidade desconhecida para classificação, depois a gravidade conhecida de crítica a informativa. Em cada gravidade, primeiro a criticidade desconhecida, depois a maior criticidade conhecida, o prazo e o estado de resolução. Não é uma pontuação de risco nem um prazo obrigatório.</string>
+    <string name="priority_empty">Nenhum achado confirmado não encerrado neste escopo.</string>
+    <string name="priority_overdue">Prazo vencido</string>
+    <string name="priority_today">Vence hoje</string>
+    <string name="priority_upcoming">Prazo futuro</string>
+    <string name="priority_no_due">Sem prazo</string>
+    <string name="priority_invalid">Prazo inválido</string>
+    <string name="priority_missing">Não atribuído</string>
 </resources>

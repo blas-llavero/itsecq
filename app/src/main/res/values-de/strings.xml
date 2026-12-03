@@ -324,4 +324,13 @@
     <string name="tech_match">Kriterium erfüllt</string>
     <string name="tech_review">Prüfung erforderlich</string>
     <string name="tech_unknown">Nicht eindeutig — nicht bewertet</string>
+    <string name="priority_title">Priorisierung von Korrekturmaßnahmen</string>
+    <string name="priority_notice">Prüfliste: zuerst unbekannter Schweregrad zur Einstufung, dann bekannter Schweregrad von kritisch bis informativ. Je Schweregrad zuerst unbekannte Kritikalität, dann höchste bekannte Kritikalität, Frist und Bearbeitungsstatus. Kein Risikowert und keine verbindliche Frist.</string>
+    <string name="priority_empty">Keine bestätigten, nicht abgeschlossenen Befunde in diesem Umfang.</string>
+    <string name="priority_overdue">Überfällig</string>
+    <string name="priority_today">Heute fällig</string>
+    <string name="priority_upcoming">Zukünftige Frist</string>
+    <string name="priority_no_due">Keine Frist</string>
+    <string name="priority_invalid">Ungültige Frist</string>
+    <string name="priority_missing">Nicht zugewiesen</string>
 </resources>

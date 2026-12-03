@@ -324,4 +324,13 @@
     <string name="tech_match">المعيار مستوفى</string>
     <string name="tech_review">تستلزم المراجعة</string>
     <string name="tech_unknown">غير حاسم — لم يقيم</string>
+    <string name="priority_title">أولوية الإجراءات التصحيحية</string>
+    <string name="priority_notice">قائمة مراجعة: تصنيف الشدة المجهولة أولاً ثم الشدة المعروفة من الحرجة إلى المعلوماتية. ضمن كل شدة، تراجع أهمية الأصل المجهولة أولاً ثم الأهمية المعروفة الأعلى والموعد وحالة المعالجة. ليست درجة مخاطر أو مهلة إلزامية.</string>
+    <string name="priority_empty">لا توجد نتائج مؤكدة غير مغلقة ضمن هذا النطاق.</string>
+    <string name="priority_overdue">تجاوز الموعد</string>
+    <string name="priority_today">مستحق اليوم</string>
+    <string name="priority_upcoming">موعد قادم</string>
+    <string name="priority_no_due">لا موعد محدد</string>
+    <string name="priority_invalid">موعد غير صالح</string>
+    <string name="priority_missing">غير معين</string>
 </resources>

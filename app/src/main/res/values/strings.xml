@@ -324,4 +324,13 @@
     <string name="tech_match">Criterion matched</string>
     <string name="tech_review">Review required</string>
     <string name="tech_unknown">Inconclusive — not evaluated</string>
+    <string name="priority_title">Remediation priority</string>
+    <string name="priority_notice">Review queue: unknown severity first for classification, then known severity from critical to informational. Within each severity, unknown asset criticality first for review, then highest known criticality, deadline and remediation stage. This is not a risk score or mandatory deadline.</string>
+    <string name="priority_empty">No confirmed non-closed findings in this scope.</string>
+    <string name="priority_overdue">Overdue</string>
+    <string name="priority_today">Due today</string>
+    <string name="priority_upcoming">Upcoming deadline</string>
+    <string name="priority_no_due">No deadline assigned</string>
+    <string name="priority_invalid">Invalid deadline</string>
+    <string name="priority_missing">Not assigned</string>
 </resources>

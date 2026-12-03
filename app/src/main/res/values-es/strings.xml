@@ -324,4 +324,13 @@
     <string name="tech_match">Criterio satisfecho</string>
     <string name="tech_review">Revisión necesaria</string>
     <string name="tech_unknown">No concluyente — no evaluado</string>
+    <string name="priority_title">Priorización de medidas correctivas</string>
+    <string name="priority_notice">Cola de revisión: primero la gravedad desconocida para clasificarla y después la gravedad conocida de crítica a informativa. Dentro de cada gravedad, primero la criticidad desconocida, después la criticidad conocida más alta, el plazo y el estado de resolución. No es una puntuación de riesgo ni un plazo obligatorio.</string>
+    <string name="priority_empty">No hay hallazgos confirmados pendientes de cierre en este alcance.</string>
+    <string name="priority_overdue">Plazo vencido</string>
+    <string name="priority_today">Vence hoy</string>
+    <string name="priority_upcoming">Plazo futuro</string>
+    <string name="priority_no_due">Sin fecha límite</string>
+    <string name="priority_invalid">Fecha límite no válida</string>
+    <string name="priority_missing">Sin asignar</string>
 </resources>

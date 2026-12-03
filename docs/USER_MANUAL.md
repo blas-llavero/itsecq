@@ -50,3 +50,6 @@ Open Results and reports > Evidence correlation in an authorized, consistent sco
 
 ## Objective technical checks
 Confirm the enterprise scope and domain authorization before Check HTTPS and headers. Open Technical checks under Results and reports. The three limited criteria describe one response only and are not control compliance. See TECHNICAL_CHECKS.md.
+
+## Remediation priority
+Open Results and reports > Remediation priority to review confirmed open findings in a transparent local queue. Unknown classifications require review; the queue is not an absolute risk score. Select Review to edit an existing finding. See REMEDIATION_PRIORITY.md.

@@ -57,6 +57,12 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/HttpsCriteria.java tests/HttpsCriteriaTest.java
           java -cp "$classes" org.itsecq.android.HttpsCriteriaTest
+      - name: Test remediation priority
+        shell: bash
+        run: |
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/RemediationPriority.java tests/RemediationPriorityTest.java
+          java -cp "$classes" org.itsecq.android.RemediationPriorityTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

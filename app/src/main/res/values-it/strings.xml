@@ -324,4 +324,13 @@
     <string name="tech_match">Criterio soddisfatto</string>
     <string name="tech_review">Revisione necessaria</string>
     <string name="tech_unknown">Inconcludente — non valutato</string>
+    <string name="priority_title">Priorità delle misure correttive</string>
+    <string name="priority_notice">Coda di revisione: prima la gravità sconosciuta da classificare, poi quella nota da critica a informativa. Per ogni gravità, prima la criticità sconosciuta, poi la criticità nota più alta, la scadenza e lo stato di risoluzione. Non è un punteggio di rischio né una scadenza obbligatoria.</string>
+    <string name="priority_empty">Nessun risultato confermato non chiuso in questo ambito.</string>
+    <string name="priority_overdue">Scaduto</string>
+    <string name="priority_today">Scade oggi</string>
+    <string name="priority_upcoming">Scadenza futura</string>
+    <string name="priority_no_due">Nessuna scadenza</string>
+    <string name="priority_invalid">Scadenza non valida</string>
+    <string name="priority_missing">Non assegnato</string>
 </resources>
