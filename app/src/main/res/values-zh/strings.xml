@@ -383,4 +383,13 @@
     <string name="vendor_partial">有限列表</string>
     <string name="vendor_notice">近期公开公告摘要，并非已核实适用于已安装系统。修改软件前请核实具体产品、版本、构建号、已安装软件包及供应商说明。</string>
     <string name="vendor_date_unknown">发布日期不可用</string>
+    <string name="sbom_title">导入软件清单 (SBOM)</string>
+    <string name="sbom_notice">选择由授权系统生成的 CycloneDX JSON 清单。导入组件是来源声明，不是已验证的安装记录。请核实标识，不要向公共服务发送私有标识。不改变控制状态。</string>
+    <string name="sbom_choose">选择 SBOM 文件</string>
+    <string name="sbom_error">无法读取受支持的 CycloneDX JSON 清单。请检查格式和大小限制。</string>
+    <string name="sbom_summary">来源组件：%1$d · 可新增记录：%2$d · 跳过：%3$d · 来源未映射：%4$d · 已导入：%5$d · 剩余名额：%6$d</string>
+    <string name="sbom_unmapped">无受支持的漏洞标识；需要核实</string>
+    <string name="sbom_confirm">将 %1$d 条选中记录作为新资产导入？不会覆盖现有记录。</string>
+    <string name="sbom_added">已导入 %1$d 条记录。核实或开始授权自动分析。</string>
+    <string name="sbom_origin">初始 SBOM 导入来源（记录可能已编辑）</string>
 </resources>

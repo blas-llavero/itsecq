@@ -77,6 +77,12 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/RegistryCoordinates.java tests/RegistryCoordinatesTest.java
           java -cp "$classes" org.itsecq.android.RegistryCoordinatesTest
+      - name: Test SBOM coordinate mapping
+        shell: bash
+        run: |
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/RegistryCoordinates.java app/src/main/java/org/itsecq/android/SbomCoordinates.java tests/SbomCoordinatesTest.java
+          java -cp "$classes" org.itsecq.android.SbomCoordinatesTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

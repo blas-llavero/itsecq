@@ -383,4 +383,13 @@
     <string name="vendor_partial">Lista limitada</string>
     <string name="vendor_notice">Resumos de avisos públicos recentes, sem aplicabilidade verificada aos sistemas instalados. Verifique produto, edição, compilação, pacotes instalados e instruções do fabricante antes de alterar o software.</string>
     <string name="vendor_date_unknown">Data de publicação indisponível</string>
+    <string name="sbom_title">Importar inventário de software (SBOM)</string>
+    <string name="sbom_notice">Selecione inventário JSON CycloneDX gerado em sistema autorizado. Componentes importados são declarações da fonte, não instalações verificadas. Revise identificadores e não envie identificadores privados a serviços públicos. Nenhum estado de controle é alterado.</string>
+    <string name="sbom_choose">Escolher arquivo SBOM</string>
+    <string name="sbom_error">Não foi possível ler o inventário JSON CycloneDX compatível. Verifique formato e limites de tamanho.</string>
+    <string name="sbom_summary">Componentes da fonte: %1$d · Novos registros disponíveis: %2$d · Omitidos: %3$d · Sem correspondência na fonte: %4$d · Já importados: %5$d · Vagas livres: %6$d</string>
+    <string name="sbom_unmapped">Sem identificador de vulnerabilidade compatível; revisar</string>
+    <string name="sbom_confirm">Importar %1$d registros selecionados como novos ativos? Os existentes não serão sobrescritos.</string>
+    <string name="sbom_added">%1$d registros importados. Revise-os ou inicie a análise automática autorizada.</string>
+    <string name="sbom_origin">Proveniência da importação SBOM inicial (registro pode ter sido editado)</string>
 </resources>

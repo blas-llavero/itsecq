@@ -383,4 +383,13 @@
     <string name="vendor_partial">قائمة محدودة</string>
     <string name="vendor_notice">ملخصات للإرشادات العامة الحديثة، وليست تأكيداً لانطباقها على الأنظمة المثبتة. تحقق من المنتج والإصدار والبنية والحزم المثبتة وتعليمات المورد قبل تغيير البرمجيات.</string>
     <string name="vendor_date_unknown">تاريخ النشر غير متاح</string>
+    <string name="sbom_title">استيراد جرد البرمجيات (SBOM)</string>
+    <string name="sbom_notice">اختر جرد CycloneDX JSON مولداً من نظام مصرح به. المكونات المستوردة تصريحات المصدر وليست تثبيتات متحققاً منها. راجع المعرفات ولا ترسل معرفات خاصة إلى خدمات عامة. لا تتغير حالة أي ضابط.</string>
+    <string name="sbom_choose">اختيار ملف SBOM</string>
+    <string name="sbom_error">تعذرت قراءة جرد CycloneDX JSON المدعوم. تحقق من التنسيق وحدود الحجم.</string>
+    <string name="sbom_summary">مكونات المصدر: %1$d · سجلات جديدة متاحة: %2$d · متخطاة: %3$d · دون مطابقة في المصدر: %4$d · مستوردة سابقاً: %5$d · أماكن شاغرة: %6$d</string>
+    <string name="sbom_unmapped">لا يوجد معرف ثغرات مدعوم؛ يلزم المراجعة</string>
+    <string name="sbom_confirm">استيراد %1$d سجلاً محدداً كأصول جديدة؟ لن تستبدل السجلات الحالية.</string>
+    <string name="sbom_added">استورد %1$d سجلاً. راجعها أو ابدأ التحليل التلقائي المصرح به.</string>
+    <string name="sbom_origin">مصدر استيراد SBOM الأولي (قد يكون السجل معدلاً)</string>
 </resources>

@@ -73,3 +73,5 @@
 - v0.1.33: run RegistryCoordinatesTest and REGISTRY_REVIEW.md device/live scenarios, including XML entity rejection, no arbitrary endpoints, source labels and unknown results.
 
 - v0.1.34: verify VENDOR_FEEDS.md, real endpoint formats, malformed XML/JSON, source failure, dates, partial lists, source status and report snapshot; no inventory disclosure. Device/live tests pending.
+
+- v0.1.35: run SbomCoordinatesTest and SBOM_IMPORT.md cases, valid/malformed/deep JSON, unknown coordinates, capacity, duplicates, provenance roundtrip, cancellation and authorization. Device tests pending.

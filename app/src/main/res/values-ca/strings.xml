@@ -383,4 +383,13 @@
     <string name="vendor_partial">Llista limitada</string>
     <string name="vendor_notice">Resums d’avisos públics recents, no aplicabilitat verificada als sistemes instal·lats. Comprova el producte, l’edició, la compilació, els paquets instal·lats i les instruccions del fabricant abans de modificar el programari.</string>
     <string name="vendor_date_unknown">Data de publicació no disponible</string>
+    <string name="sbom_title">Importa l’inventari de programari (SBOM)</string>
+    <string name="sbom_notice">Selecciona un inventari JSON CycloneDX generat en un sistema autoritzat. Els components importats són declaracions de la font, no instal·lacions verificades. Revisa els identificadors i no enviïs identificadors privats a serveis públics. No es modifica l’estat de cap control.</string>
+    <string name="sbom_choose">Tria el fitxer SBOM</string>
+    <string name="sbom_error">No s’ha pogut llegir l’inventari JSON CycloneDX compatible. Comprova el format i els límits de mida.</string>
+    <string name="sbom_summary">Components de la font: %1$d · Registres nous disponibles: %2$d · Omesos: %3$d · Sense correspondència a la font: %4$d · Ja importats: %5$d · Places lliures: %6$d</string>
+    <string name="sbom_unmapped">Sense identificador de vulnerabilitats compatible; cal revisar</string>
+    <string name="sbom_confirm">Importar %1$d registres seleccionats com a nous actius? No se sobreescriuran els registres existents.</string>
+    <string name="sbom_added">S’han importat %1$d registres. Revisa’ls o inicia l’anàlisi automàtica autoritzada.</string>
+    <string name="sbom_origin">Procedència de la importació SBOM inicial (el registre es pot haver editat)</string>
 </resources>

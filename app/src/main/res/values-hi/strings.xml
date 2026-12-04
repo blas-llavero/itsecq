@@ -383,4 +383,13 @@
     <string name="vendor_partial">सीमित सूची</string>
     <string name="vendor_notice">हाल के सार्वजनिक परामर्श सारांश, स्थापित सिस्टम पर सत्यापित प्रयोज्यता नहीं। सॉफ़्टवेयर बदलने से पहले सटीक उत्पाद, संस्करण, बिल्ड, स्थापित पैकेज और विक्रेता के निर्देश जाँचें।</string>
     <string name="vendor_date_unknown">प्रकाशन तिथि उपलब्ध नहीं</string>
+    <string name="sbom_title">सॉफ़्टवेयर इन्वेंटरी आयात करें (SBOM)</string>
+    <string name="sbom_notice">अधिकृत सिस्टम से बनी CycloneDX JSON इन्वेंटरी चुनें। आयातित घटक स्रोत के दावे हैं, सत्यापित स्थापना नहीं। पहचान जाँचें और निजी पहचान सार्वजनिक सेवाओं को न भेजें। नियंत्रण की स्थिति नहीं बदलती।</string>
+    <string name="sbom_choose">SBOM फ़ाइल चुनें</string>
+    <string name="sbom_error">समर्थित CycloneDX JSON इन्वेंटरी पढ़ी नहीं जा सकी। प्रारूप और आकार सीमा जाँचें।</string>
+    <string name="sbom_summary">स्रोत घटक: %1$d · उपलब्ध नए रिकॉर्ड: %2$d · छोड़े गए: %3$d · स्रोत में बिना मैपिंग: %4$d · पहले आयातित: %5$d · खाली स्थान: %6$d</string>
+    <string name="sbom_unmapped">समर्थित भेद्यता पहचान नहीं; समीक्षा आवश्यक</string>
+    <string name="sbom_confirm">%1$d चुने रिकॉर्ड नई परिसंपत्तियों के रूप में आयात करें? मौजूदा रिकॉर्ड नहीं बदलेंगे।</string>
+    <string name="sbom_added">%1$d रिकॉर्ड आयातित। समीक्षा करें या अधिकृत स्वचालित विश्लेषण शुरू करें।</string>
+    <string name="sbom_origin">प्रारंभिक SBOM आयात का स्रोत (रिकॉर्ड संपादित हो सकता है)</string>
 </resources>

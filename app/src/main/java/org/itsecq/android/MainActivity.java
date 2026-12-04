@@ -49,6 +49,7 @@ public final class MainActivity extends Activity {
         String networkRole="",networkAddresses="",networkInterface="",networkTransport="",networkObserved="";
         String serviceType="",serviceName="";
         String identityEvidence="",identityDate="",linkedAsset="",linkEvidence="";
+        String sbomHash="",sbomImported="";int sbomIndex=-1;
         int osvEcosystem=0;
         int category,criticality;
         Asset(String c,String s){this(c,s,java.util.UUID.randomUUID().toString());}
@@ -973,6 +974,7 @@ public final class MainActivity extends Activity {
         if(!sameScope(a.company,a.scope))return;
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         if(!a.networkRole.isEmpty()){TextView observed=new TextView(this);observed.setText(networkDetails(a));observed.setTextIsSelectable(true);panel.addView(observed);}
+        if(!a.sbomHash.isEmpty()){TextView provenance=new TextView(this);provenance.setText(sbomDetails(a));provenance.setTextIsSelectable(true);panel.addView(provenance);}
         EditText name=formField(panel,R.string.record_name,a.name,100);
         Spinner category=formSpinner(panel,R.string.record_category,assetCategories,a.category);
         EditText product=formField(panel,R.string.record_product,a.product,100);
@@ -1020,9 +1022,101 @@ public final class MainActivity extends Activity {
                 report.append(t(verifiedIdentity(a)?R.string.identity_verified:R.string.identity_pending)).append("\n");
                 if(verifiedIdentity(a))report.append(a.identityDate).append(" | ").append(a.identityEvidence).append("\n");
             }
+            if(!a.sbomHash.isEmpty())report.append(sbomDetails(a)).append("\n");
             OsvClient.Result r=osvResults.get(a.id);if(r!=null)report.append(osvText(r));
             NvdClient.Result n=nvdResults.get(a.id);if(n!=null)report.append(nvdText(n));
         }
+    }
+    private static final int PICK_SBOM=412;
+    private void chooseSbom(){
+        if(worksheetBusy()){info(R.string.sbom_title,t(R.string.vault_busy));return;}
+        if(!validScope()||!cleanScope()){info(R.string.sbom_title,t(R.string.corr_scope));return;}
+        new AlertDialog.Builder(this).setTitle(R.string.sbom_title).setMessage(R.string.sbom_notice)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.sbom_choose,(d,w)->{
+                if(!validScope()||!cleanScope()||worksheetBusy())return;
+                try{
+                    Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/json","text/plain","application/octet-stream"});
+                    startActivityForResult(i,PICK_SBOM);
+                }catch(Exception e){info(R.string.sbom_title,t(R.string.import_error));}
+            }).show();
+    }
+    private void receiveSbom(int resultCode,Intent data){
+        if(resultCode!=RESULT_OK||data==null||data.getData()==null||worksheetBusy())return;
+        if(!validScope()||!cleanScope()){info(R.string.sbom_title,t(R.string.corr_scope));return;}
+        final Uri uri=data.getData();final int rev=scopeRevision;
+        final String c=company.getText().toString(),s=scope.getText().toString();
+        importing=true;
+        evidenceExecutor.execute(()->{
+            try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
+                if(in==null)throw new java.io.IOException();
+                SbomImport.Batch batch=SbomImport.parse(in);
+                runOnUiThread(()->{
+                    if(!alive())return;importing=false;
+                    if(rev!=scopeRevision||!sameScope(c,s)||!cleanScope())return;
+                    previewSbom(batch,c,s,rev);
+                });
+            }catch(Exception e){runOnUiThread(()->{if(alive()){importing=false;info(R.string.sbom_title,t(R.string.sbom_error));}});}
+        });
+    }
+    private boolean alreadyImported(String hash,int index){
+        for(Asset a:scopedRecords())if(hash.equals(a.sbomHash)&&index==a.sbomIndex)return true;
+        return false;
+    }
+    private void previewSbom(SbomImport.Batch batch,String c,String s,int rev){
+        java.util.List<SbomImport.Row> rows=new java.util.ArrayList<>();
+        int duplicates=0;
+        for(SbomImport.Row r:batch.rows){if(alreadyImported(batch.hash,r.index))duplicates++;else rows.add(r);}
+        int room=100-records.size();
+        String summary=getString(R.string.sbom_summary,batch.total,rows.size(),batch.skipped,batch.unmapped,duplicates,room)+"\nCycloneDX "+batch.spec+"\nSHA-256: "+batch.hash+"\n\n"+t(R.string.sbom_notice);
+        if(rows.isEmpty()||room<=0){info(R.string.sbom_title,summary);return;}
+        // Do not silently drop overflow. All supported rows are selectable; the existing cap remains.
+        String[] labels=new String[rows.size()];boolean[] selected=new boolean[rows.size()];
+        for(int i=0;i<rows.size();i++){
+            SbomImport.Row r=rows.get(i);
+            labels[i]=r.product+" | "+(r.version.isEmpty()?t(R.string.priority_missing):r.version)
+                +(r.mapping==null?"":"\n"+r.mapping.ecosystem+": "+r.mapping.pkg)+(r.cpe.isEmpty()?"":"\n"+r.cpe)
+                +(r.mapping==null&&r.cpe.isEmpty()?"\n"+t(R.string.sbom_unmapped):"");
+            selected[i]=rows.size()<=room;
+        }
+        AlertDialog picker=new AlertDialog.Builder(this).setTitle(R.string.sbom_title)
+            .setMultiChoiceItems(labels,selected,(d,i,on)->selected[i]=on)
+            .setNegativeButton(android.R.string.cancel,null).setNeutralButton(R.string.auto_summary,null)
+            .setPositiveButton(R.string.net_import,null).create();picker.show();
+        picker.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->info(R.string.sbom_title,summary));
+        picker.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(rev!=scopeRevision||!sameScope(c,s)||!cleanScope()||worksheetBusy()){picker.dismiss();return;}
+            java.util.List<SbomImport.Row> chosen=new java.util.ArrayList<>();
+            for(int i=0;i<selected.length;i++)if(selected[i]&&!alreadyImported(batch.hash,rows.get(i).index))chosen.add(rows.get(i));
+            if(chosen.isEmpty()||records.size()+chosen.size()>100){info(R.string.sbom_title,t(R.string.record_limit));return;}
+            picker.dismiss();
+            new AlertDialog.Builder(this).setTitle(R.string.sbom_title).setMessage(summary+"\n\n"+getString(R.string.sbom_confirm,chosen.size()))
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.net_import,(d,w)->{
+                    if(rev!=scopeRevision||!sameScope(c,s)||!cleanScope()||worksheetBusy()||records.size()+chosen.size()>100)return;
+                    for(SbomImport.Row r:chosen)if(alreadyImported(batch.hash,r.index))return;
+                    String utc=java.time.Instant.now().toString();
+                    for(SbomImport.Row r:chosen){
+                        Asset a=new Asset(c,s);a.name="SBOM-"+batch.hash.substring(0,12)+"-"+(r.index+1);
+                        // Preserve the worksheet's unique-name convention, even on a prefix collision.
+                        boolean collision=false;for(Asset old:records)if(old.name.equalsIgnoreCase(a.name)){collision=true;break;}
+                        if(collision)a.name="SBOM-"+java.util.UUID.randomUUID();
+                        a.product=r.product;a.version=r.version;a.category=8;a.criticality=0;
+                        a.sbomHash=batch.hash;a.sbomIndex=r.index;a.sbomImported=utc;a.nvdCpe=r.cpe;
+                        if(r.mapping!=null){
+                            int eco=java.util.Arrays.asList(OsvClient.ECOSYSTEMS).indexOf(r.mapping.ecosystem);
+                            if(eco>=0){a.osvEcosystem=eco;a.osvPackage=r.mapping.pkg;}
+                        }
+                        records.add(a);
+                    }
+                    autoAuditLast=null;updateRecords();
+                    new AlertDialog.Builder(this).setTitle(R.string.sbom_title).setMessage(getString(R.string.sbom_added,chosen.size()))
+                        .setNegativeButton(android.R.string.ok,null).setPositiveButton(R.string.auto_title,(x,y)->automaticAudit()).show();
+                }).show();
+        });
+        info(R.string.sbom_title,summary);
+    }
+    private String sbomDetails(Asset a){
+        return a.sbomHash.isEmpty()?"":t(R.string.sbom_origin)+"\nSHA-256: "+a.sbomHash+" | #"+(a.sbomIndex+1)+" | UTC: "+a.sbomImported;
     }
     private static final int PICK_EVIDENCE=410;
     private final ExecutorService evidenceExecutor=Executors.newSingleThreadExecutor();
@@ -1055,6 +1149,7 @@ public final class MainActivity extends Activity {
     @Override protected void onActivityResult(int request,int resultCode,Intent data){
         super.onActivityResult(request,resultCode,data);
         if(request==CREATE_PDF){pdfDestination(resultCode,data);return;}
+        if(request==PICK_SBOM){receiveSbom(resultCode,data);return;}
         if(request!=PICK_EVIDENCE||resultCode!=RESULT_OK||data==null||data.getData()==null||importing)return;
         if(!validScope()){info(R.string.import_title,t(R.string.import_auth));return;}
         Uri uri=data.getData();String c=company.getText().toString(),s=scope.getText().toString();
@@ -1420,7 +1515,8 @@ public final class MainActivity extends Activity {
             .put("osvPackage",a.osvPackage).put("osvEcosystem",a.osvEcosystem).put("nvdCpe",a.nvdCpe)
             .put("networkRole",a.networkRole).put("networkAddresses",a.networkAddresses).put("networkInterface",a.networkInterface)
             .put("networkTransport",a.networkTransport).put("networkObserved",a.networkObserved).put("serviceType",a.serviceType).put("serviceName",a.serviceName)
-            .put("identityEvidence",a.identityEvidence).put("identityDate",a.identityDate).put("linkedAsset",a.linkedAsset).put("linkEvidence",a.linkEvidence));
+            .put("identityEvidence",a.identityEvidence).put("identityDate",a.identityDate).put("linkedAsset",a.linkedAsset).put("linkEvidence",a.linkEvidence)
+            .put("sbomHash",a.sbomHash).put("sbomIndex",a.sbomIndex).put("sbomImported",a.sbomImported));
         root.put("controls",controlsJson).put("categories",assetsJson).put("records",recordsJson);
         if(imported!=null){
             org.json.JSONArray rows=new org.json.JSONArray();
@@ -1464,6 +1560,9 @@ public final class MainActivity extends Activity {
             v.networkInterface=row.optString("networkInterface","");v.networkTransport=row.optString("networkTransport","");v.networkObserved=row.optString("networkObserved","");
             if(!v.networkRole.isEmpty()&&(!java.util.Arrays.asList("local","gateway","service").contains(v.networkRole)||v.networkAddresses.length()>2048||!v.networkInterface.matches("[A-Za-z0-9_.-]{1,64}")||!java.util.Arrays.asList("Wi-Fi","Ethernet").contains(v.networkTransport)||v.networkObserved.length()>64))throw new java.io.IOException("Network observation");
             if("service".equals(v.networkRole)&&(!java.util.Arrays.asList(ServiceDiscovery.TYPES).contains(v.serviceType)||v.serviceName.isEmpty()||v.serviceName.length()>128))throw new java.io.IOException("Service observation");
+            v.sbomHash=row.optString("sbomHash","");v.sbomIndex=row.optInt("sbomIndex",-1);v.sbomImported=row.optString("sbomImported","");
+            if(!v.sbomHash.isEmpty()){if(!v.sbomHash.matches("[a-f0-9]{64}")||v.sbomIndex<0||v.sbomIndex>=SbomImport.MAX_COMPONENTS||v.sbomImported.length()>64)throw new java.io.IOException("SBOM provenance");java.time.Instant.parse(v.sbomImported);}
+            else if(v.sbomIndex!=-1||!v.sbomImported.isEmpty())throw new java.io.IOException("SBOM provenance");
             v.nvdCpe=row.optString("nvdCpe","");if(!NvdClient.valid(v.nvdCpe,v.version))v.nvdCpe="";
             v.osvPackage=row.optString("osvPackage","");v.osvEcosystem=row.has("osvEcosystem")?bounded(row,"osvEcosystem",OsvClient.ECOSYSTEMS.length):0;w.records.add(v);
         }
@@ -2056,6 +2155,7 @@ public final class MainActivity extends Activity {
         criticalities=getResources().getStringArray(R.array.record_criticalities);remediationStates=getResources().getStringArray(R.array.fix_states);
         section(R.string.record_title);label(t(R.string.record_notice),14);
         recordSummary=new TextView(this);infoPanel(recordSummary);content.addView(recordSummary);updateRecords();
+        button(R.string.sbom_title,v->chooseSbom());
         buttonRow(new int[]{R.string.record_manage,R.string.osv_title,R.string.nvd_title},v->manageRecords(),v->chooseOsv(),v->chooseNvd());
         buttonRow(new int[]{R.string.net_title,R.string.svc_title,R.string.identity_title},v->networkInventory(),v->browseServices(),v->reviewIdentities());
         button(R.string.risk_title,v->riskDashboard());
