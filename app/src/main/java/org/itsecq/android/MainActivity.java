@@ -25,7 +25,11 @@ public final class MainActivity extends Activity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private LinearLayout content,pageRoot;
     private int sectionNumber=0;
-    private static final int NAVY=0xff083b5c,TEAL=0xff006891,INK=0xff182635,MUTED=0xff43586b,PAPER=0xfff0f5f8,LINE=0xffc7d7e2,WHITE=0xffffffff;
+    // Cyberpunk screen palette only; PDF rendering retains its independent print palette.
+    private static final int CYAN=0xff53e7f5, MAGENTA=0xffe6a3ff, TEXT=0xffe8f6ff, MUTED=0xffa4bdcd,
+        BACKGROUND=0xff080f18, LINE=0xff38576b, PANEL=0xff101c29, FIELD=0xff0a1420,
+        INFO=0xff112838, PRIMARY=0xff103647, DISABLED=0xff182330, DISABLED_TEXT=0xff8194a5,
+        DANGER=0xffff9eae, DANGER_BG=0xff331c2c, DANGER_LINE=0xffa75b72;
     private EditText company, domain;
     private CheckBox permission;
     private TextView result, summary;
@@ -710,12 +714,12 @@ public final class MainActivity extends Activity {
         throw new IllegalArgumentException("Unmapped help field");
     }
     private Spinner formSpinner(LinearLayout panel,int label,String[] values,int selection){
-        TextView heading=new TextView(this);heading.setText(label);heading.setTextColor(NAVY);bold(heading);heading.setPadding(0,dp(6),0,dp(3));panel.addView(heading);
+        TextView heading=new TextView(this);heading.setText(label);heading.setTextColor(CYAN);bold(heading);heading.setPadding(0,dp(6),0,dp(3));panel.addView(heading);
         Spinner s=new Spinner(this);s.setAdapter(styledChoices(values));styleSpinner(s);
         s.setSelection(Math.max(0,selection));s.setContentDescription(t(label));addFieldHelp(panel,s,t(label),fieldHelpIndex(label),null);return s;
     }
     private EditText formField(LinearLayout panel,int label,String initial,int max){
-        TextView heading=new TextView(this);heading.setText(label);heading.setTextColor(NAVY);bold(heading);heading.setPadding(0,dp(6),0,dp(3));panel.addView(heading);
+        TextView heading=new TextView(this);heading.setText(label);heading.setTextColor(CYAN);bold(heading);heading.setPadding(0,dp(6),0,dp(3));panel.addView(heading);
         EditText e=new EditText(this);styleField(e);e.setSaveEnabled(false);e.setSingleLine(true);e.setHint(label);e.setContentDescription(t(label));
         e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});e.setText(initial);addFieldHelp(panel,e,t(label),fieldHelpIndex(label),null);return e;
     }
@@ -975,15 +979,16 @@ public final class MainActivity extends Activity {
     private void riskDashboard(){
         if(!validScope()){info(R.string.risk_title,t(R.string.import_auth));return;}
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
-        TextView heading=new TextView(this);heading.setText(R.string.risk_confirmed);heading.setTextSize(18);heading.setTextColor(NAVY);bold(heading);accessibleHeading(heading);panel.addView(heading);
+        TextView heading=new TextView(this);heading.setText(R.string.risk_confirmed);heading.setTextSize(18);heading.setTextColor(CYAN);bold(heading);accessibleHeading(heading);panel.addView(heading);
         if(hasScopedFindings()){
             int[] counts=activePriorities();int max=1;for(int n:counts)max=Math.max(max,n);
-            int[] colors={0xff657588,0xff8b1e3f,0xffc93737,0xffc46a15,0xff9a7800,0xff397a9e};
+            int[] colors={0xffa4bdcd,0xffff72ae,0xffff8c8c,0xffffb86b,0xffe9d578,0xff53e7f5};
             for(int k=0;k<counts.length;k++){
                 int i=(k+1)%counts.length;
-                TextView caption=new TextView(this);caption.setText(severityLabels[i]+": "+counts[i]);caption.setTextColor(INK);bold(caption);caption.setPadding(0,dp(8),0,dp(2));panel.addView(caption);
+                TextView caption=new TextView(this);caption.setText(severityLabels[i]+": "+counts[i]);caption.setTextColor(TEXT);bold(caption);caption.setPadding(0,dp(8),0,dp(2));panel.addView(caption);
                 ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(max);bar.setProgress(counts[i]);
                 bar.setProgressTintList(android.content.res.ColorStateList.valueOf(colors[i%colors.length]));
+                bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(DISABLED));
                 bar.setContentDescription(severityLabels[i]+": "+counts[i]);panel.addView(bar,new LinearLayout.LayoutParams(-1,dp(16)));
             }
         }
@@ -1939,48 +1944,48 @@ public final class MainActivity extends Activity {
     private void accessibleHeading(TextView v){if(Build.VERSION.SDK_INT>=28)v.setAccessibilityHeading(true);}
     private LinearLayout paperPanel(){
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackground(surface(WHITE,LINE,12));panel.setPadding(dp(12),dp(12),dp(12),dp(12));
+        panel.setBackground(surface(PANEL,LINE,12));panel.setPadding(dp(12),dp(12),dp(12),dp(12));
         pageRoot.addView(panel,verticalParams(0,12));return panel;
     }
     private void section(int title){section(title,++sectionNumber);}
     private void section(int title,int number){
         content=paperPanel();
         TextView heading=new TextView(this);heading.setText(String.format(Locale.ROOT,"%02d  ·  %s",number,t(title)));
-        heading.setTextColor(WHITE);heading.setTextSize(18);bold(heading);accessibleHeading(heading);
-        heading.setPadding(dp(12),dp(12),dp(12),dp(12));heading.setBackground(surface(NAVY,0,8));
+        heading.setTextColor(CYAN);heading.setTextSize(18);bold(heading);accessibleHeading(heading);
+        heading.setPadding(dp(12),dp(12),dp(12),dp(12));heading.setBackground(surface(PRIMARY,CYAN,6));
         content.addView(heading,verticalParams(0,8));
-        View rule=new View(this);rule.setBackgroundColor(TEAL);content.addView(rule,new LinearLayout.LayoutParams(-1,dp(2)));
+        View rule=new View(this);rule.setBackgroundColor(MAGENTA);content.addView(rule,new LinearLayout.LayoutParams(-1,dp(2)));
     }
     private void item(LinearLayout section){
         content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
-        content.setBackground(surface(0xfff7fafc,LINE,8));content.setPadding(dp(10),dp(8),dp(10),dp(8));
+        content.setBackground(surface(FIELD,LINE,6));content.setPadding(dp(10),dp(8),dp(10),dp(8));
         section.addView(content,verticalParams(8,0));
     }
     private void label(String text,int size){
-        TextView v=new TextView(this);v.setText(text);v.setTextSize(size);v.setTextColor(size>=16?NAVY:MUTED);
+        TextView v=new TextView(this);v.setText(text);v.setTextSize(size);v.setTextColor(size>=16?CYAN:MUTED);
         v.setLineSpacing(dp(2),1.05f);v.setPadding(0,dp(8),0,dp(5));
         if(size>=16){bold(v);accessibleHeading(v);}content.addView(v);
     }
     private void infoPanel(TextView view){
-        view.setTextColor(INK);view.setTextSize(14);view.setLineSpacing(dp(2),1.05f);
-        view.setPadding(dp(12),dp(10),dp(12),dp(10));view.setBackground(surface(0xffeaf3f7,LINE,8));
+        view.setTextColor(TEXT);view.setTextSize(14);view.setLineSpacing(dp(2),1.05f);
+        view.setPadding(dp(12),dp(10),dp(12),dp(10));view.setBackground(surface(INFO,LINE,6));
         view.setLayoutParams(verticalParams(6,6));
     }
     private void styleField(EditText e){
         android.graphics.drawable.StateListDrawable bg=new android.graphics.drawable.StateListDrawable();
-        bg.addState(new int[]{android.R.attr.state_focused},surface(WHITE,TEAL,8));
-        bg.addState(new int[0],surface(WHITE,LINE,8));
-        e.setBackgroundTintList(null);e.setBackground(bg);e.setTextColor(INK);e.setHintTextColor(MUTED);e.setTextSize(15);
+        bg.addState(new int[]{android.R.attr.state_focused},surface(FIELD,CYAN,6));
+        bg.addState(new int[0],surface(FIELD,LINE,6));
+        e.setBackgroundTintList(null);e.setBackground(bg);e.setTextColor(TEXT);e.setHintTextColor(MUTED);e.setTextSize(15);
         e.setMinHeight(dp(48));e.setPadding(dp(12),dp(10),dp(12),dp(10));e.setLayoutParams(verticalParams(4,4));
     }
     private void styleSpinner(Spinner s){
-        s.setBackgroundTintList(android.content.res.ColorStateList.valueOf(TEAL));s.setMinimumHeight(dp(48));
+        s.setBackgroundTintList(android.content.res.ColorStateList.valueOf(CYAN));s.setPopupBackgroundDrawable(surface(PANEL,LINE,6));s.setMinimumHeight(dp(48));
         s.setLayoutParams(verticalParams(2,4));
     }
     private ArrayAdapter<String> styledChoices(String[] values){
         ArrayAdapter<String> a=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,values){
             private View style(View view){
-                if(view instanceof TextView){TextView t=(TextView)view;t.setTextColor(INK);t.setTextSize(15);t.setSingleLine(false);
+                if(view instanceof TextView){TextView t=(TextView)view;t.setTextColor(TEXT);t.setTextSize(15);t.setSingleLine(false);
                     t.setMaxLines(Integer.MAX_VALUE);t.setEllipsize(null);t.setMinHeight(dp(48));t.setGravity(android.view.Gravity.CENTER_VERTICAL|android.view.Gravity.START);
                     t.setPadding(dp(10),dp(8),dp(10),dp(8));}
                 return view;
@@ -1993,15 +1998,16 @@ public final class MainActivity extends Activity {
     private void styleButton(Button b,int id){
         boolean destructive=id==R.string.vault_delete||id==R.string.import_clear||id==R.string.record_delete;
         boolean primary=id==R.string.auto_title||id==R.string.priority_title||id==R.string.guidance_title||id==R.string.audit_new||id==R.string.check||id==R.string.vault_save||id==R.string.pdf_title||id==R.string.risk_title;
-        int fill=destructive?0xfffff5f4:primary?NAVY:0xffeaf3f7;
-        int fg=destructive?0xff9a302e:primary?WHITE:NAVY;
-        int outline=destructive?0xffe2bcb8:primary?0:LINE;
+        int fill=destructive?DANGER_BG:primary?PRIMARY:FIELD;
+        int fg=destructive?DANGER:primary?CYAN:TEXT;
+        int outline=destructive?DANGER_LINE:primary?CYAN:LINE;
         android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
-        states.addState(new int[]{-android.R.attr.state_enabled},surface(0xffe4e9ed,LINE,8));
-        states.addState(new int[0],surface(fill,outline,8));
+        states.addState(new int[]{-android.R.attr.state_enabled},surface(DISABLED,LINE,6));
+        states.addState(new int[]{android.R.attr.state_focused},surface(fill,destructive?DANGER:MAGENTA,6));
+        states.addState(new int[0],surface(fill,outline,6));
         b.setBackgroundTintList(null);b.setBackground(new android.graphics.drawable.RippleDrawable(
-            android.content.res.ColorStateList.valueOf(primary?0x33ffffff:0x22006891),states,surface(WHITE,0,8)));
-        b.setTextColor(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[0]},new int[]{0xff64748b,fg}));
+            android.content.res.ColorStateList.valueOf(destructive?0x33ff9eae:0x3353e7f5),states,surface(0xffffffff,0,6)));
+        b.setTextColor(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[0]},new int[]{DISABLED_TEXT,fg}));
         b.setAllCaps(false);b.setTextSize(14);bold(b);b.setStateListAnimator(null);
         b.setMinHeight(dp(64));b.setMinimumHeight(dp(64));b.setMinWidth(0);b.setMinimumWidth(0);
         b.setSingleLine(false);b.setMaxLines(Integer.MAX_VALUE);b.setEllipsize(null);b.setPadding(dp(8),dp(9),dp(8),dp(9));
@@ -2094,9 +2100,9 @@ public final class MainActivity extends Activity {
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         TextView description=new TextView(this);description.setText(explanation);
-        description.setTextColor(INK);description.setTextSize(16);description.setTextIsSelectable(true);
+        description.setTextColor(TEXT);description.setTextSize(16);description.setTextIsSelectable(true);
         description.setLineSpacing(dp(2),1.05f);panel.addView(description,verticalParams(2,8));
-        TextView heading=new TextView(this);heading.setText(R.string.field_help_example);heading.setTextColor(NAVY);
+        TextView heading=new TextView(this);heading.setText(R.string.field_help_example);heading.setTextColor(CYAN);
         heading.setTextSize(16);bold(heading);accessibleHeading(heading);panel.addView(heading,verticalParams(4,4));
         TextView sample=new TextView(this);sample.setText(example);infoPanel(sample);sample.setTextIsSelectable(true);
         panel.addView(sample);
@@ -2126,8 +2132,8 @@ public final class MainActivity extends Activity {
         // Reduce accidental capture of sensitive audit notes. Sharing remains explicit.
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
-        pageRoot=new LinearLayout(this);pageRoot.setOrientation(LinearLayout.VERTICAL);pageRoot.setBackgroundColor(PAPER);
-        pageRoot.setPadding(dp(14),dp(12),dp(14),dp(18));scroll.setBackgroundColor(PAPER);scroll.addView(pageRoot);setContentView(scroll);
+        pageRoot=new LinearLayout(this);pageRoot.setOrientation(LinearLayout.VERTICAL);pageRoot.setBackgroundColor(BACKGROUND);
+        pageRoot.setPadding(dp(14),dp(12),dp(14),dp(18));scroll.setBackgroundColor(BACKGROUND);scroll.addView(pageRoot);setContentView(scroll);
         content=paperPanel();
         if(Build.VERSION.SDK_INT>=30){
             getWindow().setDecorFitsSystemWindows(false);
@@ -2138,9 +2144,11 @@ public final class MainActivity extends Activity {
         }
         ImageView brand=new ImageView(this);brand.setImageResource(R.drawable.itsecq_logo);brand.setContentDescription(t(R.string.app_name));
         brand.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        // Preserve the approved artwork and its legibility without recoloring the asset.
+        brand.setBackground(surface(0xfff0f5f8,LINE,8));brand.setPadding(dp(6),dp(6),dp(6),dp(6));
         LinearLayout.LayoutParams brandParams=new LinearLayout.LayoutParams(dp(164),dp(164));brandParams.gravity=android.view.Gravity.CENTER_HORIZONTAL;
         content.addView(brand,brandParams);
-        TextView subtitle=new TextView(this);subtitle.setText(R.string.intro);subtitle.setTextColor(NAVY);subtitle.setTextSize(16);bold(subtitle);
+        TextView subtitle=new TextView(this);subtitle.setText(R.string.intro);subtitle.setTextColor(CYAN);subtitle.setTextSize(16);bold(subtitle);
         subtitle.setGravity(android.view.Gravity.CENTER);subtitle.setPadding(dp(8),0,dp(8),dp(12));content.addView(subtitle);
         section(R.string.ui_tools);
         feedStatus=new TextView(this);infoPanel(feedStatus);content.addView(feedStatus);updateFeedStatus();
@@ -2153,7 +2161,7 @@ public final class MainActivity extends Activity {
         domain.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
         permission=new CheckBox(this);permission.setText(R.string.permission);permission.setMinimumHeight(dp(48));addFieldHelp(content,permission,t(R.string.permission),fieldHelpIndex(R.string.permission),null);
         check=button(R.string.check,v->checkDomain());
-        result=new TextView(this);result.setText(R.string.not_checked);result.setTextIsSelectable(true);infoPanel(result);content.addView(result);
+        result=new TextView(this);result.setText(R.string.not_checked);result.setTextIsSelectable(true);infoPanel(result);result.setTypeface(android.graphics.Typeface.MONOSPACE);content.addView(result);
         permission.setOnCheckedChangeListener((v,checked)->invalidateHttps());
         domain.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
