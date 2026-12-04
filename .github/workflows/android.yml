@@ -83,6 +83,8 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/RegistryCoordinates.java app/src/main/java/org/itsecq/android/SbomCoordinates.java tests/SbomCoordinatesTest.java
           java -cp "$classes" org.itsecq.android.SbomCoordinatesTest
+      - name: Test local software inventory collector
+        run: python3 tests/inventory_collector_test.py
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum
