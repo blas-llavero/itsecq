@@ -179,6 +179,45 @@ public final class MainActivity extends Activity {
     private final ExecutorService nvdExecutor=Executors.newSingleThreadExecutor();
     private final java.util.Map<String,NvdClient.Result> nvdResults=new java.util.HashMap<>();
     private boolean nvdBusy=false;
+    private final ExecutorService feedExecutor=Executors.newSingleThreadExecutor();
+    private boolean feedBusy=false,feedAttempted=false;
+    private long feedLastStart=-1,feedSuccessElapsed=-1;
+    private String feedAttemptUtc="";
+    private KevClient.Catalog startupKev;
+    private EpssFeed.Feed startupEpss;
+    private int startupKevState=0,startupEpssState=0;
+    private TextView feedStatus;
+    private String feedText(){
+        StringBuilder s=new StringBuilder(t(R.string.feed_notice)).append("\n\n");
+        if(feedBusy)s.append(t(R.string.feed_running)).append("\n");
+        if(!feedAttemptUtc.isEmpty())s.append(t(R.string.feed_attempt)).append(": ").append(feedAttemptUtc).append("\n");
+        s.append("CISA KEV: ").append(autoState(startupKevState)).append("\n");
+        if(startupKev!=null)s.append(startupKev.version).append(" | ").append(startupKev.released).append(" | UTC: ").append(startupKev.checked).append("\n");
+        s.append("FIRST EPSS: ").append(autoState(startupEpssState)).append("\n");
+        if(startupEpss!=null)s.append(startupEpss.model).append(" | ").append(startupEpss.date).append(" | UTC: ").append(startupEpss.checked).append("\n");
+        if(!feedBusy&&feedAttempted&&(startupKevState!=1||startupEpssState!=1))s.append(t(R.string.feed_error)).append("\n");
+        s.append(t(R.string.feed_private));
+        return s.toString();
+    }
+    private void updateFeedStatus(){if(feedStatus!=null)feedStatus.setText(feedText());}
+    private void refreshFeeds(boolean manual){
+        if(feedBusy||autoAuditActive!=null)return;
+        long now=android.os.SystemClock.elapsedRealtime();
+        if(!manual&&feedLastStart>=0&&now-feedLastStart<60000)return;
+        feedLastStart=now;feedBusy=true;feedAttempted=true;feedAttemptUtc=java.time.Instant.now().toString();
+        startupKev=null;startupEpss=null;startupKevState=0;startupEpssState=0;feedSuccessElapsed=-1;updateFeedStatus();
+        feedExecutor.execute(()->{
+            KevClient.Catalog k=null;EpssFeed.Feed e=null;
+            try{k=KevClient.query();}catch(Exception ignored){}
+            if(!Thread.currentThread().isInterrupted())try{e=EpssFeed.query();}catch(Exception ignored){}
+            final KevClient.Catalog kk=k;final EpssFeed.Feed ee=e;
+            runOnUiThread(()->{
+                if(!alive())return;
+                startupKev=kk;startupEpss=ee;startupKevState=kk==null?2:1;startupEpssState=ee==null?2:1;
+                feedBusy=false;feedSuccessElapsed=android.os.SystemClock.elapsedRealtime();updateFeedStatus();
+            });
+        });
+    }
     private final ExecutorService autoAuditExecutor=Executors.newSingleThreadExecutor();
     private AutoAuditRun autoAuditActive,autoAuditLast;
     private static final class AutoAsset {
@@ -206,11 +245,13 @@ public final class MainActivity extends Activity {
         final String started=java.time.Instant.now().toString();
         String finished="";
         volatile boolean stop=false;
-        int done=0,kevState=0;
+        int done=0,kevState=0,epssState=0;
         KevClient.Catalog kev;
+        String epssModel="",epssDate="",epssChecked="";
+        java.util.Map<String,EpssFeed.Score> epssScores=java.util.Collections.emptyMap();
         AutoAuditRun(int rev,int total,int eligible,java.util.List<AutoAsset> rows){
             revision=rev;this.total=total;this.eligible=eligible;this.rows=rows;
-            int n=0;for(AutoAsset a:rows)n+=a.queries();queries=n+1;
+            int n=0;for(AutoAsset a:rows)n+=a.queries();queries=n+2;
         }
     }
     private boolean autoAuditCurrent(AutoAuditRun r){
@@ -222,6 +263,7 @@ public final class MainActivity extends Activity {
         return true;
     }
     private void automaticAudit(){
+        if(feedBusy){info(R.string.feed_title,t(R.string.feed_running));return;}
         if(worksheetBusy()){info(R.string.auto_title,t(R.string.vault_busy));return;}
         if(!validScope()||!cleanScope()){info(R.string.auto_title,t(R.string.corr_scope));return;}
         if(autoAuditCurrent(autoAuditLast)){
@@ -251,9 +293,9 @@ public final class MainActivity extends Activity {
                 if(rows.isEmpty())return;
                 AutoAuditRun run=new AutoAuditRun(rev,all.size(),choices.size(),rows);
                 if(!autoAuditCurrent(run)||worksheetBusy())return;
-                new AlertDialog.Builder(this).setTitle(R.string.auto_title).setMessage(t(R.string.auto_consent)+"\n\n"+t(R.string.kev_consent)+"\n\n"+getString(R.string.auto_progress,0,run.queries))
+                new AlertDialog.Builder(this).setTitle(R.string.auto_title).setMessage(t(R.string.auto_consent)+"\n\n"+t(R.string.kev_consent)+"\n"+t(R.string.feed_notice)+"\n\n"+getString(R.string.auto_progress,0,run.queries))
                     .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.auto_start,(x,y)->{
-                        if(autoAuditCurrent(run)&&!worksheetBusy()&&guidanceForeground)startAutoAudit(run);
+                        if(autoAuditCurrent(run)&&!worksheetBusy()&&!feedBusy&&guidanceForeground)startAutoAudit(run);
                     }).show();
             }).create();
         picker.show();
@@ -265,6 +307,9 @@ public final class MainActivity extends Activity {
     private TextView autoAuditProgress;
     private void startAutoAudit(AutoAuditRun r){
         autoAuditActive=r;autoAuditLast=null;
+        boolean recent=feedSuccessElapsed>=0&&android.os.SystemClock.elapsedRealtime()-feedSuccessElapsed<=900000;
+        final KevClient.Catalog currentKev=recent?startupKev:null;
+        final EpssFeed.Feed currentEpss=recent?startupEpss:null;
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         autoAuditProgress=new TextView(this);autoAuditProgress.setText(getString(R.string.auto_progress,0,r.queries));infoPanel(autoAuditProgress);panel.addView(autoAuditProgress);
         autoAuditDialog=new AlertDialog.Builder(this).setTitle(R.string.auto_title).setView(panel).setCancelable(false).setNegativeButton(R.string.guidance_stop,null).create();
@@ -272,7 +317,7 @@ public final class MainActivity extends Activity {
         autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{r.stop=true;autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);autoAuditProgress.setText(R.string.auto_stopping);});
         autoAuditExecutor.execute(()->{
             try{
-                if(!r.stop){try{r.kev=KevClient.query();r.kevState=1;}catch(Exception e){r.kevState=2;}autoTick(r);}
+                if(!r.stop){try{r.kev=currentKev!=null?currentKev:KevClient.query();r.kevState=1;}catch(Exception e){r.kevState=2;}autoTick(r);}
                 for(AutoAsset a:r.rows){
                     if(r.stop||Thread.currentThread().isInterrupted())break;
                     if(a.osv){
@@ -289,6 +334,15 @@ public final class MainActivity extends Activity {
                         try{a.pypiVersion=PypiClient.query(a.pkg);a.pypiChecked=java.time.Instant.now().toString();a.pypiState=1;}catch(Exception e){a.pypiState=2;}
                         autoTick(r);
                     }
+                }
+                if(!r.stop&&!Thread.currentThread().isInterrupted()){
+                    try{
+                        EpssFeed.Feed feed=currentEpss!=null?currentEpss:EpssFeed.query();
+                        java.util.Set<String> ids=new java.util.HashSet<>();
+                        for(AutoAsset a:r.rows)ids.addAll(candidateIds(a));
+                        r.epssScores=feed.lookup(ids);r.epssModel=feed.model;r.epssDate=feed.date;r.epssChecked=feed.checked;r.epssState=1;
+                    }catch(Exception e){r.epssState=2;}
+                    autoTick(r);
                 }
             }finally{
                 r.finished=java.time.Instant.now().toString();
@@ -309,15 +363,16 @@ public final class MainActivity extends Activity {
     private String autoState(int state){
         return t(state==1?R.string.auto_ok:state==2?R.string.auto_error:state==3?R.string.osv_partial:R.string.auto_pending);
     }
-    private java.util.Set<String> kevMatches(AutoAuditRun r,AutoAsset a){
+    private java.util.Set<String> candidateIds(AutoAsset a){
         java.util.Set<String> ids=new java.util.HashSet<>();
         if(a.osvResult!=null)for(OsvClient.Advisory x:a.osvResult.entries){
             if(KevClient.cve(x.id))ids.add(x.id);
             for(String alias:x.aliases.split(",\\s*"))if(KevClient.cve(alias))ids.add(alias);
         }
         if(a.nvdResult!=null)for(NvdClient.Advisory x:a.nvdResult.entries)ids.add(x.id);
-        return KevClient.matches(r.kev,ids);
+        return ids;
     }
+    private java.util.Set<String> kevMatches(AutoAuditRun r,AutoAsset a){return KevClient.matches(r.kev,candidateIds(a));}
     private String kevText(AutoAuditRun r,AutoAsset a,boolean details){
         if(r.kev==null)return "CISA KEV: "+autoState(r.kevState)+"\n";
         java.util.Set<String> hits=kevMatches(r,a);
@@ -332,9 +387,23 @@ public final class MainActivity extends Activity {
         }
         return out.toString();
     }
+    private String epssText(AutoAuditRun r,AutoAsset a,boolean details){
+        if(r.epssState!=1)return "FIRST EPSS: "+autoState(r.epssState)+"\n";
+        java.util.List<String> ids=new java.util.ArrayList<>();
+        for(String id:candidateIds(a))if(r.epssScores.containsKey(id))ids.add(id);
+        ids.sort((x,y)->{int cmp=Double.compare(r.epssScores.get(y).probability,r.epssScores.get(x).probability);return cmp==0?x.compareTo(y):cmp;});
+        StringBuilder s=new StringBuilder(getString(R.string.feed_scores,ids.size(),candidateIds(a).size())).append("\n");
+        int count=0;for(String id:ids){
+            if(!details&&count++>=10){s.append(t(R.string.auto_more)).append("\n");break;}
+            EpssFeed.Score score=r.epssScores.get(id);
+            s.append(id).append(" | EPSS: ").append(String.format(java.util.Locale.ROOT,"%.4f%%",score.probability*100))
+                .append(" | ").append(t(R.string.feed_percentile)).append(": ").append(String.format(java.util.Locale.ROOT,"%.2f%%",score.percentile*100)).append("\n");
+        }
+        return s.toString();
+    }
     private String autoRow(AutoAuditRun r,AutoAsset a,boolean details){
         StringBuilder s=new StringBuilder(a.name).append(" | ").append(a.product).append(" | ").append(a.version).append("\n");
-        s.append(kevText(r,a,details));
+        s.append(kevText(r,a,details)).append(epssText(r,a,details));
         if(a.osv){
             s.append("OSV: ").append(autoState(a.osvState));
             if(a.osvResult!=null)s.append(" | ").append(getString(R.string.osv_count,a.osvResult.entries.size())).append(" | UTC: ").append(a.osvResult.checked);
@@ -368,7 +437,7 @@ public final class MainActivity extends Activity {
         return s.toString();
     }
     private String autoSummary(AutoAuditRun r){
-        return t(R.string.auto_notice)+"\n"+t(R.string.kev_notice)+"\nCISA KEV: "+autoState(r.kevState)+(r.kev==null?"":" | "+r.kev.version+" | "+r.kev.released+" | UTC: "+r.kev.checked)+"\n"+KevClient.SOURCE+"\nUTC: "+r.started+" — "+r.finished+"\n"+
+        return t(R.string.auto_notice)+"\n"+t(R.string.feed_epss_notice)+"\nFIRST EPSS: "+autoState(r.epssState)+(r.epssState==1?" | "+r.epssModel+" | "+r.epssDate+" | UTC: "+r.epssChecked:"")+"\n"+EpssFeed.SOURCE+"\n"+t(R.string.kev_notice)+"\nCISA KEV: "+autoState(r.kevState)+(r.kev==null?"":" | "+r.kev.version+" | "+r.kev.released+" | UTC: "+r.kev.checked)+"\n"+KevClient.SOURCE+"\nUTC: "+r.started+" — "+r.finished+"\n"+
             getString(R.string.auto_coverage,r.total,r.eligible,r.rows.size())+"\n"+getString(R.string.auto_progress,r.done,r.queries)+"\n"+
             (r.stop?t(R.string.auto_stopped)+"\n":"");
     }
@@ -1914,6 +1983,8 @@ public final class MainActivity extends Activity {
         TextView subtitle=new TextView(this);subtitle.setText(R.string.intro);subtitle.setTextColor(NAVY);subtitle.setTextSize(16);bold(subtitle);
         subtitle.setGravity(android.view.Gravity.CENTER);subtitle.setPadding(dp(8),0,dp(8),dp(12));content.addView(subtitle);
         section(R.string.ui_tools);
+        feedStatus=new TextView(this);infoPanel(feedStatus);content.addView(feedStatus);updateFeedStatus();
+        button(R.string.feed_refresh,v->refreshFeeds(true));
         buttonRow(new int[]{R.string.settings,R.string.help,R.string.manual_title},v->settings(),v->help(),v->showManual());
         button(R.string.audit_new,v->newAudit());
         buttonRow(new int[]{R.string.vault_save,R.string.vault_load,R.string.vault_delete},v->vaultAction(0),v->vaultAction(1),v->vaultAction(2));
@@ -2110,7 +2181,8 @@ public final class MainActivity extends Activity {
             final boolean saved=ok;runOnUiThread(()->{if(alive()){pdfBusy=false;info(R.string.pdf_title,t(saved?R.string.pdf_saved:R.string.pdf_error));}});
         });
     }
+    @Override protected void onStart(){super.onStart();refreshFeeds(false);}
     @Override protected void onResume(){super.onResume();guidanceForeground=true;}
     @Override protected void onPause(){guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.stop=true;if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
-    @Override protected void onDestroy(){if(autoAuditActive!=null)autoAuditActive.stop=true;autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;super.onDestroy();}
+    @Override protected void onDestroy(){feedExecutor.shutdownNow();if(autoAuditActive!=null)autoAuditActive.stop=true;autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;super.onDestroy();}
 }

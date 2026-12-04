@@ -365,4 +365,14 @@
     <string name="kev_action">Von CISA dokumentierte Maßnahme</string>
     <string name="kev_notice">KEV-Treffer bezeichnen CVE-Kandidaten mit dokumentierter Ausnutzung, keine bestätigten verwundbaren oder kompromittierten Anlagen. Bundesfristen gelten nicht automatisch für dieses Unternehmen. Keine Treffer beweisen keine Sicherheit.</string>
     <string name="kev_vendor_refs">Von NVD gekennzeichnete Herstellerhinweise (Anwendbarkeit prüfen)</string>
+    <string name="feed_title">Öffentliche Sicherheitsdaten</string>
+    <string name="feed_notice">Öffentliche Sicherheitsquellen werden beim Öffnen von ITSECQ aktualisiert. Veröffentlichungs- und Downloadzeit sind verschieden.</string>
+    <string name="feed_running">Öffentliche Sicherheitsquellen werden aktualisiert…</string>
+    <string name="feed_attempt">Letzter Aktualisierungsversuch (UTC)</string>
+    <string name="feed_error">Mindestens eine Quelle konnte nicht aktualisiert werden. Fehlende Daten beweisen keine Sicherheit.</string>
+    <string name="feed_private">OSV-, NVD- und Paketversionsabfragen erfordern eine autorisierte Anlagenanalyse. Die öffentliche Aktualisierung sendet keine Inventarkennungen.</string>
+    <string name="feed_refresh">Sicherheitsdaten aktualisieren</string>
+    <string name="feed_epss_notice">FIRST EPSS schätzt die Wahrscheinlichkeit beobachteter Ausnutzung in den nächsten 30 Tagen, nicht die Kompromittierungswahrscheinlichkeit dieser Anlage. Fehlende Werte sind unbekannt. Siehe FIRST-EPSS-Dokumentation.</string>
+    <string name="feed_scores">Verfügbare FIRST-EPSS-Werte: %1$d von %2$d CVE-Kandidaten</string>
+    <string name="feed_percentile">Perzentil</string>
 </resources>

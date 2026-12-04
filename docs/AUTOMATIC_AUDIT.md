@@ -8,3 +8,6 @@ Public API documentation: https://google.github.io/osv.dev/post-v1-query/ ; http
 
 ## KEV and vendor references (v0.1.31)
 One public catalog download precedes the source checks. Candidate CVE matches, ransomware status and NVD vendor-advisory references appear in the results and report. See KEV_REVIEW.md. No vendor site is automatically queried.
+
+## Startup public data (v0.1.32)
+KEV and FIRST EPSS refresh on foreground entry. Recently retrieved successful feeds may be reused within 15 minutes; otherwise each is retrieved during the audit. EPSS joins returned CVE candidates locally and is reported with model, publication and retrieval dates. See FEED_REFRESH.md.

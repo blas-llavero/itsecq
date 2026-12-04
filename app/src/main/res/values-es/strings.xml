@@ -365,4 +365,14 @@
     <string name="kev_action">Acción documentada por CISA</string>
     <string name="kev_notice">Las coincidencias KEV identifican CVE candidatos con explotación documentada, no activos confirmados como vulnerables o comprometidos. Los plazos federales no son automáticamente plazos de la empresa. La ausencia de coincidencias no demuestra seguridad.</string>
     <string name="kev_vendor_refs">Referencias de avisos de fabricantes etiquetadas por NVD (verificar aplicabilidad)</string>
+    <string name="feed_title">Datos públicos de seguridad</string>
+    <string name="feed_notice">Las fuentes públicas de seguridad se actualizan al abrir ITSECQ. La fecha de publicación y descarga son distintas.</string>
+    <string name="feed_running">Actualizando fuentes públicas de seguridad…</string>
+    <string name="feed_attempt">Último intento de actualización (UTC)</string>
+    <string name="feed_error">No se pudieron actualizar una o más fuentes. La ausencia de datos no demuestra seguridad.</string>
+    <string name="feed_private">Las consultas OSV, NVD y de versiones de paquetes requieren un análisis autorizado de activos. La actualización pública no envía identificadores de inventario.</string>
+    <string name="feed_refresh">Actualizar datos de seguridad</string>
+    <string name="feed_epss_notice">FIRST EPSS estima la probabilidad de explotación observada en los próximos 30 días, no la probabilidad de compromiso del activo. Las puntuaciones ausentes son desconocidas. Consulta la documentación de FIRST EPSS.</string>
+    <string name="feed_scores">Puntuaciones FIRST EPSS disponibles: %1$d de %2$d CVE candidatos</string>
+    <string name="feed_percentile">Percentil</string>
 </resources>

@@ -365,4 +365,14 @@
     <string name="kev_action">الإجراء الموثق لدى CISA</string>
     <string name="kev_notice">تحدد مطابقات KEV معرفات CVE مرشحة ذات استغلال موثق، لا أصولاً مؤكدة الضعف أو الاختراق. لا تنطبق المواعيد الاتحادية تلقائياً على الشركة. غياب المطابقات لا يثبت الأمان.</string>
     <string name="kev_vendor_refs">مراجع إرشادات المورد المصنفة لدى NVD (تحقق من الانطباق)</string>
+    <string name="feed_title">بيانات الأمان العامة</string>
+    <string name="feed_notice">تحدث مصادر الأمان العامة عند فتح ITSECQ. تاريخ النشر مختلف عن تاريخ التنزيل.</string>
+    <string name="feed_running">جار تحديث مصادر الأمان العامة…</string>
+    <string name="feed_attempt">آخر محاولة تحديث (UTC)</string>
+    <string name="feed_error">تعذر تحديث مصدر واحد أو أكثر. غياب البيانات لا يثبت الأمان.</string>
+    <string name="feed_private">تتطلب استعلامات OSV وNVD وإصدارات الحزم تحليلاً مصرحاً به للأصول. لا يرسل التحديث العام معرفات الجرد.</string>
+    <string name="feed_refresh">تحديث بيانات الأمان</string>
+    <string name="feed_epss_notice">يقدر FIRST EPSS احتمال رصد استغلال خلال الثلاثين يوماً القادمة، لا احتمال اختراق هذا الأصل. الدرجات الغائبة مجهولة. راجع وثائق FIRST EPSS.</string>
+    <string name="feed_scores">درجات FIRST EPSS المتاحة: %1$d من %2$d معرفات CVE مرشحة</string>
+    <string name="feed_percentile">المئين</string>
 </resources>

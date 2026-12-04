@@ -365,4 +365,14 @@
     <string name="kev_action">CISA द्वारा दर्ज कार्रवाई</string>
     <string name="kev_notice">KEV मिलान दस्तावेज़ित शोषण वाले उम्मीदवार CVE बताते हैं, पुष्ट कमजोर या समझौता किए गए उपकरण नहीं। संघीय समयसीमा इस कंपनी पर स्वतः लागू नहीं होती। कोई मिलान न होना सुरक्षा सिद्ध नहीं करता।</string>
     <string name="kev_vendor_refs">NVD द्वारा चिह्नित विक्रेता सलाह संदर्भ (प्रयोज्यता जाँचें)</string>
+    <string name="feed_title">सार्वजनिक सुरक्षा डेटा</string>
+    <string name="feed_notice">ITSECQ खोलने पर सार्वजनिक सुरक्षा स्रोत अपडेट होते हैं। प्रकाशन और डाउनलोड तारीख अलग हैं।</string>
+    <string name="feed_running">सार्वजनिक सुरक्षा स्रोत अपडेट हो रहे हैं…</string>
+    <string name="feed_attempt">अंतिम अपडेट प्रयास (UTC)</string>
+    <string name="feed_error">एक या अधिक स्रोत अपडेट नहीं हो सके। डेटा की अनुपस्थिति सुरक्षा सिद्ध नहीं करती।</string>
+    <string name="feed_private">OSV, NVD और पैकेज संस्करण क्वेरी के लिए अधिकृत परिसंपत्ति विश्लेषण आवश्यक है। सार्वजनिक अपडेट इन्वेंटरी पहचान नहीं भेजता।</string>
+    <string name="feed_refresh">सुरक्षा डेटा अपडेट करें</string>
+    <string name="feed_epss_notice">FIRST EPSS अगले 30 दिनों में देखे गए शोषण की संभावना का अनुमान लगाता है, इस परिसंपत्ति के समझौते की संभावना नहीं। अनुपलब्ध स्कोर अज्ञात हैं। FIRST EPSS दस्तावेज़ देखें।</string>
+    <string name="feed_scores">उपलब्ध FIRST EPSS स्कोर: %1$d / %2$d उम्मीदवार CVE</string>
+    <string name="feed_percentile">प्रतिशतक</string>
 </resources>

@@ -67,3 +67,5 @@
 - v0.1.30: verify AUTOMATIC_AUDIT.md scenarios; ensure Copy example appears only in editable field help. Device and live endpoint tests pending.
 
 - v0.1.31: verify KEV_REVIEW.md cases, catalog failure independently of OSV/NVD, exact deduplicated CVE matches, metadata, ransomware and federal due-date distinction, no reference fetches and scope isolation. Device tests pending.
+
+- v0.1.32: execute FEED_REFRESH.md cases, including real feed schema, Android memory, malformed gzip, startup foreground transitions, separate failures and no unsolicited inventory disclosure. Device/live tests pending.

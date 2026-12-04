@@ -365,4 +365,14 @@
     <string name="kev_action">CISA 记录的措施</string>
     <string name="kev_notice">KEV 匹配表示有利用记录的候选 CVE，并非确认资产存在漏洞或已受入侵。联邦期限不自动适用于本企业。无匹配不代表安全。</string>
     <string name="kev_vendor_refs">NVD 标记的供应商公告引用（核实适用性）</string>
+    <string name="feed_title">公开安全数据</string>
+    <string name="feed_notice">打开 ITSECQ 时更新公开安全数据源。发布日期与下载日期不同。</string>
+    <string name="feed_running">正在更新公开安全数据源…</string>
+    <string name="feed_attempt">上次更新尝试（UTC）</string>
+    <string name="feed_error">一个或多个来源无法更新。数据缺失不代表安全。</string>
+    <string name="feed_private">OSV、NVD 和软件包版本查询需要授权的资产分析。公开数据更新不发送清单标识。</string>
+    <string name="feed_refresh">更新安全数据</string>
+    <string name="feed_epss_notice">FIRST EPSS 估计未来 30 天观察到漏洞利用活动的概率，而非此资产被攻破的概率。缺失评分表示未知。请参阅 FIRST EPSS 文档。</string>
+    <string name="feed_scores">可用 FIRST EPSS 评分：%1$d / %2$d 个候选 CVE</string>
+    <string name="feed_percentile">百分位</string>
 </resources>

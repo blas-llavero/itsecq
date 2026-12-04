@@ -365,4 +365,14 @@
     <string name="kev_action">Action documented by CISA</string>
     <string name="kev_notice">KEV matches identify candidate CVEs with documented exploitation, not confirmed vulnerable or compromised assets. Federal due dates are not automatically deadlines for this company. No matches do not establish safety.</string>
     <string name="kev_vendor_refs">Vendor advisory references labelled by NVD (verify applicability)</string>
+    <string name="feed_title">Public security data</string>
+    <string name="feed_notice">Public security feeds refresh on opening ITSECQ. Publication and download dates are distinct.</string>
+    <string name="feed_running">Refreshing public security feeds…</string>
+    <string name="feed_attempt">Last refresh attempt (UTC)</string>
+    <string name="feed_error">One or more sources could not be updated. Missing data is inconclusive, not proof of security.</string>
+    <string name="feed_private">OSV, NVD and package-version queries require an authorized asset analysis. No inventory identifiers are sent by the public feed refresh.</string>
+    <string name="feed_refresh">Refresh security data</string>
+    <string name="feed_epss_notice">FIRST EPSS estimates the probability of observed exploitation in the next 30 days, not the probability of compromise of this asset. Missing scores are unknown. See FIRST EPSS documentation.</string>
+    <string name="feed_scores">FIRST EPSS scores available: %1$d of %2$d candidate CVEs</string>
+    <string name="feed_percentile">Percentile</string>
 </resources>
