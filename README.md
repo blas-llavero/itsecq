@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.35-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.36-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -139,3 +139,7 @@ Authorized automatic analysis now queries PyPI, npm latest-tag metadata and Mave
 Startup refresh also collects public Microsoft MSRC update summaries, Ubuntu USN and Debian DSA recent advisories. View source-specific titles, dates and coverage limits. See [vendor feeds](docs/VENDOR_FEEDS.md).
 
 Import CycloneDX JSON SBOMs to populate software inventory and supported public package/CPE coordinates in bulk. Review imported records before authorized automatic analysis. See [SBOM import](docs/SBOM_IMPORT.md).
+
+
+## Assisted automatic evidence collection (v0.1.36-alpha)
+New passive network observations are preselected when capacity permits; authorized review and import are still required. Mapped vulnerability candidates are preselected for review, with explicit public-coordinate disclosure confirmation before queries. Deselect private or out-of-scope coordinates. Pause/resume holds between source checks; stop or leaving the foreground ends the run after the current call. Returned batch advisories feed the existing per-control evidence correlation without overwriting manual notes or statuses. Counts remain candidate observations, not verified findings. Results remain volatile; device tests pending.

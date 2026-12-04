@@ -138,15 +138,21 @@ public final class MainActivity extends Activity {
         final String c=company.getText().toString(),s=scope.getText().toString();
         final int expected=scopeRevision;
         String[] items=new String[snapshot.candidates.size()];boolean[] selected=new boolean[items.length];
+        int newCount=0;
         for(int i=0;i<items.length;i++){
             NetworkInventory.Candidate a=snapshot.candidates.get(i);
             items[i]=networkRole(a.role)+"\n"+a.addresses;
+            boolean duplicate=false;
+            for(Asset old:scopedRecords())if(old.networkRole.equals(a.role)&&old.networkAddresses.equals(a.addresses)
+                &&old.networkInterface.equals(snapshot.iface)&&old.networkTransport.equals(snapshot.transport)){duplicate=true;break;}
+            selected[i]=!duplicate;if(!duplicate)newCount++;
         }
+        if(records.size()+newCount>100)java.util.Arrays.fill(selected,false);
         String header=snapshot.transport+" / "+snapshot.iface+"\nUTC: "+snapshot.checked+"\nDNS: "+(snapshot.dns.isEmpty()?"—":snapshot.dns)+"\n\n"+t(R.string.net_notice);
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         TextView details=new TextView(this);details.setText(header);details.setTextIsSelectable(true);panel.addView(details);
         for(int i=0;i<items.length;i++){
-            final int idx=i;CheckBox choice=new CheckBox(this);choice.setText(items[i]);choice.setOnCheckedChangeListener((v,on)->selected[idx]=on);addFieldHelp(panel,choice,items[i],35,null);
+            final int idx=i;CheckBox choice=new CheckBox(this);choice.setText(items[i]);choice.setChecked(selected[i]);choice.setOnCheckedChangeListener((v,on)->selected[idx]=on);addFieldHelp(panel,choice,items[i],35,null);
         }
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.net_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
@@ -270,8 +276,15 @@ public final class MainActivity extends Activity {
         final java.util.List<AutoAsset> rows;
         final String started=java.time.Instant.now().toString();
         String finished="";
-        volatile boolean stop=false;
-        int done=0,kevState=0,epssState=0;
+        volatile boolean stop=false,paused=false;
+        synchronized void setPaused(boolean value){paused=value;notifyAll();}
+        synchronized void requestStop(){stop=true;notifyAll();}
+        synchronized boolean awaitNext(){
+            while(paused&&!stop){try{wait();}catch(InterruptedException e){Thread.currentThread().interrupt();stop=true;}}
+            return !stop&&!Thread.currentThread().isInterrupted();
+        }
+        volatile int done=0;
+        int kevState=0,epssState=0;
         KevClient.Catalog kev;
         String vendorSnapshot="";
         String epssModel="",epssDate="",epssChecked="";
@@ -305,6 +318,8 @@ public final class MainActivity extends Activity {
         for(Asset a:all){AutoAsset row=new AutoAsset(a);if(row.queries()>0)choices.add(row);}
         if(choices.isEmpty()){info(R.string.auto_title,t(R.string.auto_no_mapping));return;}
         String[] labels=new String[choices.size()];boolean[] selected=new boolean[choices.size()];
+        // Preselect mapped candidates for review, never for silent disclosure.
+        java.util.Arrays.fill(selected,true);
         for(int i=0;i<labels.length;i++){
             AutoAsset a=choices.get(i);labels[i]=a.name+" | "+a.version+
                 (a.osv?"\nOSV: "+a.eco+" / "+a.pkg+" / "+a.version:"")+(a.nvd?"\nNVD: "+a.cpe:"")+(!a.registry.isEmpty()?"\n"+a.registry+": "+a.pkg:"");
@@ -342,30 +357,37 @@ public final class MainActivity extends Activity {
         final EpssFeed.Feed currentEpss=recent?startupEpss:null;
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         autoAuditProgress=new TextView(this);autoAuditProgress.setText(getString(R.string.auto_progress,0,r.queries));infoPanel(autoAuditProgress);panel.addView(autoAuditProgress);
-        autoAuditDialog=new AlertDialog.Builder(this).setTitle(R.string.auto_title).setView(panel).setCancelable(false).setNegativeButton(R.string.guidance_stop,null).create();
+        autoAuditDialog=new AlertDialog.Builder(this).setTitle(R.string.auto_title).setView(panel).setCancelable(false)
+            .setNeutralButton(R.string.guidance_pause,null).setNegativeButton(R.string.guidance_stop,null).create();
         autoAuditDialog.show();
-        autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{r.stop=true;autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);autoAuditProgress.setText(R.string.auto_stopping);});
+        autoAuditDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
+            if(r.stop)return;
+            r.setPaused(!r.paused);
+            autoAuditDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setText(r.paused?R.string.guidance_resume:R.string.guidance_pause);
+            renderAutoProgress(r);
+        });
+        autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{r.requestStop();autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);autoAuditDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(false);autoAuditProgress.setText(R.string.auto_stopping);});
         autoAuditExecutor.execute(()->{
             try{
-                if(!r.stop){try{r.kev=currentKev!=null?currentKev:KevClient.query();r.kevState=1;}catch(Exception e){r.kevState=2;}autoTick(r);}
+                if(r.awaitNext()){try{r.kev=currentKev!=null?currentKev:KevClient.query();r.kevState=1;}catch(Exception e){r.kevState=2;}autoTick(r);}
                 for(AutoAsset a:r.rows){
-                    if(r.stop||Thread.currentThread().isInterrupted())break;
+                    if(!r.awaitNext())break;
                     if(a.osv){
                         try{a.osvResult=OsvClient.query(a.eco,a.pkg,a.version);a.osvState=a.osvResult.partial?3:1;}catch(Exception e){a.osvState=2;}
                         autoTick(r);
                     }
-                    if(r.stop||Thread.currentThread().isInterrupted())break;
+                    if(!r.awaitNext())break;
                     if(a.nvd){
-                        try{Thread.sleep(6100);if(r.stop)break;a.nvdResult=NvdClient.query(a.cpe,a.version);a.nvdState=a.nvdResult.partial?3:1;}catch(Exception e){a.nvdState=2;}
+                        try{Thread.sleep(6100);if(!r.awaitNext())break;a.nvdResult=NvdClient.query(a.cpe,a.version);a.nvdState=a.nvdResult.partial?3:1;}catch(Exception e){a.nvdState=2;}
                         autoTick(r);
                     }
-                    if(r.stop||Thread.currentThread().isInterrupted())break;
+                    if(!r.awaitNext())break;
                     if(!a.registry.isEmpty()){
                         try{a.publishedVersion=RegistryClient.query(a.eco,a.pkg);a.publishedChecked=java.time.Instant.now().toString();a.registryState=1;}catch(Exception e){a.registryState=2;}
                         autoTick(r);
                     }
                 }
-                if(!r.stop&&!Thread.currentThread().isInterrupted()){
+                if(r.awaitNext()){
                     try{
                         EpssFeed.Feed feed=currentEpss!=null?currentEpss:EpssFeed.query();
                         java.util.Set<String> ids=new java.util.HashSet<>();
@@ -387,8 +409,12 @@ public final class MainActivity extends Activity {
         });
     }
     private void autoTick(AutoAuditRun r){
-        int n=++r.done;
-        runOnUiThread(()->{if(alive()&&autoAuditActive==r&&autoAuditProgress!=null&&!r.stop)autoAuditProgress.setText(getString(R.string.auto_progress,n,r.queries));});
+        ++r.done;
+        runOnUiThread(()->renderAutoProgress(r));
+    }
+    private void renderAutoProgress(AutoAuditRun r){
+        if(alive()&&autoAuditActive==r&&autoAuditProgress!=null&&!r.stop)
+            autoAuditProgress.setText((r.paused?t(R.string.guidance_paused)+"\n":"")+getString(R.string.auto_progress,r.done,r.queries));
     }
     private String autoState(int state){
         return t(state==1?R.string.auto_ok:state==2?R.string.auto_error:state==3?R.string.osv_partial:R.string.auto_pending);
@@ -784,18 +810,24 @@ public final class MainActivity extends Activity {
         java.util.Set<String> ids=new java.util.HashSet<>();
         java.util.ArrayList<Asset> list=scopedRecords();
         StringBuilder categories=new StringBuilder(),assetDetail=new StringBuilder(),findingDetail=new StringBuilder();
+        AutoAuditRun batch=autoAuditCurrent(autoAuditLast)?autoAuditLast:null;
+        java.util.Map<String,AutoAsset> batchRows=new java.util.HashMap<>();
+        if(batch!=null)for(AutoAsset row:batch.rows)batchRows.put(row.id,row);
         for(int category:CONTROL_CONTEXT[index]){
             if(detail)categories.append(assetCategories[category]).append(": ").append(assetStates[category].getSelectedItem()).append("\n");
         }
         for(Asset a:list)if(contextContains(index,a.category)){
             ids.add(a.id);mappedAssets++;
             OsvClient.Result o=osvResults.get(a.id);NvdClient.Result n=nvdResults.get(a.id);
+            AutoAsset row=batchRows.get(a.id);
+            // Prefer a returned batch result, without duplicating manual source counts.
+            if(row!=null){if(row.osvResult!=null)o=row.osvResult;if(row.nvdResult!=null)n=row.nvdResult;}
             if(o!=null){osv+=o.entries.size();lookups++;if(o.partial)partial++;}
             if(n!=null){nvd+=n.entries.size();lookups++;if(n.partial)partial++;}
             if(detail)assetDetail.append(a.name).append(" | ").append(assetCategories[a.category]).append(" | ")
                 .append(a.networkRole.isEmpty()?t(verifiedIdentity(a)?R.string.identity_verified:R.string.identity_pending):networkRole(a.networkRole))
-                .append(" | OSV: ").append(o==null?"—":Integer.toString(o.entries.size()))
-                .append(" | NVD: ").append(n==null?"—":Integer.toString(n.entries.size())).append("\n");
+                .append(" | OSV: ").append(o==null?"—":o.entries.size()+" (UTC: "+o.checked+")")
+                .append(" | NVD: ").append(n==null?"—":n.entries.size()+" (UTC: "+n.checked+")").append("\n");
         }
         if(imported!=null&&sameScope(importedCompany,importedScope)){
             for(EvidenceImport.Finding f:imported.findings){
@@ -2312,6 +2344,6 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onStart(){super.onStart();refreshFeeds(false);}
     @Override protected void onResume(){super.onResume();guidanceForeground=true;}
-    @Override protected void onPause(){guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.stop=true;if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
-    @Override protected void onDestroy(){feedExecutor.shutdownNow();if(autoAuditActive!=null)autoAuditActive.stop=true;autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;super.onDestroy();}
+    @Override protected void onPause(){guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.requestStop();if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
+    @Override protected void onDestroy(){feedExecutor.shutdownNow();if(autoAuditActive!=null)autoAuditActive.requestStop();autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;super.onDestroy();}
 }
