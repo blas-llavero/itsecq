@@ -356,4 +356,13 @@
     <string name="auto_fixed">OSV में दर्ज सुधार संस्करण (प्रयोज्यता सत्यापित करें)</string>
     <string name="auto_all">सभी चुनें</string>
     <string name="auto_mapping_save">बिना क्वेरी पहचान सहेजें</string>
+    <string name="kev_consent">CISA द्वारा बनाए गए GitHub मिरर से सार्वजनिक CISA KEV सूची डाउनलोड होती है। इस स्रोत को इन्वेंटरी पहचान नहीं भेजी जाती।</string>
+    <string name="kev_hits">CISA KEV उम्मीदवार मिलान: %1$d</string>
+    <string name="kev_ransom_known">रैंसमवेयर में ज्ञात उपयोग</string>
+    <string name="kev_ransom_unknown">रैंसमवेयर उपयोग अज्ञात</string>
+    <string name="kev_added">KEV में जोड़ा गया</string>
+    <string name="kev_due">CISA संघीय सुधार की समयसीमा</string>
+    <string name="kev_action">CISA द्वारा दर्ज कार्रवाई</string>
+    <string name="kev_notice">KEV मिलान दस्तावेज़ित शोषण वाले उम्मीदवार CVE बताते हैं, पुष्ट कमजोर या समझौता किए गए उपकरण नहीं। संघीय समयसीमा इस कंपनी पर स्वतः लागू नहीं होती। कोई मिलान न होना सुरक्षा सिद्ध नहीं करता।</string>
+    <string name="kev_vendor_refs">NVD द्वारा चिह्नित विक्रेता सलाह संदर्भ (प्रयोज्यता जाँचें)</string>
 </resources>

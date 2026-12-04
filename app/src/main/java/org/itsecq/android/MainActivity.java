@@ -206,10 +206,11 @@ public final class MainActivity extends Activity {
         final String started=java.time.Instant.now().toString();
         String finished="";
         volatile boolean stop=false;
-        int done=0;
+        int done=0,kevState=0;
+        KevClient.Catalog kev;
         AutoAuditRun(int rev,int total,int eligible,java.util.List<AutoAsset> rows){
             revision=rev;this.total=total;this.eligible=eligible;this.rows=rows;
-            int n=0;for(AutoAsset a:rows)n+=a.queries();queries=n;
+            int n=0;for(AutoAsset a:rows)n+=a.queries();queries=n+1;
         }
     }
     private boolean autoAuditCurrent(AutoAuditRun r){
@@ -250,7 +251,7 @@ public final class MainActivity extends Activity {
                 if(rows.isEmpty())return;
                 AutoAuditRun run=new AutoAuditRun(rev,all.size(),choices.size(),rows);
                 if(!autoAuditCurrent(run)||worksheetBusy())return;
-                new AlertDialog.Builder(this).setTitle(R.string.auto_title).setMessage(t(R.string.auto_consent)+"\n\n"+getString(R.string.auto_progress,0,run.queries))
+                new AlertDialog.Builder(this).setTitle(R.string.auto_title).setMessage(t(R.string.auto_consent)+"\n\n"+t(R.string.kev_consent)+"\n\n"+getString(R.string.auto_progress,0,run.queries))
                     .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.auto_start,(x,y)->{
                         if(autoAuditCurrent(run)&&!worksheetBusy()&&guidanceForeground)startAutoAudit(run);
                     }).show();
@@ -271,6 +272,7 @@ public final class MainActivity extends Activity {
         autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{r.stop=true;autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);autoAuditProgress.setText(R.string.auto_stopping);});
         autoAuditExecutor.execute(()->{
             try{
+                if(!r.stop){try{r.kev=KevClient.query();r.kevState=1;}catch(Exception e){r.kevState=2;}autoTick(r);}
                 for(AutoAsset a:r.rows){
                     if(r.stop||Thread.currentThread().isInterrupted())break;
                     if(a.osv){
@@ -307,8 +309,32 @@ public final class MainActivity extends Activity {
     private String autoState(int state){
         return t(state==1?R.string.auto_ok:state==2?R.string.auto_error:state==3?R.string.osv_partial:R.string.auto_pending);
     }
-    private String autoRow(AutoAsset a,boolean details){
+    private java.util.Set<String> kevMatches(AutoAuditRun r,AutoAsset a){
+        java.util.Set<String> ids=new java.util.HashSet<>();
+        if(a.osvResult!=null)for(OsvClient.Advisory x:a.osvResult.entries){
+            if(KevClient.cve(x.id))ids.add(x.id);
+            for(String alias:x.aliases.split(",\\s*"))if(KevClient.cve(alias))ids.add(alias);
+        }
+        if(a.nvdResult!=null)for(NvdClient.Advisory x:a.nvdResult.entries)ids.add(x.id);
+        return KevClient.matches(r.kev,ids);
+    }
+    private String kevText(AutoAuditRun r,AutoAsset a,boolean details){
+        if(r.kev==null)return "CISA KEV: "+autoState(r.kevState)+"\n";
+        java.util.Set<String> hits=kevMatches(r,a);
+        StringBuilder out=new StringBuilder(getString(R.string.kev_hits,hits.size())).append("\n");
+        int count=0;
+        for(String id:hits){
+            if(!details&&count++>=10){out.append(t(R.string.auto_more)).append("\n");break;}
+            KevClient.Entry e=r.kev.entries.get(id);
+            out.append(id).append(" | ").append(t(e.ransomware?R.string.kev_ransom_known:R.string.kev_ransom_unknown)).append("\n")
+                .append(t(R.string.kev_added)).append(": ").append(e.added).append(" | ").append(t(R.string.kev_due)).append(": ").append(e.due).append("\n");
+            if(details)out.append(t(R.string.kev_action)).append(": ").append(e.action).append("\n");
+        }
+        return out.toString();
+    }
+    private String autoRow(AutoAuditRun r,AutoAsset a,boolean details){
         StringBuilder s=new StringBuilder(a.name).append(" | ").append(a.product).append(" | ").append(a.version).append("\n");
+        s.append(kevText(r,a,details));
         if(a.osv){
             s.append("OSV: ").append(autoState(a.osvState));
             if(a.osvResult!=null)s.append(" | ").append(getString(R.string.osv_count,a.osvResult.entries.size())).append(" | UTC: ").append(a.osvResult.checked);
@@ -336,21 +362,24 @@ public final class MainActivity extends Activity {
         if(a.nvdResult!=null&&!details){
             int count=0;for(NvdClient.Advisory advisory:a.nvdResult.entries){if(count++==10){s.append(t(R.string.auto_more)).append("\n");break;}
                 s.append(advisory.id).append(" | ").append(advisory.score).append("\n");
+                if(!advisory.vendorReferences.isEmpty())s.append(t(R.string.kev_vendor_refs)).append(": ").append(advisory.vendorReferences.get(0)).append("\n");
             }
         }
         return s.toString();
     }
     private String autoSummary(AutoAuditRun r){
-        return t(R.string.auto_notice)+"\nUTC: "+r.started+" — "+r.finished+"\n"+
+        return t(R.string.auto_notice)+"\n"+t(R.string.kev_notice)+"\nCISA KEV: "+autoState(r.kevState)+(r.kev==null?"":" | "+r.kev.version+" | "+r.kev.released+" | UTC: "+r.kev.checked)+"\n"+KevClient.SOURCE+"\nUTC: "+r.started+" — "+r.finished+"\n"+
             getString(R.string.auto_coverage,r.total,r.eligible,r.rows.size())+"\n"+getString(R.string.auto_progress,r.done,r.queries)+"\n"+
             (r.stop?t(R.string.auto_stopped)+"\n":"");
     }
     private void showAutoResults(AutoAuditRun r){
         if(!autoAuditCurrent(r))return;
-        String[] labels=new String[r.rows.size()];
-        for(int i=0;i<labels.length;i++)labels[i]=autoRow(r.rows.get(i),false);
+        java.util.List<AutoAsset> ordered=new java.util.ArrayList<>(r.rows);
+        ordered.sort((a,b)->Integer.compare(kevMatches(r,b).size(),kevMatches(r,a).size()));
+        String[] labels=new String[ordered.size()];
+        for(int i=0;i<labels.length;i++)labels[i]=autoRow(r,ordered.get(i),false);
         new AlertDialog.Builder(this).setTitle(R.string.auto_results).setItems(labels,(d,i)->{
-            if(autoAuditCurrent(r))info(R.string.auto_results,autoSummary(r)+"\n"+autoRow(r.rows.get(i),true));
+            if(autoAuditCurrent(r))info(R.string.auto_results,autoSummary(r)+"\n"+autoRow(r,ordered.get(i),true));
         }).setNeutralButton(R.string.auto_summary,(d,w)->info(R.string.auto_results,autoSummary(r)))
             .setPositiveButton(android.R.string.ok,null).show();
     }
@@ -358,7 +387,7 @@ public final class MainActivity extends Activity {
         AutoAuditRun r=autoAuditLast;if(!autoAuditCurrent(r))return;
         report.append("\n\n").append(t(R.string.auto_title)).append("\n").append(autoSummary(r)).append("\n")
             .append(t(R.string.nvd_attribution)).append("\n");
-        for(AutoAsset a:r.rows)report.append("\n").append(autoRow(a,false));
+        for(AutoAsset a:r.rows)report.append("\n").append(autoRow(r,a,false));
     }
     private void chooseNvd(){
         if(nvdBusy||autoAuditActive!=null){info(R.string.nvd_title,t(R.string.running));return;}
@@ -429,6 +458,7 @@ public final class MainActivity extends Activity {
             text.append("\n").append(a.id).append(" | ").append(a.status).append("\n");
             text.append(a.score.isEmpty()?t(R.string.nvd_no_score):a.score).append("\n");
             text.append(a.description).append("\n").append(a.modified).append("\nhttps://nvd.nist.gov/vuln/detail/").append(a.id).append("\n");
+            if(!a.vendorReferences.isEmpty()){text.append(t(R.string.kev_vendor_refs)).append("\n");for(String ref:a.vendorReferences)text.append(ref).append("\n");}
         }
         return text.toString();
     }

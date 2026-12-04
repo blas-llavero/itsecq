@@ -356,4 +356,13 @@
     <string name="auto_fixed">Versions correctives documentées par OSV (vérifier l’applicabilité)</string>
     <string name="auto_all">Tout sélectionner</string>
     <string name="auto_mapping_save">Enregistrer l’identifiant sans requête</string>
+    <string name="kev_consent">Le catalogue public CISA KEV est téléchargé depuis le miroir GitHub maintenu par CISA. Aucun identifiant d’inventaire n’est envoyé à cette source.</string>
+    <string name="kev_hits">Correspondances candidates CISA KEV : %1$d</string>
+    <string name="kev_ransom_known">Utilisation connue dans des rançongiciels</string>
+    <string name="kev_ransom_unknown">Utilisation dans des rançongiciels inconnue</string>
+    <string name="kev_added">Ajout à KEV</string>
+    <string name="kev_due">Échéance fédérale de correction CISA</string>
+    <string name="kev_action">Action documentée par CISA</string>
+    <string name="kev_notice">Les correspondances KEV indiquent des CVE candidats dont l’exploitation est documentée, pas des actifs confirmés vulnérables ou compromis. Les délais fédéraux ne s’appliquent pas automatiquement à l’entreprise. Aucun résultat ne prouve la sécurité.</string>
+    <string name="kev_vendor_refs">Références des avis fournisseurs étiquetées par NVD (vérifier l’applicabilité)</string>
 </resources>

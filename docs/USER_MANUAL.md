@@ -65,3 +65,6 @@ Each editable field now offers nine suggested values or templates: the three ori
 
 ## Automatic security analysis
 Register exact installed versions and public OSV/NVD coordinates, authorize scope, select assets and confirm disclosure. Review current candidate advisories, fixed-version hints and PyPI published version. Stop when necessary. Consult vendor updates for unsupported products. See AUTOMATIC_AUDIT.md.
+
+## Exploited vulnerability review
+Automatic analysis now checks CISA KEV matches locally. Review matched candidates urgently, verify asset applicability, and consult the listed vendor advisory references before changes. See KEV_REVIEW.md.

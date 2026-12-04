@@ -13,8 +13,9 @@ final class NvdClient {
     private static long lastStart=-1;
     static final class Advisory {
         final String id,description,modified,status,score;
-        Advisory(String id,String description,String modified,String status,String score){
-            this.id=id;this.description=description;this.modified=modified;this.status=status;this.score=score;
+        final List<String> vendorReferences;
+        Advisory(String id,String description,String modified,String status,String score,List<String> vendorReferences){
+            this.id=id;this.description=description;this.modified=modified;this.status=status;this.score=score;this.vendorReferences=Collections.unmodifiableList(new ArrayList<>(vendorReferences));
         }
     }
     static final class Result {
@@ -84,6 +85,25 @@ final class NvdClient {
         }
         return "";
     }
+    // NVD-labelled vendor advisory references are displayed as untrusted text only.
+    // No target or reference URL is contacted by the app.
+    private static List<String> vendorReferences(JSONObject cve){
+        Set<String> refs=new LinkedHashSet<>();
+        JSONArray rows=cve.optJSONArray("references");if(rows==null)return new ArrayList<>();
+        for(int i=0;i<Math.min(rows.length(),200)&&refs.size()<8;i++){
+            JSONObject row=rows.optJSONObject(i);if(row==null)continue;
+            JSONArray tags=row.optJSONArray("tags");boolean vendor=false;
+            if(tags!=null)for(int k=0;k<Math.min(tags.length(),50);k++)if("Vendor Advisory".equals(tags.optString(k)))vendor=true;
+            if(!vendor)continue;
+            String value=row.optString("url");
+            if(value.length()>500||value.matches(".*[\\p{Cc}\\p{Cf}\\s].*"))continue;
+            try{
+                URI u=new URI(value);
+                if("https".equalsIgnoreCase(u.getScheme())&&u.getHost()!=null&&u.getUserInfo()==null)refs.add(value);
+            }catch(Exception ignored){}
+        }
+        return new ArrayList<>(refs);
+    }
     static Result query(String cpe,String version)throws Exception{
         if(!valid(cpe,version))throw new IOException("CPE");
         JSONObject response=request(cpe);
@@ -101,7 +121,7 @@ final class NvdClient {
                 JSONObject d=descriptions.optJSONObject(k);
                 if(d!=null&&"en".equals(d.optString("lang"))){desc=safe(d.optString("value"),400);break;}
             }
-            list.add(new Advisory(id,desc,safe(cve.optString("lastModified"),40),safe(status,60),score(cve)));
+            list.add(new Advisory(id,desc,safe(cve.optString("lastModified"),40),safe(status,60),score(cve),vendorReferences(cve)));
         }
         return new Result(cpe,list,total,total>rows.length());
     }

@@ -356,4 +356,13 @@
     <string name="auto_fixed">إصدارات الإصلاح الموثقة في OSV (تحقق من الانطباق)</string>
     <string name="auto_all">تحديد الكل</string>
     <string name="auto_mapping_save">حفظ المعرف دون استعلام</string>
+    <string name="kev_consent">ينزل كتالوج CISA KEV العام من مرآة GitHub التي تديرها CISA. لا ترسل معرفات الجرد إلى هذا المصدر.</string>
+    <string name="kev_hits">مطابقات CISA KEV المرشحة: %1$d</string>
+    <string name="kev_ransom_known">استخدام معروف في برامج الفدية</string>
+    <string name="kev_ransom_unknown">استخدام برامج الفدية مجهول</string>
+    <string name="kev_added">تاريخ الإضافة إلى KEV</string>
+    <string name="kev_due">الموعد الاتحادي للتصحيح لدى CISA</string>
+    <string name="kev_action">الإجراء الموثق لدى CISA</string>
+    <string name="kev_notice">تحدد مطابقات KEV معرفات CVE مرشحة ذات استغلال موثق، لا أصولاً مؤكدة الضعف أو الاختراق. لا تنطبق المواعيد الاتحادية تلقائياً على الشركة. غياب المطابقات لا يثبت الأمان.</string>
+    <string name="kev_vendor_refs">مراجع إرشادات المورد المصنفة لدى NVD (تحقق من الانطباق)</string>
 </resources>

@@ -356,4 +356,13 @@
     <string name="auto_fixed">OSV 记录的修复版本（核实适用性）</string>
     <string name="auto_all">全选</string>
     <string name="auto_mapping_save">保存标识而不查询</string>
+    <string name="kev_consent">从 CISA 维护的 GitHub 镜像下载公开 CISA KEV 目录。不向该来源发送清单标识。</string>
+    <string name="kev_hits">CISA KEV 候选匹配：%1$d</string>
+    <string name="kev_ransom_known">已知用于勒索软件</string>
+    <string name="kev_ransom_unknown">勒索软件使用情况未知</string>
+    <string name="kev_added">加入 KEV 日期</string>
+    <string name="kev_due">CISA 联邦整改截止日期</string>
+    <string name="kev_action">CISA 记录的措施</string>
+    <string name="kev_notice">KEV 匹配表示有利用记录的候选 CVE，并非确认资产存在漏洞或已受入侵。联邦期限不自动适用于本企业。无匹配不代表安全。</string>
+    <string name="kev_vendor_refs">NVD 标记的供应商公告引用（核实适用性）</string>
 </resources>

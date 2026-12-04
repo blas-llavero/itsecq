@@ -356,4 +356,13 @@
     <string name="auto_fixed">Von OSV dokumentierte Korrekturversionen (Anwendbarkeit prüfen)</string>
     <string name="auto_all">Alle auswählen</string>
     <string name="auto_mapping_save">Kennung ohne Abfrage speichern</string>
+    <string name="kev_consent">Der öffentliche CISA-KEV-Katalog wird vom CISA-gepflegten GitHub-Spiegel geladen. Keine Inventarkennungen werden an diese Quelle gesendet.</string>
+    <string name="kev_hits">CISA-KEV-Kandidatentreffer: %1$d</string>
+    <string name="kev_ransom_known">Bekannte Ransomware-Nutzung</string>
+    <string name="kev_ransom_unknown">Ransomware-Nutzung unbekannt</string>
+    <string name="kev_added">Zu KEV hinzugefügt</string>
+    <string name="kev_due">CISA-Bundesfrist zur Behebung</string>
+    <string name="kev_action">Von CISA dokumentierte Maßnahme</string>
+    <string name="kev_notice">KEV-Treffer bezeichnen CVE-Kandidaten mit dokumentierter Ausnutzung, keine bestätigten verwundbaren oder kompromittierten Anlagen. Bundesfristen gelten nicht automatisch für dieses Unternehmen. Keine Treffer beweisen keine Sicherheit.</string>
+    <string name="kev_vendor_refs">Von NVD gekennzeichnete Herstellerhinweise (Anwendbarkeit prüfen)</string>
 </resources>

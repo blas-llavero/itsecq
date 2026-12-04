@@ -65,3 +65,5 @@
 - v0.1.29: verify all nine options for every editable field, preserving the original three, localization, distinct choices, scrolling, replacement confirmation, limits and manual editing. Device testing pending.
 
 - v0.1.30: verify AUTOMATIC_AUDIT.md scenarios; ensure Copy example appears only in editable field help. Device and live endpoint tests pending.
+
+- v0.1.31: verify KEV_REVIEW.md cases, catalog failure independently of OSV/NVD, exact deduplicated CVE matches, metadata, ransomware and federal due-date distinction, no reference fetches and scope isolation. Device tests pending.
