@@ -378,4 +378,9 @@
     <string name="registry_consent">समर्थित सार्वजनिक पैकेज के लिए npm सार्वजनिक नाम और Maven Central सार्वजनिक समूह तथा आर्टिफैक्ट पहचान प्राप्त करता है। निजी पहचान या क्रेडेंशियल नहीं भेजे जाते।</string>
     <string name="registry_published">रजिस्ट्री में प्रकाशित संस्करण</string>
     <string name="registry_notice">रजिस्ट्री मेटाडेटा (PyPI संस्करण, npm latest टैग या Maven release) नवीनतम, स्थिर, संगत या सुरक्षित संस्करण का प्रमाण नहीं है। सॉफ़्टवेयर बदलने से पहले विक्रेता के निर्देश जाँचें।</string>
+    <string name="vendor_title">ऑपरेटिंग सिस्टम सुरक्षा परामर्श</string>
+    <string name="vendor_count">%1$d परामर्श सारांश</string>
+    <string name="vendor_partial">सीमित सूची</string>
+    <string name="vendor_notice">हाल के सार्वजनिक परामर्श सारांश, स्थापित सिस्टम पर सत्यापित प्रयोज्यता नहीं। सॉफ़्टवेयर बदलने से पहले सटीक उत्पाद, संस्करण, बिल्ड, स्थापित पैकेज और विक्रेता के निर्देश जाँचें।</string>
+    <string name="vendor_date_unknown">प्रकाशन तिथि उपलब्ध नहीं</string>
 </resources>

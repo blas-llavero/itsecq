@@ -7,3 +7,6 @@ EPSS uses FIRST's documented gzip daily CSV at https://epss.empiricalsecurity.co
 A new authorized automatic audit uses successful startup feed snapshots retrieved within 15 minutes (monotonic age), otherwise fetches each source during the run. Failed source is retried during the audit. Results carry their own immutable source metadata; startup refresh does not relabel or overwrite earlier audit results. OSV/NVD/PyPI queries still require selection and explicit authorization, and are made live at audit time, not silently on app launch. No vendor site fetches. Other product update sources are pending. Manual verification of installed versions and vendor advisories remains necessary.
 
 Test fresh/cold start, resume/coalescing, manual refresh, offline/failure, malformed/truncated gzip, unexpected redirects, oversized and invalid rows, metadata, EPSS missing/zero, scoped correlation, startup during audit and PDF. Live and device tests pending.
+
+## Vendor bulletin summaries (v0.1.34)
+Startup refresh now also obtains Microsoft, Ubuntu and Debian public recent advisory summaries. See VENDOR_FEEDS.md for coverage and limits.

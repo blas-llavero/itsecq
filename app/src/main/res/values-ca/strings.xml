@@ -378,4 +378,9 @@
     <string name="registry_consent">Per als paquets públics compatibles, npm rep el nom públic del paquet i Maven Central els identificadors públics de grup i artefacte. No s’envien coordenades privades ni credencials.</string>
     <string name="registry_published">Versió publicada al registre</string>
     <string name="registry_notice">Les metadades del registre (versió de PyPI, etiqueta latest de npm o release de Maven) no demostren que la versió sigui la més nova, estable, compatible o segura. Verifica els avisos del fabricant abans de modificar el programari.</string>
+    <string name="vendor_title">Avisos de seguretat de sistemes operatius</string>
+    <string name="vendor_count">%1$d resums d’avisos</string>
+    <string name="vendor_partial">Llista limitada</string>
+    <string name="vendor_notice">Resums d’avisos públics recents, no aplicabilitat verificada als sistemes instal·lats. Comprova el producte, l’edició, la compilació, els paquets instal·lats i les instruccions del fabricant abans de modificar el programari.</string>
+    <string name="vendor_date_unknown">Data de publicació no disponible</string>
 </resources>

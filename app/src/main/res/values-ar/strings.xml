@@ -378,4 +378,9 @@
     <string name="registry_consent">للحزم العامة المدعومة، يتلقى npm اسم الحزمة العام ويتلقى Maven Central معرفي المجموعة والمكون العامين. لا ترسل معرفات خاصة أو بيانات اعتماد.</string>
     <string name="registry_published">الإصدار المنشور في السجل</string>
     <string name="registry_notice">لا تثبت بيانات السجل (إصدار PyPI أو وسم latest في npm أو release في Maven) أن الإصدار هو الأحدث أو مستقر أو متوافق أو آمن. تحقق من إرشادات المورد قبل تغيير البرمجيات.</string>
+    <string name="vendor_title">إرشادات أمان أنظمة التشغيل</string>
+    <string name="vendor_count">%1$d ملخصات للإرشادات</string>
+    <string name="vendor_partial">قائمة محدودة</string>
+    <string name="vendor_notice">ملخصات للإرشادات العامة الحديثة، وليست تأكيداً لانطباقها على الأنظمة المثبتة. تحقق من المنتج والإصدار والبنية والحزم المثبتة وتعليمات المورد قبل تغيير البرمجيات.</string>
+    <string name="vendor_date_unknown">تاريخ النشر غير متاح</string>
 </resources>

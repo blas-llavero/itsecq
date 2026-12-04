@@ -187,6 +187,23 @@ public final class MainActivity extends Activity {
     private EpssFeed.Feed startupEpss;
     private int startupKevState=0,startupEpssState=0;
     private TextView feedStatus;
+    private final VendorFeed.Feed[] vendorFeeds=new VendorFeed.Feed[3];
+    private final int[] vendorStates=new int[3];
+    private String vendorSummary(int source){
+        VendorFeed.Feed f=vendorFeeds[source];
+        return VendorFeed.NAMES[source]+": "+autoState(vendorStates[source])+(f==null?"":" | "+getString(R.string.vendor_count,f.notices.size())+" | UTC: "+f.checked+(f.partial?" | "+t(R.string.vendor_partial):""));
+    }
+    private void showVendorFeeds(){
+        new AlertDialog.Builder(this).setTitle(R.string.vendor_title).setItems(VendorFeed.NAMES,(d,i)->{
+            VendorFeed.Feed f=vendorFeeds[i];
+            StringBuilder s=new StringBuilder(t(R.string.vendor_notice)).append("\n\n").append(vendorSummary(i)).append("\n").append(VendorFeed.PAGES[i]).append("\n");
+            if(f!=null)for(VendorFeed.Notice n:f.notices)s.append("\n").append(n.title).append("\n").append(n.id.isEmpty()?"":n.id+" | ").append(n.date.isEmpty()?t(R.string.vendor_date_unknown):n.date).append("\n");
+            LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+            TextView detail=new TextView(this);detail.setText(s.toString());detail.setTextIsSelectable(true);panel.addView(detail);
+            ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+            new AlertDialog.Builder(this).setTitle(VendorFeed.NAMES[i]).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
+        }).setNegativeButton(android.R.string.cancel,null).show();
+    }
     private String feedText(){
         StringBuilder s=new StringBuilder(t(R.string.feed_notice)).append("\n\n");
         if(feedBusy)s.append(t(R.string.feed_running)).append("\n");
@@ -195,7 +212,8 @@ public final class MainActivity extends Activity {
         if(startupKev!=null)s.append(startupKev.version).append(" | ").append(startupKev.released).append(" | UTC: ").append(startupKev.checked).append("\n");
         s.append("FIRST EPSS: ").append(autoState(startupEpssState)).append("\n");
         if(startupEpss!=null)s.append(startupEpss.model).append(" | ").append(startupEpss.date).append(" | UTC: ").append(startupEpss.checked).append("\n");
-        if(!feedBusy&&feedAttempted&&(startupKevState!=1||startupEpssState!=1))s.append(t(R.string.feed_error)).append("\n");
+        for(int i=0;i<vendorStates.length;i++)s.append(vendorSummary(i)).append("\n");
+        if(!feedBusy&&feedAttempted&&(startupKevState!=1||startupEpssState!=1||vendorStates[0]!=1||vendorStates[1]!=1||vendorStates[2]!=1))s.append(t(R.string.feed_error)).append("\n");
         s.append(t(R.string.feed_private));
         return s.toString();
     }
@@ -205,7 +223,7 @@ public final class MainActivity extends Activity {
         long now=android.os.SystemClock.elapsedRealtime();
         if(!manual&&feedLastStart>=0&&now-feedLastStart<60000)return;
         feedLastStart=now;feedBusy=true;feedAttempted=true;feedAttemptUtc=java.time.Instant.now().toString();
-        startupKev=null;startupEpss=null;startupKevState=0;startupEpssState=0;feedSuccessElapsed=-1;updateFeedStatus();
+        startupKev=null;startupEpss=null;startupKevState=0;startupEpssState=0;feedSuccessElapsed=-1;java.util.Arrays.fill(vendorFeeds,null);java.util.Arrays.fill(vendorStates,0);updateFeedStatus();
         feedExecutor.execute(()->{
             KevClient.Catalog k=null;EpssFeed.Feed e=null;
             try{k=KevClient.query();}catch(Exception ignored){}
@@ -214,8 +232,14 @@ public final class MainActivity extends Activity {
             runOnUiThread(()->{
                 if(!alive())return;
                 startupKev=kk;startupEpss=ee;startupKevState=kk==null?2:1;startupEpssState=ee==null?2:1;
-                feedBusy=false;feedSuccessElapsed=android.os.SystemClock.elapsedRealtime();updateFeedStatus();
+                feedSuccessElapsed=android.os.SystemClock.elapsedRealtime();updateFeedStatus();
             });
+            for(int i=0;i<VendorFeed.SOURCES.length&&!Thread.currentThread().isInterrupted();i++){
+                VendorFeed.Feed f=null;try{f=VendorFeed.query(i);}catch(Exception ignored){}
+                final int source=i;final VendorFeed.Feed snapshot=f;
+                runOnUiThread(()->{if(!alive())return;vendorFeeds[source]=snapshot;vendorStates[source]=snapshot==null?2:1;updateFeedStatus();});
+            }
+            runOnUiThread(()->{if(alive()){feedBusy=false;updateFeedStatus();}});
         });
     }
     private final ExecutorService autoAuditExecutor=Executors.newSingleThreadExecutor();
@@ -248,6 +272,7 @@ public final class MainActivity extends Activity {
         volatile boolean stop=false;
         int done=0,kevState=0,epssState=0;
         KevClient.Catalog kev;
+        String vendorSnapshot="";
         String epssModel="",epssDate="",epssChecked="";
         java.util.Map<String,EpssFeed.Score> epssScores=java.util.Collections.emptyMap();
         AutoAuditRun(int rev,int total,int eligible,java.util.List<AutoAsset> rows){
@@ -308,6 +333,9 @@ public final class MainActivity extends Activity {
     private TextView autoAuditProgress;
     private void startAutoAudit(AutoAuditRun r){
         autoAuditActive=r;autoAuditLast=null;
+        StringBuilder vendor=new StringBuilder(t(R.string.vendor_notice)).append("\n");
+        for(int i=0;i<vendorStates.length;i++)vendor.append(vendorSummary(i)).append("\n").append(VendorFeed.PAGES[i]).append("\n");
+        r.vendorSnapshot=vendor.toString();
         boolean recent=feedSuccessElapsed>=0&&android.os.SystemClock.elapsedRealtime()-feedSuccessElapsed<=900000;
         final KevClient.Catalog currentKev=recent?startupKev:null;
         final EpssFeed.Feed currentEpss=recent?startupEpss:null;
@@ -440,7 +468,7 @@ public final class MainActivity extends Activity {
     private String autoSummary(AutoAuditRun r){
         return t(R.string.auto_notice)+"\n"+t(R.string.feed_epss_notice)+"\nFIRST EPSS: "+autoState(r.epssState)+(r.epssState==1?" | "+r.epssModel+" | "+r.epssDate+" | UTC: "+r.epssChecked:"")+"\n"+EpssFeed.SOURCE+"\n"+t(R.string.kev_notice)+"\nCISA KEV: "+autoState(r.kevState)+(r.kev==null?"":" | "+r.kev.version+" | "+r.kev.released+" | UTC: "+r.kev.checked)+"\n"+KevClient.SOURCE+"\nUTC: "+r.started+" — "+r.finished+"\n"+
             getString(R.string.auto_coverage,r.total,r.eligible,r.rows.size())+"\n"+getString(R.string.auto_progress,r.done,r.queries)+"\n"+
-            (r.stop?t(R.string.auto_stopped)+"\n":"");
+            (r.stop?t(R.string.auto_stopped)+"\n":"")+"\n"+r.vendorSnapshot;
     }
     private void showAutoResults(AutoAuditRun r){
         if(!autoAuditCurrent(r))return;
@@ -1985,7 +2013,7 @@ public final class MainActivity extends Activity {
         subtitle.setGravity(android.view.Gravity.CENTER);subtitle.setPadding(dp(8),0,dp(8),dp(12));content.addView(subtitle);
         section(R.string.ui_tools);
         feedStatus=new TextView(this);infoPanel(feedStatus);content.addView(feedStatus);updateFeedStatus();
-        button(R.string.feed_refresh,v->refreshFeeds(true));
+        buttonRow(new int[]{R.string.feed_refresh,R.string.vendor_title},v->refreshFeeds(true),v->showVendorFeeds());
         buttonRow(new int[]{R.string.settings,R.string.help,R.string.manual_title},v->settings(),v->help(),v->showManual());
         button(R.string.audit_new,v->newAudit());
         buttonRow(new int[]{R.string.vault_save,R.string.vault_load,R.string.vault_delete},v->vaultAction(0),v->vaultAction(1),v->vaultAction(2));

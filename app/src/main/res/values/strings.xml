@@ -378,4 +378,9 @@
     <string name="registry_consent">For supported public packages, npm receives the public package name and Maven Central receives the public group and artifact identifiers. No private coordinates or credentials.</string>
     <string name="registry_published">Published registry version</string>
     <string name="registry_notice">Registry metadata (PyPI version, npm latest tag, or Maven release) is not proof of the newest, stable, compatible or secure version. Verify vendor guidance before changing software.</string>
+    <string name="vendor_title">Operating system security advisories</string>
+    <string name="vendor_count">%1$d advisory summaries</string>
+    <string name="vendor_partial">Limited list</string>
+    <string name="vendor_notice">Public recent advisory summaries, not verified applicability to installed systems. Check exact product, edition, build, installed packages and vendor instructions before changing software.</string>
+    <string name="vendor_date_unknown">Publication date unavailable</string>
 </resources>

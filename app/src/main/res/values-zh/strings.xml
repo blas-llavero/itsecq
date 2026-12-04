@@ -378,4 +378,9 @@
     <string name="registry_consent">对于受支持的公开软件包，npm 接收公开包名，Maven Central 接收公开组和构件标识。不发送私有坐标或凭据。</string>
     <string name="registry_published">注册表发布版本</string>
     <string name="registry_notice">注册表元数据（PyPI 版本、npm latest 标签或 Maven release）不证明该版本最新、稳定、兼容或安全。修改软件前请核实供应商公告。</string>
+    <string name="vendor_title">操作系统安全公告</string>
+    <string name="vendor_count">%1$d 条公告摘要</string>
+    <string name="vendor_partial">有限列表</string>
+    <string name="vendor_notice">近期公开公告摘要，并非已核实适用于已安装系统。修改软件前请核实具体产品、版本、构建号、已安装软件包及供应商说明。</string>
+    <string name="vendor_date_unknown">发布日期不可用</string>
 </resources>
