@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.32-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.33-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -133,3 +133,5 @@ Select authorized public package/CPE coordinates from the inventory. ITSECQ quer
 Automatic review now downloads the CISA-maintained KEV catalog once per run and matches candidate CVE IDs locally, showing known ransomware use and catalog metadata. NVD vendor-advisory references are shown for manual verification, not automatically fetched. See [KEV review](docs/KEV_REVIEW.md).
 
 Public CISA KEV and FIRST EPSS feeds refresh automatically on foreground entry. The app displays publication/retrieval metadata and lookup failures. Authorized analysis adds local EPSS matching; OSV/NVD/PyPI remain live authorized asset queries. See [public feed refresh](docs/FEED_REFRESH.md).
+
+Authorized automatic analysis now queries PyPI, npm latest-tag metadata and Maven Central release metadata for supported public coordinates. No package is downloaded or installed. See [registry review](docs/REGISTRY_REVIEW.md).

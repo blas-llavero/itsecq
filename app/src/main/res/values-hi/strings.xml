@@ -375,4 +375,7 @@
     <string name="feed_epss_notice">FIRST EPSS अगले 30 दिनों में देखे गए शोषण की संभावना का अनुमान लगाता है, इस परिसंपत्ति के समझौते की संभावना नहीं। अनुपलब्ध स्कोर अज्ञात हैं। FIRST EPSS दस्तावेज़ देखें।</string>
     <string name="feed_scores">उपलब्ध FIRST EPSS स्कोर: %1$d / %2$d उम्मीदवार CVE</string>
     <string name="feed_percentile">प्रतिशतक</string>
+    <string name="registry_consent">समर्थित सार्वजनिक पैकेज के लिए npm सार्वजनिक नाम और Maven Central सार्वजनिक समूह तथा आर्टिफैक्ट पहचान प्राप्त करता है। निजी पहचान या क्रेडेंशियल नहीं भेजे जाते।</string>
+    <string name="registry_published">रजिस्ट्री में प्रकाशित संस्करण</string>
+    <string name="registry_notice">रजिस्ट्री मेटाडेटा (PyPI संस्करण, npm latest टैग या Maven release) नवीनतम, स्थिर, संगत या सुरक्षित संस्करण का प्रमाण नहीं है। सॉफ़्टवेयर बदलने से पहले विक्रेता के निर्देश जाँचें।</string>
 </resources>

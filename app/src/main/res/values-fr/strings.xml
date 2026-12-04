@@ -375,4 +375,7 @@
     <string name="feed_epss_notice">FIRST EPSS estime la probabilité d’exploitation observée dans les 30 prochains jours, pas celle de compromission de cet actif. Les scores absents sont inconnus. Consultez la documentation FIRST EPSS.</string>
     <string name="feed_scores">Scores FIRST EPSS disponibles : %1$d sur %2$d CVE candidats</string>
     <string name="feed_percentile">Percentile</string>
+    <string name="registry_consent">Pour les paquets publics compatibles, npm reçoit le nom public et Maven Central les identifiants publics de groupe et d’artefact. Aucun identifiant privé ni secret transmis.</string>
+    <string name="registry_published">Version publiée dans le registre</string>
+    <string name="registry_notice">Les métadonnées du registre (version PyPI, tag latest npm ou release Maven) ne prouvent pas que la version est la plus récente, stable, compatible ou sûre. Vérifiez les avis du fournisseur avant toute modification.</string>
 </resources>

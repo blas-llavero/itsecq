@@ -11,3 +11,6 @@ One public catalog download precedes the source checks. Candidate CVE matches, r
 
 ## Startup public data (v0.1.32)
 KEV and FIRST EPSS refresh on foreground entry. Recently retrieved successful feeds may be reused within 15 minutes; otherwise each is retrieved during the audit. EPSS joins returned CVE candidates locally and is reported with model, publication and retrieval dates. See FEED_REFRESH.md.
+
+## Additional registry versions (v0.1.33)
+The authorized registry step supports PyPI, npm and Maven Central. It reports source-specific published metadata, not a verified security update. See REGISTRY_REVIEW.md.

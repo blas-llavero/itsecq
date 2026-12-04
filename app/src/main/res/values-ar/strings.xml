@@ -375,4 +375,7 @@
     <string name="feed_epss_notice">يقدر FIRST EPSS احتمال رصد استغلال خلال الثلاثين يوماً القادمة، لا احتمال اختراق هذا الأصل. الدرجات الغائبة مجهولة. راجع وثائق FIRST EPSS.</string>
     <string name="feed_scores">درجات FIRST EPSS المتاحة: %1$d من %2$d معرفات CVE مرشحة</string>
     <string name="feed_percentile">المئين</string>
+    <string name="registry_consent">للحزم العامة المدعومة، يتلقى npm اسم الحزمة العام ويتلقى Maven Central معرفي المجموعة والمكون العامين. لا ترسل معرفات خاصة أو بيانات اعتماد.</string>
+    <string name="registry_published">الإصدار المنشور في السجل</string>
+    <string name="registry_notice">لا تثبت بيانات السجل (إصدار PyPI أو وسم latest في npm أو release في Maven) أن الإصدار هو الأحدث أو مستقر أو متوافق أو آمن. تحقق من إرشادات المورد قبل تغيير البرمجيات.</string>
 </resources>

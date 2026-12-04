@@ -375,4 +375,7 @@
     <string name="feed_epss_notice">FIRST EPSS 估计未来 30 天观察到漏洞利用活动的概率，而非此资产被攻破的概率。缺失评分表示未知。请参阅 FIRST EPSS 文档。</string>
     <string name="feed_scores">可用 FIRST EPSS 评分：%1$d / %2$d 个候选 CVE</string>
     <string name="feed_percentile">百分位</string>
+    <string name="registry_consent">对于受支持的公开软件包，npm 接收公开包名，Maven Central 接收公开组和构件标识。不发送私有坐标或凭据。</string>
+    <string name="registry_published">注册表发布版本</string>
+    <string name="registry_notice">注册表元数据（PyPI 版本、npm latest 标签或 Maven release）不证明该版本最新、稳定、兼容或安全。修改软件前请核实供应商公告。</string>
 </resources>

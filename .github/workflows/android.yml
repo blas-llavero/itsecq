@@ -71,6 +71,12 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/EpssFeed.java tests/EpssFeedTest.java
           java -cp "$classes" org.itsecq.android.EpssFeedTest
+      - name: Test registry coordinates
+        shell: bash
+        run: |
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/RegistryCoordinates.java tests/RegistryCoordinatesTest.java
+          java -cp "$classes" org.itsecq.android.RegistryCoordinatesTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

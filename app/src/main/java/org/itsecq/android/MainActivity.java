@@ -222,18 +222,19 @@ public final class MainActivity extends Activity {
     private AutoAuditRun autoAuditActive,autoAuditLast;
     private static final class AutoAsset {
         final String id,name,product,version,eco,pkg,cpe;
-        final boolean osv,nvd,pypi;
+        final boolean osv,nvd;
+        final String registry;
         OsvClient.Result osvResult;NvdClient.Result nvdResult;
-        String pypiVersion="",pypiChecked="";
+        String publishedVersion="",publishedChecked="";
         // 0 pending/not run, 1 success, 2 failed, 3 partial.
-        int osvState,nvdState,pypiState;
+        int osvState,nvdState,registryState;
         AutoAsset(Asset a){
             id=a.id;name=a.name;product=a.product;version=a.version;pkg=a.osvPackage;cpe=a.nvdCpe;
             eco=a.osvEcosystem>=0&&a.osvEcosystem<OsvClient.ECOSYSTEMS.length?OsvClient.ECOSYSTEMS[a.osvEcosystem]:"";
             osv=OsvClient.valid(eco,pkg,version);nvd=NvdClient.valid(cpe,version);
-            pypi=osv&&"PyPI".equals(eco)&&PypiClient.valid(pkg);
+            registry=osv?RegistryClient.source(eco,pkg):"";
         }
-        int queries(){return (osv?1:0)+(nvd?1:0)+(pypi?1:0);}
+        int queries(){return (osv?1:0)+(nvd?1:0)+(registry.isEmpty()?0:1);}
         boolean matches(Asset a){
             AutoAsset now=new AutoAsset(a);return id.equals(now.id)&&name.equals(now.name)&&product.equals(now.product)&&version.equals(now.version)
                 &&eco.equals(now.eco)&&pkg.equals(now.pkg)&&cpe.equals(now.cpe);
@@ -280,7 +281,7 @@ public final class MainActivity extends Activity {
         String[] labels=new String[choices.size()];boolean[] selected=new boolean[choices.size()];
         for(int i=0;i<labels.length;i++){
             AutoAsset a=choices.get(i);labels[i]=a.name+" | "+a.version+
-                (a.osv?"\nOSV: "+a.eco+" / "+a.pkg+" / "+a.version:"")+(a.nvd?"\nNVD: "+a.cpe:"")+(a.pypi?"\nPyPI: "+a.pkg:"");
+                (a.osv?"\nOSV: "+a.eco+" / "+a.pkg+" / "+a.version:"")+(a.nvd?"\nNVD: "+a.cpe:"")+(!a.registry.isEmpty()?"\n"+a.registry+": "+a.pkg:"");
         }
         final int rev=scopeRevision;
         AlertDialog picker=new AlertDialog.Builder(this).setTitle(getString(R.string.auto_select,all.size(),choices.size()))
@@ -293,7 +294,7 @@ public final class MainActivity extends Activity {
                 if(rows.isEmpty())return;
                 AutoAuditRun run=new AutoAuditRun(rev,all.size(),choices.size(),rows);
                 if(!autoAuditCurrent(run)||worksheetBusy())return;
-                new AlertDialog.Builder(this).setTitle(R.string.auto_title).setMessage(t(R.string.auto_consent)+"\n\n"+t(R.string.kev_consent)+"\n"+t(R.string.feed_notice)+"\n\n"+getString(R.string.auto_progress,0,run.queries))
+                new AlertDialog.Builder(this).setTitle(R.string.auto_title).setMessage(t(R.string.auto_consent)+"\n"+t(R.string.registry_consent)+"\n\n"+t(R.string.kev_consent)+"\n"+t(R.string.feed_notice)+"\n\n"+getString(R.string.auto_progress,0,run.queries))
                     .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.auto_start,(x,y)->{
                         if(autoAuditCurrent(run)&&!worksheetBusy()&&!feedBusy&&guidanceForeground)startAutoAudit(run);
                     }).show();
@@ -330,8 +331,8 @@ public final class MainActivity extends Activity {
                         autoTick(r);
                     }
                     if(r.stop||Thread.currentThread().isInterrupted())break;
-                    if(a.pypi){
-                        try{a.pypiVersion=PypiClient.query(a.pkg);a.pypiChecked=java.time.Instant.now().toString();a.pypiState=1;}catch(Exception e){a.pypiState=2;}
+                    if(!a.registry.isEmpty()){
+                        try{a.publishedVersion=RegistryClient.query(a.eco,a.pkg);a.publishedChecked=java.time.Instant.now().toString();a.registryState=1;}catch(Exception e){a.registryState=2;}
                         autoTick(r);
                     }
                 }
@@ -416,12 +417,12 @@ public final class MainActivity extends Activity {
             s.append("\n");
             if(details&&a.nvdResult!=null)s.append(nvdText(a.nvdResult));
         }
-        if(a.pypi){
-            s.append("PyPI: ").append(autoState(a.pypiState)).append("\n");
-            if(a.pypiState==1)s.append(t(R.string.auto_latest)).append(": ").append(a.pypiVersion).append(" | UTC: ").append(a.pypiChecked).append("\n")
-                .append(t(a.version.equals(a.pypiVersion)?R.string.auto_equal:R.string.auto_different)).append("\n");
-        }
-        if(!a.pypi)s.append(t(R.string.auto_vendor)).append("\n");
+        if(!a.registry.isEmpty()){
+            s.append(a.registry).append(": ").append(autoState(a.registryState)).append("\n");
+            if(a.registryState==1)s.append(t(R.string.registry_published)).append(": ").append(a.publishedVersion).append(" | UTC: ").append(a.publishedChecked).append("\n")
+                .append(t(a.version.equals(a.publishedVersion)?R.string.auto_equal:R.string.auto_different)).append("\n");
+            s.append(t(R.string.registry_notice)).append("\n");
+        }else s.append(t(R.string.auto_vendor)).append("\n");
         if(a.osvResult!=null&&!details){
             int count=0;for(OsvClient.Advisory advisory:a.osvResult.entries){
                 if(count++==10){s.append(t(R.string.auto_more)).append("\n");break;}

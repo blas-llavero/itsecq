@@ -375,4 +375,7 @@
     <string name="feed_epss_notice">FIRST EPSS estimates the probability of observed exploitation in the next 30 days, not the probability of compromise of this asset. Missing scores are unknown. See FIRST EPSS documentation.</string>
     <string name="feed_scores">FIRST EPSS scores available: %1$d of %2$d candidate CVEs</string>
     <string name="feed_percentile">Percentile</string>
+    <string name="registry_consent">For supported public packages, npm receives the public package name and Maven Central receives the public group and artifact identifiers. No private coordinates or credentials.</string>
+    <string name="registry_published">Published registry version</string>
+    <string name="registry_notice">Registry metadata (PyPI version, npm latest tag, or Maven release) is not proof of the newest, stable, compatible or secure version. Verify vendor guidance before changing software.</string>
 </resources>
