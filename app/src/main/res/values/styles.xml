@@ -1,25 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ITSECQ.Base" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:colorAccent">#53E7F5</item>
-        <item name="android:colorControlActivated">#53E7F5</item>
-        <item name="android:colorControlNormal">#A4BDCD</item>
-        <item name="android:colorControlHighlight">#3353E7F5</item>
-        <item name="android:colorButtonNormal">#103647</item>
-        <item name="android:colorBackground">#080F18</item>
-        <item name="android:windowBackground">#080F18</item>
-        <item name="android:statusBarColor">#080F18</item>
-        <item name="android:navigationBarColor">#080F18</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:fontFamily">sans-serif</item>
-        <item name="android:alertDialogTheme">@style/Theme.ITSECQ.Dialog</item>
-    </style>
-    <style name="Theme.ITSECQ.Dialog" parent="android:style/Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">#53E7F5</item>
-        <item name="android:colorControlActivated">#53E7F5</item>
-        <item name="android:colorControlNormal">#A4BDCD</item>
-        <item name="android:colorControlHighlight">#3353E7F5</item>
-        <item name="android:colorBackground">#101C29</item>
+    <style name="Theme.ITSECQ.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#006891</item>
+        <item name="android:colorControlActivated">#006891</item>
+        <item name="android:colorControlHighlight">#22006891</item>
+        <item name="android:windowBackground">#F0F5F8</item>
+        <item name="android:statusBarColor">#F0F5F8</item>
+        <item name="android:navigationBarColor">#083B5C</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:fontFamily">sans-serif</item>
     </style>
     <style name="Theme.ITSECQ" parent="Theme.ITSECQ.Base" />
