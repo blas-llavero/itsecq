@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.41-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.42-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -159,3 +159,7 @@ Receive a prepared local inventory directly in Android over HTTPS on an explicit
 
 ## Named saves, selected folder and automatic mode (v0.1.41-alpha)
 Settings > Audit/configuration folder selects a persistent Android document-tree destination for additional encrypted copies. The internal vault and preferences remain authoritative; external copies are device-key-bound and not a portable backup or restore source. New/replace saves use explicit names and exact company/scope/domain matching. The automatic/manual selector is at the top; automatic workflow can import passive local network configuration with consent, check the explicitly authorized hostname and then offer mapped vulnerability analysis with separate public-coordinate consent. Unknown inventory help hides fictional examples. See [workflow notes](docs/AUDIT_WORKFLOW.md).
+
+
+## Folder permission lint fix (v0.1.42-alpha)
+Pass the explicit read/write grant constants to the persistent document-tree permission API after verifying both grants were returned by Android. Fixes WrongConstant in lintDebug; the scope of requested access and encryption remain unchanged.

@@ -1738,7 +1738,7 @@ public final class MainActivity extends Activity {
         try{
             Uri tree=data.getData();int flags=data.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             if(flags!=(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION))throw new java.io.IOException("Permission");
-            getContentResolver().takePersistableUriPermission(tree,flags);archive.select(tree);refreshArchiveStatus();archiveConfiguration(true);
+            getContentResolver().takePersistableUriPermission(tree,Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);archive.select(tree);refreshArchiveStatus();archiveConfiguration(true);
         }catch(Exception e){info(R.string.archive_title,t(R.string.archive_error));}
     }
     private void startAutomaticWorkflow(){
