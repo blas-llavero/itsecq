@@ -401,4 +401,16 @@
     <string name="collector_invalid">Dirección o código no válido</string>
     <string name="collector_running">Recibiendo el inventario de forma segura…</string>
     <string name="collector_error">Transferencia fallida. Comprueba el emparejamiento, certificado, red e inventario; genera otro código si es necesario.</string>
+    <string name="audit_mode">Modo de auditoría</string>
+    <string name="archive_title">Carpeta de auditorías y configuración</string>
+    <string name="archive_choose">Elegir carpeta</string>
+    <string name="archive_notice">Elige una carpeta de confianza para copias adicionales cifradas de auditorías y configuración. El almacén interno sigue siendo el principal. Las copias están vinculadas a esta instalación y todavía no se pueden restaurar desde la carpeta.</string>
+    <string name="archive_location">Ubicación de guardado</string>
+    <string name="archive_internal">Almacenamiento interno protegido de la aplicación</string>
+    <string name="archive_error">No se pudo completar la copia externa. Comprueba el acceso a la carpeta. Se conserva el guardado interno si se completó.</string>
+    <string name="audit_name">Nombre de auditoría</string>
+    <string name="audit_replace_named">Reemplazar auditoría con el mismo nombre</string>
+    <string name="audit_no_match">No hay auditoría con ese nombre y la misma empresa, alcance y dominio.</string>
+    <string name="auto_network_opt">Recopilar configuración pasiva de la red actual expresamente autorizada</string>
+    <string name="auto_workflow_notice">El modo automático recopila datos pasivos autorizados y comprueba el dominio autorizado; después ofrece análisis de vulnerabilidades con consentimiento separado. Los datos desconocidos quedan pendientes.</string>
 </resources>

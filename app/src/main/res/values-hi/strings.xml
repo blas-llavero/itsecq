@@ -401,4 +401,16 @@
     <string name="collector_invalid">अमान्य पता या कोड</string>
     <string name="collector_running">सूची सुरक्षित रूप से प्राप्त हो रही है…</string>
     <string name="collector_error">स्थानांतरण विफल। पेयरिंग, प्रमाणपत्र, नेटवर्क और सूची जाँचें; आवश्यक हो तो नया कोड बनाएँ।</string>
+    <string name="audit_mode">ऑडिट मोड</string>
+    <string name="archive_title">ऑडिट और कॉन्फ़िगरेशन फ़ोल्डर</string>
+    <string name="archive_choose">फ़ोल्डर चुनें</string>
+    <string name="archive_notice">अतिरिक्त एन्क्रिप्टेड प्रतियों के लिए विश्वसनीय फ़ोल्डर चुनें। आंतरिक वॉल्ट मुख्य रहेगा। प्रतियाँ इस इंस्टॉलेशन से जुड़ी हैं और अभी फ़ोल्डर से पुनर्स्थापित नहीं हो सकतीं।</string>
+    <string name="archive_location">सहेजने का स्थान</string>
+    <string name="archive_internal">सुरक्षित आंतरिक ऐप संग्रहण</string>
+    <string name="archive_error">बाहरी प्रति पूरी नहीं हुई। फ़ोल्डर की पहुँच जाँचें। पूरा हुआ आंतरिक सहेजना सुरक्षित रहता है।</string>
+    <string name="audit_name">ऑडिट का नाम</string>
+    <string name="audit_replace_named">समान नाम वाले ऑडिट को बदलें</string>
+    <string name="audit_no_match">समान नाम, कंपनी, दायरा और डोमेन वाला ऑडिट नहीं मिला।</string>
+    <string name="auto_network_opt">स्पष्ट रूप से अधिकृत वर्तमान नेटवर्क का निष्क्रिय कॉन्फ़िगरेशन एकत्र करें</string>
+    <string name="auto_workflow_notice">स्वचालित मोड अधिकृत निष्क्रिय डेटा एकत्र करता है, अधिकृत डोमेन जाँचता है और अलग सहमति से भेद्यता विश्लेषण प्रस्तुत करता है। अज्ञात डेटा लंबित रहता है।</string>
 </resources>

@@ -401,4 +401,16 @@
     <string name="collector_invalid">Indirizzo o codice non valido</string>
     <string name="collector_running">Ricezione sicura dell’inventario…</string>
     <string name="collector_error">Trasferimento non riuscito. Verifica associazione, certificato, rete e inventario; genera un nuovo codice se necessario.</string>
+    <string name="audit_mode">Modalità di audit</string>
+    <string name="archive_title">Cartella audit e configurazione</string>
+    <string name="archive_choose">Scegli cartella</string>
+    <string name="archive_notice">Scegli una cartella attendibile per copie cifrate aggiuntive. L’archivio interno resta quello principale. Le copie sono legate all’installazione e non sono ancora ripristinabili dalla cartella.</string>
+    <string name="archive_location">Posizione di salvataggio</string>
+    <string name="archive_internal">Archivio interno protetto</string>
+    <string name="archive_error">Copia esterna non riuscita. Verifica l’accesso alla cartella. Il salvataggio interno completato viene conservato.</string>
+    <string name="audit_name">Nome dell’audit</string>
+    <string name="audit_replace_named">Sostituisci audit con lo stesso nome</string>
+    <string name="audit_no_match">Nessun audit con lo stesso nome, azienda, ambito e dominio.</string>
+    <string name="auto_network_opt">Raccogli configurazione passiva della rete attuale esplicitamente autorizzata</string>
+    <string name="auto_workflow_notice">La modalità automatica raccoglie dati passivi autorizzati, verifica il dominio autorizzato e propone l’analisi delle vulnerabilità con consenso separato. I dati sconosciuti restano in sospeso.</string>
 </resources>

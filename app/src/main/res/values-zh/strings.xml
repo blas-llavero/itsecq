@@ -401,4 +401,16 @@
     <string name="collector_invalid">地址或代码无效</string>
     <string name="collector_running">正在安全接收清单…</string>
     <string name="collector_error">传输失败。请检查配对、证书、网络和清单；必要时生成新代码。</string>
+    <string name="audit_mode">审计模式</string>
+    <string name="archive_title">审计和配置文件夹</string>
+    <string name="archive_choose">选择文件夹</string>
+    <string name="archive_notice">选择可信文件夹保存额外的加密副本。内部保险库仍为主存储。副本绑定到此安装，暂不能从文件夹恢复。</string>
+    <string name="archive_location">保存位置</string>
+    <string name="archive_internal">受保护的应用内部存储</string>
+    <string name="archive_error">外部副本未完成。请检查文件夹权限。已完成的内部保存将保留。</string>
+    <string name="audit_name">审计名称</string>
+    <string name="audit_replace_named">替换同名审计</string>
+    <string name="audit_no_match">未找到名称、公司、范围和域名完全相同的审计。</string>
+    <string name="auto_network_opt">收集当前明确授权网络的被动配置</string>
+    <string name="auto_workflow_notice">自动模式收集授权的被动数据，检查授权域名，然后在单独同意后提供漏洞分析。未知数据保持待处理。</string>
 </resources>

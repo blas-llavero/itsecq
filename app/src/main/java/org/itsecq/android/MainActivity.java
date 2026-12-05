@@ -1227,6 +1227,7 @@ public final class MainActivity extends Activity {
         super.onActivityResult(request,resultCode,data);
         if(request==CREATE_PDF){pdfDestination(resultCode,data);return;}
         if(request==PICK_SBOM){receiveSbom(resultCode,data);return;}
+        if(request==PICK_ARCHIVE){receiveArchiveFolder(resultCode,data);return;}
         if(request!=PICK_EVIDENCE||resultCode!=RESULT_OK||data==null||data.getData()==null||importing)return;
         if(!validScope()){info(R.string.import_title,t(R.string.import_auth));return;}
         Uri uri=data.getData();String c=company.getText().toString(),s=scope.getText().toString();
@@ -1331,7 +1332,7 @@ public final class MainActivity extends Activity {
                 if(!next.isEmpty()&&!attestation.isChecked()){info(R.string.local_ai_title,t(R.string.local_ai_attest));return;}
                 boolean changed=!next.equals(localEndpoint());
                 String pref=changed||model.getSelectedItemPosition()==0?"auto":names[model.getSelectedItemPosition()];
-                localAiPrefs().edit().putString("endpoint",next).putBoolean("attested",!next.isEmpty()&&attestation.isChecked()).putString("model",pref).apply();
+                localAiPrefs().edit().putString("endpoint",next).putBoolean("attested",!next.isEmpty()&&attestation.isChecked()).putString("model",pref).apply();archiveConfiguration(false);
                 if(changed){localModels.clear();catalogEndpoint="";}
                 dialog.dismiss();
                 if(v==refresh)refreshLocalModels(true);
@@ -1580,6 +1581,11 @@ public final class MainActivity extends Activity {
     }
     private final ExecutorService vaultExecutor=Executors.newSingleThreadExecutor();
     private AuditVault vault;
+    private FolderArchive archive;
+    private TextView archiveStatus;
+    private Button modeButton,automaticButton;
+    private String auditName="";
+    private static final int PICK_ARCHIVE=413;
     private boolean vaultBusy=false;
     private org.json.JSONObject snapshot()throws Exception{
         org.json.JSONObject root=new org.json.JSONObject().put("schema",1).put("savedUtc",java.time.Instant.now().toString()).put("company",company.getText().toString())
@@ -1616,7 +1622,7 @@ public final class MainActivity extends Activity {
     private Worksheet decode(String json)throws Exception{
         org.json.JSONObject root=new org.json.JSONObject(json);
         if(root.getInt("schema")!=1)throw new java.io.IOException("Schema");
-        Worksheet w=new Worksheet();w.company=root.getString("company");w.domain=root.getString("domain");w.scope=root.getString("scope");
+        Worksheet w=new Worksheet();w.company=root.getString("company");w.domain=root.getString("domain");w.scope=root.getString("scope");w.auditName=root.optString("auditName",w.company);
         w.language=effectiveLanguage;w.observation="";w.needsRecheck=true;w.importedCompany="";w.importedScope="";
         org.json.JSONArray c=root.getJSONArray("controls"),a=root.getJSONArray("categories"),r=root.getJSONArray("records");
         if(c.length()!=statuses.length||a.length()!=assetStates.length||r.length()>100)throw new java.io.IOException("Shape");
@@ -1688,9 +1694,90 @@ public final class MainActivity extends Activity {
                 applyWorksheet(empty);updateSummary();pageRoot.requestFocus();
             }).show();
     }
+    private boolean automaticMode(){return getSharedPreferences("settings",MODE_PRIVATE).getBoolean("automatic_mode",false);}
+    private void updateMode(){
+        if(modeButton!=null)modeButton.setText(t(R.string.audit_mode)+": "+t(automaticMode()?R.string.guidance_auto:R.string.guidance_manual));
+        if(automaticButton!=null)automaticButton.setVisibility(automaticMode()?View.VISIBLE:View.GONE);
+    }
+    private void chooseMode(){
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        new AlertDialog.Builder(this).setTitle(R.string.audit_mode)
+            .setSingleChoiceItems(new String[]{t(R.string.guidance_auto),t(R.string.guidance_manual)},automaticMode()?0:1,(d,i)->{
+                getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("automatic_mode",i==0).apply();
+                updateMode();archiveConfiguration(false);d.dismiss();
+            }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private String folderDisplay(){return archive.selected()==null?t(R.string.archive_internal):archive.label();}
+    private void refreshArchiveStatus(){if(archiveStatus!=null)archiveStatus.setText(t(R.string.archive_location)+":\n"+folderDisplay());}
+    private String configJson()throws Exception{
+        return new org.json.JSONObject().put("schema",1).put("language",preference(this)).put("automaticMode",automaticMode())
+            .put("chatModel",modelPreference()).put("localModel",localPreference()).put("localEndpoint",localEndpoint())
+            .put("localAuthorized",localAiPrefs().getBoolean("attested",false)).toString();
+    }
+    private void archiveConfiguration(boolean notify){
+        final Uri tree=archive.selected();if(tree==null)return;
+        final String json;try{json=configJson();}catch(Exception e){return;}
+        vaultExecutor.execute(()->{
+            boolean ok=false;try{archive.saveConfig(tree,json);ok=true;}catch(Exception ignored){}
+            final boolean saved=ok;
+            if(notify||!saved)runOnUiThread(()->{if(alive())info(R.string.archive_title,t(saved?R.string.vault_done:R.string.archive_error)+"\n\n"+folderDisplay());});
+        });
+    }
+    private void chooseArchiveFolder(){
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        new AlertDialog.Builder(this).setTitle(R.string.archive_title).setMessage(t(R.string.archive_notice)+"\n\n"+folderDisplay())
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.archive_choose,(d,w)->{
+                try{Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    startActivityForResult(intent,PICK_ARCHIVE);
+                }catch(Exception e){info(R.string.archive_title,t(R.string.archive_error));}
+            }).show();
+    }
+    private void receiveArchiveFolder(int resultCode,Intent data){
+        if(resultCode!=RESULT_OK||data==null||data.getData()==null||worksheetBusy())return;
+        try{
+            Uri tree=data.getData();int flags=data.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            if(flags!=(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION))throw new java.io.IOException("Permission");
+            getContentResolver().takePersistableUriPermission(tree,flags);archive.select(tree);refreshArchiveStatus();archiveConfiguration(true);
+        }catch(Exception e){info(R.string.archive_title,t(R.string.archive_error));}
+    }
+    private void startAutomaticWorkflow(){
+        if(!automaticMode()||worksheetBusy()||!validScope()||!cleanScope()){info(R.string.auto_title,t(R.string.corr_scope));return;}
+        if(feedBusy){info(R.string.feed_title,t(R.string.feed_running));return;}
+        final int rev=scopeRevision,fg=collectorForegroundRevision;
+        final String c=company.getText().toString(),s=scope.getText().toString();
+        final boolean[] network={false};
+        new AlertDialog.Builder(this).setTitle(R.string.auto_title).setMultiChoiceItems(new String[]{t(R.string.auto_network_opt)},network,(d,i,on)->network[i]=on)
+            .setNeutralButton(R.string.help,(d,w)->info(R.string.auto_title,t(R.string.auto_workflow_notice)))
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.auto_start,(d,w)->{
+                if(!automaticMode()||rev!=scopeRevision||fg!=collectorForegroundRevision||!sameScope(c,s)||!cleanScope()||worksheetBusy()||!guidanceForeground)return;
+                if(network[0]){
+                    try{
+                        NetworkInventory.Snapshot n=NetworkInventory.read(this);
+                        java.util.List<Asset> added=new java.util.ArrayList<>();
+                        for(NetworkInventory.Candidate item:n.candidates){
+                            boolean duplicate=false;
+                            for(Asset a:scopedRecords())if(a.networkRole.equals(item.role)&&a.networkAddresses.equals(item.addresses)&&a.networkInterface.equals(n.iface)&&a.networkTransport.equals(n.transport)){duplicate=true;break;}
+                            if(!duplicate){
+                                Asset a=new Asset(c,s);a.name="NET-"+java.util.UUID.randomUUID();a.category="local".equals(item.role)?2:0;
+                                a.networkRole=item.role;a.networkAddresses=item.addresses;a.networkInterface=n.iface;a.networkTransport=n.transport;a.networkObserved=n.checked;added.add(a);
+                            }
+                        }
+                        if(records.size()+added.size()>100)throw new java.io.IOException("Limit");
+                        if(!n.sameConfiguration(NetworkInventory.read(this)))throw new java.io.IOException("Network changed");
+                        records.addAll(added);updateRecords();
+                    }catch(Exception e){Toast.makeText(this,R.string.net_error,Toast.LENGTH_LONG).show();}
+                }
+                Runnable next=()->{
+                    if(!alive()||!guidanceForeground||fg!=collectorForegroundRevision||rev!=scopeRevision||!sameScope(c,s)||!automaticMode())return;
+                    selectAutoAudit();
+                };
+                if(permission.isChecked())checkDomain(next);else next.run();
+            }).show();
+    }
     private String slotLabel(AuditVault.Slot slot){
         if(!slot.readable)return t(R.string.audit_unreadable)+" · "+slot.id;
-        String name=slot.company.trim().isEmpty()?t(R.string.company):slot.company;
+        String name=slot.name.trim().isEmpty()?slot.company:slot.name;
         if(name.length()>100)name=name.substring(0,100);
         String scopeLabel=slot.scope.length()>120?slot.scope.substring(0,120):slot.scope;
         String domainLabel=slot.domain.length()>100?slot.domain.substring(0,100):slot.domain;
@@ -1713,6 +1800,7 @@ public final class MainActivity extends Activity {
     }
     private void showSlots(int action,java.util.List<AuditVault.Slot> slots){
         if(action!=0&&slots.isEmpty()){info(R.string.vault_title,t(R.string.vault_empty));return;}
+        if(action==0){showSaveName(slots);return;}
         java.util.List<AuditVault.Slot> eligible=new java.util.ArrayList<>();
         String c=company.getText().toString(),s=scope.getText().toString(),dom=domain.getText().toString();
         for(AuditVault.Slot slot:slots)if(action!=0||(slot.readable&&slot.company.equals(c)&&slot.scope.equals(s)&&slot.domain.equals(dom)))eligible.add(slot);
@@ -1727,21 +1815,54 @@ public final class MainActivity extends Activity {
             confirmSlot(action,slot);
         }).setNegativeButton(android.R.string.cancel,null).show();
     }
-    private void confirmSlot(int action,AuditVault.Slot slot){
+    private void showSaveName(java.util.List<AuditVault.Slot> slots){
+        final int rev=scopeRevision;
+        EditText name=new EditText(this);styleField(name);name.setSingleLine(true);name.setSaveEnabled(false);
+        name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(120)});
+        name.setText(auditName.isEmpty()?company.getText().toString():auditName);
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView label=new TextView(this);label.setText(R.string.audit_name);panel.addView(label);panel.addView(name);
+        TextView location=new TextView(this);location.setText(t(R.string.archive_location)+":\n"+folderDisplay());location.setTextIsSelectable(true);panel.addView(location);
+        Button create=aiButton(panel,R.string.audit_save_new,v->{});
+        Button replace=aiButton(panel,R.string.audit_replace_named,v->{});
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.vault_save).setView(panel).setNegativeButton(android.R.string.cancel,null).create();
+        create.setOnClickListener(v->{
+            String value=name.getText().toString().trim();if(value.isEmpty()){name.setError(t(R.string.audit_name));return;}
+            if(rev!=scopeRevision||!cleanScope()||worksheetBusy())return;
+            if(slots.size()>=AuditVault.MAX_SLOTS){info(R.string.vault_title,t(R.string.audit_limit));return;}
+            dialog.dismiss();confirmSlot(0,null,value);
+        });
+        replace.setOnClickListener(v->{
+            String value=name.getText().toString().trim();if(value.isEmpty()){name.setError(t(R.string.audit_name));return;}
+            if(rev!=scopeRevision||!cleanScope()||worksheetBusy())return;
+            java.util.List<AuditVault.Slot> matches=new java.util.ArrayList<>();
+            for(AuditVault.Slot slot:slots)if(slot.readable&&slot.name.equals(value)&&slot.company.equals(company.getText().toString())&&slot.scope.equals(scope.getText().toString())&&slot.domain.equals(domain.getText().toString()))matches.add(slot);
+            if(matches.isEmpty()){info(R.string.vault_title,t(R.string.audit_no_match));return;}
+            dialog.dismiss();String[] labels=new String[matches.size()];for(int i=0;i<labels.length;i++)labels[i]=slotLabel(matches.get(i));
+            if(matches.size()==1)confirmSlot(0,matches.get(0),value);
+            else new AlertDialog.Builder(this).setTitle(R.string.audit_replace_named).setItems(labels,(d,i)->confirmSlot(0,matches.get(i),value)).setNegativeButton(android.R.string.cancel,null).show();
+        });
+        dialog.show();
+    }
+    private void confirmSlot(int action,AuditVault.Slot slot){confirmSlot(action,slot,"");}
+    private void confirmSlot(int action,AuditVault.Slot slot,String name){
+        final int expected=scopeRevision;
         int message=action==0?(slot==null?R.string.audit_save_new:R.string.vault_save_confirm):action==1?R.string.vault_load_confirm:R.string.vault_delete_confirm;
         new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(t(message)+(slot==null?"":"\n\n"+slotLabel(slot)))
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{
-                if(worksheetBusy())return;
+                if(worksheetBusy()||expected!=scopeRevision)return;
                 if(action==0&&!cleanScope()){info(R.string.vault_title,t(R.string.audit_scope_error));return;}
                 final String data;
-                try{data=action==0?snapshot().toString():"";}catch(Exception e){info(R.string.vault_title,t(R.string.vault_error));return;}
+                try{data=action==0?snapshot().put("auditName",name).toString():"";}catch(Exception e){info(R.string.vault_title,t(R.string.vault_error));return;}
+                final Uri targetFolder=archive.selected();final String savedFolder=folderDisplay();
                 vaultBusy=true;
                 AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
                 vaultExecutor.execute(()->{
-                    String loaded=null;boolean success=false;
-                    try{if(action==0){if(slot==null)vault.saveNew(data);else vault.replace(slot,data);}
-                        else if(action==1)loaded=vault.read(slot);else vault.remove(slot);success=true;}catch(Exception ignored){}
-                    final boolean ok=success;final String resultJson=loaded;
+                    String loaded=null;boolean success=false,external=true;
+                    try{if(action==0){String id;if(slot==null)id=vault.saveNew(data);else{vault.replace(slot,data);id=slot.id;}success=true;
+                            if(targetFolder!=null)try{archive.saveAudit(targetFolder,id,vault.encryptedCopy(id));}catch(Exception e){external=false;}}
+                        else if(action==1){loaded=vault.read(slot);success=true;}else{vault.remove(slot);success=true;}}catch(Exception ignored){}
+                    final boolean ok=success,archived=external;final String resultJson=loaded;
                     runOnUiThread(()->{
                         if(!alive())return;waiting.dismiss();vaultBusy=false;
                         if(!ok){info(R.string.vault_title,t(R.string.vault_error));return;}
@@ -1749,7 +1870,8 @@ public final class MainActivity extends Activity {
                             try{Worksheet restored=decode(resultJson);applyWorksheet(restored);updateSummary();}
                             catch(Exception e){info(R.string.vault_title,t(R.string.vault_error));return;}
                         }
-                        info(R.string.vault_title,t(R.string.vault_done));
+                        if(action==0){auditName=name;refreshArchiveStatus();info(R.string.vault_title,t(archived?R.string.vault_done:R.string.archive_error)+"\n\n"+t(R.string.archive_location)+":\n"+(archived?savedFolder:t(R.string.archive_internal)));}
+                        else info(R.string.vault_title,t(R.string.vault_done));
                     });
                 });
             }).show();
@@ -1786,7 +1908,7 @@ public final class MainActivity extends Activity {
         aiModel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){
                 if(!updatingModel&&aiModel.isEnabled()&&pos==aiModel.getSelectedItemPosition()&&pos>=0&&pos<=aiModels.size()){
-                    getSharedPreferences("settings",MODE_PRIVATE).edit().putString("ai_model",pos==0?"auto":aiModels.get(pos-1).id).apply();
+                    getSharedPreferences("settings",MODE_PRIVATE).edit().putString("ai_model",pos==0?"auto":aiModels.get(pos-1).id).apply();archiveConfiguration(false);
                 }
             }
             public void onNothingSelected(AdapterView<?> p){}
@@ -1879,6 +2001,8 @@ public final class MainActivity extends Activity {
         int selected=0;for(int i=0;i<LANGUAGE_CODES.length;i++)if(LANGUAGE_CODES[i].equals(current))selected=i;
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
         Spinner language=formSpinner(panel,R.string.language_settings,labels,selected);
+        Button folder=aiButton(panel,R.string.archive_title,v->{});
+        TextView location=new TextView(this);location.setText(folderDisplay());location.setTextIsSelectable(true);panel.addView(location);
         Button local=new Button(this);local.setAllCaps(false);local.setText(R.string.local_ai_title);styleButton(local,R.string.local_ai_title);panel.addView(local,verticalParams(4,4));
         Button chat=new Button(this);chat.setAllCaps(false);chat.setText(R.string.ai_settings);styleButton(chat,R.string.ai_settings);panel.addView(chat,verticalParams(4,4));
         Button manual=new Button(this);manual.setAllCaps(false);manual.setText(R.string.manual_title);styleButton(manual,R.string.manual_title);panel.addView(manual,verticalParams(4,4));
@@ -1886,9 +2010,10 @@ public final class MainActivity extends Activity {
             .setPositiveButton(R.string.language_apply,(d,w)->{
                 String next=LANGUAGE_CODES[language.getSelectedItemPosition()];
                 if(!next.equals(current)){
-                    getSharedPreferences("settings",MODE_PRIVATE).edit().putString("language",next).apply();recreate();
+                    getSharedPreferences("settings",MODE_PRIVATE).edit().putString("language",next).apply();archiveConfiguration(false);recreate();
                 }
             }).create();
+        folder.setOnClickListener(v->{dialog.dismiss();chooseArchiveFolder();});
         local.setOnClickListener(v->{dialog.dismiss();localAiSettings();});
         chat.setOnClickListener(v->{dialog.dismiss();aiSettings();});
         manual.setOnClickListener(v->{dialog.dismiss();showManual();});dialog.show();
@@ -1899,6 +2024,7 @@ public final class MainActivity extends Activity {
     private String effectiveLanguage = "en";
     private static final class Worksheet {
         String company, domain, language, observation;
+        String auditName="";
         String[] notes, assetNotes;
         int[] states, assetStates;
         String scope;
@@ -1937,7 +2063,7 @@ public final class MainActivity extends Activity {
     @Override public Object onRetainNonConfigurationInstance(){
         if(company==null||statuses==null)return null;
         Worksheet w=new Worksheet();
-        w.company=company.getText().toString();w.domain=domain.getText().toString();
+        w.company=company.getText().toString();w.domain=domain.getText().toString();w.auditName=auditName;
         w.language=effectiveLanguage;w.observation=observation;w.authorized=permission.isChecked();
         w.checking=!check.isEnabled();w.needsRecheck=result.getText().toString().equals(t(R.string.language_recheck));
         w.scope=scope.getText().toString();w.scopeAuthorized=scopeAuthorized.isChecked();
@@ -1959,7 +2085,7 @@ public final class MainActivity extends Activity {
     }
     private void applyWorksheet(Worksheet w){
         if(guidance!=null){guidance.stopped=true;guidance=null;if(guidanceDialog!=null)guidanceDialog.dismiss();}
-        osvResults.clear();nvdResults.clear();autoAuditLast=null;scopeRevision++;
+        auditName=w.auditName;osvResults.clear();nvdResults.clear();autoAuditLast=null;scopeRevision++;
         invalidateHttps();
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
         scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);guidance=w.savedGuidance;
@@ -2082,7 +2208,8 @@ public final class MainActivity extends Activity {
         Button help=new Button(this);help.setText("?");styleButton(help,R.string.help);
         help.setTextSize(20);help.setMinHeight(dp(48));help.setMinimumHeight(dp(48));help.setPadding(0,0,0,0);
         help.setContentDescription(getString(R.string.field_help_access,title));
-        help.setOnClickListener(v->showFieldHelp(title,parts[0],example,field instanceof EditText));
+        help.setOnClickListener(v->{boolean unknown=index==32&&field instanceof Spinner&&((Spinner)field).getSelectedItemPosition()==0;
+            showFieldHelp(title,parts[0],unknown?null:example,field instanceof EditText&&!unknown);});
         LinearLayout.LayoutParams helpParams=new LinearLayout.LayoutParams(dp(48),dp(48));helpParams.setMarginStart(dp(6));
         if(field instanceof EditText){
             Button choices=new Button(this);choices.setText("▾");styleButton(choices,R.string.help);
@@ -2141,11 +2268,10 @@ public final class MainActivity extends Activity {
         TextView description=new TextView(this);description.setText(explanation);
         description.setTextColor(INK);description.setTextSize(16);description.setTextIsSelectable(true);
         description.setLineSpacing(dp(2),1.05f);panel.addView(description,verticalParams(2,8));
-        TextView heading=new TextView(this);heading.setText(R.string.field_help_example);heading.setTextColor(NAVY);
-        heading.setTextSize(16);bold(heading);accessibleHeading(heading);panel.addView(heading,verticalParams(4,4));
-        TextView sample=new TextView(this);sample.setText(example);infoPanel(sample);sample.setTextIsSelectable(true);
-        panel.addView(sample);
-        if(copyAllowed)aiButton(panel,R.string.field_help_copy_example,v->copyHelpText(example));
+        if(example!=null){TextView heading=new TextView(this);heading.setText(R.string.field_help_example);heading.setTextColor(NAVY);
+            heading.setTextSize(16);bold(heading);accessibleHeading(heading);panel.addView(heading,verticalParams(4,4));
+            TextView sample=new TextView(this);sample.setText(example);infoPanel(sample);sample.setTextIsSelectable(true);panel.addView(sample);
+            if(copyAllowed)aiButton(panel,R.string.field_help_copy_example,v->copyHelpText(example));}
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
         new AlertDialog.Builder(this).setTitle(title).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
     }
@@ -2167,13 +2293,15 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved){
         super.onCreate(saved);
-        ai=new ChatGptClient(this);vault=new AuditVault(this);
+        ai=new ChatGptClient(this);vault=new AuditVault(this);archive=new FolderArchive(this);
         // Reduce accidental capture of sensitive audit notes. Sharing remains explicit.
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
         pageRoot=new LinearLayout(this);pageRoot.setOrientation(LinearLayout.VERTICAL);pageRoot.setBackgroundColor(PAPER);
         pageRoot.setPadding(dp(14),dp(12),dp(14),dp(18));scroll.setBackgroundColor(PAPER);scroll.addView(pageRoot);setContentView(scroll);
         content=paperPanel();
+        modeButton=button(R.string.audit_mode,v->chooseMode());
+        automaticButton=button(R.string.auto_start,v->startAutomaticWorkflow());updateMode();
         if(Build.VERSION.SDK_INT>=30){
             getWindow().setDecorFitsSystemWindows(false);
             scroll.setOnApplyWindowInsetsListener((v,insets)->{
@@ -2208,6 +2336,8 @@ public final class MainActivity extends Activity {
         section(R.string.enterprise_inventory);label(t(R.string.enterprise_notice),14);
         label(t(R.string.enterprise_scope),16);scope=edit(R.string.enterprise_scope);
         scopeAuthorized=new CheckBox(this);scopeAuthorized.setText(R.string.enterprise_authorization);scopeAuthorized.setMinimumHeight(dp(48));addFieldHelp(content,scopeAuthorized,t(R.string.enterprise_authorization),fieldHelpIndex(R.string.enterprise_authorization),null);
+        archiveStatus=new TextView(this);infoPanel(archiveStatus);archiveStatus.setTextIsSelectable(true);content.addView(archiveStatus);refreshArchiveStatus();
+        button(R.string.vault_save,v->vaultAction(0));
         scope.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
             public void onTextChanged(CharSequence s,int start,int before,int count){scopeRevision++;scopeAuthorized.setChecked(false);permission.setChecked(false);invalidateHttps();}
@@ -2294,7 +2424,8 @@ public final class MainActivity extends Activity {
         return out.toString();
     }
     private void showTechnical(){info(R.string.tech_title,technicalText());}
-    private void checkDomain(){
+    private void checkDomain(){checkDomain(null);}
+    private void checkDomain(Runnable next){
         if(!permission.isChecked()){result.setText(R.string.need_permission);return;}
         final String host;
         try{
@@ -2314,7 +2445,7 @@ public final class MainActivity extends Activity {
                 }
                 report=out.append(t(R.string.observation_limit)).toString();
             }catch(Exception e){report=host+"\n"+t(R.string.failed);}finally{if(c!=null)c.disconnect();}
-            final String output=report;final HttpsCriteria measured=assessed;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()){if(requestRevision==revision&&requestScope==scopeRevision&&permission.isChecked()){observation=output;result.setText(output);if(scoped&&sameScope(requestCompany,requestScopeText)){httpsCriteria=measured;httpsCompany=requestCompany;httpsScope=requestScopeText;}}else result.setText(R.string.not_checked);check.setEnabled(true);}});
+            final String output=report;final HttpsCriteria measured=assessed;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()){if(requestRevision==revision&&requestScope==scopeRevision&&permission.isChecked()){observation=output;result.setText(output);if(scoped&&sameScope(requestCompany,requestScopeText)){httpsCriteria=measured;httpsCompany=requestCompany;httpsScope=requestScopeText;}}else result.setText(R.string.not_checked);check.setEnabled(true);if(next!=null)next.run();}});
         });
     }
     private String reportText(){

@@ -401,4 +401,16 @@
     <string name="collector_invalid">عنوان أو رمز غير صالح</string>
     <string name="collector_running">جارٍ استلام قائمة الجرد بأمان…</string>
     <string name="collector_error">فشل النقل. تحقق من الاقتران والشهادة والشبكة وقائمة الجرد؛ أنشئ رمزًا جديدًا عند الحاجة.</string>
+    <string name="audit_mode">وضع التدقيق</string>
+    <string name="archive_title">مجلد التدقيق والإعدادات</string>
+    <string name="archive_choose">اختيار مجلد</string>
+    <string name="archive_notice">اختر مجلدًا موثوقًا للنسخ المشفرة الإضافية. يبقى المخزن الداخلي أساسيًا. النسخ مرتبطة بهذا التثبيت ولا يمكن استعادتها من المجلد بعد.</string>
+    <string name="archive_location">مكان الحفظ</string>
+    <string name="archive_internal">تخزين التطبيق الداخلي المحمي</string>
+    <string name="archive_error">لم تكتمل النسخة الخارجية. تحقق من الوصول إلى المجلد. يتم الاحتفاظ بالحفظ الداخلي المكتمل.</string>
+    <string name="audit_name">اسم التدقيق</string>
+    <string name="audit_replace_named">استبدال التدقيق بالاسم نفسه</string>
+    <string name="audit_no_match">لا يوجد تدقيق بنفس الاسم والشركة والنطاق واسم النطاق.</string>
+    <string name="auto_network_opt">جمع إعدادات الشبكة الحالية المصرح بها صراحة بصورة سلبية</string>
+    <string name="auto_workflow_notice">يجمع الوضع التلقائي البيانات السلبية المصرح بها ويفحص النطاق المصرح به ثم يعرض تحليل الثغرات بموافقة منفصلة. تبقى البيانات المجهولة معلقة.</string>
 </resources>

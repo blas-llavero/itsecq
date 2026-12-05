@@ -30,8 +30,8 @@ final class AuditVault {
         file=new AtomicFile(new File(directory,legacy?"audit-v1.enc":"audit-v2-"+id+".enc"));
     }
     static final class Slot {
-        final String id,company,scope,domain,date;final boolean readable;
-        Slot(String id,String company,String scope,String domain,String date,boolean readable){this.id=id;this.company=company;this.scope=scope;this.domain=domain;this.date=date;this.readable=readable;}
+        final String id,company,scope,domain,date,name;final boolean readable;
+        Slot(String id,String company,String scope,String domain,String date,String name,boolean readable){this.id=id;this.company=company;this.scope=scope;this.domain=domain;this.date=date;this.name=name;this.readable=readable;}
     }
     private java.util.Set<String> ids()throws IOException{
         java.util.Set<String> result=new java.util.TreeSet<>();
@@ -54,20 +54,20 @@ final class AuditVault {
                 try{
                     org.json.JSONObject o=new org.json.JSONObject(new AuditVault(directory,key).loadInternal());
                     if(o.getInt("schema")!=1)throw new IOException("Schema");
-                    result.add(new Slot(key,o.getString("company"),o.getString("scope"),o.getString("domain"),o.optString("savedUtc",""),true));
-                }catch(Exception e){result.add(new Slot(key,"","","","",false));}
+                    result.add(new Slot(key,o.getString("company"),o.getString("scope"),o.getString("domain"),o.optString("savedUtc",""),o.optString("auditName",o.getString("company")),true));
+                }catch(Exception e){result.add(new Slot(key,"","","","","",false));}
             }
             result.sort((a,b)->{int cmp=b.date.compareTo(a.date);return cmp!=0?cmp:a.id.compareTo(b.id);});
             return result;
         }
     }
-    void saveNew(String json)throws Exception{
+    String saveNew(String json)throws Exception{
         synchronized(LOCK){
             if(ids().size()>=MAX_SLOTS)throw new IOException("Slot limit");
             String id=java.util.UUID.randomUUID().toString();
             AuditVault target=new AuditVault(directory,id);
             if(target.exists())throw new IOException("Collision");
-            target.saveInternal(json);
+            target.saveInternal(json);return id;
         }
     }
     void replace(Slot slot,String json)throws Exception{
@@ -75,7 +75,16 @@ final class AuditVault {
             AuditVault target=new AuditVault(directory,slot.id);
             org.json.JSONObject old=new org.json.JSONObject(target.loadInternal()),next=new org.json.JSONObject(json);
             for(String key:new String[]{"company","scope","domain"})if(!old.getString(key).equals(next.getString(key)))throw new IOException("Scope mismatch");
+            if(!old.optString("auditName",old.getString("company")).equals(next.optString("auditName",next.getString("company"))))throw new IOException("Name mismatch");
             target.saveInternal(json);
+        }
+    }
+    byte[] encryptedCopy(String id)throws Exception{
+        synchronized(LOCK){
+            AuditVault target=new AuditVault(directory,id);target.loadInternal();
+            try(FileInputStream in=target.file.openRead();ByteArrayOutputStream out=new ByteArrayOutputStream()){
+                byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(out.size()+n>MAX+128)throw new IOException("Limit");out.write(b,0,n);}return out.toByteArray();
+            }
         }
     }
     String read(Slot slot)throws Exception{synchronized(LOCK){return new AuditVault(directory,slot.id).loadInternal();}}

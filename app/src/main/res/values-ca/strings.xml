@@ -401,4 +401,16 @@
     <string name="collector_invalid">Adreça o codi no vàlid</string>
     <string name="collector_running">Rebent l’inventari de manera segura…</string>
     <string name="collector_error">La transferència ha fallat. Verifica l’aparellament, el certificat, la xarxa i l’inventari; genera un codi nou si cal.</string>
+    <string name="audit_mode">Mode d’auditoria</string>
+    <string name="archive_title">Carpeta d’auditories i configuració</string>
+    <string name="archive_choose">Tria la carpeta</string>
+    <string name="archive_notice">Tria una carpeta de confiança per a còpies addicionals xifrades de les auditories i la configuració. El magatzem intern continua sent el principal. Les còpies estan vinculades a aquesta instal·lació i encara no es poden restaurar des de la carpeta.</string>
+    <string name="archive_location">Ubicació de desament</string>
+    <string name="archive_internal">Emmagatzematge intern protegit de l’aplicació</string>
+    <string name="archive_error">No s’ha pogut completar la còpia externa. Comprova l’accés a la carpeta. Es conserva el desament intern si s’ha completat.</string>
+    <string name="audit_name">Nom de l’auditoria</string>
+    <string name="audit_replace_named">Reemplaça l’auditoria amb el mateix nom</string>
+    <string name="audit_no_match">No hi ha cap auditoria amb aquest nom i la mateixa empresa, abast i domini.</string>
+    <string name="auto_network_opt">Recopila la configuració passiva de la xarxa actual explícitament autoritzada</string>
+    <string name="auto_workflow_notice">El mode automàtic recopila només dades passives autoritzades i comprova el domini autoritzat; després ofereix l’anàlisi de vulnerabilitats amb consentiment separat. Les dades desconegudes queden pendents.</string>
 </resources>

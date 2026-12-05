@@ -401,4 +401,16 @@
     <string name="collector_invalid">Endereço ou código inválido</string>
     <string name="collector_running">A receber o inventário em segurança…</string>
     <string name="collector_error">Falha na transferência. Verifique o emparelhamento, certificado, rede e inventário; gere novo código se necessário.</string>
+    <string name="audit_mode">Modo de auditoria</string>
+    <string name="archive_title">Pasta de auditorias e configuração</string>
+    <string name="archive_choose">Escolher pasta</string>
+    <string name="archive_notice">Escolha uma pasta de confiança para cópias adicionais cifradas. O cofre interno continua a ser o principal. As cópias estão vinculadas à instalação e ainda não podem ser restauradas da pasta.</string>
+    <string name="archive_location">Local de gravação</string>
+    <string name="archive_internal">Armazenamento interno protegido</string>
+    <string name="archive_error">Falha na cópia externa. Verifique o acesso à pasta. A gravação interna concluída é conservada.</string>
+    <string name="audit_name">Nome da auditoria</string>
+    <string name="audit_replace_named">Substituir auditoria com o mesmo nome</string>
+    <string name="audit_no_match">Não existe auditoria com esse nome, empresa, âmbito e domínio.</string>
+    <string name="auto_network_opt">Recolher configuração passiva da rede atual explicitamente autorizada</string>
+    <string name="auto_workflow_notice">O modo automático recolhe dados passivos autorizados, verifica o domínio autorizado e oferece análise de vulnerabilidades com consentimento separado. Dados desconhecidos ficam pendentes.</string>
 </resources>

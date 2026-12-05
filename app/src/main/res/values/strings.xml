@@ -401,4 +401,16 @@
     <string name="collector_invalid">Invalid address or code</string>
     <string name="collector_running">Receiving inventory securely…</string>
     <string name="collector_error">Transfer failed. Verify pairing, certificate, network and inventory; create a new code if needed.</string>
+    <string name="audit_mode">Audit mode</string>
+    <string name="archive_title">Audit and configuration folder</string>
+    <string name="archive_choose">Choose folder</string>
+    <string name="archive_notice">Choose a trusted folder for additional encrypted copies of audits and configuration. Internal storage remains the primary vault. Copies are bound to this installation and cannot be restored from the folder yet.</string>
+    <string name="archive_location">Save location</string>
+    <string name="archive_internal">Protected internal app storage</string>
+    <string name="archive_error">The external copy could not be completed. Check folder access. An already completed internal save is retained.</string>
+    <string name="audit_name">Audit name</string>
+    <string name="audit_replace_named">Replace audit with same name</string>
+    <string name="audit_no_match">No audit with this name and exact company, scope and domain.</string>
+    <string name="auto_network_opt">Collect passive configuration of the explicitly authorized current network</string>
+    <string name="auto_workflow_notice">Automatic mode collects only authorized passive network data and checks the authorized hostname, then offers vulnerability analysis with separate consent. Unknown data remain pending.</string>
 </resources>

@@ -401,4 +401,16 @@
     <string name="collector_invalid">Ungültige Adresse oder Code</string>
     <string name="collector_running">Inventar wird sicher empfangen…</string>
     <string name="collector_error">Übertragung fehlgeschlagen. Kopplung, Zertifikat, Netzwerk und Inventar prüfen; bei Bedarf neuen Code erzeugen.</string>
+    <string name="audit_mode">Auditmodus</string>
+    <string name="archive_title">Ordner für Audits und Konfiguration</string>
+    <string name="archive_choose">Ordner auswählen</string>
+    <string name="archive_notice">Wählen Sie einen vertrauenswürdigen Ordner für zusätzliche verschlüsselte Kopien. Der interne Tresor bleibt maßgeblich. Kopien sind an diese Installation gebunden und noch nicht aus dem Ordner wiederherstellbar.</string>
+    <string name="archive_location">Speicherort</string>
+    <string name="archive_internal">Geschützter interner App-Speicher</string>
+    <string name="archive_error">Externe Kopie fehlgeschlagen. Prüfen Sie den Ordnerzugriff. Eine abgeschlossene interne Speicherung bleibt erhalten.</string>
+    <string name="audit_name">Auditname</string>
+    <string name="audit_replace_named">Gleichnamiges Audit ersetzen</string>
+    <string name="audit_no_match">Kein Audit mit diesem Namen und identischem Unternehmen, Umfang und Domäne.</string>
+    <string name="auto_network_opt">Passive Konfiguration des ausdrücklich autorisierten aktuellen Netzwerks erfassen</string>
+    <string name="auto_workflow_notice">Der automatische Modus erfasst autorisierte passive Daten, prüft die autorisierte Domäne und bietet dann eine Schwachstellenanalyse mit separater Zustimmung an. Unbekannte Daten bleiben offen.</string>
 </resources>

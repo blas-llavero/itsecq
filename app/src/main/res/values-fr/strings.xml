@@ -401,4 +401,16 @@
     <string name="collector_invalid">Adresse ou code invalide</string>
     <string name="collector_running">Réception sécurisée de l’inventaire…</string>
     <string name="collector_error">Échec du transfert. Vérifiez l’association, le certificat, le réseau et l’inventaire ; générez un nouveau code si nécessaire.</string>
+    <string name="audit_mode">Mode d’audit</string>
+    <string name="archive_title">Dossier des audits et de la configuration</string>
+    <string name="archive_choose">Choisir un dossier</string>
+    <string name="archive_notice">Choisissez un dossier fiable pour des copies chiffrées supplémentaires. Le coffre interne reste principal. Les copies sont liées à cette installation et ne sont pas encore restaurables depuis le dossier.</string>
+    <string name="archive_location">Emplacement de sauvegarde</string>
+    <string name="archive_internal">Stockage interne protégé</string>
+    <string name="archive_error">Échec de la copie externe. Vérifiez l’accès au dossier. La sauvegarde interne terminée est conservée.</string>
+    <string name="audit_name">Nom de l’audit</string>
+    <string name="audit_replace_named">Remplacer l’audit de même nom</string>
+    <string name="audit_no_match">Aucun audit avec ce nom, cette entreprise, ce périmètre et ce domaine.</string>
+    <string name="auto_network_opt">Collecter la configuration passive du réseau actuel explicitement autorisé</string>
+    <string name="auto_workflow_notice">Le mode automatique collecte les données passives autorisées, vérifie le domaine autorisé puis propose une analyse des vulnérabilités avec consentement séparé. Les données inconnues restent en attente.</string>
 </resources>
