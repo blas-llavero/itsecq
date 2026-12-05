@@ -413,4 +413,7 @@
     <string name="audit_no_match">No audit with this name and exact company, scope and domain.</string>
     <string name="auto_network_opt">Collect passive configuration of the explicitly authorized current network</string>
     <string name="auto_workflow_notice">Automatic mode collects only authorized passive network data and checks the authorized hostname, then offers vulnerability analysis with separate consent. Unknown data remain pending.</string>
+    <string name="ai_callback_received">Authorization received. ITSECQ is finishing the connection.</string>
+    <string name="ai_callback_failed">Authorization not completed. Return to ITSECQ and try again.</string>
+    <string name="ai_return_app">Return to ITSECQ</string>
 </resources>

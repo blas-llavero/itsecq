@@ -28,6 +28,7 @@ final class ChatGptClient {
     private static final String SCOPE="chatgpt.tokens.use.direct";
     private static final SecureRandom RNG=new SecureRandom();
     private final SharedPreferences prefs;
+    private final Context strings;
     private volatile JSONObject session;
     private volatile ServerSocket listener;
     private volatile Socket accepted;
@@ -44,6 +45,7 @@ final class ChatGptClient {
     }
     interface Browser { void open(Uri uri); }
     ChatGptClient(Context c){
+        strings=c;
         prefs=c.getApplicationContext().getSharedPreferences("chatgpt_private",Context.MODE_PRIVATE);
         try{session=load();}catch(Exception e){session=null;}
     }
@@ -106,10 +108,15 @@ final class ChatGptClient {
         while(b.size()<limit){int c=in.read();if(c<0){if(b.size()==0)throw new EOFException("Stream ended");return b.toString("UTF-8").trim();}if(c=='\n')return b.toString("UTF-8").trim();b.write(c);}
         throw new IOException("Request too large");
     }
-    private static void reply(Socket s,boolean ok)throws IOException{
-        byte[] body=(ok?"Authorization received. Return to ITSECQ to finish connecting.":"Authorization not completed. Return to ITSECQ.").getBytes(StandardCharsets.UTF_8);
+    private void reply(Socket s,boolean ok)throws IOException{
+        String message=android.text.TextUtils.htmlEncode(strings.getString(ok?R.string.ai_callback_received:R.string.ai_callback_failed));
+        String link=android.text.TextUtils.htmlEncode(strings.getString(R.string.ai_return_app));
+        // Never echo the callback URI, code, state, account or token in the response.
+        String html="<!doctype html><html dir=\"auto\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>ITSECQ</title></head><body style=\"font:18px sans-serif;padding:24px\"><h1>ITSECQ</h1><p>"+message+"</p>"
+            +(ok?"<p><a style=\"display:inline-block;padding:16px;background:#083b5c;color:white;text-decoration:none;border-radius:8px\" href=\"intent://oauth-return#Intent;scheme=itsecq;package=org.itsecq.android;end\">"+link+"</a></p>":"")+"</body></html>";
+        byte[] body=html.getBytes(StandardCharsets.UTF_8);
         OutputStream out=s.getOutputStream();
-        out.write(("HTTP/1.1 "+(ok?"200 OK":"400 Bad Request")+"\r\nContent-Type: text/plain; charset=utf-8\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\nContent-Length: "+body.length+"\r\n\r\n").getBytes(StandardCharsets.US_ASCII));out.write(body);out.flush();
+        out.write(("HTTP/1.1 "+(ok?"200 OK":"400 Bad Request")+"\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\nContent-Length: "+body.length+"\r\n\r\n").getBytes(StandardCharsets.US_ASCII));out.write(body);out.flush();
     }
     private static JSONObject validateId(String jwt,String client,String nonce)throws Exception{
         String[] p=jwt.split("\\.",-1);if(p.length!=3)throw new SecurityException();
@@ -173,7 +180,7 @@ final class ChatGptClient {
                     if(candidate.getQueryParameters("code").size()!=1||candidate.getQueryParameter("code").isEmpty()){
                         try{reply(socket,false);}catch(IOException ignored){}throw new AuthFailure("CALLBACK_INVALID");
                     }
-                    callback=candidate;try{reply(socket,true);}catch(IOException ignored){}
+                    callback=candidate;AuthReturnActivity.allowReturn();try{reply(socket,true);}catch(IOException ignored){}
                 }catch(AuthFailure e){throw e;}catch(java.net.SocketTimeoutException e){
                     if(android.os.SystemClock.elapsedRealtime()>=deadline)throw new AuthFailure("CALLBACK_TIMEOUT");
                 }catch(IOException e){if(cancelled)throw e;}finally{accepted=null;}

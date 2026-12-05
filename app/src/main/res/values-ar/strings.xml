@@ -413,4 +413,7 @@
     <string name="audit_no_match">لا يوجد تدقيق بنفس الاسم والشركة والنطاق واسم النطاق.</string>
     <string name="auto_network_opt">جمع إعدادات الشبكة الحالية المصرح بها صراحة بصورة سلبية</string>
     <string name="auto_workflow_notice">يجمع الوضع التلقائي البيانات السلبية المصرح بها ويفحص النطاق المصرح به ثم يعرض تحليل الثغرات بموافقة منفصلة. تبقى البيانات المجهولة معلقة.</string>
+    <string name="ai_callback_received">تم استلام التفويض. يكمل ITSECQ الاتصال.</string>
+    <string name="ai_callback_failed">لم يكتمل التفويض. عد إلى ITSECQ وحاول مجددًا.</string>
+    <string name="ai_return_app">العودة إلى ITSECQ</string>
 </resources>

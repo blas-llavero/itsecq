@@ -1830,7 +1830,7 @@ public final class MainActivity extends Activity {
             String value=name.getText().toString().trim();if(value.isEmpty()){name.setError(t(R.string.audit_name));return;}
             if(rev!=scopeRevision||!cleanScope()||worksheetBusy())return;
             if(slots.size()>=AuditVault.MAX_SLOTS){info(R.string.vault_title,t(R.string.audit_limit));return;}
-            dialog.dismiss();confirmSlot(0,null,value);
+            dialog.dismiss();performSlot(0,null,value,rev);
         });
         replace.setOnClickListener(v->{
             String value=name.getText().toString().trim();if(value.isEmpty()){name.setError(t(R.string.audit_name));return;}
@@ -1849,7 +1849,9 @@ public final class MainActivity extends Activity {
         final int expected=scopeRevision;
         int message=action==0?(slot==null?R.string.audit_save_new:R.string.vault_save_confirm):action==1?R.string.vault_load_confirm:R.string.vault_delete_confirm;
         new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(t(message)+(slot==null?"":"\n\n"+slotLabel(slot)))
-            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->performSlot(action,slot,name,expected)).show();
+    }
+    private void performSlot(int action,AuditVault.Slot slot,String name,int expected){
                 if(worksheetBusy()||expected!=scopeRevision)return;
                 if(action==0&&!cleanScope()){info(R.string.vault_title,t(R.string.audit_scope_error));return;}
                 final String data;
@@ -1874,7 +1876,6 @@ public final class MainActivity extends Activity {
                         else info(R.string.vault_title,t(R.string.vault_done));
                     });
                 });
-            }).show();
     }
     private ChatGptClient ai;
     private final ExecutorService aiExecutor=Executors.newSingleThreadExecutor();
@@ -1949,10 +1950,17 @@ public final class MainActivity extends Activity {
             try{ai.signIn(uri->runOnUiThread(()->{if(alive()&&waiting.isShowing())openBrowser(uri);else ai.cancelSignIn();}));}catch(Exception e){failure=e;}
             final Exception error=failure;runOnUiThread(()->{if(!alive())return;waiting.dismiss();aiBusy=false;aiModels.clear();renderAi();
                 if(error!=null){if(!ai.wasCancelled())info(R.string.ai_settings,aiError(error));}
-                else if(ai.permitted())loadModels(false);
+                else if(ai.permitted()){returnAfterLogin();loadModels(false);}
                 else info(R.string.ai_settings,t(R.string.ai_no_permission));
             });
         });
+    }
+    private void returnAfterLogin(){
+        // Android may reject background activity starts. A browser link remains available.
+        if(!alive()||guidanceForeground)return;
+        try{
+            startActivity(new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        }catch(RuntimeException ignored){}
     }
     private void loadModels(boolean ignored){
         if(aiBusy)return;

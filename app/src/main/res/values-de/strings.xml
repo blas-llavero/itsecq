@@ -413,4 +413,7 @@
     <string name="audit_no_match">Kein Audit mit diesem Namen und identischem Unternehmen, Umfang und Domäne.</string>
     <string name="auto_network_opt">Passive Konfiguration des ausdrücklich autorisierten aktuellen Netzwerks erfassen</string>
     <string name="auto_workflow_notice">Der automatische Modus erfasst autorisierte passive Daten, prüft die autorisierte Domäne und bietet dann eine Schwachstellenanalyse mit separater Zustimmung an. Unbekannte Daten bleiben offen.</string>
+    <string name="ai_callback_received">Autorisierung erhalten. ITSECQ schließt die Verbindung ab.</string>
+    <string name="ai_callback_failed">Autorisierung nicht abgeschlossen. Kehren Sie zu ITSECQ zurück und versuchen Sie es erneut.</string>
+    <string name="ai_return_app">Zurück zu ITSECQ</string>
 </resources>

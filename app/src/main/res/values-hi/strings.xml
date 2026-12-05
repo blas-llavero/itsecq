@@ -413,4 +413,7 @@
     <string name="audit_no_match">समान नाम, कंपनी, दायरा और डोमेन वाला ऑडिट नहीं मिला।</string>
     <string name="auto_network_opt">स्पष्ट रूप से अधिकृत वर्तमान नेटवर्क का निष्क्रिय कॉन्फ़िगरेशन एकत्र करें</string>
     <string name="auto_workflow_notice">स्वचालित मोड अधिकृत निष्क्रिय डेटा एकत्र करता है, अधिकृत डोमेन जाँचता है और अलग सहमति से भेद्यता विश्लेषण प्रस्तुत करता है। अज्ञात डेटा लंबित रहता है।</string>
+    <string name="ai_callback_received">प्राधिकरण प्राप्त हुआ। ITSECQ कनेक्शन पूरा कर रहा है।</string>
+    <string name="ai_callback_failed">प्राधिकरण पूरा नहीं हुआ। ITSECQ पर लौटें और फिर प्रयास करें।</string>
+    <string name="ai_return_app">ITSECQ पर लौटें</string>
 </resources>

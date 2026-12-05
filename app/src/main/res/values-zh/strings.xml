@@ -413,4 +413,7 @@
     <string name="audit_no_match">未找到名称、公司、范围和域名完全相同的审计。</string>
     <string name="auto_network_opt">收集当前明确授权网络的被动配置</string>
     <string name="auto_workflow_notice">自动模式收集授权的被动数据，检查授权域名，然后在单独同意后提供漏洞分析。未知数据保持待处理。</string>
+    <string name="ai_callback_received">已收到授权。ITSECQ 正在完成连接。</string>
+    <string name="ai_callback_failed">授权未完成。请返回 ITSECQ 重试。</string>
+    <string name="ai_return_app">返回 ITSECQ</string>
 </resources>

@@ -413,4 +413,7 @@
     <string name="audit_no_match">No hi ha cap auditoria amb aquest nom i la mateixa empresa, abast i domini.</string>
     <string name="auto_network_opt">Recopila la configuració passiva de la xarxa actual explícitament autoritzada</string>
     <string name="auto_workflow_notice">El mode automàtic recopila només dades passives autoritzades i comprova el domini autoritzat; després ofereix l’anàlisi de vulnerabilitats amb consentiment separat. Les dades desconegudes queden pendents.</string>
+    <string name="ai_callback_received">Autorització rebuda. ITSECQ està finalitzant la connexió.</string>
+    <string name="ai_callback_failed">Autorització no completada. Torna a ITSECQ i torna-ho a provar.</string>
+    <string name="ai_return_app">Torna a ITSECQ</string>
 </resources>

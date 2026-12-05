@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.42-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.43-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -163,3 +163,7 @@ Settings > Audit/configuration folder selects a persistent Android document-tree
 
 ## Folder permission lint fix (v0.1.42-alpha)
 Pass the explicit read/write grant constants to the persistent document-tree permission API after verifying both grants were returned by Android. Fixes WrongConstant in lintDebug; the scope of requested access and encryption remain unchanged.
+
+
+## Login return and streamlined new saves (v0.1.43-alpha)
+After successful validated ChatGPT authentication, the app requests foreground return to the existing worksheet. Android may block background activity launches; the localized loopback response includes an explicit Return to ITSECQ link, available briefly after a state-validated callback. It carries no authorization code or tokens and does not authenticate a session. Browser tabs cannot be reliably closed by the app. Save as new audit starts saving directly after the name dialog; replace/load/delete retain confirmation, and the final storage-location result remains. Android/browser tests pending.

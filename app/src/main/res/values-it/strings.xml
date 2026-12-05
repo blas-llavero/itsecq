@@ -413,4 +413,7 @@
     <string name="audit_no_match">Nessun audit con lo stesso nome, azienda, ambito e dominio.</string>
     <string name="auto_network_opt">Raccogli configurazione passiva della rete attuale esplicitamente autorizzata</string>
     <string name="auto_workflow_notice">La modalità automatica raccoglie dati passivi autorizzati, verifica il dominio autorizzato e propone l’analisi delle vulnerabilità con consenso separato. I dati sconosciuti restano in sospeso.</string>
+    <string name="ai_callback_received">Autorizzazione ricevuta. ITSECQ sta completando la connessione.</string>
+    <string name="ai_callback_failed">Autorizzazione non completata. Torna a ITSECQ e riprova.</string>
+    <string name="ai_return_app">Torna a ITSECQ</string>
 </resources>
