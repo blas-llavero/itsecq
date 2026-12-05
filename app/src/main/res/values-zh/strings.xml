@@ -392,4 +392,13 @@
     <string name="sbom_confirm">将 %1$d 条选中记录作为新资产导入？不会覆盖现有记录。</string>
     <string name="sbom_added">已导入 %1$d 条记录。核实或开始授权自动分析。</string>
     <string name="sbom_origin">初始 SBOM 导入来源（记录可能已编辑）</string>
+    <string name="collector_title">连接采集器</string>
+    <string name="collector_notice">仅连接私有网络中已授权的采集器。在可信控制台核对证书指纹。一次性代码不会保存。导入前请检查清单。</string>
+    <string name="collector_ip">私有 IPv4 地址</string>
+    <string name="collector_pin">证书 SHA-256（64 个十六进制字符）</string>
+    <string name="collector_token">临时代码（64 个十六进制字符）</string>
+    <string name="collector_connect">连接</string>
+    <string name="collector_invalid">地址或代码无效</string>
+    <string name="collector_running">正在安全接收清单…</string>
+    <string name="collector_error">传输失败。请检查配对、证书、网络和清单；必要时生成新代码。</string>
 </resources>

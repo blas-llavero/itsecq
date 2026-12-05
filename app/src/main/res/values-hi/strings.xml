@@ -392,4 +392,13 @@
     <string name="sbom_confirm">%1$d चुने रिकॉर्ड नई परिसंपत्तियों के रूप में आयात करें? मौजूदा रिकॉर्ड नहीं बदलेंगे।</string>
     <string name="sbom_added">%1$d रिकॉर्ड आयातित। समीक्षा करें या अधिकृत स्वचालित विश्लेषण शुरू करें।</string>
     <string name="sbom_origin">प्रारंभिक SBOM आयात का स्रोत (रिकॉर्ड संपादित हो सकता है)</string>
+    <string name="collector_title">कलेक्टर जोड़ें</string>
+    <string name="collector_notice">केवल निजी नेटवर्क के अधिकृत कलेक्टर से जुड़ें। उसके विश्वसनीय कंसोल पर प्रमाणपत्र का फिंगरप्रिंट जाँचें। एक बार उपयोग होने वाला कोड सहेजा नहीं जाता। आयात से पहले सूची की समीक्षा करें।</string>
+    <string name="collector_ip">निजी IPv4 पता</string>
+    <string name="collector_pin">प्रमाणपत्र SHA-256 (64 हेक्स वर्ण)</string>
+    <string name="collector_token">अस्थायी कोड (64 हेक्स वर्ण)</string>
+    <string name="collector_connect">जोड़ें</string>
+    <string name="collector_invalid">अमान्य पता या कोड</string>
+    <string name="collector_running">सूची सुरक्षित रूप से प्राप्त हो रही है…</string>
+    <string name="collector_error">स्थानांतरण विफल। पेयरिंग, प्रमाणपत्र, नेटवर्क और सूची जाँचें; आवश्यक हो तो नया कोड बनाएँ।</string>
 </resources>

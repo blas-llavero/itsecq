@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.39-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.40-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -151,3 +151,7 @@ An optional read-only Python collector exports supported machine-wide Windows, L
 
 ## Original interface restored (v0.1.39-alpha)
 Restores the original light interface and behavior of v0.1.37-alpha at the owner's request, removing the cyberpunk theme introduced in v0.1.38-alpha. The version code is increased to support normal Android upgrades with the same signing key. All audit and local collector features from v0.1.37-alpha are retained.
+
+
+## Paired local collector transfer (v0.1.40-alpha)
+Receive a prepared local inventory directly in Android over HTTPS on an explicit private IPv4 address, with certificate SHA-256 pin, matching IP SAN and one-use pairing token. No cloud, discovery, automatic credential retention or silent import. See [pairing instructions](docs/COLLECTOR_PAIRING.md). The light interface is retained. End-to-end device tests pending.

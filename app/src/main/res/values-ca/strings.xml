@@ -392,4 +392,13 @@
     <string name="sbom_confirm">Importar %1$d registres seleccionats com a nous actius? No se sobreescriuran els registres existents.</string>
     <string name="sbom_added">S’han importat %1$d registres. Revisa’ls o inicia l’anàlisi automàtica autoritzada.</string>
     <string name="sbom_origin">Procedència de la importació SBOM inicial (el registre es pot haver editat)</string>
+    <string name="collector_title">Connectar col·lector</string>
+    <string name="collector_notice">Connecta només amb un col·lector autoritzat de la xarxa privada. Verifica l’empremta del certificat a la consola de confiança. El codi d’un sol ús no es desa. Revisa l’inventari abans d’importar-lo.</string>
+    <string name="collector_ip">Adreça IPv4 privada</string>
+    <string name="collector_pin">SHA-256 del certificat (64 caràcters hexadecimals)</string>
+    <string name="collector_token">Codi temporal (64 caràcters hexadecimals)</string>
+    <string name="collector_connect">Connectar</string>
+    <string name="collector_invalid">Adreça o codi no vàlid</string>
+    <string name="collector_running">Rebent l’inventari de manera segura…</string>
+    <string name="collector_error">La transferència ha fallat. Verifica l’aparellament, el certificat, la xarxa i l’inventari; genera un codi nou si cal.</string>
 </resources>

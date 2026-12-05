@@ -392,4 +392,13 @@
     <string name="sbom_confirm">Importare %1$d record selezionati come nuovi asset? I record esistenti non saranno sovrascritti.</string>
     <string name="sbom_added">Importati %1$d record. Verificali o avvia l’analisi automatica autorizzata.</string>
     <string name="sbom_origin">Provenienza dell’importazione SBOM iniziale (record eventualmente modificato)</string>
+    <string name="collector_title">Connetti collettore</string>
+    <string name="collector_notice">Connetti solo un collettore autorizzato sulla rete privata. Verifica l’impronta del certificato sulla console attendibile. Il codice monouso non viene salvato. Controlla l’inventario prima di importarlo.</string>
+    <string name="collector_ip">Indirizzo IPv4 privato</string>
+    <string name="collector_pin">SHA-256 del certificato (64 caratteri esadecimali)</string>
+    <string name="collector_token">Codice temporaneo (64 caratteri esadecimali)</string>
+    <string name="collector_connect">Connetti</string>
+    <string name="collector_invalid">Indirizzo o codice non valido</string>
+    <string name="collector_running">Ricezione sicura dell’inventario…</string>
+    <string name="collector_error">Trasferimento non riuscito. Verifica associazione, certificato, rete e inventario; genera un nuovo codice se necessario.</string>
 </resources>

@@ -392,4 +392,13 @@
     <string name="sbom_confirm">¿Importar %1$d registros seleccionados como nuevos activos? No se sobrescribirán los existentes.</string>
     <string name="sbom_added">Se importaron %1$d registros. Revísalos o inicia el análisis automático autorizado.</string>
     <string name="sbom_origin">Procedencia de la importación SBOM inicial (el registro puede haberse editado)</string>
+    <string name="collector_title">Conectar colector</string>
+    <string name="collector_notice">Conecta solo con un colector autorizado de la red privada. Verifica la huella del certificado en su consola de confianza. El código de un solo uso no se guarda. Revisa el inventario antes de importarlo.</string>
+    <string name="collector_ip">Dirección IPv4 privada</string>
+    <string name="collector_pin">SHA-256 del certificado (64 caracteres hexadecimales)</string>
+    <string name="collector_token">Código temporal (64 caracteres hexadecimales)</string>
+    <string name="collector_connect">Conectar</string>
+    <string name="collector_invalid">Dirección o código no válido</string>
+    <string name="collector_running">Recibiendo el inventario de forma segura…</string>
+    <string name="collector_error">Transferencia fallida. Comprueba el emparejamiento, certificado, red e inventario; genera otro código si es necesario.</string>
 </resources>

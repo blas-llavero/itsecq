@@ -392,4 +392,13 @@
     <string name="sbom_confirm">Import %1$d selected records as new inventory entries? Existing records will not be overwritten.</string>
     <string name="sbom_added">Imported %1$d records. Review them or start the authorized automatic analysis.</string>
     <string name="sbom_origin">Initial SBOM import provenance (record may have been edited)</string>
+    <string name="collector_title">Connect collector</string>
+    <string name="collector_notice">Only connect to an authorized private-network collector. Verify the certificate fingerprint on its trusted console. The one-use code is not saved. Review inventory before importing.</string>
+    <string name="collector_ip">Private IPv4 address</string>
+    <string name="collector_pin">Certificate SHA-256 (64 hex characters)</string>
+    <string name="collector_token">Temporary pairing code (64 hex characters)</string>
+    <string name="collector_connect">Connect</string>
+    <string name="collector_invalid">Invalid address or code</string>
+    <string name="collector_running">Receiving inventory securely…</string>
+    <string name="collector_error">Transfer failed. Verify pairing, certificate, network and inventory; create a new code if needed.</string>
 </resources>

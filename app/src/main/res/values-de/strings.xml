@@ -392,4 +392,13 @@
     <string name="sbom_confirm">%1$d ausgewählte Einträge als neue Anlagen importieren? Bestehende Einträge werden nicht überschrieben.</string>
     <string name="sbom_added">%1$d Einträge importiert. Prüfen oder autorisierte automatische Analyse starten.</string>
     <string name="sbom_origin">Herkunft des ursprünglichen SBOM-Imports (Eintrag möglicherweise bearbeitet)</string>
+    <string name="collector_title">Kollektor verbinden</string>
+    <string name="collector_notice">Nur mit einem autorisierten Kollektor im privaten Netzwerk verbinden. Prüfen Sie den Zertifikat-Fingerabdruck an seiner vertrauenswürdigen Konsole. Der Einmalcode wird nicht gespeichert. Inventar vor dem Import prüfen.</string>
+    <string name="collector_ip">Private IPv4-Adresse</string>
+    <string name="collector_pin">Zertifikat-SHA-256 (64 Hex-Zeichen)</string>
+    <string name="collector_token">Temporärer Code (64 Hex-Zeichen)</string>
+    <string name="collector_connect">Verbinden</string>
+    <string name="collector_invalid">Ungültige Adresse oder Code</string>
+    <string name="collector_running">Inventar wird sicher empfangen…</string>
+    <string name="collector_error">Übertragung fehlgeschlagen. Kopplung, Zertifikat, Netzwerk und Inventar prüfen; bei Bedarf neuen Code erzeugen.</string>
 </resources>

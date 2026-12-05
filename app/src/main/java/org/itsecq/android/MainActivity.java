@@ -1059,6 +1059,51 @@ public final class MainActivity extends Activity {
             NvdClient.Result n=nvdResults.get(a.id);if(n!=null)report.append(nvdText(n));
         }
     }
+    private int collectorForegroundRevision=0;
+    private EditText pairingField(LinearLayout panel,int label,int max,boolean secret){
+        TextView heading=new TextView(this);heading.setText(label);heading.setTextColor(NAVY);bold(heading);panel.addView(heading);
+        EditText e=new EditText(this);e.setSaveEnabled(false);e.setSingleLine(true);styleField(e);
+        e.setInputType(android.text.InputType.TYPE_CLASS_TEXT|(secret?android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD:android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS));
+        e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});
+        e.setContentDescription(t(label));panel.addView(e);return e;
+    }
+    private void connectCollector(){
+        if(worksheetBusy()){info(R.string.collector_title,t(R.string.vault_busy));return;}
+        if(!validScope()||!cleanScope()){info(R.string.collector_title,t(R.string.corr_scope));return;}
+        final int rev=scopeRevision,fg=collectorForegroundRevision;
+        final String c=company.getText().toString(),s=scope.getText().toString();
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView notice=new TextView(this);notice.setText(R.string.collector_notice);panel.addView(notice);
+        EditText host=pairingField(panel,R.string.collector_ip,15,false);
+        EditText pin=pairingField(panel,R.string.collector_pin,64,false);
+        EditText token=pairingField(panel,R.string.collector_token,64,true);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.collector_title).setView(scroll)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.collector_connect,null).create();dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(rev!=scopeRevision||fg!=collectorForegroundRevision||!sameScope(c,s)||!cleanScope()||worksheetBusy()||!guidanceForeground){dialog.dismiss();return;}
+            String ip=host.getText().toString().trim(),fingerprint=pin.getText().toString().trim(),code=token.getText().toString().trim();
+            if(!CollectorLink.privateIpv4(ip)){host.setError(t(R.string.collector_invalid));return;}
+            if(!CollectorLink.hex64(fingerprint)){pin.setError(t(R.string.collector_invalid));return;}
+            if(!CollectorLink.hex64(code)){token.setError(t(R.string.collector_invalid));return;}
+            token.setText("");dialog.dismiss();importing=true;
+            AlertDialog progress=new AlertDialog.Builder(this).setTitle(R.string.collector_title).setMessage(R.string.collector_running).setCancelable(false).create();progress.show();
+            evidenceExecutor.execute(()->{
+                SbomImport.Batch batch=null;
+                try{batch=SbomImport.parse(new java.io.ByteArrayInputStream(CollectorLink.fetch(ip,fingerprint,code)));}catch(Exception ignored){}
+                final SbomImport.Batch received=batch;
+                runOnUiThread(()->{
+                    if(!alive())return;
+                    importing=false;progress.dismiss();
+                    if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground||!sameScope(c,s)||!cleanScope())return;
+                    if(received==null){info(R.string.collector_title,t(R.string.collector_error));return;}
+                    previewSbom(received,c,s,rev);
+                });
+            });
+        });
+        dialog.setOnDismissListener(d->token.setText(""));
+    }
     private static final int PICK_SBOM=412;
     private void chooseSbom(){
         if(worksheetBusy()){info(R.string.sbom_title,t(R.string.vault_busy));return;}
@@ -2187,7 +2232,7 @@ public final class MainActivity extends Activity {
         criticalities=getResources().getStringArray(R.array.record_criticalities);remediationStates=getResources().getStringArray(R.array.fix_states);
         section(R.string.record_title);label(t(R.string.record_notice),14);
         recordSummary=new TextView(this);infoPanel(recordSummary);content.addView(recordSummary);updateRecords();
-        button(R.string.sbom_title,v->chooseSbom());
+        buttonRow(new int[]{R.string.sbom_title,R.string.collector_title},v->chooseSbom(),v->connectCollector());
         buttonRow(new int[]{R.string.record_manage,R.string.osv_title,R.string.nvd_title},v->manageRecords(),v->chooseOsv(),v->chooseNvd());
         buttonRow(new int[]{R.string.net_title,R.string.svc_title,R.string.identity_title},v->networkInventory(),v->browseServices(),v->reviewIdentities());
         button(R.string.risk_title,v->riskDashboard());
@@ -2344,6 +2389,6 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onStart(){super.onStart();refreshFeeds(false);}
     @Override protected void onResume(){super.onResume();guidanceForeground=true;}
-    @Override protected void onPause(){guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.requestStop();if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
+    @Override protected void onPause(){collectorForegroundRevision++;guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.requestStop();if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
     @Override protected void onDestroy(){feedExecutor.shutdownNow();if(autoAuditActive!=null)autoAuditActive.requestStop();autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;super.onDestroy();}
 }

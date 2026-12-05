@@ -85,6 +85,12 @@ jobs:
           java -cp "$classes" org.itsecq.android.SbomCoordinatesTest
       - name: Test local software inventory collector
         run: python3 tests/inventory_collector_test.py
+      - name: Test collector pairing validation
+        run: |
+          python3 tests/collector_pairing_test.py
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/CollectorLink.java tests/CollectorLinkTest.java
+          java -cp "$classes" org.itsecq.android.CollectorLinkTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum
