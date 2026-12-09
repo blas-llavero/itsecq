@@ -1231,6 +1231,7 @@ public final class MainActivity extends Activity {
         if(request==PICK_RECOVERY){receiveRecovery(resultCode,data);return;}
         if(request==CREATE_PORTABLE){portableDestination(resultCode,data);return;}
         if(request==PICK_PORTABLE){portableSource(resultCode,data);return;}
+        if(request==PICK_BUNDLE){bundleSource(resultCode,data);return;}
         if(request!=PICK_EVIDENCE||resultCode!=RESULT_OK||data==null||data.getData()==null||importing)return;
         if(!validScope()){info(R.string.import_title,t(R.string.import_auth));return;}
         Uri uri=data.getData();String c=company.getText().toString(),s=scope.getText().toString();
@@ -1588,9 +1589,10 @@ public final class MainActivity extends Activity {
     private TextView archiveStatus;
     private Button modeButton,automaticButton;
     private String auditName="";
-    private static final int PICK_ARCHIVE=413, PICK_RECOVERY=414, CREATE_PORTABLE=415, PICK_PORTABLE=416;
+    private static final int PICK_ARCHIVE=413, PICK_RECOVERY=414, CREATE_PORTABLE=415, PICK_PORTABLE=416, PICK_BUNDLE=417;
     private byte[] pendingPortable;
     private int portableRevision;
+    private boolean pendingBundle;
     private boolean vaultBusy=false;
     private org.json.JSONObject snapshot()throws Exception{
         org.json.JSONObject root=new org.json.JSONObject().put("schema",1).put("savedUtc",java.time.Instant.now().toString()).put("company",company.getText().toString())
@@ -1816,14 +1818,15 @@ public final class MainActivity extends Activity {
             });
         });
     }
-    private void portablePassword(boolean export,java.util.function.Consumer<char[]> action){
+    private void portablePassword(boolean export,java.util.function.Consumer<char[]> action){portablePassword(export,false,action);}
+    private void portablePassword(boolean export,boolean bundle,java.util.function.Consumer<char[]> action){
         final int rev=scopeRevision,fg=collectorForegroundRevision;
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
-        TextView notice=new TextView(this);notice.setText(export?R.string.portable_notice:R.string.portable_import_notice);panel.addView(notice);
+        TextView notice=new TextView(this);notice.setText(bundle?(export?R.string.bundle_notice:R.string.bundle_restore_notice):(export?R.string.portable_notice:R.string.portable_import_notice));panel.addView(notice);
         EditText first=pairingField(panel,R.string.portable_password,PortableAudit.MAX_PASSWORD,true);
         EditText second=export?pairingField(panel,R.string.portable_repeat,PortableAudit.MAX_PASSWORD,true):null;
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(export?R.string.portable_export:R.string.portable_import).setView(scroll)
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(bundle?(export?R.string.bundle_export:R.string.bundle_import):(export?R.string.portable_export:R.string.portable_import)).setView(scroll)
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,null).create();
         dialog.setOnDismissListener(d->{first.setText("");if(second!=null)second.setText("");});
         dialog.show();
@@ -1858,7 +1861,7 @@ public final class MainActivity extends Activity {
                     if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground)return;
                     if(encrypted==null){info(R.string.portable_export,t(R.string.portable_error));return;}
                     try{
-                        pendingPortable=encrypted;portableRevision=rev;
+                        pendingPortable=encrypted;portableRevision=rev;pendingBundle=false;
                         Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
                             .putExtra(Intent.EXTRA_TITLE,"ITSECQ-"+java.util.UUID.randomUUID()+".itsecq")
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
@@ -1870,12 +1873,14 @@ public final class MainActivity extends Activity {
     }
     private void portableDestination(int resultCode,Intent data){
         byte[] encrypted=pendingPortable;pendingPortable=null;
+        final boolean bundle=pendingBundle;pendingBundle=false;
+        final int title=bundle?R.string.bundle_export:R.string.portable_export;
         if(resultCode!=RESULT_OK)return;
         if(encrypted==null||data==null||data.getData()==null||!"content".equals(data.getData().getScheme())||portableRevision!=scopeRevision){
-            info(R.string.portable_export,t(R.string.portable_error));return;
+            info(title,t(R.string.portable_error));return;
         }
         Uri uri=data.getData();vaultBusy=true;
-        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.portable_export).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
         vaultExecutor.execute(()->{
             boolean ok=false;
             try{
@@ -1883,11 +1888,11 @@ public final class MainActivity extends Activity {
                     if(out==null)throw new java.io.IOException("Write");out.write(encrypted);out.flush();
                 }
                 try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
-                    ok=java.util.Arrays.equals(encrypted,AuditArchiveFormat.read(in));
+                    ok=java.util.Arrays.equals(encrypted,bundle?BackupBundle.read(in):AuditArchiveFormat.read(in));
                 }
             }catch(Exception ignored){}
             final boolean saved=ok;
-            runOnUiThread(()->{if(alive()){waiting.dismiss();vaultBusy=false;info(R.string.portable_export,t(saved?R.string.portable_saved:R.string.portable_error));}});
+            runOnUiThread(()->{if(alive()){waiting.dismiss();vaultBusy=false;info(title,t(saved?R.string.portable_saved:R.string.portable_error));}});
         });
     }
     private void choosePortable(){
@@ -1918,6 +1923,117 @@ public final class MainActivity extends Activity {
                     if(loaded==null){info(R.string.portable_import,t(R.string.portable_error));return;}
                     previewRecovered(loaded,rev,fg);
                 });
+            });
+        });
+    }
+    private void exportBundle(){
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        portablePassword(true,true,pass->{
+            final String config;
+            try{config=new org.json.JSONObject().put("schema",1).put("language",preference(this)).put("automaticMode",automaticMode())
+                .put("chatModel",modelPreference()).put("localModel",localPreference()).toString();}
+            catch(Exception e){java.util.Arrays.fill(pass,'\0');info(R.string.bundle_export,t(R.string.portable_error));return;}
+            final int rev=scopeRevision,fg=collectorForegroundRevision;
+            vaultBusy=true;
+            AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.bundle_export).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+            vaultExecutor.execute(()->{
+                byte[] result=null,plain=null;
+                try{plain=BackupBundle.encode(config,vault.exportAll());result=PortableAudit.encryptPayload(plain,pass,true);}
+                catch(Exception ignored){}finally{java.util.Arrays.fill(pass,'\0');if(plain!=null)java.util.Arrays.fill(plain,(byte)0);}
+                final byte[] encrypted=result;
+                runOnUiThread(()->{
+                    if(!alive())return;waiting.dismiss();vaultBusy=false;
+                    if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground)return;
+                    if(encrypted==null){info(R.string.bundle_export,t(R.string.bundle_error));return;}
+                    try{
+                        pendingPortable=encrypted;portableRevision=rev;pendingBundle=true;
+                        Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
+                            .putExtra(Intent.EXTRA_TITLE,"ITSECQ-BACKUP-"+java.util.UUID.randomUUID()+".itsecqb")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                        startActivityForResult(intent,CREATE_PORTABLE);
+                    }catch(Exception e){pendingPortable=null;pendingBundle=false;info(R.string.bundle_export,t(R.string.bundle_error));}
+                });
+            });
+        });
+    }
+    private void chooseBundle(){
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),PICK_BUNDLE);}
+        catch(Exception e){info(R.string.bundle_import,t(R.string.bundle_error));}
+    }
+    private void bundleSource(int resultCode,Intent data){
+        if(resultCode!=RESULT_OK||data==null||data.getData()==null||worksheetBusy())return;
+        final Uri uri=data.getData();
+        if(!"content".equals(uri.getScheme())){info(R.string.bundle_import,t(R.string.bundle_error));return;}
+        portablePassword(false,true,pass->{
+            final int rev=scopeRevision,fg=collectorForegroundRevision;
+            vaultBusy=true;
+            AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.bundle_import).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+            vaultExecutor.execute(()->{
+                BackupBundle result=null;byte[] plain=null;int room=-1;
+                try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
+                    plain=PortableAudit.decryptPayload(BackupBundle.read(in),pass,true);result=BackupBundle.decode(plain);
+                    room=AuditVault.MAX_SLOTS-vault.list().size();
+                }catch(Exception ignored){}finally{java.util.Arrays.fill(pass,'\0');if(plain!=null)java.util.Arrays.fill(plain,(byte)0);}
+                final BackupBundle bundle=result;final int available=room;
+                runOnUiThread(()->{
+                    if(!alive())return;waiting.dismiss();vaultBusy=false;
+                    if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground)return;
+                    if(bundle==null||available<0){info(R.string.bundle_import,t(R.string.bundle_error));return;}
+                    if(bundle.audits.size()>available){info(R.string.bundle_import,getString(R.string.bundle_capacity,bundle.audits.size(),available));return;}
+                    previewBundle(bundle,rev,fg);
+                });
+            });
+        });
+    }
+    private void previewBundle(BackupBundle bundle,int rev,int fg){
+        try{
+            org.json.JSONObject config=new org.json.JSONObject(bundle.config);
+            if(config.getInt("schema")!=1)throw new java.io.IOException("Config schema");
+            String lang=config.getString("language"),chat=config.getString("chatModel"),local=config.getString("localModel");
+            boolean auto=config.getBoolean("automaticMode");
+            if((!"auto".equals(lang)&&!supported(lang))||chat.isEmpty()||local.isEmpty()||chat.length()>250||local.length()>250)throw new java.io.IOException("Config");
+            StringBuilder details=new StringBuilder(t(R.string.bundle_confirm)).append("\n\n");
+            for(String json:bundle.audits){
+                if(json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>AuditVault.MAX)throw new java.io.IOException("Size");
+                Worksheet old=decode(json);
+                if(old.company.trim().isEmpty()||old.scope.trim().isEmpty())throw new java.io.IOException("Scope");
+                for(Asset row:old.records)if(!old.company.equals(row.company)||!old.scope.equals(row.scope))throw new java.io.IOException("Scope");
+                if(old.imported!=null&&(!old.company.equals(old.importedCompany)||!old.scope.equals(old.importedScope)))throw new java.io.IOException("Scope");
+                details.append(old.auditName).append(" | ").append(old.company).append("\n").append(old.scope).append("\n\n");
+            }
+            LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+            TextView desc=new TextView(this);desc.setText(details.toString());desc.setTextIsSelectable(true);panel.addView(desc);
+            CheckBox prefs=new CheckBox(this);prefs.setText(R.string.bundle_preferences);prefs.setChecked(false);panel.addView(prefs);
+            ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+            new AlertDialog.Builder(this).setTitle(getString(R.string.bundle_count,bundle.audits.size())).setView(scroll)
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{
+                    if(worksheetBusy()||rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground)return;
+                    saveBundle(bundle,prefs.isChecked(),lang,auto,chat,local);
+                }).show();
+        }catch(Exception e){info(R.string.bundle_import,t(R.string.bundle_error));}
+    }
+    private void saveBundle(BackupBundle bundle,boolean restorePrefs,String lang,boolean auto,String chat,String local){
+        vaultBusy=true;
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.bundle_import).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+        vaultExecutor.execute(()->{
+            boolean ok=false,settingsOk=true;
+            try{
+                vault.saveMany(bundle.audits);ok=true;
+                if(restorePrefs){
+                    boolean localOk=localAiPrefs().edit().putString("model",local).commit();
+                    boolean generalOk=getSharedPreferences("settings",MODE_PRIVATE).edit().putString("language",lang).putBoolean("automatic_mode",auto).putString("ai_model",chat).commit();
+                    settingsOk=localOk&&generalOk;
+                }
+            }catch(Exception e){if(ok)settingsOk=false;}
+            final boolean saved=ok,preferencesSaved=settingsOk;
+            runOnUiThread(()->{
+                if(!alive())return;waiting.dismiss();vaultBusy=false;updateMode();
+                int message=!saved?R.string.bundle_error:!preferencesSaved?R.string.bundle_prefs_error:R.string.bundle_done;
+                new AlertDialog.Builder(this).setTitle(R.string.bundle_import).setMessage(message).setPositiveButton(android.R.string.ok,(d,w)->{
+                    if(saved&&restorePrefs&&alive()){archiveConfiguration(false);recreate();}
+                }).show();
             });
         });
     }
@@ -2587,6 +2703,7 @@ public final class MainActivity extends Activity {
         button(R.string.audit_new,v->newAudit());
         buttonRow(new int[]{R.string.vault_save,R.string.vault_load,R.string.vault_delete},v->vaultAction(0),v->vaultAction(1),v->vaultAction(2));
         buttonRow(new int[]{R.string.recovery_title,R.string.portable_export,R.string.portable_import},v->chooseRecovery(),v->exportPortable(),v->choosePortable());
+        buttonRow(new int[]{R.string.bundle_export,R.string.bundle_import},v->exportBundle(),v->chooseBundle());
         section(R.string.ui_identification);
         label(t(R.string.company),16);company=edit(R.string.company);label(t(R.string.domain),16);domain=edit(R.string.domain);
         domain.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);

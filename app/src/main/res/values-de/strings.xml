@@ -439,4 +439,15 @@
     <string name="portable_password_error">Mindestens 16 Zeichen und übereinstimmende Passwörter verwenden.</string>
     <string name="portable_error">Portable Sicherung fehlgeschlagen. Datei, Passwort, Ziel und Berechtigungen prüfen. Unvollständige Dateien nicht verwenden.</string>
     <string name="portable_saved">Verschlüsseltes portables Audit gespeichert und durch Lesen geprüft. Passwort getrennt aufbewahren.</string>
+    <string name="bundle_export">Vollsicherung exportieren</string>
+    <string name="bundle_import">Vollsicherung wiederherstellen</string>
+    <string name="bundle_notice">Speichern Sie zuerst das aktuelle Blatt. Sichern Sie gespeicherte Audits und ausgewählte Einstellungen (20 Audits, 8 MiB). Verwenden Sie ein einmaliges zufälliges Passwort mit mindestens 16 Zeichen und bewahren Sie es getrennt auf. Sitzungen, Berechtigungen und Adressen sind ausgeschlossen.</string>
+    <string name="bundle_restore_notice">Originalpasswort eingeben. Audits werden als neue Kopien hinzugefügt; Einstellungen sind optional.</string>
+    <string name="bundle_error">Vollsicherung fehlgeschlagen. Passwort, Datei, lesbare Audits, Speicherplatz und Grenzen prüfen (20 Audits, 8 MiB). Nach einem Wiederherstellungsfehler gespeicherte Audits vor erneutem Versuch prüfen.</string>
+    <string name="bundle_confirm">Prüfen Sie die Audits unten. Gespeicherte Audits und das offene Blatt werden nicht ersetzt.</string>
+    <string name="bundle_preferences">Auch Sprache, Modus und Modellpräferenzen wiederherstellen</string>
+    <string name="bundle_count">%1$d Audits wiederherstellen</string>
+    <string name="bundle_capacity">Sicherung enthält %1$d Audits; %2$d Plätze frei.</string>
+    <string name="bundle_done">Sicherung wiederhergestellt. Öffnen Sie die Liste der gespeicherten Audits.</string>
+    <string name="bundle_prefs_error">Audits wiederhergestellt, aber einige Einstellungen konnten nicht gespeichert werden.</string>
 </resources>

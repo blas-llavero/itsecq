@@ -17,3 +17,7 @@ Test on authorized Android devices: successful save/copy/restore/load, legacy he
 
 ## v0.1.46-alpha update
 Portable per-audit password backups are now implemented in source. See [portable backup](PORTABLE_BACKUP.md). Configuration recovery, full-vault export, real-device cross-installation validation and independent security review remain pending. The older same-installation recovery limits above refer to device-bound .enc files only.
+
+
+## v0.1.47-alpha update
+Whole-vault backup and optional restoration of selected preferences are implemented in source; see [full backup](FULL_BACKUP.md). Endpoint and authorization state deliberately excluded. Real-device tests, interruption/rollback validation, configuration coverage review and independent security assessment remain pending.

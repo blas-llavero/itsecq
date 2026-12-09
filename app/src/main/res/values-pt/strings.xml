@@ -439,4 +439,15 @@
     <string name="portable_password_error">Use pelo menos 16 caracteres e palavras-passe iguais.</string>
     <string name="portable_error">Falha na cópia portátil. Verifique ficheiro, palavra-passe, destino e permissões. Não confie num ficheiro incompleto.</string>
     <string name="portable_saved">Auditoria portátil cifrada guardada e verificada por leitura. Guarde a palavra-passe separadamente.</string>
+    <string name="bundle_export">Exportar cópia integral</string>
+    <string name="bundle_import">Recuperar cópia integral</string>
+    <string name="bundle_notice">Guarde primeiro a folha atual. Copie auditorias guardadas e preferências selecionadas (20 auditorias, 8 MiB). Use uma palavra-passe aleatória e única com pelo menos 16 caracteres. Guarde-a separadamente. Sessões, permissões e endereços excluídos.</string>
+    <string name="bundle_restore_notice">Introduza a palavra-passe original. As auditorias são adicionadas como novas cópias; preferências opcionais.</string>
+    <string name="bundle_error">Falha na cópia integral. Verifique palavra-passe, ficheiro, auditorias legíveis, espaço e limites (20 auditorias, 8 MiB). Após falha de recuperação, verifique auditorias guardadas antes de repetir.</string>
+    <string name="bundle_confirm">Reveja as auditorias abaixo. As auditorias guardadas e a folha aberta não serão substituídas.</string>
+    <string name="bundle_preferences">Recuperar também idioma, modo e preferências de modelos</string>
+    <string name="bundle_count">Recuperar %1$d auditorias</string>
+    <string name="bundle_capacity">A cópia contém %1$d auditorias; %2$d lugares livres.</string>
+    <string name="bundle_done">Cópia recuperada. Abra a lista de auditorias guardadas.</string>
+    <string name="bundle_prefs_error">Auditorias recuperadas, mas algumas preferências não foram guardadas.</string>
 </resources>

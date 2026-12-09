@@ -70,6 +70,35 @@ final class AuditVault {
             target.saveInternal(json);return id;
         }
     }
+    java.util.List<String> exportAll()throws Exception{
+        synchronized(LOCK){
+            java.util.List<String> result=new java.util.ArrayList<>();long bytes=0;
+            for(String id:ids()){
+                if(result.size()>=MAX_SLOTS)throw new IOException("Slot limit");
+                String json=new AuditVault(directory,id).loadInternal();
+                bytes+=json.getBytes(StandardCharsets.UTF_8).length+4L;
+                if(bytes>BackupBundle.MAX_TOTAL)throw new IOException("Bundle limit");
+                result.add(json);
+            }
+            return result;
+        }
+    }
+    void saveMany(java.util.List<String> audits)throws Exception{
+        synchronized(LOCK){
+            if(audits.size()>MAX_SLOTS-ids().size())throw new IOException("Slot limit");
+            java.util.List<AuditVault> created=new java.util.ArrayList<>();
+            try{
+                for(String json:audits){
+                    AuditVault target=new AuditVault(directory,java.util.UUID.randomUUID().toString());
+                    if(target.exists())throw new IOException("Collision");
+                    created.add(target);target.saveInternal(json);
+                }
+            }catch(Exception failure){
+                for(AuditVault target:created)try{target.deleteInternal();}catch(Exception rollback){failure.addSuppressed(rollback);}
+                throw failure;
+            }
+        }
+    }
     void replace(Slot slot,String json)throws Exception{
         synchronized(LOCK){
             AuditVault target=new AuditVault(directory,slot.id);

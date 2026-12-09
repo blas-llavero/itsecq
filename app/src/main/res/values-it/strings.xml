@@ -439,4 +439,15 @@
     <string name="portable_password_error">Usa almeno 16 caratteri e password coincidenti.</string>
     <string name="portable_error">Backup portabile non riuscito. Verifica file, password, destinazione e permessi. Non usare file incompleti.</string>
     <string name="portable_saved">Audit portabile cifrato salvato e verificato tramite lettura. Conserva la password separatamente.</string>
+    <string name="bundle_export">Esporta backup completo</string>
+    <string name="bundle_import">Ripristina backup completo</string>
+    <string name="bundle_notice">Salva prima il foglio attuale. Copia audit salvati e preferenze selezionate (20 audit, 8 MiB). Usa una password casuale e unica di almeno 16 caratteri e conservala separatamente. Sessioni, autorizzazioni e indirizzi esclusi.</string>
+    <string name="bundle_restore_notice">Inserisci la password originale. Gli audit vengono aggiunti come nuove copie; preferenze facoltative.</string>
+    <string name="bundle_error">Backup completo non riuscito. Verifica password, file, audit leggibili, spazio e limiti (20 audit, 8 MiB). Dopo un errore di ripristino controlla gli audit salvati prima di riprovare.</string>
+    <string name="bundle_confirm">Controlla gli audit seguenti. Gli audit salvati e il foglio aperto non saranno sostituiti.</string>
+    <string name="bundle_preferences">Ripristina anche lingua, modalità e preferenze dei modelli</string>
+    <string name="bundle_count">Ripristina %1$d audit</string>
+    <string name="bundle_capacity">Il backup contiene %1$d audit; %2$d posti liberi.</string>
+    <string name="bundle_done">Backup ripristinato. Apri la lista degli audit salvati.</string>
+    <string name="bundle_prefs_error">Audit ripristinati, ma alcune preferenze non sono state salvate.</string>
 </resources>

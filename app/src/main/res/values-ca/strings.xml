@@ -439,4 +439,15 @@
     <string name="portable_password_error">Utilitza almenys 16 caràcters i contrasenyes coincidents.</string>
     <string name="portable_error">Ha fallat la còpia portable. Comprova el fitxer, la contrasenya, la destinació i els permisos. No confiïs en un fitxer incomplet.</string>
     <string name="portable_saved">Auditoria portable xifrada desada i verificada mitjançant lectura. Conserva la contrasenya per separat.</string>
+    <string name="bundle_export">Exporta la còpia integral</string>
+    <string name="bundle_import">Recupera la còpia integral</string>
+    <string name="bundle_notice">Desa primer el full actual. Crea una còpia de totes les auditories desades i de les preferències seleccionades (20 auditories, 8 MiB totals). Utilitza una contrasenya aleatòria i única d’almenys 16 caràcters. Conserva-la per separat. No s’inclouen sessions, permisos ni adreces de serveis.</string>
+    <string name="bundle_restore_notice">Introdueix la contrasenya original. Les auditories s’afegeixen com a còpies noves; les preferències són opcionals.</string>
+    <string name="bundle_error">Ha fallat la còpia integral. Comprova la contrasenya, el fitxer, les auditories llegibles, l’espai i els límits (20 auditories, 8 MiB). Si recuperaves dades, revisa les auditories desades abans de repetir-ho.</string>
+    <string name="bundle_confirm">Revisa les auditories següents. No se substituiran les auditories desades ni el full obert.</string>
+    <string name="bundle_preferences">Recupera també l’idioma, el mode d’auditoria i les preferències de models</string>
+    <string name="bundle_count">Recupera %1$d auditories</string>
+    <string name="bundle_capacity">La còpia conté %1$d auditories; només hi ha %2$d places lliures.</string>
+    <string name="bundle_done">Còpia recuperada. Obre el llistat d’auditories desades per carregar-ne una.</string>
+    <string name="bundle_prefs_error">Auditories recuperades, però no s’han pogut desar algunes preferències.</string>
 </resources>

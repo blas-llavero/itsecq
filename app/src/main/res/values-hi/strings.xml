@@ -439,4 +439,15 @@
     <string name="portable_password_error">कम से कम 16 वर्ण और समान पासवर्ड उपयोग करें।</string>
     <string name="portable_error">पोर्टेबल बैकअप विफल। फ़ाइल, पासवर्ड, गंतव्य और अनुमतियाँ जाँचें। अधूरी फ़ाइल पर निर्भर न रहें।</string>
     <string name="portable_saved">एन्क्रिप्टेड पोर्टेबल ऑडिट सहेजा और पढ़कर सत्यापित किया गया। पासवर्ड अलग रखें।</string>
+    <string name="bundle_export">पूर्ण बैकअप निर्यात करें</string>
+    <string name="bundle_import">पूर्ण बैकअप पुनर्स्थापित करें</string>
+    <string name="bundle_notice">पहले वर्तमान वर्कशीट सहेजें। सहेजे गए ऑडिट और चुनी गई प्राथमिकताओं की प्रति बनाएँ (20 ऑडिट, 8 MiB)। कम से कम 16 वर्णों का अद्वितीय यादृच्छिक पासवर्ड अलग रखें। सत्र, अनुमतियाँ और सेवा पते शामिल नहीं हैं।</string>
+    <string name="bundle_restore_notice">मूल पासवर्ड दर्ज करें। ऑडिट नई प्रतियों के रूप में जुड़ेंगे; प्राथमिकताएँ वैकल्पिक हैं।</string>
+    <string name="bundle_error">पूर्ण बैकअप विफल। पासवर्ड, फ़ाइल, पठनीय ऑडिट, स्थान और सीमाएँ जाँचें (20 ऑडिट, 8 MiB)। पुनर्स्थापना विफल होने पर दोबारा प्रयास से पहले सहेजे ऑडिट जाँचें।</string>
+    <string name="bundle_confirm">नीचे दिए ऑडिट की समीक्षा करें। सहेजे ऑडिट और खुली वर्कशीट नहीं बदलेंगे।</string>
+    <string name="bundle_preferences">भाषा, ऑडिट मोड और मॉडल प्राथमिकताएँ भी पुनर्स्थापित करें</string>
+    <string name="bundle_count">%1$d ऑडिट पुनर्स्थापित करें</string>
+    <string name="bundle_capacity">बैकअप में %1$d ऑडिट हैं; %2$d स्थान खाली हैं।</string>
+    <string name="bundle_done">बैकअप पुनर्स्थापित। सहेजे ऑडिट की सूची खोलें।</string>
+    <string name="bundle_prefs_error">ऑडिट पुनर्स्थापित हुए, लेकिन कुछ प्राथमिकताएँ सहेजी नहीं गईं।</string>
 </resources>

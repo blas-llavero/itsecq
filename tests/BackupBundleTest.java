@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+package org.itsecq.android;
+import java.util.*;
+import java.io.*;
+public final class BackupBundleTest {
+    static void check(boolean ok){if(!ok)throw new AssertionError();}
+    static void reject(byte[] data)throws Exception{
+        try{BackupBundle.decode(data);throw new AssertionError("Invalid bundle");}catch(IOException expected){}
+    }
+    public static void main(String[] args)throws Exception{
+        List<String> audits=Arrays.asList("{\"a\":\"Català\"}","{\"b\":\"中文\"}");
+        byte[] plain=BackupBundle.encode("{\"language\":\"ca\"}",audits);
+        BackupBundle decoded=BackupBundle.decode(plain);check(decoded.audits.equals(audits)&&decoded.config.contains("ca"));
+        check(BackupBundle.decode(BackupBundle.encode("{}",Collections.emptyList())).audits.isEmpty());
+        reject(Arrays.copyOf(plain,plain.length-1));reject(Arrays.copyOf(plain,plain.length+1));
+        byte[] bad=plain.clone();bad[7]=21;reject(bad);
+        try{BackupBundle.encode("{}",Collections.nCopies(21,"{}"));throw new AssertionError();}catch(IOException expected){}
+        try{BackupBundle.encode("{}",Collections.nCopies(9,"x".repeat(1024*1024)));throw new AssertionError();}catch(IOException expected){}
+        char[] pass="test-fixture-bundle-password".toCharArray();
+        byte[] encrypted=PortableAudit.encryptPayload(plain,pass,true);
+        check(Arrays.equals(plain,PortableAudit.decryptPayload(encrypted,pass,true)));
+        try{PortableAudit.decrypt(encrypted,pass);throw new AssertionError();}catch(IOException expected){}
+        try{PortableAudit.decryptPayload(PortableAudit.encrypt("{}",pass),pass,true);throw new AssertionError();}catch(IOException expected){}
+        encrypted[encrypted.length-1]^=1;
+        try{PortableAudit.decryptPayload(encrypted,pass,true);throw new AssertionError();}catch(java.security.GeneralSecurityException expected){}
+        Arrays.fill(pass,'\0');
+    }
+}

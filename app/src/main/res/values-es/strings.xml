@@ -439,4 +439,15 @@
     <string name="portable_password_error">Usa al menos 16 caracteres y contraseñas coincidentes.</string>
     <string name="portable_error">Error de copia portable. Comprueba el archivo, la contraseña, el destino y los permisos. No confíes en un archivo incompleto.</string>
     <string name="portable_saved">Auditoría portable cifrada guardada y verificada por lectura. Conserva la contraseña por separado.</string>
+    <string name="bundle_export">Exportar copia integral</string>
+    <string name="bundle_import">Recuperar copia integral</string>
+    <string name="bundle_notice">Guarda primero la hoja actual. Copia todas las auditorías guardadas y preferencias seleccionadas (20 auditorías, 8 MiB totales). Usa una contraseña aleatoria y única de al menos 16 caracteres. Guárdala por separado. No incluye sesiones, permisos ni direcciones de servicios.</string>
+    <string name="bundle_restore_notice">Introduce la contraseña original. Las auditorías se añaden como copias nuevas; las preferencias son opcionales.</string>
+    <string name="bundle_error">Error de copia integral. Comprueba contraseña, archivo, auditorías legibles, espacio y límites (20 auditorías, 8 MiB). Si restaurabas datos, revisa las auditorías guardadas antes de repetir.</string>
+    <string name="bundle_confirm">Revisa las auditorías siguientes. No se reemplazarán las guardadas ni la hoja abierta.</string>
+    <string name="bundle_preferences">Recuperar también idioma, modo y preferencias de modelos</string>
+    <string name="bundle_count">Recuperar %1$d auditorías</string>
+    <string name="bundle_capacity">La copia contiene %1$d auditorías; solo hay %2$d plazas libres.</string>
+    <string name="bundle_done">Copia recuperada. Abre la lista de auditorías guardadas para cargar una.</string>
+    <string name="bundle_prefs_error">Auditorías recuperadas, pero no se pudieron guardar algunas preferencias.</string>
 </resources>

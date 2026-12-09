@@ -439,4 +439,15 @@
     <string name="portable_password_error">Use at least 16 characters and matching passwords.</string>
     <string name="portable_error">Portable backup failed. Check the file, password, destination and permissions. Do not rely on an incomplete file.</string>
     <string name="portable_saved">Encrypted portable audit saved and read-back verified. Keep its password separately.</string>
+    <string name="bundle_export">Export full backup</string>
+    <string name="bundle_import">Restore full backup</string>
+    <string name="bundle_notice">Save the current worksheet first. Back up all saved audits and selected preferences (20 audits, 8 MiB total). Use a unique random password of at least 16 characters. Keep it separately. Sessions, permissions and endpoint addresses are excluded.</string>
+    <string name="bundle_restore_notice">Enter the original backup password. Audits are added as new copies; preferences are optional.</string>
+    <string name="bundle_error">Full backup failed. Check password, file, readable audits, free space and limits (20 audits, 8 MiB). If restoring, inspect saved audits before retrying.</string>
+    <string name="bundle_confirm">Review the audits below. Existing saved audits and the open worksheet will not be overwritten.</string>
+    <string name="bundle_preferences">Also restore language, audit mode and model preferences</string>
+    <string name="bundle_count">Restore %1$d audits</string>
+    <string name="bundle_capacity">Backup contains %1$d audits; only %2$d slots are free.</string>
+    <string name="bundle_done">Backup restored. Open the saved audit list to load a recovered audit.</string>
+    <string name="bundle_prefs_error">Audits restored, but some preferences could not be saved.</string>
 </resources>

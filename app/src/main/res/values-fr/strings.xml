@@ -439,4 +439,15 @@
     <string name="portable_password_error">Utilisez au moins 16 caractères et des mots de passe identiques.</string>
     <string name="portable_error">Échec de la sauvegarde portable. Vérifiez le fichier, le mot de passe, la destination et les autorisations. Ne vous fiez pas à un fichier incomplet.</string>
     <string name="portable_saved">Audit portable chiffré enregistré et vérifié par lecture. Conservez le mot de passe séparément.</string>
+    <string name="bundle_export">Exporter la sauvegarde complète</string>
+    <string name="bundle_import">Restaurer la sauvegarde complète</string>
+    <string name="bundle_notice">Enregistrez d’abord la feuille actuelle. Sauvegardez les audits enregistrés et les préférences sélectionnées (20 audits, 8 Mio). Utilisez un mot de passe aléatoire unique de 16 caractères minimum, conservé séparément. Sessions, autorisations et adresses exclues.</string>
+    <string name="bundle_restore_notice">Saisissez le mot de passe original. Les audits sont ajoutés comme nouvelles copies ; les préférences sont facultatives.</string>
+    <string name="bundle_error">Échec de la sauvegarde. Vérifiez le mot de passe, le fichier, les audits lisibles, l’espace et les limites (20 audits, 8 Mio). Après un échec de restauration, vérifiez les audits enregistrés avant de réessayer.</string>
+    <string name="bundle_confirm">Vérifiez les audits ci-dessous. Les audits enregistrés et la feuille ouverte ne seront pas remplacés.</string>
+    <string name="bundle_preferences">Restaurer aussi la langue, le mode et les préférences de modèles</string>
+    <string name="bundle_count">Restaurer %1$d audits</string>
+    <string name="bundle_capacity">La copie contient %1$d audits ; %2$d places libres.</string>
+    <string name="bundle_done">Sauvegarde restaurée. Ouvrez la liste des audits enregistrés.</string>
+    <string name="bundle_prefs_error">Audits restaurés, mais certaines préférences n’ont pas été enregistrées.</string>
 </resources>

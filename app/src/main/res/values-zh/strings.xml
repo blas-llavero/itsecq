@@ -439,4 +439,15 @@
     <string name="portable_password_error">至少使用16个字符且两次密码一致。</string>
     <string name="portable_error">便携备份失败。请检查文件、密码、目标位置和权限。请勿依赖不完整文件。</string>
     <string name="portable_saved">加密便携审计已保存并回读验证。请单独保管密码。</string>
+    <string name="bundle_export">导出完整备份</string>
+    <string name="bundle_import">恢复完整备份</string>
+    <string name="bundle_notice">请先保存当前工作表。备份所有已保存审计及选定偏好（20项审计，合计8 MiB）。使用至少16个字符的唯一随机密码并单独保管。不包含会话、权限或服务地址。</string>
+    <string name="bundle_restore_notice">输入原始备份密码。审计将作为新副本添加；偏好可选恢复。</string>
+    <string name="bundle_error">完整备份失败。请检查密码、文件、可读审计、空间及限制（20项审计，8 MiB）。恢复失败后请检查已保存审计再重试。</string>
+    <string name="bundle_confirm">检查下方审计。现有审计及打开的工作表不会被替换。</string>
+    <string name="bundle_preferences">同时恢复语言、审计模式及模型偏好</string>
+    <string name="bundle_count">恢复 %1$d 项审计</string>
+    <string name="bundle_capacity">备份含 %1$d 项审计；仅剩 %2$d 个空位。</string>
+    <string name="bundle_done">备份已恢复。打开已保存审计列表加载。</string>
+    <string name="bundle_prefs_error">审计已恢复，但部分偏好未能保存。</string>
 </resources>

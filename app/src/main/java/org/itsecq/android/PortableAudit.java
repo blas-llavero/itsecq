@@ -16,11 +16,12 @@ import javax.crypto.spec.SecretKeySpec;
  * Format v1 fixes KDF parameters to avoid attacker-controlled work factors.
  */
 final class PortableAudit {
-    private static final byte[] MAGIC="ITSECQ-PORTABLE-1".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] MAGIC="ITSECQ-PORTABLE-1".getBytes(StandardCharsets.US_ASCII), BUNDLE="ITSECQ-BACKUP-001".getBytes(StandardCharsets.US_ASCII);
     private static final int SALT=16, IV=12, TAG=16, ITERATIONS=600000;
     private static final int HEADER=MAGIC.length+SALT+IV;
     static final int MAX_PLAIN=1024*1024, MAX_BYTES=HEADER+MAX_PLAIN+TAG;
     static final int MIN_PASSWORD=16, MAX_PASSWORD=256;
+    static final int MAX_BUNDLE_PLAIN=8*1024*1024, MAX_BUNDLE_BYTES=HEADER+MAX_BUNDLE_PLAIN+TAG;
     private static final SecureRandom RNG=new SecureRandom();
     private static void validatePassword(char[] password)throws IOException{
         if(password==null||password.length<MIN_PASSWORD||password.length>MAX_PASSWORD)throw new IOException("Password length");
@@ -33,22 +34,35 @@ final class PortableAudit {
     static byte[] encrypt(String json,char[] password)throws Exception{
         validatePassword(password);
         byte[] plain=json.getBytes(StandardCharsets.UTF_8);
+        try{return encryptPayload(plain,password,false);}finally{Arrays.fill(plain,(byte)0);}
+    }
+    static byte[] encryptPayload(byte[] plain,char[] password,boolean bundle)throws Exception{
+        validatePassword(password);
+        byte[] magic=bundle?BUNDLE:MAGIC;
+        int max=bundle?MAX_BUNDLE_PLAIN:MAX_PLAIN;
         byte[] key=null;
         try{
-            if(plain.length==0||plain.length>MAX_PLAIN)throw new IOException("Size");
+            if(plain==null||plain.length==0||plain.length>max)throw new IOException("Size");
             byte[] salt=new byte[SALT],iv=new byte[IV];RNG.nextBytes(salt);RNG.nextBytes(iv);
-            byte[] header=ByteBuffer.allocate(HEADER).put(MAGIC).put(salt).put(iv).array();
+            byte[] header=ByteBuffer.allocate(HEADER).put(magic).put(salt).put(iv).array();
             key=derive(password,salt);
             Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.ENCRYPT_MODE,new SecretKeySpec(key,"AES"),new GCMParameterSpec(128,iv));cipher.updateAAD(header);
             byte[] encrypted=cipher.doFinal(plain);
             return ByteBuffer.allocate(header.length+encrypted.length).put(header).put(encrypted).array();
-        }finally{Arrays.fill(plain,(byte)0);if(key!=null)Arrays.fill(key,(byte)0);}
+        }finally{if(key!=null)Arrays.fill(key,(byte)0);}
     }
     static String decrypt(byte[] data,char[] password)throws Exception{
+        byte[] plain=decryptPayload(data,password,false);
+        try{return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(plain)).toString();}
+        finally{Arrays.fill(plain,(byte)0);}
+    }
+    static byte[] decryptPayload(byte[] data,char[] password,boolean bundle)throws Exception{
         validatePassword(password);
-        if(data==null||data.length<HEADER+TAG+1||data.length>MAX_BYTES)throw new IOException("Size");
-        for(int i=0;i<MAGIC.length;i++)if(data[i]!=MAGIC[i])throw new IOException("Format");
+        byte[] magic=bundle?BUNDLE:MAGIC;
+        int max=bundle?MAX_BUNDLE_PLAIN:MAX_PLAIN;
+        if(data==null||data.length<HEADER+TAG+1||data.length>HEADER+max+TAG)throw new IOException("Size");
+        for(int i=0;i<magic.length;i++)if(data[i]!=magic[i])throw new IOException("Format");
         byte[] salt=Arrays.copyOfRange(data,MAGIC.length,MAGIC.length+SALT);
         byte[] iv=Arrays.copyOfRange(data,MAGIC.length+SALT,HEADER);
         byte[] key=derive(password,salt),plain=null;
@@ -56,8 +70,8 @@ final class PortableAudit {
             Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE,new SecretKeySpec(key,"AES"),new GCMParameterSpec(128,iv));cipher.updateAAD(data,0,HEADER);
             plain=cipher.doFinal(data,HEADER,data.length-HEADER);
-            if(plain.length==0||plain.length>MAX_PLAIN)throw new IOException("Size");
-            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(plain)).toString();
-        }finally{Arrays.fill(key,(byte)0);if(plain!=null)Arrays.fill(plain,(byte)0);}
+            if(plain.length==0||plain.length>max){Arrays.fill(plain,(byte)0);throw new IOException("Size");}
+            return plain;
+        }finally{Arrays.fill(key,(byte)0);}
     }
 }
