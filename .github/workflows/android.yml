@@ -91,6 +91,11 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/CollectorLink.java tests/CollectorLinkTest.java
           java -cp "$classes" org.itsecq.android.CollectorLinkTest
+      - name: Test inventory comparison
+        run: |
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/InventoryDelta.java tests/InventoryDeltaTest.java
+          java -cp "$classes" org.itsecq.android.InventoryDeltaTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

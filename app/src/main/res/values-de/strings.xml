@@ -416,4 +416,12 @@
     <string name="ai_callback_received">Autorisierung erhalten. ITSECQ schließt die Verbindung ab.</string>
     <string name="ai_callback_failed">Autorisierung nicht abgeschlossen. Kehren Sie zu ITSECQ zurück und versuchen Sie es erneut.</string>
     <string name="ai_return_app">Zurück zu ITSECQ</string>
+    <string name="delta_title">Inventar vergleichen</string>
+    <string name="delta_baseline">Gespeichertes Referenzaudit auswählen</string>
+    <string name="delta_empty">Kein lesbares Audit mit identischem Unternehmen, Umfang und Domäne.</string>
+    <string name="delta_notice">Lokaler Vergleich per UUID. Ein fehlender Eintrag beweist keine Entfernung; neue IDs können bereits importierte Software darstellen. Nur Name, Produkt, Version, Verantwortlicher, Kategorie und Kritikalität werden verglichen.</string>
+    <string name="delta_added">Neue Einträge</string>
+    <string name="delta_missing">Im aktuellen Arbeitsblatt fehlende Einträge</string>
+    <string name="delta_changed">Geänderte Einträge</string>
+    <string name="delta_same">Unveränderte Einträge</string>
 </resources>

@@ -416,4 +416,12 @@
     <string name="ai_callback_received">Autorización recibida. ITSECQ está finalizando la conexión.</string>
     <string name="ai_callback_failed">Autorización no completada. Vuelve a ITSECQ e inténtalo de nuevo.</string>
     <string name="ai_return_app">Volver a ITSECQ</string>
+    <string name="delta_title">Comparar inventario</string>
+    <string name="delta_baseline">Selecciona la auditoría de referencia</string>
+    <string name="delta_empty">No hay auditorías guardadas legibles con la misma empresa, alcance y dominio.</string>
+    <string name="delta_notice">Comparación local de registros por UUID. La ausencia no demuestra una retirada; los identificadores nuevos pueden representar software ya importado. Solo se comparan nombre, producto, versión, responsable, categoría y criticidad.</string>
+    <string name="delta_added">Registros nuevos</string>
+    <string name="delta_missing">Registros ausentes de la hoja actual</string>
+    <string name="delta_changed">Registros modificados</string>
+    <string name="delta_same">Registros sin cambios</string>
 </resources>

@@ -416,4 +416,12 @@
     <string name="ai_callback_received">Authorization received. ITSECQ is finishing the connection.</string>
     <string name="ai_callback_failed">Authorization not completed. Return to ITSECQ and try again.</string>
     <string name="ai_return_app">Return to ITSECQ</string>
+    <string name="delta_title">Compare inventory</string>
+    <string name="delta_baseline">Select saved baseline</string>
+    <string name="delta_empty">No readable saved audit matches this company, scope and domain.</string>
+    <string name="delta_notice">Local record comparison by UUID. Missing does not prove removal; new IDs may represent previously imported software. Only name, product, version, owner, category and criticality are compared.</string>
+    <string name="delta_added">New records</string>
+    <string name="delta_missing">Records missing from current worksheet</string>
+    <string name="delta_changed">Changed records</string>
+    <string name="delta_same">Unchanged records</string>
 </resources>

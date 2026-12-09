@@ -1775,6 +1775,83 @@ public final class MainActivity extends Activity {
                 if(permission.isChecked())checkDomain(next);else next.run();
             }).show();
     }
+    private void compareInventory(){
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        if(!cleanScope()){info(R.string.vault_title,t(R.string.audit_scope_error));return;}
+        final int rev=scopeRevision,fg=collectorForegroundRevision;
+        final String c=company.getText().toString(),s=scope.getText().toString(),dom=domain.getText().toString();
+        vaultBusy=true;
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.delta_title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+        vaultExecutor.execute(()->{
+            java.util.List<AuditVault.Slot> candidates=new java.util.ArrayList<>();boolean ok=false;
+            try{for(AuditVault.Slot slot:vault.list())if(slot.readable&&slot.company.equals(c)&&slot.scope.equals(s)&&slot.domain.equals(dom))candidates.add(slot);ok=true;}catch(Exception ignored){}
+            final boolean loaded=ok;
+            runOnUiThread(()->{
+                if(!alive())return;waiting.dismiss();vaultBusy=false;
+                if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground||!cleanScope())return;
+                if(!loaded){info(R.string.delta_title,t(R.string.vault_error));return;}
+                if(candidates.isEmpty()){info(R.string.delta_title,t(R.string.delta_empty));return;}
+                String[] labels=new String[candidates.size()];for(int i=0;i<labels.length;i++)labels[i]=slotLabel(candidates.get(i));
+                new AlertDialog.Builder(this).setTitle(R.string.delta_baseline).setItems(labels,(d,i)->{
+                    if(rev==scopeRevision&&fg==collectorForegroundRevision&&guidanceForeground&&cleanScope()&&!worksheetBusy())readComparison(candidates.get(i),rev,fg);
+                }).setNegativeButton(android.R.string.cancel,null).show();
+            });
+        });
+    }
+    private java.util.List<InventoryDelta.Row> deltaRows(java.util.List<Asset> source,String c,String s){
+        java.util.List<InventoryDelta.Row> rows=new java.util.ArrayList<>();
+        for(Asset a:source){
+            if(!a.company.equals(c)||!a.scope.equals(s))throw new IllegalArgumentException("Scope");
+            rows.add(new InventoryDelta.Row(a.id,a.name,a.product,a.version,a.owner,assetCategories[a.category],criticalities[a.criticality]));
+        }
+        return rows;
+    }
+    private void readComparison(AuditVault.Slot slot,int rev,int fg){
+        final String c=company.getText().toString(),s=scope.getText().toString(),dom=domain.getText().toString();
+        final java.util.List<InventoryDelta.Row> current;
+        try{current=deltaRows(records,c,s);}catch(Exception e){info(R.string.delta_title,t(R.string.vault_error));return;}
+        final String captured=java.time.Instant.now().toString();
+        vaultBusy=true;
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.delta_title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+        vaultExecutor.execute(()->{
+            String json=null;try{json=vault.read(slot);}catch(Exception ignored){}
+            final String loaded=json;
+            runOnUiThread(()->{
+                if(!alive())return;waiting.dismiss();vaultBusy=false;
+                if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground||!cleanScope())return;
+                try{
+                    if(loaded==null)throw new java.io.IOException("Read");
+                    Worksheet old=decode(loaded);
+                    if(!c.equals(old.company)||!s.equals(old.scope)||!dom.equals(old.domain))throw new java.io.IOException("Scope");
+                    InventoryDelta.Result delta=InventoryDelta.compare(deltaRows(old.records,c,s),current);
+                    showComparison(slot,captured,delta);
+                }catch(Exception e){info(R.string.delta_title,t(R.string.vault_error));}
+            });
+        });
+    }
+    private String deltaRow(InventoryDelta.Row row){
+        return row.fields.get(0)+" | "+row.fields.get(1)+" | "+row.fields.get(2)+"\n"+row.id;
+    }
+    private void showComparison(AuditVault.Slot slot,String captured,InventoryDelta.Result delta){
+        StringBuilder text=new StringBuilder(t(R.string.delta_notice)).append("\n\n")
+            .append(t(R.string.delta_baseline)).append(": ").append(slotLabel(slot)).append("\nUTC: ").append(captured).append("\n\n");
+        text.append(t(R.string.delta_added)).append(": ").append(delta.added.size()).append("\n")
+            .append(t(R.string.delta_missing)).append(": ").append(delta.missing.size()).append("\n")
+            .append(t(R.string.delta_changed)).append(": ").append(delta.changed.size()).append("\n")
+            .append(t(R.string.delta_same)).append(": ").append(delta.unchanged).append("\n");
+        if(!delta.added.isEmpty()){text.append("\n").append(t(R.string.delta_added)).append("\n");for(InventoryDelta.Row row:delta.added)text.append("\n").append(deltaRow(row)).append("\n");}
+        if(!delta.missing.isEmpty()){text.append("\n").append(t(R.string.delta_missing)).append("\n");for(InventoryDelta.Row row:delta.missing)text.append("\n").append(deltaRow(row)).append("\n");}
+        int[] labels={R.string.record_name,R.string.record_product,R.string.record_version,R.string.record_owner,R.string.record_category,R.string.record_criticality};
+        if(!delta.changed.isEmpty()){text.append("\n").append(t(R.string.delta_changed)).append("\n");
+            for(InventoryDelta.Change change:delta.changed){
+                text.append("\n").append(deltaRow(change.after)).append("\n");
+                for(int index:change.fields)text.append(t(labels[index])).append(": ").append(change.before.fields.get(index)).append(" → ").append(change.after.fields.get(index)).append("\n");
+            }
+        }
+        TextView detail=new TextView(this);detail.setText(text.toString());detail.setTextIsSelectable(true);infoPanel(detail);
+        ScrollView scroll=new ScrollView(this);scroll.addView(detail);
+        new AlertDialog.Builder(this).setTitle(R.string.delta_title).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
+    }
     private String slotLabel(AuditVault.Slot slot){
         if(!slot.readable)return t(R.string.audit_unreadable)+" · "+slot.id;
         String name=slot.name.trim().isEmpty()?slot.company:slot.name;
@@ -2395,7 +2472,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){

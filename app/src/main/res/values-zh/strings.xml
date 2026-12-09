@@ -416,4 +416,12 @@
     <string name="ai_callback_received">已收到授权。ITSECQ 正在完成连接。</string>
     <string name="ai_callback_failed">授权未完成。请返回 ITSECQ 重试。</string>
     <string name="ai_return_app">返回 ITSECQ</string>
+    <string name="delta_title">比较清单</string>
+    <string name="delta_baseline">选择已保存的基准审计</string>
+    <string name="delta_empty">没有公司、范围和域名完全相同的可读已保存审计。</string>
+    <string name="delta_notice">按 UUID 本地比较记录。缺失不代表已移除；新标识可能代表此前已导入的软件。仅比较名称、产品、版本、负责人、类别和关键性。</string>
+    <string name="delta_added">新增记录</string>
+    <string name="delta_missing">当前工作表缺失的记录</string>
+    <string name="delta_changed">已修改记录</string>
+    <string name="delta_same">未更改记录</string>
 </resources>

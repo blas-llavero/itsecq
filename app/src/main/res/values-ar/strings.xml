@@ -416,4 +416,12 @@
     <string name="ai_callback_received">تم استلام التفويض. يكمل ITSECQ الاتصال.</string>
     <string name="ai_callback_failed">لم يكتمل التفويض. عد إلى ITSECQ وحاول مجددًا.</string>
     <string name="ai_return_app">العودة إلى ITSECQ</string>
+    <string name="delta_title">مقارنة الجرد</string>
+    <string name="delta_baseline">اختر التدقيق المرجعي المحفوظ</string>
+    <string name="delta_empty">لا يوجد تدقيق محفوظ قابل للقراءة بنفس الشركة والنطاق واسم النطاق.</string>
+    <string name="delta_notice">مقارنة محلية للسجلات حسب UUID. الغياب لا يثبت الإزالة؛ قد تمثل المعرفات الجديدة برمجيات مستوردة سابقًا. تتم مقارنة الاسم والمنتج والإصدار والمسؤول والفئة والأهمية فقط.</string>
+    <string name="delta_added">سجلات جديدة</string>
+    <string name="delta_missing">سجلات غائبة عن ورقة العمل الحالية</string>
+    <string name="delta_changed">سجلات معدلة</string>
+    <string name="delta_same">سجلات دون تغيير</string>
 </resources>

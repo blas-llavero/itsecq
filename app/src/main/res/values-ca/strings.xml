@@ -416,4 +416,12 @@
     <string name="ai_callback_received">Autorització rebuda. ITSECQ està finalitzant la connexió.</string>
     <string name="ai_callback_failed">Autorització no completada. Torna a ITSECQ i torna-ho a provar.</string>
     <string name="ai_return_app">Torna a ITSECQ</string>
+    <string name="delta_title">Compara l’inventari</string>
+    <string name="delta_baseline">Selecciona l’auditoria de referència</string>
+    <string name="delta_empty">No hi ha cap auditoria desada llegible amb la mateixa empresa, abast i domini.</string>
+    <string name="delta_notice">Comparació local de registres per UUID. Un registre absent no demostra una retirada; els identificadors nous poden correspondre a programari ja importat. Només es comparen nom, producte, versió, responsable, categoria i criticitat.</string>
+    <string name="delta_added">Registres nous</string>
+    <string name="delta_missing">Registres absents del full actual</string>
+    <string name="delta_changed">Registres modificats</string>
+    <string name="delta_same">Registres sense canvis</string>
 </resources>

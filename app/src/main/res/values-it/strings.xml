@@ -416,4 +416,12 @@
     <string name="ai_callback_received">Autorizzazione ricevuta. ITSECQ sta completando la connessione.</string>
     <string name="ai_callback_failed">Autorizzazione non completata. Torna a ITSECQ e riprova.</string>
     <string name="ai_return_app">Torna a ITSECQ</string>
+    <string name="delta_title">Confronta inventario</string>
+    <string name="delta_baseline">Seleziona audit di riferimento</string>
+    <string name="delta_empty">Nessun audit salvato leggibile con la stessa azienda, ambito e dominio.</string>
+    <string name="delta_notice">Confronto locale per UUID. Un’assenza non dimostra una rimozione; nuovi ID possono rappresentare software già importato. Si confrontano solo nome, prodotto, versione, responsabile, categoria e criticità.</string>
+    <string name="delta_added">Nuovi record</string>
+    <string name="delta_missing">Record assenti dal foglio attuale</string>
+    <string name="delta_changed">Record modificati</string>
+    <string name="delta_same">Record invariati</string>
 </resources>

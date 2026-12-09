@@ -416,4 +416,12 @@
     <string name="ai_callback_received">प्राधिकरण प्राप्त हुआ। ITSECQ कनेक्शन पूरा कर रहा है।</string>
     <string name="ai_callback_failed">प्राधिकरण पूरा नहीं हुआ। ITSECQ पर लौटें और फिर प्रयास करें।</string>
     <string name="ai_return_app">ITSECQ पर लौटें</string>
+    <string name="delta_title">सूची की तुलना करें</string>
+    <string name="delta_baseline">सहेजा गया संदर्भ ऑडिट चुनें</string>
+    <string name="delta_empty">समान कंपनी, दायरा और डोमेन वाला पठनीय सहेजा ऑडिट नहीं मिला।</string>
+    <string name="delta_notice">UUID से स्थानीय तुलना। अनुपस्थिति हटाए जाने का प्रमाण नहीं है; नए ID पहले आयात किए गए सॉफ़्टवेयर के हो सकते हैं। केवल नाम, उत्पाद, संस्करण, स्वामी, श्रेणी और महत्वपूर्णता की तुलना होती है।</string>
+    <string name="delta_added">नए रिकॉर्ड</string>
+    <string name="delta_missing">वर्तमान वर्कशीट में अनुपस्थित रिकॉर्ड</string>
+    <string name="delta_changed">बदले गए रिकॉर्ड</string>
+    <string name="delta_same">अपरिवर्तित रिकॉर्ड</string>
 </resources>
