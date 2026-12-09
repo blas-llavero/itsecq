@@ -1,0 +1,15 @@
+# Release readiness and recovery
+
+## v0.1.45-alpha: recover a saved audit
+In the main tools section, choose Restore encrypted audit copy. Select a trusted .enc audit file from the Android picker. The existing original slot key must still be in the Android Keystore. The envelope is size-bounded, slot ID is parsed from the authenticated header (not the filename), and AES-GCM authentication must succeed. The recovered worksheet is decoded and its scope checked before showing a preview. Explicit Save as new audit creates a new internal slot with a fresh key; the currently open worksheet is not changed. Load the restored copy from the existing audit list. The original saved timestamp and audit name are retained. The restored slot does not automatically create an external copy. Maximum 20 slots still applies. No network request by the feature itself; Android document providers may access remote storage independently.
+
+Recovery cannot decrypt a configuration archive, corrupted or forged ciphertext, a copy from another installation, or a copy whose original key was deleted. Uninstalling or deleting an original audit key may make its external copies unrecoverable. Do not treat these as portable disaster-recovery backups. No password-based portable backup or configuration recovery yet. New tests exercise the envelope parser and byte bounds, not Android Keystore or storage providers.
+
+## Proposed gates
+- Alpha: preserve existing features and authorization boundaries; add recovery, improve evidence persistence and automatic workflows. No client production data.
+- Beta: freeze core scope; add portable recovery or clearly document supported recovery limits; execute device and collector test plans, verify failure handling, privacy, localization and accessibility. Review optional proprietary AI separately; core must operate independently.
+- RC: resolve blocking defects, review dependencies and security, verify release signing and installation/upgrade, inspect reports and repeat regression tests.
+- Stable: publish signed APK, SHA-256, source, limitations and release notes on GitHub Releases after recorded acceptance. Never publish keys. No certification claim.
+
+## Acceptance checks for recovery
+Test on authorized Android devices: successful save/copy/restore/load, legacy header if a legacy copy exists, same-name restored slot, full vault, cancellation, provider failure, wrong key and key deletion, tampered header/ciphertext, configuration file, oversized file, background/rotation and unchanged active worksheet. Verify no credential export or unauthorized network activity. All real-device checks remain pending until recorded; passing CI alone is not acceptance.

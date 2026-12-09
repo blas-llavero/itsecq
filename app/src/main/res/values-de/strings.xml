@@ -424,4 +424,10 @@
     <string name="delta_missing">Im aktuellen Arbeitsblatt fehlende Einträge</string>
     <string name="delta_changed">Geänderte Einträge</string>
     <string name="delta_same">Unveränderte Einträge</string>
+    <string name="recovery_title">Verschlüsselte Auditkopie wiederherstellen</string>
+    <string name="recovery_notice">Wählen Sie eine Kopie dieser Installation. Der ursprüngliche Schlüssel muss vorhanden sein. Ein neues Audit wird gespeichert, ohne das offene Blatt zu ersetzen.</string>
+    <string name="recovery_choose">Verschlüsselte Datei auswählen</string>
+    <string name="recovery_confirm">Dieses Audit als neue Kopie wiederherstellen? Das offene Blatt bleibt unverändert.</string>
+    <string name="recovery_error">Wiederherstellung fehlgeschlagen. Datei, Zugriff und Originalschlüssel prüfen. Konfigurationen und andere Installationen werden nicht unterstützt.</string>
+    <string name="recovery_done">Als neues Audit wiederhergestellt. Zum Öffnen Audit laden verwenden.</string>
 </resources>

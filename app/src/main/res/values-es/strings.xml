@@ -424,4 +424,10 @@
     <string name="delta_missing">Registros ausentes de la hoja actual</string>
     <string name="delta_changed">Registros modificados</string>
     <string name="delta_same">Registros sin cambios</string>
+    <string name="recovery_title">Recuperar copia cifrada de auditoría</string>
+    <string name="recovery_notice">Elige una copia creada por esta instalación. La clave original debe seguir disponible. Se creará una auditoría guardada nueva sin sustituir la hoja abierta.</string>
+    <string name="recovery_choose">Elegir archivo cifrado</string>
+    <string name="recovery_confirm">¿Recuperar esta auditoría como nueva copia? La hoja abierta no cambiará.</string>
+    <string name="recovery_error">No se pudo recuperar. Comprueba el archivo, el acceso y la clave original. No se admiten copias de configuración ni de otras instalaciones.</string>
+    <string name="recovery_done">Recuperada como nueva auditoría guardada. Utiliza Cargar auditoría para abrirla.</string>
 </resources>

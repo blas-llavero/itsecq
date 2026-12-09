@@ -424,4 +424,10 @@
     <string name="delta_missing">当前工作表缺失的记录</string>
     <string name="delta_changed">已修改记录</string>
     <string name="delta_same">未更改记录</string>
+    <string name="recovery_title">恢复加密审计副本</string>
+    <string name="recovery_notice">选择此安装创建的副本。原始密钥必须仍然存在。将保存新的审计，不替换当前工作表。</string>
+    <string name="recovery_choose">选择加密文件</string>
+    <string name="recovery_confirm">将此审计恢复为新副本？当前工作表不会更改。</string>
+    <string name="recovery_error">恢复失败。请检查文件、访问权限和原始密钥。不支持配置副本或其他安装的副本。</string>
+    <string name="recovery_done">已恢复为新审计。使用加载审计打开。</string>
 </resources>

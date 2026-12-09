@@ -424,4 +424,10 @@
     <string name="delta_missing">Records missing from current worksheet</string>
     <string name="delta_changed">Changed records</string>
     <string name="delta_same">Unchanged records</string>
+    <string name="recovery_title">Restore encrypted audit copy</string>
+    <string name="recovery_notice">Choose an audit copy created by this installation. The original encryption key must still exist. A new saved audit will be created without replacing the open worksheet.</string>
+    <string name="recovery_choose">Choose encrypted file</string>
+    <string name="recovery_confirm">Recover this audit as a new saved copy? The open worksheet will not change.</string>
+    <string name="recovery_error">Recovery failed. Check the file, access and original encryption key. Configuration and other installations are not supported.</string>
+    <string name="recovery_done">Recovered as a new saved audit. Use Load audit to open it.</string>
 </resources>

@@ -119,7 +119,17 @@ final class AuditVault {
         try(FileInputStream in=file.openRead();ByteArrayOutputStream out=new ByteArrayOutputStream()){
             byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(out.size()+n>MAX+128)throw new IOException("Limit");out.write(buf,0,n);}bytes=out.toByteArray();
         }
-        if(bytes.length<aad.length+12+16)throw new IOException("Format");
+        return decryptBytes(bytes);
+    }
+    String recoverArchive(byte[] bytes)throws Exception{
+        synchronized(LOCK){
+            String sourceId=AuditArchiveFormat.slotId(bytes);
+            // Never create a key during recovery or trust the document name.
+            return new AuditVault(directory,sourceId).decryptBytes(bytes);
+        }
+    }
+    private String decryptBytes(byte[] bytes)throws Exception{
+        if(bytes.length<aad.length+12+16||bytes.length>MAX+128)throw new IOException("Format");
         for(int i=0;i<aad.length;i++)if(bytes[i]!=aad[i])throw new IOException("Format");
         Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,bytes,aad.length,12));cipher.updateAAD(aad);

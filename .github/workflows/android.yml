@@ -96,6 +96,11 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/InventoryDelta.java tests/InventoryDeltaTest.java
           java -cp "$classes" org.itsecq.android.InventoryDeltaTest
+      - name: Test audit archive envelope validation
+        run: |
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/AuditArchiveFormat.java tests/AuditArchiveFormatTest.java
+          java -cp "$classes" org.itsecq.android.AuditArchiveFormatTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

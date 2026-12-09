@@ -424,4 +424,10 @@
     <string name="delta_missing">Registos ausentes da folha atual</string>
     <string name="delta_changed">Registos alterados</string>
     <string name="delta_same">Registos inalterados</string>
+    <string name="recovery_title">Recuperar cópia cifrada da auditoria</string>
+    <string name="recovery_notice">Escolha uma cópia criada nesta instalação. A chave original tem de existir. Será criada uma nova auditoria sem substituir a folha aberta.</string>
+    <string name="recovery_choose">Escolher ficheiro cifrado</string>
+    <string name="recovery_confirm">Recuperar esta auditoria como nova cópia? A folha aberta não será alterada.</string>
+    <string name="recovery_error">Falha na recuperação. Verifique o ficheiro, o acesso e a chave original. Configurações e outras instalações não são suportadas.</string>
+    <string name="recovery_done">Recuperada como nova auditoria guardada. Utilize Carregar auditoria para abrir.</string>
 </resources>

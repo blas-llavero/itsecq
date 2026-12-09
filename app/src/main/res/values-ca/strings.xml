@@ -424,4 +424,10 @@
     <string name="delta_missing">Registres absents del full actual</string>
     <string name="delta_changed">Registres modificats</string>
     <string name="delta_same">Registres sense canvis</string>
+    <string name="recovery_title">Recupera una còpia xifrada de l’auditoria</string>
+    <string name="recovery_notice">Tria una còpia creada per aquesta instal·lació. La clau de xifratge original ha de continuar disponible. Es crearà una auditoria desada nova sense substituir el full obert.</string>
+    <string name="recovery_choose">Tria el fitxer xifrat</string>
+    <string name="recovery_confirm">Vols recuperar aquesta auditoria com a còpia nova? El full obert no es modificarà.</string>
+    <string name="recovery_error">No s’ha pogut recuperar. Comprova el fitxer, l’accés i la clau original. No s’admeten còpies de configuració ni d’altres instal·lacions.</string>
+    <string name="recovery_done">Recuperada com a nova auditoria desada. Utilitza Carrega l’auditoria per obrir-la.</string>
 </resources>

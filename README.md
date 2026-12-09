@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.44-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.45-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -171,3 +171,7 @@ After successful validated ChatGPT authentication, the app requests foreground r
 
 ## Inventory comparison (v0.1.44-alpha)
 Results and reports > Compare inventory compares the current worksheet with a selected readable saved audit of the exact same company, scope and domain. Stable local record UUIDs are used; added, missing, changed and unchanged records are listed with six field differences. Missing records do not prove removal from infrastructure; new UUIDs are not automatically merged. Local read-only comparison, no network, no automatic changes. See [inventory comparison](docs/INVENTORY_DELTA.md).
+
+
+## Local encrypted audit recovery (v0.1.45-alpha)
+Restore encrypted audit copies from the Android document picker while the original installation's Keystore key remains available. The file is authenticated and decoded before preview; confirmation saves a new internal slot without changing the open worksheet or overwriting another audit. No configuration restore, portability across installations, or recovery after key deletion. See [recovery and release gates](docs/RELEASE_READINESS.md).

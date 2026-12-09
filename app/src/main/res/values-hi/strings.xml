@@ -424,4 +424,10 @@
     <string name="delta_missing">वर्तमान वर्कशीट में अनुपस्थित रिकॉर्ड</string>
     <string name="delta_changed">बदले गए रिकॉर्ड</string>
     <string name="delta_same">अपरिवर्तित रिकॉर्ड</string>
+    <string name="recovery_title">एन्क्रिप्टेड ऑडिट प्रति पुनर्स्थापित करें</string>
+    <string name="recovery_notice">इस इंस्टॉलेशन की प्रति चुनें। मूल कुंजी उपलब्ध होनी चाहिए। खुली वर्कशीट बदले बिना नया ऑडिट सहेजा जाएगा।</string>
+    <string name="recovery_choose">एन्क्रिप्टेड फ़ाइल चुनें</string>
+    <string name="recovery_confirm">इस ऑडिट को नई प्रति के रूप में पुनर्स्थापित करें? खुली वर्कशीट नहीं बदलेगी।</string>
+    <string name="recovery_error">पुनर्स्थापना विफल। फ़ाइल, पहुँच और मूल कुंजी जाँचें। कॉन्फ़िगरेशन और अन्य इंस्टॉलेशन समर्थित नहीं हैं।</string>
+    <string name="recovery_done">नए सहेजे गए ऑडिट के रूप में पुनर्स्थापित। खोलने के लिए ऑडिट लोड करें।</string>
 </resources>

@@ -424,4 +424,10 @@
     <string name="delta_missing">سجلات غائبة عن ورقة العمل الحالية</string>
     <string name="delta_changed">سجلات معدلة</string>
     <string name="delta_same">سجلات دون تغيير</string>
+    <string name="recovery_title">استعادة نسخة تدقيق مشفرة</string>
+    <string name="recovery_notice">اختر نسخة أنشأها هذا التثبيت. يجب أن يظل المفتاح الأصلي موجودًا. سيتم حفظ تدقيق جديد دون استبدال الورقة المفتوحة.</string>
+    <string name="recovery_choose">اختر الملف المشفر</string>
+    <string name="recovery_confirm">استعادة هذا التدقيق كنسخة جديدة؟ لن تتغير الورقة المفتوحة.</string>
+    <string name="recovery_error">فشلت الاستعادة. تحقق من الملف والوصول والمفتاح الأصلي. لا تدعم نسخ الإعدادات أو التثبيتات الأخرى.</string>
+    <string name="recovery_done">تمت الاستعادة كتدقيق محفوظ جديد. استخدم تحميل التدقيق لفتحه.</string>
 </resources>

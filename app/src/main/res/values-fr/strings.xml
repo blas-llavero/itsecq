@@ -424,4 +424,10 @@
     <string name="delta_missing">Enregistrements absents de la feuille actuelle</string>
     <string name="delta_changed">Enregistrements modifiés</string>
     <string name="delta_same">Enregistrements inchangés</string>
+    <string name="recovery_title">Restaurer une copie chiffrée</string>
+    <string name="recovery_notice">Choisissez une copie créée par cette installation. La clé originale doit exister. Un nouvel audit sera enregistré sans remplacer la feuille ouverte.</string>
+    <string name="recovery_choose">Choisir le fichier chiffré</string>
+    <string name="recovery_confirm">Restaurer cet audit comme nouvelle copie ? La feuille ouverte restera inchangée.</string>
+    <string name="recovery_error">Échec de la restauration. Vérifiez le fichier, l’accès et la clé originale. Les configurations et autres installations ne sont pas prises en charge.</string>
+    <string name="recovery_done">Nouvel audit restauré. Utilisez Charger un audit pour l’ouvrir.</string>
 </resources>

@@ -1228,6 +1228,7 @@ public final class MainActivity extends Activity {
         if(request==CREATE_PDF){pdfDestination(resultCode,data);return;}
         if(request==PICK_SBOM){receiveSbom(resultCode,data);return;}
         if(request==PICK_ARCHIVE){receiveArchiveFolder(resultCode,data);return;}
+        if(request==PICK_RECOVERY){receiveRecovery(resultCode,data);return;}
         if(request!=PICK_EVIDENCE||resultCode!=RESULT_OK||data==null||data.getData()==null||importing)return;
         if(!validScope()){info(R.string.import_title,t(R.string.import_auth));return;}
         Uri uri=data.getData();String c=company.getText().toString(),s=scope.getText().toString();
@@ -1585,7 +1586,7 @@ public final class MainActivity extends Activity {
     private TextView archiveStatus;
     private Button modeButton,automaticButton;
     private String auditName="";
-    private static final int PICK_ARCHIVE=413;
+    private static final int PICK_ARCHIVE=413, PICK_RECOVERY=414;
     private boolean vaultBusy=false;
     private org.json.JSONObject snapshot()throws Exception{
         org.json.JSONObject root=new org.json.JSONObject().put("schema",1).put("savedUtc",java.time.Instant.now().toString()).put("company",company.getText().toString())
@@ -1740,6 +1741,72 @@ public final class MainActivity extends Activity {
             if(flags!=(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION))throw new java.io.IOException("Permission");
             getContentResolver().takePersistableUriPermission(tree,Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);archive.select(tree);refreshArchiveStatus();archiveConfiguration(true);
         }catch(Exception e){info(R.string.archive_title,t(R.string.archive_error));}
+    }
+    private void chooseRecovery(){
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        new AlertDialog.Builder(this).setTitle(R.string.recovery_title).setMessage(R.string.recovery_notice)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.recovery_choose,(d,w)->{
+                if(worksheetBusy())return;
+                try{
+                    Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivityForResult(intent,PICK_RECOVERY);
+                }catch(Exception e){info(R.string.recovery_title,t(R.string.recovery_error));}
+            }).show();
+    }
+    private void receiveRecovery(int resultCode,Intent data){
+        if(resultCode!=RESULT_OK||data==null||data.getData()==null||worksheetBusy())return;
+        final Uri uri=data.getData();final int fg=collectorForegroundRevision,rev=scopeRevision;
+        if(!"content".equals(uri.getScheme())){info(R.string.recovery_title,t(R.string.recovery_error));return;}
+        vaultBusy=true;
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.recovery_title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+        vaultExecutor.execute(()->{
+            String json=null;
+            try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
+                json=vault.recoverArchive(AuditArchiveFormat.read(in));
+            }catch(Exception ignored){}
+            final String loaded=json;
+            runOnUiThread(()->{
+                if(!alive())return;waiting.dismiss();vaultBusy=false;
+                if(fg!=collectorForegroundRevision||rev!=scopeRevision||!guidanceForeground)return;
+                try{
+                    if(loaded==null)throw new java.io.IOException("Read");
+                    Worksheet restored=decode(loaded);
+                    if(restored.company.trim().isEmpty()||restored.scope.trim().isEmpty())throw new java.io.IOException("Scope");
+                    for(Asset a:restored.records)if(!restored.company.equals(a.company)||!restored.scope.equals(a.scope))throw new java.io.IOException("Scope");
+                    if(restored.imported!=null&&(!restored.company.equals(restored.importedCompany)||!restored.scope.equals(restored.importedScope)))throw new java.io.IOException("Scope");
+                    org.json.JSONObject root=new org.json.JSONObject(loaded);
+                    String date=root.optString("savedUtc","");
+                    String detail=t(R.string.recovery_confirm)+"\n\n"+t(R.string.audit_name)+": "+restored.auditName+"\n"+
+                        t(R.string.company)+": "+restored.company+"\n"+t(R.string.enterprise_scope)+": "+restored.scope+"\n"+
+                        t(R.string.domain)+": "+restored.domain+"\nUTC: "+date;
+                    TextView message=new TextView(this);message.setText(detail);message.setTextIsSelectable(true);infoPanel(message);
+                    ScrollView scroll=new ScrollView(this);scroll.addView(message);
+                    new AlertDialog.Builder(this).setTitle(R.string.recovery_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
+                        .setPositiveButton(R.string.audit_save_new,(d,w)->{
+                            if(!alive()||worksheetBusy()||fg!=collectorForegroundRevision||rev!=scopeRevision||!guidanceForeground)return;
+                            saveRecovered(loaded,fg);
+                        }).show();
+                }catch(Exception e){info(R.string.recovery_title,t(R.string.recovery_error));}
+            });
+        });
+    }
+    private void saveRecovered(String json,int fg){
+        vaultBusy=true;
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.recovery_title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+        vaultExecutor.execute(()->{
+            boolean ok=false,full=false;
+            try{
+                if(vault.list().size()>=AuditVault.MAX_SLOTS)full=true;
+                else{vault.saveNew(json);ok=true;}
+            }catch(Exception ignored){}
+            final boolean saved=ok,limit=full;
+            runOnUiThread(()->{
+                if(!alive())return;waiting.dismiss();vaultBusy=false;
+                if(fg!=collectorForegroundRevision||!guidanceForeground)return;
+                info(R.string.recovery_title,t(saved?R.string.recovery_done:limit?R.string.audit_limit:R.string.recovery_error));
+            });
+        });
     }
     private void startAutomaticWorkflow(){
         if(!automaticMode()||worksheetBusy()||!validScope()||!cleanScope()){info(R.string.auto_title,t(R.string.corr_scope));return;}
@@ -2406,6 +2473,7 @@ public final class MainActivity extends Activity {
         buttonRow(new int[]{R.string.settings,R.string.help,R.string.manual_title},v->settings(),v->help(),v->showManual());
         button(R.string.audit_new,v->newAudit());
         buttonRow(new int[]{R.string.vault_save,R.string.vault_load,R.string.vault_delete},v->vaultAction(0),v->vaultAction(1),v->vaultAction(2));
+        button(R.string.recovery_title,v->chooseRecovery());
         section(R.string.ui_identification);
         label(t(R.string.company),16);company=edit(R.string.company);label(t(R.string.domain),16);domain=edit(R.string.domain);
         domain.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);

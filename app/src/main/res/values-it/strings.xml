@@ -424,4 +424,10 @@
     <string name="delta_missing">Record assenti dal foglio attuale</string>
     <string name="delta_changed">Record modificati</string>
     <string name="delta_same">Record invariati</string>
+    <string name="recovery_title">Ripristina copia cifrata dell’audit</string>
+    <string name="recovery_notice">Scegli una copia creata da questa installazione. La chiave originale deve essere disponibile. Verrà salvato un nuovo audit senza sostituire il foglio aperto.</string>
+    <string name="recovery_choose">Scegli file cifrato</string>
+    <string name="recovery_confirm">Ripristinare questo audit come nuova copia? Il foglio aperto non cambierà.</string>
+    <string name="recovery_error">Ripristino non riuscito. Verifica file, accesso e chiave originale. Configurazioni e altre installazioni non supportate.</string>
+    <string name="recovery_done">Ripristinato come nuovo audit. Usa Carica audit per aprirlo.</string>
 </resources>
