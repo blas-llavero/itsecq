@@ -21,3 +21,7 @@ Portable per-audit password backups are now implemented in source. See [portable
 
 ## v0.1.47-alpha update
 Whole-vault backup and optional restoration of selected preferences are implemented in source; see [full backup](FULL_BACKUP.md). Endpoint and authorization state deliberately excluded. Real-device tests, interruption/rollback validation, configuration coverage review and independent security assessment remain pending.
+
+
+## v0.1.48-alpha update
+Latest automatic batch can now be saved as bounded historical evidence, separate from live results. See [history](AUDIT_HISTORY.md). Multi-audit trend comparison, real-device tests and independent review remain pending.

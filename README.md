@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.47-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.48-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -183,3 +183,7 @@ Export the current scoped worksheet to a password-protected .itsecq file and imp
 
 ## Whole-vault portable backups (v0.1.47-alpha)
 Export all readable saved audits (up to 20, 8 MiB total plaintext) and selected preferences in a password-encrypted .itsecqb file. Export fails rather than omit unreadable slots or exceed the cap. Restore validates every audit, checks capacity and adds new slots without replacing the open worksheet. Optional restoration of language, mode and model selections; no credentials, endpoint, permissions or authorization state. Unsaved worksheet excluded. See [whole-vault backup](docs/FULL_BACKUP.md). Device tests pending.
+
+
+## Historical automatic audit results (v0.1.48-alpha)
+The latest completed or stopped scoped automatic batch is captured as a bounded structured historical observation. Save the audit to retain it in encrypted snapshots and backups. Results and reports > Historical automatic results displays OSV/NVD candidates, source state, query dates, NVD CVSS text, EPSS and KEV observations. Historical results never populate live risk or control status. Partial/stopped/size-limited records are labeled; not proof of vulnerability or remediation. See [historical observations](docs/AUDIT_HISTORY.md).

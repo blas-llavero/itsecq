@@ -450,4 +450,9 @@
     <string name="bundle_capacity">Sicherung enthält %1$d Audits; %2$d Plätze frei.</string>
     <string name="bundle_done">Sicherung wiederhergestellt. Öffnen Sie die Liste der gespeicherten Audits.</string>
     <string name="bundle_prefs_error">Audits wiederhergestellt, aber einige Einstellungen konnten nicht gespeichert werden.</string>
+    <string name="history_title">Historische automatische Ergebnisse</string>
+    <string name="history_notice">Historische Beobachtungen eines früheren Laufs. Keine aktuelle Prüfung, bestätigte Schwachstelle oder Behebung. Umfang, Datum und Quellenabdeckung prüfen.</string>
+    <string name="history_empty">Keine historischen Ergebnisse für identisches Unternehmen, Umfang und Domäne.</string>
+    <string name="history_truncated">Historische Details durch Speichergrenzen gekürzt. Zahlen beziehen sich auf Quellenresultate.</string>
+    <string name="history_error">Historische Ergebnisse konnten nicht erfasst oder gelesen werden.</string>
 </resources>

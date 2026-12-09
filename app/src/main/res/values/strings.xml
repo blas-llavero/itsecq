@@ -450,4 +450,9 @@
     <string name="bundle_capacity">Backup contains %1$d audits; only %2$d slots are free.</string>
     <string name="bundle_done">Backup restored. Open the saved audit list to load a recovered audit.</string>
     <string name="bundle_prefs_error">Audits restored, but some preferences could not be saved.</string>
+    <string name="history_title">Historical automatic results</string>
+    <string name="history_notice">Historical observations from a previous automatic run. Not current verification, confirmed vulnerabilities or proof of remediation. Review scope, dates and source coverage before relying on them.</string>
+    <string name="history_empty">No historical automatic result matches this company, scope and domain.</string>
+    <string name="history_truncated">Historical detail truncated by storage limits. Counts refer to source results, not necessarily retained entries.</string>
+    <string name="history_error">Historical results could not be captured or read.</string>
 </resources>

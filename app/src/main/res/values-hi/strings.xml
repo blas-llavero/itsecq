@@ -450,4 +450,9 @@
     <string name="bundle_capacity">बैकअप में %1$d ऑडिट हैं; %2$d स्थान खाली हैं।</string>
     <string name="bundle_done">बैकअप पुनर्स्थापित। सहेजे ऑडिट की सूची खोलें।</string>
     <string name="bundle_prefs_error">ऑडिट पुनर्स्थापित हुए, लेकिन कुछ प्राथमिकताएँ सहेजी नहीं गईं।</string>
+    <string name="history_title">स्वचालित परिणामों का इतिहास</string>
+    <string name="history_notice">पिछले स्वचालित रन के ऐतिहासिक अवलोकन। वर्तमान सत्यापन, पुष्ट भेद्यता या सुधार का प्रमाण नहीं। दायरा, दिनांक और स्रोत कवरेज जाँचें।</string>
+    <string name="history_empty">समान कंपनी, दायरा और डोमेन के ऐतिहासिक परिणाम नहीं हैं।</string>
+    <string name="history_truncated">संग्रहण सीमा के कारण ऐतिहासिक विवरण संक्षिप्त है। गणना स्रोत परिणामों की है।</string>
+    <string name="history_error">ऐतिहासिक परिणाम दर्ज या पढ़े नहीं जा सके।</string>
 </resources>

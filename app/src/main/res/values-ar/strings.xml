@@ -450,4 +450,9 @@
     <string name="bundle_capacity">تحتوي النسخة على %1$d تدقيق؛ الأماكن المتاحة %2$d.</string>
     <string name="bundle_done">تمت الاستعادة. افتح قائمة التدقيقات المحفوظة.</string>
     <string name="bundle_prefs_error">تمت استعادة التدقيقات لكن تعذر حفظ بعض التفضيلات.</string>
+    <string name="history_title">سجل النتائج التلقائية</string>
+    <string name="history_notice">ملاحظات تاريخية من تشغيل سابق. ليست تحققًا حاليًا أو ثغرات مؤكدة أو دليل إصلاح. راجع النطاق والتواريخ وتغطية المصادر.</string>
+    <string name="history_empty">لا نتائج تاريخية لنفس الشركة والنطاق واسم النطاق.</string>
+    <string name="history_truncated">تم اقتطاع التفاصيل التاريخية بسبب حدود التخزين. الأعداد تشير إلى نتائج المصادر.</string>
+    <string name="history_error">تعذر تسجيل النتائج التاريخية أو قراءتها.</string>
 </resources>

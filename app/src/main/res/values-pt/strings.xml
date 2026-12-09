@@ -450,4 +450,9 @@
     <string name="bundle_capacity">A cópia contém %1$d auditorias; %2$d lugares livres.</string>
     <string name="bundle_done">Cópia recuperada. Abra a lista de auditorias guardadas.</string>
     <string name="bundle_prefs_error">Auditorias recuperadas, mas algumas preferências não foram guardadas.</string>
+    <string name="history_title">Histórico de resultados automáticos</string>
+    <string name="history_notice">Observações históricas de execução anterior. Não são verificações atuais, vulnerabilidades confirmadas ou provas de correção. Reveja âmbito, datas e cobertura.</string>
+    <string name="history_empty">Nenhum resultado histórico com a mesma empresa, âmbito e domínio.</string>
+    <string name="history_truncated">Detalhes históricos truncados pelos limites de armazenamento. As contagens referem-se aos resultados das fontes.</string>
+    <string name="history_error">Não foi possível captar ou ler resultados históricos.</string>
 </resources>

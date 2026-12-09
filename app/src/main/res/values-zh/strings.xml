@@ -450,4 +450,9 @@
     <string name="bundle_capacity">备份含 %1$d 项审计；仅剩 %2$d 个空位。</string>
     <string name="bundle_done">备份已恢复。打开已保存审计列表加载。</string>
     <string name="bundle_prefs_error">审计已恢复，但部分偏好未能保存。</string>
+    <string name="history_title">自动结果历史</string>
+    <string name="history_notice">以前自动运行的历史观察。不是当前验证、确认漏洞或修复证明。请检查范围、日期和来源覆盖。</string>
+    <string name="history_empty">没有公司、范围和域名相同的历史自动结果。</string>
+    <string name="history_truncated">历史详情因存储限制截断。计数指来源结果，不一定是保留记录。</string>
+    <string name="history_error">无法记录或读取历史结果。</string>
 </resources>

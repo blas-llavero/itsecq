@@ -450,4 +450,9 @@
     <string name="bundle_capacity">Il backup contiene %1$d audit; %2$d posti liberi.</string>
     <string name="bundle_done">Backup ripristinato. Apri la lista degli audit salvati.</string>
     <string name="bundle_prefs_error">Audit ripristinati, ma alcune preferenze non sono state salvate.</string>
+    <string name="history_title">Storico dei risultati automatici</string>
+    <string name="history_notice">Osservazioni storiche di una precedente esecuzione. Non sono verifiche attuali, vulnerabilità confermate o prove di correzione. Verifica ambito, date e copertura.</string>
+    <string name="history_empty">Nessun risultato storico con la stessa azienda, ambito e dominio.</string>
+    <string name="history_truncated">Dettagli storici troncati dai limiti di archiviazione. I conteggi si riferiscono ai risultati delle fonti.</string>
+    <string name="history_error">Impossibile acquisire o leggere i risultati storici.</string>
 </resources>

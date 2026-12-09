@@ -111,6 +111,11 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/PortableAudit.java app/src/main/java/org/itsecq/android/BackupBundle.java tests/BackupBundleTest.java
           java -cp "$classes" org.itsecq.android.BackupBundleTest
+      - name: Test historical observation limits
+        run: |
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/HistoryPolicy.java tests/HistoryPolicyTest.java
+          java -cp "$classes" org.itsecq.android.HistoryPolicyTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

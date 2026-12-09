@@ -450,4 +450,9 @@
     <string name="bundle_capacity">La còpia conté %1$d auditories; només hi ha %2$d places lliures.</string>
     <string name="bundle_done">Còpia recuperada. Obre el llistat d’auditories desades per carregar-ne una.</string>
     <string name="bundle_prefs_error">Auditories recuperades, però no s’han pogut desar algunes preferències.</string>
+    <string name="history_title">Historial de resultats automàtics</string>
+    <string name="history_notice">Observacions històriques d’una execució automàtica anterior. No són comprovacions actuals, vulnerabilitats confirmades ni proves de correcció. Revisa l’abast, les dates i la cobertura de les fonts.</string>
+    <string name="history_empty">No hi ha resultats històrics automàtics amb la mateixa empresa, abast i domini.</string>
+    <string name="history_truncated">Detall històric limitat per l’emmagatzematge. Els recomptes corresponen als resultats de les fonts, no necessàriament als registres conservats.</string>
+    <string name="history_error">No s’han pogut capturar o llegir els resultats històrics.</string>
 </resources>

@@ -251,6 +251,7 @@ public final class MainActivity extends Activity {
     }
     private final ExecutorService autoAuditExecutor=Executors.newSingleThreadExecutor();
     private AutoAuditRun autoAuditActive,autoAuditLast;
+    private org.json.JSONObject historicalRun;
     private static final class AutoAsset {
         final String id,name,product,version,eco,pkg,cpe;
         final boolean osv,nvd;
@@ -403,6 +404,7 @@ public final class MainActivity extends Activity {
                     autoAuditActive=null;if(autoAuditDialog!=null){autoAuditDialog.dismiss();autoAuditDialog=null;}
                     if(!autoAuditCurrent(r))return;
                     autoAuditLast=r;
+                    try{historicalRun=captureHistory(r);}catch(Exception e){if(guidanceForeground)Toast.makeText(this,R.string.history_error,Toast.LENGTH_LONG).show();}
                     if(guidanceForeground&&!r.stop)showAutoResults(r);
                 });
             }
@@ -507,6 +509,122 @@ public final class MainActivity extends Activity {
             if(autoAuditCurrent(r))info(R.string.auto_results,autoSummary(r)+"\n"+autoRow(r,ordered.get(i),true));
         }).setNeutralButton(R.string.auto_summary,(d,w)->info(R.string.auto_results,autoSummary(r)))
             .setPositiveButton(android.R.string.ok,null).show();
+    }
+    private boolean historyMatches(org.json.JSONObject h,String c,String sc,String dom){
+        return h!=null&&c.equals(h.optString("company"))&&sc.equals(h.optString("scope"))&&dom.equals(h.optString("domain"));
+    }
+    private boolean historyMatchesCurrent(){
+        return company!=null&&historyMatches(historicalRun,company.getText().toString(),scope.getText().toString(),domain.getText().toString());
+    }
+    private org.json.JSONObject captureHistory(AutoAuditRun r)throws Exception{
+        org.json.JSONArray rows=new org.json.JSONArray();
+        org.json.JSONObject h=new org.json.JSONObject().put("schema",1).put("company",company.getText().toString())
+            .put("scope",scope.getText().toString()).put("domain",domain.getText().toString())
+            .put("started",r.started).put("finished",r.finished).put("stopped",r.stop)
+            .put("total",r.total).put("eligible",r.eligible).put("selected",r.rows.size())
+            .put("done",r.done).put("queries",r.queries).put("kevState",r.kevState).put("epssState",r.epssState)
+            .put("epssModel",r.epssModel).put("epssDate",r.epssDate).put("epssChecked",r.epssChecked)
+            .put("kevVersion",r.kev==null?"":r.kev.version).put("kevChecked",r.kev==null?"":r.kev.checked)
+            .put("rows",rows).put("truncated",false);
+        int entries=0;boolean limited=false;
+        for(AutoAsset a:r.rows){
+            org.json.JSONArray advisories=new org.json.JSONArray(),scores=new org.json.JSONArray();
+            org.json.JSONObject row=new org.json.JSONObject().put("id",a.id).put("name",a.name).put("product",a.product).put("version",a.version)
+                .put("eco",a.eco).put("package",a.pkg).put("cpe",a.cpe)
+                .put("osvState",a.osvState).put("nvdState",a.nvdState).put("registryState",a.registryState)
+                .put("osvChecked",a.osvResult==null?"":a.osvResult.checked).put("nvdChecked",a.nvdResult==null?"":a.nvdResult.checked)
+                .put("osvCount",a.osvResult==null?0:a.osvResult.entries.size()).put("nvdCount",a.nvdResult==null?0:a.nvdResult.entries.size())
+                .put("registry",a.registry).put("publishedVersion",a.publishedVersion).put("publishedChecked",a.publishedChecked)
+                .put("advisories",advisories).put("scores",scores);
+            if(a.osvResult!=null)for(OsvClient.Advisory x:a.osvResult.entries){
+                if(entries>=HistoryPolicy.MAX_ENTRIES){limited=true;break;}
+                advisories.put(new org.json.JSONObject().put("source","OSV").put("id",x.id).put("aliases",x.aliases).put("modified",x.modified).put("fixed",x.fixed).put("cvss",""));entries++;
+            }
+            if(a.nvdResult!=null)for(NvdClient.Advisory x:a.nvdResult.entries){
+                if(entries>=HistoryPolicy.MAX_ENTRIES){limited=true;break;}
+                advisories.put(new org.json.JSONObject().put("source","NVD").put("id",x.id).put("aliases","").put("modified",x.modified).put("fixed","").put("cvss",x.score));entries++;
+            }
+            for(String id:new java.util.TreeSet<>(candidateIds(a))){
+                if(entries>=HistoryPolicy.MAX_ENTRIES){limited=true;break;}
+                EpssFeed.Score score=r.epssScores.get(id);
+                org.json.JSONObject value=new org.json.JSONObject().put("id",id);
+                if(r.kevState==1&&r.kev!=null)value.put("kev",r.kev.entries.containsKey(id));
+                if(score!=null)value.put("epss",score.probability).put("percentile",score.percentile);
+                if(value.length()>1){scores.put(value);entries++;}
+            }
+            rows.put(row);
+            if(!HistoryPolicy.fits(h.toString())){rows.remove(rows.length()-1);limited=true;break;}
+        }
+        h.put("truncated",limited);
+        return validateHistory(h,company.getText().toString(),scope.getText().toString(),domain.getText().toString());
+    }
+    private String historyField(org.json.JSONObject o,String key,int max)throws Exception{
+        String v=o.getString(key);if(v.length()>max)throw new java.io.IOException("History field");return v;
+    }
+    private org.json.JSONObject validateHistory(org.json.JSONObject h,String c,String sc,String dom)throws Exception{
+        if(!HistoryPolicy.fits(h.toString())||h.getInt("schema")!=1||!historyMatches(h,c,sc,dom)
+            ||!HistoryPolicy.timestamp(h.getString("started"))||!HistoryPolicy.timestamp(h.getString("finished")))throw new java.io.IOException("History scope or format");
+        h.getBoolean("stopped");boolean truncated=h.getBoolean("truncated");
+        int total=h.getInt("total"),eligible=h.getInt("eligible"),selected=h.getInt("selected"),done=h.getInt("done"),queries=h.getInt("queries");
+        if(total<0||total>100||eligible<0||eligible>total||selected<1||selected>eligible||done<0||done>queries||queries<2||queries>302)throw new java.io.IOException("History counts");
+        if(!HistoryPolicy.state(h.getInt("kevState"))||!HistoryPolicy.state(h.getInt("epssState")))throw new java.io.IOException("History state");
+        for(String key:new String[]{"epssModel","epssDate","epssChecked","kevVersion","kevChecked"})historyField(h,key,120);
+        org.json.JSONArray rows=h.getJSONArray("rows");
+        if(rows.length()>selected||(!truncated&&rows.length()!=selected))throw new java.io.IOException("History rows");
+        java.util.Set<String> ids=new java.util.HashSet<>();int count=0;
+        for(int i=0;i<rows.length();i++){
+            org.json.JSONObject row=rows.getJSONObject(i);String id=row.getString("id");
+            if(!java.util.UUID.fromString(id).toString().equals(id)||!ids.add(id))throw new java.io.IOException("History ID");
+            for(String key:new String[]{"name","product","version","eco","package","cpe","registry","publishedVersion"})historyField(row,key,1024);
+            for(String key:new String[]{"osvChecked","nvdChecked","publishedChecked"}){String time=historyField(row,key,64);if(!time.isEmpty()&&!HistoryPolicy.timestamp(time))throw new java.io.IOException("History time");}
+            for(String key:new String[]{"osvState","nvdState","registryState"})if(!HistoryPolicy.state(row.getInt(key)))throw new java.io.IOException("History state");
+            int osv=row.getInt("osvCount"),nvd=row.getInt("nvdCount");if(osv<0||osv>100||nvd<0||nvd>100)throw new java.io.IOException("History count");
+            org.json.JSONArray adv=row.getJSONArray("advisories"),scores=row.getJSONArray("scores");count+=adv.length()+scores.length();
+            if(count>HistoryPolicy.MAX_ENTRIES||adv.length()>osv+nvd||(!truncated&&adv.length()!=osv+nvd))throw new java.io.IOException("History limit");
+            for(int j=0;j<adv.length();j++){
+                org.json.JSONObject entry=adv.getJSONObject(j);String source=entry.getString("source"),aid=entry.getString("id");
+                if(!("OSV".equals(source)&&HistoryPolicy.advisory(aid)||"NVD".equals(source)&&HistoryPolicy.cve(aid)))throw new java.io.IOException("Advisory");
+                for(String key:new String[]{"aliases","modified","fixed","cvss"})historyField(entry,key,1024);
+            }
+            for(int j=0;j<scores.length();j++){
+                org.json.JSONObject entry=scores.getJSONObject(j);
+                if(!HistoryPolicy.cve(entry.getString("id")))throw new java.io.IOException("CVE");
+                if(entry.has("kev"))entry.getBoolean("kev");
+                if(entry.has("epss")!=entry.has("percentile")||entry.has("epss")&&(!HistoryPolicy.unit(entry.getDouble("epss"))||!HistoryPolicy.unit(entry.getDouble("percentile"))))throw new java.io.IOException("EPSS");
+            }
+        }
+        return h;
+    }
+    private String historicalText()throws Exception{
+        org.json.JSONObject h=historicalRun;
+        StringBuilder out=new StringBuilder(t(R.string.history_notice)).append("\n\nUTC: ").append(h.getString("started")).append(" — ").append(h.getString("finished")).append("\n")
+            .append(getString(R.string.auto_coverage,h.getInt("total"),h.getInt("eligible"),h.getInt("selected"))).append("\n")
+            .append(getString(R.string.auto_progress,h.getInt("done"),h.getInt("queries"))).append("\n");
+        if(h.getBoolean("stopped"))out.append(t(R.string.auto_stopped)).append("\n");
+        if(h.getBoolean("truncated"))out.append(t(R.string.history_truncated)).append("\n");
+        out.append("CISA KEV: ").append(autoState(h.getInt("kevState"))).append(" | ").append(h.getString("kevVersion")).append(" | UTC: ").append(h.getString("kevChecked")).append("\n")
+            .append("FIRST EPSS: ").append(autoState(h.getInt("epssState"))).append(" | ").append(h.getString("epssModel")).append(" | ").append(h.getString("epssDate")).append(" | UTC: ").append(h.getString("epssChecked")).append("\n")
+            .append(t(R.string.nvd_attribution)).append("\n");
+        org.json.JSONArray rows=h.getJSONArray("rows");
+        for(int i=0;i<rows.length();i++){
+            org.json.JSONObject row=rows.getJSONObject(i);
+            out.append("\n").append(row.getString("name")).append(" | ").append(row.getString("product")).append(" | ").append(row.getString("version")).append("\n")
+                .append("OSV: ").append(autoState(row.getInt("osvState"))).append(" | ").append(row.getInt("osvCount")).append(" | UTC: ").append(row.getString("osvChecked")).append("\n")
+                .append("NVD: ").append(autoState(row.getInt("nvdState"))).append(" | ").append(row.getInt("nvdCount")).append(" | UTC: ").append(row.getString("nvdChecked")).append("\n");
+            if(!row.getString("registry").isEmpty())out.append(row.getString("registry")).append(": ").append(autoState(row.getInt("registryState"))).append(" | ").append(row.getString("publishedVersion")).append(" | UTC: ").append(row.getString("publishedChecked")).append("\n");
+            org.json.JSONArray adv=row.getJSONArray("advisories"),scores=row.getJSONArray("scores");
+            for(int j=0;j<adv.length();j++){org.json.JSONObject entry=adv.getJSONObject(j);out.append(entry.getString("source")).append(" | ").append(entry.getString("id")).append(" | ").append(entry.getString("aliases")).append(" | ").append(entry.getString("cvss")).append(" | ").append(entry.getString("modified")).append(" | ").append(entry.getString("fixed")).append("\n");}
+            for(int j=0;j<scores.length();j++){org.json.JSONObject entry=scores.getJSONObject(j);out.append(entry.getString("id"));if(entry.has("kev"))out.append(" | KEV: ").append(t(entry.getBoolean("kev")?R.string.present:R.string.absent));if(entry.has("epss"))out.append(" | EPSS: ").append(String.format(java.util.Locale.ROOT,"%.4f%%",entry.getDouble("epss")*100)).append(" | ").append(t(R.string.feed_percentile)).append(": ").append(String.format(java.util.Locale.ROOT,"%.2f%%",entry.getDouble("percentile")*100));out.append("\n");}
+        }
+        return out.toString();
+    }
+    private void showHistory(){
+        if(!historyMatchesCurrent()){info(R.string.history_title,t(R.string.history_empty));return;}
+        try{
+            TextView detail=new TextView(this);detail.setText(historicalText());detail.setTextIsSelectable(true);infoPanel(detail);
+            ScrollView scroll=new ScrollView(this);scroll.addView(detail);
+            new AlertDialog.Builder(this).setTitle(R.string.history_title).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
+        }catch(Exception e){info(R.string.history_title,t(R.string.history_error));}
     }
     private void appendAutoAudit(StringBuilder report){
         AutoAuditRun r=autoAuditLast;if(!autoAuditCurrent(r))return;
@@ -1620,6 +1738,7 @@ public final class MainActivity extends Activity {
             if(!guidanceMatches(guidance)||!guidanceFits(guidance))throw new java.io.IOException("Guidance scope or size");
             root.put("guidance",encodeGuidance(guidance));
         }
+        if(historyMatchesCurrent())root.put("historicalRun",historicalRun);
         // Never persist authorization flags, AI credentials or stale HTTPS observations.
         return root;
     }
@@ -1677,6 +1796,7 @@ public final class MainActivity extends Activity {
             w.importedCompany=b.getString("company");w.importedScope=b.getString("scope");
         }
         if(root.has("guidance"))w.savedGuidance=decodeGuidance(root.getJSONObject("guidance"),w.company,w.scope,w.domain);
+        if(root.has("historicalRun"))w.history=validateHistory(root.getJSONObject("historicalRun"),w.company,w.scope,w.domain);
         return w;
     }
     private boolean worksheetBusy(){
@@ -2413,6 +2533,7 @@ public final class MainActivity extends Activity {
         String importedCompany, importedScope;
         java.util.ArrayList<Asset> records;
         GuidanceRun savedGuidance;
+        org.json.JSONObject history;
         boolean scopeAuthorized;
         boolean authorized, checking, needsRecheck;
     }
@@ -2445,6 +2566,7 @@ public final class MainActivity extends Activity {
         if(company==null||statuses==null)return null;
         Worksheet w=new Worksheet();
         w.company=company.getText().toString();w.domain=domain.getText().toString();w.auditName=auditName;
+        w.history=historyMatchesCurrent()?historicalRun:null;
         w.language=effectiveLanguage;w.observation=observation;w.authorized=permission.isChecked();
         w.checking=!check.isEnabled();w.needsRecheck=result.getText().toString().equals(t(R.string.language_recheck));
         w.scope=scope.getText().toString();w.scopeAuthorized=scopeAuthorized.isChecked();
@@ -2466,7 +2588,7 @@ public final class MainActivity extends Activity {
     }
     private void applyWorksheet(Worksheet w){
         if(guidance!=null){guidance.stopped=true;guidance=null;if(guidanceDialog!=null)guidanceDialog.dismiss();}
-        auditName=w.auditName;osvResults.clear();nvdResults.clear();autoAuditLast=null;scopeRevision++;
+        auditName=w.auditName;historicalRun=w.history;osvResults.clear();nvdResults.clear();autoAuditLast=null;scopeRevision++;
         invalidateHttps();
         company.setText(w.company);domain.setText(w.domain);permission.setChecked(w.authorized);
         scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);guidance=w.savedGuidance;
@@ -2770,7 +2892,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());button(R.string.history_title,v->showHistory());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
@@ -2839,6 +2961,7 @@ public final class MainActivity extends Activity {
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
         if(validScope())r.append("\n").append(t(R.string.risk_title)).append("\n").append(dashboardText()).append("\n");
         appendRecords(r);appendEvidence(r);appendCorrelation(r);appendPriorities(r);appendAutoAudit(r);
+        if(historyMatchesCurrent()&&!autoAuditCurrent(autoAuditLast))try{r.append("\n\n").append(t(R.string.history_title)).append("\n").append(historicalText());}catch(Exception e){r.append("\n").append(t(R.string.history_error));}
         r.append(observation.isEmpty()||!permission.isChecked()?t(R.string.not_checked):observation);
         if(validScope()&&permission.isChecked()&&httpsCriteria!=null)r.append("\n\n").append(t(R.string.tech_title)).append("\n").append(technicalText());
         appendGuidance(r);r.append("\n\n").append(t(R.string.disclaimer));
