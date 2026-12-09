@@ -430,4 +430,13 @@
     <string name="recovery_confirm">Ripristinare questo audit come nuova copia? Il foglio aperto non cambierà.</string>
     <string name="recovery_error">Ripristino non riuscito. Verifica file, accesso e chiave originale. Configurazioni e altre installazioni non supportate.</string>
     <string name="recovery_done">Ripristinato come nuovo audit. Usa Carica audit per aprirlo.</string>
+    <string name="portable_export">Esporta audit portabile</string>
+    <string name="portable_import">Importa audit portabile</string>
+    <string name="portable_notice">Cifra l’audit con una password o frase casuale e unica di almeno 16 caratteri. Conservala separatamente. Una password persa non è recuperabile. Sono incluse le note, non le credenziali o la configurazione.</string>
+    <string name="portable_import_notice">Inserisci la password originale. Verrà mostrata un’anteprima prima di salvare una nuova copia.</string>
+    <string name="portable_password">Password del backup</string>
+    <string name="portable_repeat">Ripeti la password</string>
+    <string name="portable_password_error">Usa almeno 16 caratteri e password coincidenti.</string>
+    <string name="portable_error">Backup portabile non riuscito. Verifica file, password, destinazione e permessi. Non usare file incompleti.</string>
+    <string name="portable_saved">Audit portabile cifrato salvato e verificato tramite lettura. Conserva la password separatamente.</string>
 </resources>

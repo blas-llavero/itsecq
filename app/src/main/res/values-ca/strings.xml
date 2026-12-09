@@ -430,4 +430,13 @@
     <string name="recovery_confirm">Vols recuperar aquesta auditoria com a còpia nova? El full obert no es modificarà.</string>
     <string name="recovery_error">No s’ha pogut recuperar. Comprova el fitxer, l’accés i la clau original. No s’admeten còpies de configuració ni d’altres instal·lacions.</string>
     <string name="recovery_done">Recuperada com a nova auditoria desada. Utilitza Carrega l’auditoria per obrir-la.</string>
+    <string name="portable_export">Exporta l’auditoria portable</string>
+    <string name="portable_import">Importa l’auditoria portable</string>
+    <string name="portable_notice">Xifra l’auditoria actual amb una contrasenya o frase aleatòria i única d’almenys 16 caràcters. Conserva-la per separat. No es pot recuperar una contrasenya perduda. S’inclouen les notes, però no les credencials del compte ni la configuració.</string>
+    <string name="portable_import_notice">Introdueix la contrasenya original de la còpia. Es mostrarà una previsualització abans de desar-ne una de nova.</string>
+    <string name="portable_password">Contrasenya de la còpia</string>
+    <string name="portable_repeat">Repeteix la contrasenya</string>
+    <string name="portable_password_error">Utilitza almenys 16 caràcters i contrasenyes coincidents.</string>
+    <string name="portable_error">Ha fallat la còpia portable. Comprova el fitxer, la contrasenya, la destinació i els permisos. No confiïs en un fitxer incomplet.</string>
+    <string name="portable_saved">Auditoria portable xifrada desada i verificada mitjançant lectura. Conserva la contrasenya per separat.</string>
 </resources>

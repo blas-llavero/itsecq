@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.45-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.46-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -175,3 +175,7 @@ Results and reports > Compare inventory compares the current worksheet with a se
 
 ## Local encrypted audit recovery (v0.1.45-alpha)
 Restore encrypted audit copies from the Android document picker while the original installation's Keystore key remains available. The file is authenticated and decoded before preview; confirmation saves a new internal slot without changing the open worksheet or overwriting another audit. No configuration restore, portability across installations, or recovery after key deletion. See [recovery and release gates](docs/RELEASE_READINESS.md).
+
+
+## Portable password-encrypted audit backups (v0.1.46-alpha)
+Export the current scoped worksheet to a password-protected .itsecq file and import it as a new local audit on a different installation. AES-256-GCM with authenticated versioned header, random 128-bit salt and 96-bit nonce; PBKDF2-HMAC-SHA256 with 600,000 iterations. Password minimum 16 characters, not persisted; use a long unique random password or passphrase, kept separately. No account credentials or configuration included. Existing device-key-bound copies are unchanged. See [portable backup](docs/PORTABLE_BACKUP.md). Device tests and independent security review pending.

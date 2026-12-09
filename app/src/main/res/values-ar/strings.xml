@@ -430,4 +430,13 @@
     <string name="recovery_confirm">استعادة هذا التدقيق كنسخة جديدة؟ لن تتغير الورقة المفتوحة.</string>
     <string name="recovery_error">فشلت الاستعادة. تحقق من الملف والوصول والمفتاح الأصلي. لا تدعم نسخ الإعدادات أو التثبيتات الأخرى.</string>
     <string name="recovery_done">تمت الاستعادة كتدقيق محفوظ جديد. استخدم تحميل التدقيق لفتحه.</string>
+    <string name="portable_export">تصدير تدقيق قابل للنقل</string>
+    <string name="portable_import">استيراد تدقيق قابل للنقل</string>
+    <string name="portable_notice">شفّر التدقيق الحالي بكلمة مرور أو عبارة عشوائية فريدة من 16 حرفًا على الأقل. احتفظ بها منفصلة. لا يمكن استعادة كلمة المرور المفقودة. تُدرج الملاحظات دون بيانات اعتماد الحساب أو الإعدادات.</string>
+    <string name="portable_import_notice">أدخل كلمة مرور النسخة الأصلية. ستظهر معاينة قبل حفظ نسخة جديدة.</string>
+    <string name="portable_password">كلمة مرور النسخة الاحتياطية</string>
+    <string name="portable_repeat">كرر كلمة المرور</string>
+    <string name="portable_password_error">استخدم 16 حرفًا على الأقل وكلمتي مرور متطابقتين.</string>
+    <string name="portable_error">فشلت النسخة القابلة للنقل. تحقق من الملف وكلمة المرور والوجهة والأذونات. لا تعتمد على ملف غير مكتمل.</string>
+    <string name="portable_saved">تم حفظ التدقيق المشفر القابل للنقل والتحقق منه بالقراءة. احتفظ بكلمة المرور منفصلة.</string>
 </resources>

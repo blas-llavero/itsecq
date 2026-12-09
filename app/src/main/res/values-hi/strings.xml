@@ -430,4 +430,13 @@
     <string name="recovery_confirm">इस ऑडिट को नई प्रति के रूप में पुनर्स्थापित करें? खुली वर्कशीट नहीं बदलेगी।</string>
     <string name="recovery_error">पुनर्स्थापना विफल। फ़ाइल, पहुँच और मूल कुंजी जाँचें। कॉन्फ़िगरेशन और अन्य इंस्टॉलेशन समर्थित नहीं हैं।</string>
     <string name="recovery_done">नए सहेजे गए ऑडिट के रूप में पुनर्स्थापित। खोलने के लिए ऑडिट लोड करें।</string>
+    <string name="portable_export">पोर्टेबल ऑडिट निर्यात करें</string>
+    <string name="portable_import">पोर्टेबल ऑडिट आयात करें</string>
+    <string name="portable_notice">वर्तमान ऑडिट को कम से कम 16 वर्णों के अद्वितीय यादृच्छिक पासवर्ड या पासफ़्रेज़ से एन्क्रिप्ट करें। इसे अलग रखें। खोया पासवर्ड वापस नहीं मिल सकता। नोट शामिल हैं, खाता क्रेडेंशियल और कॉन्फ़िगरेशन नहीं।</string>
+    <string name="portable_import_notice">मूल बैकअप पासवर्ड दर्ज करें। नई प्रति सहेजने से पहले पूर्वावलोकन दिखेगा।</string>
+    <string name="portable_password">बैकअप पासवर्ड</string>
+    <string name="portable_repeat">पासवर्ड दोहराएँ</string>
+    <string name="portable_password_error">कम से कम 16 वर्ण और समान पासवर्ड उपयोग करें।</string>
+    <string name="portable_error">पोर्टेबल बैकअप विफल। फ़ाइल, पासवर्ड, गंतव्य और अनुमतियाँ जाँचें। अधूरी फ़ाइल पर निर्भर न रहें।</string>
+    <string name="portable_saved">एन्क्रिप्टेड पोर्टेबल ऑडिट सहेजा और पढ़कर सत्यापित किया गया। पासवर्ड अलग रखें।</string>
 </resources>

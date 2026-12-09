@@ -13,3 +13,7 @@ Recovery cannot decrypt a configuration archive, corrupted or forged ciphertext,
 
 ## Acceptance checks for recovery
 Test on authorized Android devices: successful save/copy/restore/load, legacy header if a legacy copy exists, same-name restored slot, full vault, cancellation, provider failure, wrong key and key deletion, tampered header/ciphertext, configuration file, oversized file, background/rotation and unchanged active worksheet. Verify no credential export or unauthorized network activity. All real-device checks remain pending until recorded; passing CI alone is not acceptance.
+
+
+## v0.1.46-alpha update
+Portable per-audit password backups are now implemented in source. See [portable backup](PORTABLE_BACKUP.md). Configuration recovery, full-vault export, real-device cross-installation validation and independent security review remain pending. The older same-installation recovery limits above refer to device-bound .enc files only.

@@ -430,4 +430,13 @@
     <string name="recovery_confirm">Dieses Audit als neue Kopie wiederherstellen? Das offene Blatt bleibt unverändert.</string>
     <string name="recovery_error">Wiederherstellung fehlgeschlagen. Datei, Zugriff und Originalschlüssel prüfen. Konfigurationen und andere Installationen werden nicht unterstützt.</string>
     <string name="recovery_done">Als neues Audit wiederhergestellt. Zum Öffnen Audit laden verwenden.</string>
+    <string name="portable_export">Portables Audit exportieren</string>
+    <string name="portable_import">Portables Audit importieren</string>
+    <string name="portable_notice">Verschlüsseln Sie das aktuelle Audit mit einem einmaligen zufälligen Passwort oder einer Passphrase mit mindestens 16 Zeichen. Getrennt aufbewahren. Verlorene Passwörter sind nicht wiederherstellbar. Notizen sind enthalten, Zugangsdaten und Konfiguration nicht.</string>
+    <string name="portable_import_notice">Originalpasswort eingeben. Vor dem Speichern einer neuen Kopie wird eine Vorschau angezeigt.</string>
+    <string name="portable_password">Sicherungspasswort</string>
+    <string name="portable_repeat">Passwort wiederholen</string>
+    <string name="portable_password_error">Mindestens 16 Zeichen und übereinstimmende Passwörter verwenden.</string>
+    <string name="portable_error">Portable Sicherung fehlgeschlagen. Datei, Passwort, Ziel und Berechtigungen prüfen. Unvollständige Dateien nicht verwenden.</string>
+    <string name="portable_saved">Verschlüsseltes portables Audit gespeichert und durch Lesen geprüft. Passwort getrennt aufbewahren.</string>
 </resources>

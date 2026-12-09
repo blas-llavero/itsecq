@@ -1229,6 +1229,8 @@ public final class MainActivity extends Activity {
         if(request==PICK_SBOM){receiveSbom(resultCode,data);return;}
         if(request==PICK_ARCHIVE){receiveArchiveFolder(resultCode,data);return;}
         if(request==PICK_RECOVERY){receiveRecovery(resultCode,data);return;}
+        if(request==CREATE_PORTABLE){portableDestination(resultCode,data);return;}
+        if(request==PICK_PORTABLE){portableSource(resultCode,data);return;}
         if(request!=PICK_EVIDENCE||resultCode!=RESULT_OK||data==null||data.getData()==null||importing)return;
         if(!validScope()){info(R.string.import_title,t(R.string.import_auth));return;}
         Uri uri=data.getData();String c=company.getText().toString(),s=scope.getText().toString();
@@ -1586,7 +1588,9 @@ public final class MainActivity extends Activity {
     private TextView archiveStatus;
     private Button modeButton,automaticButton;
     private String auditName="";
-    private static final int PICK_ARCHIVE=413, PICK_RECOVERY=414;
+    private static final int PICK_ARCHIVE=413, PICK_RECOVERY=414, CREATE_PORTABLE=415, PICK_PORTABLE=416;
+    private byte[] pendingPortable;
+    private int portableRevision;
     private boolean vaultBusy=false;
     private org.json.JSONObject snapshot()throws Exception{
         org.json.JSONObject root=new org.json.JSONObject().put("schema",1).put("savedUtc",java.time.Instant.now().toString()).put("company",company.getText().toString())
@@ -1674,7 +1678,7 @@ public final class MainActivity extends Activity {
         return w;
     }
     private boolean worksheetBusy(){
-        return autoAuditActive!=null||vaultBusy||importing||!check.isEnabled()||osvBusy||nvdBusy||pdfBusy||pendingPdf!=null||serviceDiscovery!=null||aiBusy||localAiBusy;
+        return autoAuditActive!=null||vaultBusy||importing||!check.isEnabled()||osvBusy||nvdBusy||pdfBusy||pendingPdf!=null||pendingPortable!=null||serviceDiscovery!=null||aiBusy||localAiBusy;
     }
     private boolean cleanScope(){
         String c=company.getText().toString(),s=scope.getText().toString();
@@ -1769,6 +1773,11 @@ public final class MainActivity extends Activity {
             runOnUiThread(()->{
                 if(!alive())return;waiting.dismiss();vaultBusy=false;
                 if(fg!=collectorForegroundRevision||rev!=scopeRevision||!guidanceForeground)return;
+                previewRecovered(loaded,rev,fg);
+            });
+        });
+    }
+    private void previewRecovered(String loaded,int rev,int fg){
                 try{
                     if(loaded==null)throw new java.io.IOException("Read");
                     Worksheet restored=decode(loaded);
@@ -1788,8 +1797,7 @@ public final class MainActivity extends Activity {
                             saveRecovered(loaded,fg);
                         }).show();
                 }catch(Exception e){info(R.string.recovery_title,t(R.string.recovery_error));}
-            });
-        });
+
     }
     private void saveRecovered(String json,int fg){
         vaultBusy=true;
@@ -1805,6 +1813,111 @@ public final class MainActivity extends Activity {
                 if(!alive())return;waiting.dismiss();vaultBusy=false;
                 if(fg!=collectorForegroundRevision||!guidanceForeground)return;
                 info(R.string.recovery_title,t(saved?R.string.recovery_done:limit?R.string.audit_limit:R.string.recovery_error));
+            });
+        });
+    }
+    private void portablePassword(boolean export,java.util.function.Consumer<char[]> action){
+        final int rev=scopeRevision,fg=collectorForegroundRevision;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        TextView notice=new TextView(this);notice.setText(export?R.string.portable_notice:R.string.portable_import_notice);panel.addView(notice);
+        EditText first=pairingField(panel,R.string.portable_password,PortableAudit.MAX_PASSWORD,true);
+        EditText second=export?pairingField(panel,R.string.portable_repeat,PortableAudit.MAX_PASSWORD,true):null;
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(export?R.string.portable_export:R.string.portable_import).setView(scroll)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,null).create();
+        dialog.setOnDismissListener(d->{first.setText("");if(second!=null)second.setText("");});
+        dialog.show();
+        dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(!alive()||worksheetBusy()||rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground){dialog.dismiss();return;}
+            char[] pass=new char[first.length()];first.getText().getChars(0,first.length(),pass,0);
+            if(pass.length<PortableAudit.MIN_PASSWORD){java.util.Arrays.fill(pass,'\0');first.setError(t(R.string.portable_password_error));return;}
+            if(second!=null){
+                char[] again=new char[second.length()];second.getText().getChars(0,second.length(),again,0);
+                boolean match=java.util.Arrays.equals(pass,again);java.util.Arrays.fill(again,'\0');
+                if(!match){java.util.Arrays.fill(pass,'\0');second.setError(t(R.string.portable_password_error));return;}
+            }
+            first.setText("");if(second!=null)second.setText("");dialog.dismiss();action.accept(pass);
+        });
+    }
+    private void exportPortable(){
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        if(!cleanScope()){info(R.string.vault_title,t(R.string.audit_scope_error));return;}
+        portablePassword(true,pass->{
+            final String json;
+            try{json=snapshot().put("auditName",auditName.isEmpty()?company.getText().toString():auditName).toString();}
+            catch(Exception e){java.util.Arrays.fill(pass,'\0');info(R.string.portable_export,t(R.string.portable_error));return;}
+            final int rev=scopeRevision,fg=collectorForegroundRevision;
+            vaultBusy=true;
+            AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.portable_export).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+            vaultExecutor.execute(()->{
+                byte[] result=null;try{result=PortableAudit.encrypt(json,pass);}catch(Exception ignored){}finally{java.util.Arrays.fill(pass,'\0');}
+                final byte[] encrypted=result;
+                runOnUiThread(()->{
+                    if(!alive())return;waiting.dismiss();vaultBusy=false;
+                    if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground)return;
+                    if(encrypted==null){info(R.string.portable_export,t(R.string.portable_error));return;}
+                    try{
+                        pendingPortable=encrypted;portableRevision=rev;
+                        Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
+                            .putExtra(Intent.EXTRA_TITLE,"ITSECQ-"+java.util.UUID.randomUUID()+".itsecq")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                        startActivityForResult(intent,CREATE_PORTABLE);
+                    }catch(Exception e){pendingPortable=null;info(R.string.portable_export,t(R.string.portable_error));}
+                });
+            });
+        });
+    }
+    private void portableDestination(int resultCode,Intent data){
+        byte[] encrypted=pendingPortable;pendingPortable=null;
+        if(resultCode!=RESULT_OK)return;
+        if(encrypted==null||data==null||data.getData()==null||!"content".equals(data.getData().getScheme())||portableRevision!=scopeRevision){
+            info(R.string.portable_export,t(R.string.portable_error));return;
+        }
+        Uri uri=data.getData();vaultBusy=true;
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.portable_export).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+        vaultExecutor.execute(()->{
+            boolean ok=false;
+            try{
+                try(java.io.OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+                    if(out==null)throw new java.io.IOException("Write");out.write(encrypted);out.flush();
+                }
+                try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
+                    ok=java.util.Arrays.equals(encrypted,AuditArchiveFormat.read(in));
+                }
+            }catch(Exception ignored){}
+            final boolean saved=ok;
+            runOnUiThread(()->{if(alive()){waiting.dismiss();vaultBusy=false;info(R.string.portable_export,t(saved?R.string.portable_saved:R.string.portable_error));}});
+        });
+    }
+    private void choosePortable(){
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        try{
+            Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(intent,PICK_PORTABLE);
+        }catch(Exception e){info(R.string.portable_import,t(R.string.portable_error));}
+    }
+    private void portableSource(int resultCode,Intent data){
+        if(resultCode!=RESULT_OK||data==null||data.getData()==null||worksheetBusy())return;
+        final Uri uri=data.getData();
+        if(!"content".equals(uri.getScheme())){info(R.string.portable_import,t(R.string.portable_error));return;}
+        portablePassword(false,pass->{
+            final int rev=scopeRevision,fg=collectorForegroundRevision;
+            vaultBusy=true;
+            AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.portable_import).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+            vaultExecutor.execute(()->{
+                String json=null;
+                try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
+                    json=PortableAudit.decrypt(AuditArchiveFormat.read(in),pass);
+                }catch(Exception ignored){}finally{java.util.Arrays.fill(pass,'\0');}
+                final String loaded=json;
+                runOnUiThread(()->{
+                    if(!alive())return;waiting.dismiss();vaultBusy=false;
+                    if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground)return;
+                    if(loaded==null){info(R.string.portable_import,t(R.string.portable_error));return;}
+                    previewRecovered(loaded,rev,fg);
+                });
             });
         });
     }
@@ -2473,7 +2586,7 @@ public final class MainActivity extends Activity {
         buttonRow(new int[]{R.string.settings,R.string.help,R.string.manual_title},v->settings(),v->help(),v->showManual());
         button(R.string.audit_new,v->newAudit());
         buttonRow(new int[]{R.string.vault_save,R.string.vault_load,R.string.vault_delete},v->vaultAction(0),v->vaultAction(1),v->vaultAction(2));
-        button(R.string.recovery_title,v->chooseRecovery());
+        buttonRow(new int[]{R.string.recovery_title,R.string.portable_export,R.string.portable_import},v->chooseRecovery(),v->exportPortable(),v->choosePortable());
         section(R.string.ui_identification);
         label(t(R.string.company),16);company=edit(R.string.company);label(t(R.string.domain),16);domain=edit(R.string.domain);
         domain.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
@@ -2674,5 +2787,5 @@ public final class MainActivity extends Activity {
     @Override protected void onStart(){super.onStart();refreshFeeds(false);}
     @Override protected void onResume(){super.onResume();guidanceForeground=true;}
     @Override protected void onPause(){collectorForegroundRevision++;guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.requestStop();if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
-    @Override protected void onDestroy(){feedExecutor.shutdownNow();if(autoAuditActive!=null)autoAuditActive.requestStop();autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;super.onDestroy();}
+    @Override protected void onDestroy(){feedExecutor.shutdownNow();if(autoAuditActive!=null)autoAuditActive.requestStop();autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;pendingPortable=null;super.onDestroy();}
 }

@@ -430,4 +430,13 @@
     <string name="recovery_confirm">¿Recuperar esta auditoría como nueva copia? La hoja abierta no cambiará.</string>
     <string name="recovery_error">No se pudo recuperar. Comprueba el archivo, el acceso y la clave original. No se admiten copias de configuración ni de otras instalaciones.</string>
     <string name="recovery_done">Recuperada como nueva auditoría guardada. Utiliza Cargar auditoría para abrirla.</string>
+    <string name="portable_export">Exportar auditoría portable</string>
+    <string name="portable_import">Importar auditoría portable</string>
+    <string name="portable_notice">Cifra la auditoría actual con una contraseña o frase aleatoria y única de al menos 16 caracteres. Guárdala por separado. Una contraseña perdida no se puede recuperar. Incluye las notas, pero no las credenciales de cuenta ni la configuración.</string>
+    <string name="portable_import_notice">Introduce la contraseña original de la copia. Se mostrará una vista previa antes de guardar una copia nueva.</string>
+    <string name="portable_password">Contraseña de la copia</string>
+    <string name="portable_repeat">Repetir contraseña</string>
+    <string name="portable_password_error">Usa al menos 16 caracteres y contraseñas coincidentes.</string>
+    <string name="portable_error">Error de copia portable. Comprueba el archivo, la contraseña, el destino y los permisos. No confíes en un archivo incompleto.</string>
+    <string name="portable_saved">Auditoría portable cifrada guardada y verificada por lectura. Conserva la contraseña por separado.</string>
 </resources>

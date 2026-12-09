@@ -430,4 +430,13 @@
     <string name="recovery_confirm">Recover this audit as a new saved copy? The open worksheet will not change.</string>
     <string name="recovery_error">Recovery failed. Check the file, access and original encryption key. Configuration and other installations are not supported.</string>
     <string name="recovery_done">Recovered as a new saved audit. Use Load audit to open it.</string>
+    <string name="portable_export">Export portable audit</string>
+    <string name="portable_import">Import portable audit</string>
+    <string name="portable_notice">Encrypt the current audit with a unique random password or passphrase of at least 16 characters. Keep it separately. A lost password cannot be recovered. Audit notes are included; account credentials and configuration are not.</string>
+    <string name="portable_import_notice">Enter the original backup password. The audit will be previewed before saving a new copy.</string>
+    <string name="portable_password">Backup password</string>
+    <string name="portable_repeat">Repeat password</string>
+    <string name="portable_password_error">Use at least 16 characters and matching passwords.</string>
+    <string name="portable_error">Portable backup failed. Check the file, password, destination and permissions. Do not rely on an incomplete file.</string>
+    <string name="portable_saved">Encrypted portable audit saved and read-back verified. Keep its password separately.</string>
 </resources>

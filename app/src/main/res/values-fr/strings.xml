@@ -430,4 +430,13 @@
     <string name="recovery_confirm">Restaurer cet audit comme nouvelle copie ? La feuille ouverte restera inchangée.</string>
     <string name="recovery_error">Échec de la restauration. Vérifiez le fichier, l’accès et la clé originale. Les configurations et autres installations ne sont pas prises en charge.</string>
     <string name="recovery_done">Nouvel audit restauré. Utilisez Charger un audit pour l’ouvrir.</string>
+    <string name="portable_export">Exporter un audit portable</string>
+    <string name="portable_import">Importer un audit portable</string>
+    <string name="portable_notice">Chiffrez l’audit avec un mot de passe ou une phrase aléatoire unique de 16 caractères minimum. Conservez-le séparément. Un mot de passe perdu est irrécupérable. Les notes sont incluses, pas les identifiants ni la configuration.</string>
+    <string name="portable_import_notice">Saisissez le mot de passe original. Un aperçu précédera la création d’une nouvelle copie.</string>
+    <string name="portable_password">Mot de passe de sauvegarde</string>
+    <string name="portable_repeat">Répéter le mot de passe</string>
+    <string name="portable_password_error">Utilisez au moins 16 caractères et des mots de passe identiques.</string>
+    <string name="portable_error">Échec de la sauvegarde portable. Vérifiez le fichier, le mot de passe, la destination et les autorisations. Ne vous fiez pas à un fichier incomplet.</string>
+    <string name="portable_saved">Audit portable chiffré enregistré et vérifié par lecture. Conservez le mot de passe séparément.</string>
 </resources>

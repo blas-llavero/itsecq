@@ -430,4 +430,13 @@
     <string name="recovery_confirm">将此审计恢复为新副本？当前工作表不会更改。</string>
     <string name="recovery_error">恢复失败。请检查文件、访问权限和原始密钥。不支持配置副本或其他安装的副本。</string>
     <string name="recovery_done">已恢复为新审计。使用加载审计打开。</string>
+    <string name="portable_export">导出便携审计</string>
+    <string name="portable_import">导入便携审计</string>
+    <string name="portable_notice">使用至少16个字符的唯一随机密码或口令加密当前审计，并单独保管。密码丢失无法恢复。包含备注，不包含账户凭据或配置。</string>
+    <string name="portable_import_notice">输入原始备份密码。保存新副本前将显示预览。</string>
+    <string name="portable_password">备份密码</string>
+    <string name="portable_repeat">重复密码</string>
+    <string name="portable_password_error">至少使用16个字符且两次密码一致。</string>
+    <string name="portable_error">便携备份失败。请检查文件、密码、目标位置和权限。请勿依赖不完整文件。</string>
+    <string name="portable_saved">加密便携审计已保存并回读验证。请单独保管密码。</string>
 </resources>
