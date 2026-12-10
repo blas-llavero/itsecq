@@ -33,3 +33,7 @@ Read-only comparison of historical automatic advisory records is implemented; se
 
 ## v0.1.50-alpha update
 The evolution comparison now has a chart, separate auditor-declared remediation summary and dedicated PDF export. See [evolution report](EVOLUTION_REPORT.md). Device tests, independent review and PDF rendering checks remain pending.
+
+
+## v0.1.51-alpha update
+Started automatic source quality validation: strict OSV/NVD envelope and pagination checks, duplicate handling, conservative legacy history comparison. See [source quality](SOURCE_QUALITY.md). Full parser fixtures, live controlled tests, Android tests and independent review remain open.

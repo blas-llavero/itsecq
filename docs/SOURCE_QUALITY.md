@@ -1,0 +1,9 @@
+# Automatic source quality gates (v0.1.51-alpha)
+
+OSV: accept the documented query envelope, including an empty object or empty vulnerability array, but reject error objects, unexpected nonempty envelopes without known fields, invalid row/token types, repeated or oversized continuation tokens and non-string IDs. Duplicate returned active advisory IDs are deduplicated and mark the result partial. Existing page and result bounds remain. NVD: require nonnegative integral JSON numbers for totalResults, startIndex and resultsPerPage; reject inconsistent counts, nonzero start, impossible/empty positive pages and invalid IDs. Duplicate IDs or page-size discrepancies mark partial; rejected CVEs are filtered. A successful empty result is only a source observation, not proof of security. No new traffic, credentials or automatic remediation.
+
+New historical runs carry qualityVersion 1. Old observations remain readable and persistent matches remain possible; missing/new-only records are inconclusive if either run lacks the new checks. Complete source groups additionally require a valid timestamp and matching retained counts. Failed history capture clears the in-memory history rather than presenting an older run as the latest; already saved snapshots are unchanged. Existing stopped/truncated checks retained.
+
+References: https://google.github.io/osv.dev/post-v1-query/ and https://nvd.nist.gov/developers/vulnerabilities.
+
+JVM tests exercise envelope decisions, token loops/limits, integer/count checks, duplicates, partial results and legacy comparison gating. This tests the shared decision logic, not the complete JSON parser, live APIs or Android UI. Before beta: fixture-based end-to-end parsing tests, controlled API failure/rate-limit and cancellation checks, actual device tests, review of source coverage and privacy. No production certification.

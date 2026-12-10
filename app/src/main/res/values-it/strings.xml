@@ -473,4 +473,5 @@
     <string name="evolution_open">Rilievi confermati aperti</string>
     <string name="evolution_closed">Chiusi con nota di verifica</string>
     <string name="evolution_unverified">Chiusi senza nota di verifica</string>
+    <string name="quality_legacy">Lo storico precedente non include i nuovi controlli delle fonti. Le differenze presenti in un solo audit sono inconcludenti.</string>
 </resources>

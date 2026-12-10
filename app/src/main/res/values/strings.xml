@@ -473,4 +473,5 @@
     <string name="evolution_open">Open confirmed findings</string>
     <string name="evolution_closed">Closed with retest note</string>
     <string name="evolution_unverified">Closed without retest note</string>
+    <string name="quality_legacy">Older history lacks the new source checks. New-only and previous-only differences are inconclusive.</string>
 </resources>

@@ -473,4 +473,5 @@
     <string name="evolution_open">未关闭的确认发现</string>
     <string name="evolution_closed">已关闭且有复测备注</string>
     <string name="evolution_unverified">已关闭但无复测备注</string>
+    <string name="quality_legacy">旧历史缺少新的来源检查。仅在一次审计中出现的差异无法确定。</string>
 </resources>

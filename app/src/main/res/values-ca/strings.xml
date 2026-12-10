@@ -473,4 +473,5 @@
     <string name="evolution_open">Troballes confirmades obertes</string>
     <string name="evolution_closed">Tancades amb nota de reverificació</string>
     <string name="evolution_unverified">Tancades sense nota de reverificació</string>
+    <string name="quality_legacy">L’historial antic no incorpora les noves comprovacions de les fonts. Les diferències exclusives d’una auditoria són inconclusives.</string>
 </resources>

@@ -473,4 +473,5 @@
     <string name="evolution_open">نتائج مؤكدة مفتوحة</string>
     <string name="evolution_closed">مغلقة مع ملاحظة إعادة اختبار</string>
     <string name="evolution_unverified">مغلقة دون ملاحظة إعادة اختبار</string>
+    <string name="quality_legacy">السجل القديم لا يتضمن فحوص المصادر الجديدة. الفروق الموجودة في تدقيق واحد فقط غير حاسمة.</string>
 </resources>

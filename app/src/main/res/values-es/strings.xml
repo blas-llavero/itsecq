@@ -473,4 +473,5 @@
     <string name="evolution_open">Hallazgos confirmados abiertos</string>
     <string name="evolution_closed">Cerrados con nota de reverificación</string>
     <string name="evolution_unverified">Cerrados sin nota de reverificación</string>
+    <string name="quality_legacy">El historial antiguo no incluye las nuevas comprobaciones de fuentes. Las diferencias exclusivas de una auditoría son inconcluyentes.</string>
 </resources>

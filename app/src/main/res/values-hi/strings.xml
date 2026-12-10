@@ -473,4 +473,5 @@
     <string name="evolution_open">खुले पुष्ट निष्कर्ष</string>
     <string name="evolution_closed">पुनर्परीक्षण नोट सहित बंद</string>
     <string name="evolution_unverified">पुनर्परीक्षण नोट के बिना बंद</string>
+    <string name="quality_legacy">पुराने इतिहास में नए स्रोत जाँच नहीं हैं। केवल एक ऑडिट में मौजूद अंतर अनिर्णायक हैं।</string>
 </resources>

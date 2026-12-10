@@ -404,7 +404,7 @@ public final class MainActivity extends Activity {
                     autoAuditActive=null;if(autoAuditDialog!=null){autoAuditDialog.dismiss();autoAuditDialog=null;}
                     if(!autoAuditCurrent(r))return;
                     autoAuditLast=r;
-                    try{historicalRun=captureHistory(r);}catch(Exception e){if(guidanceForeground)Toast.makeText(this,R.string.history_error,Toast.LENGTH_LONG).show();}
+                    try{historicalRun=captureHistory(r);}catch(Exception e){historicalRun=null;if(guidanceForeground)Toast.makeText(this,R.string.history_error,Toast.LENGTH_LONG).show();}
                     if(guidanceForeground&&!r.stop)showAutoResults(r);
                 });
             }
@@ -520,7 +520,7 @@ public final class MainActivity extends Activity {
         org.json.JSONArray rows=new org.json.JSONArray();
         org.json.JSONObject h=new org.json.JSONObject().put("schema",1).put("company",company.getText().toString())
             .put("scope",scope.getText().toString()).put("domain",domain.getText().toString())
-            .put("started",r.started).put("finished",r.finished).put("stopped",r.stop)
+            .put("started",r.started).put("finished",r.finished).put("stopped",r.stop).put("qualityVersion",SourceQuality.VERSION)
             .put("total",r.total).put("eligible",r.eligible).put("selected",r.rows.size())
             .put("done",r.done).put("queries",r.queries).put("kevState",r.kevState).put("epssState",r.epssState)
             .put("epssModel",r.epssModel).put("epssDate",r.epssDate).put("epssChecked",r.epssChecked)
@@ -564,6 +564,7 @@ public final class MainActivity extends Activity {
     private org.json.JSONObject validateHistory(org.json.JSONObject h,String c,String sc,String dom)throws Exception{
         if(!HistoryPolicy.fits(h.toString())||h.getInt("schema")!=1||!historyMatches(h,c,sc,dom)
             ||!HistoryPolicy.timestamp(h.getString("started"))||!HistoryPolicy.timestamp(h.getString("finished")))throw new java.io.IOException("History scope or format");
+        if(h.has("qualityVersion")&&SourceQuality.integer(h.get("qualityVersion"))!=SourceQuality.VERSION)throw new java.io.IOException("History quality");
         h.getBoolean("stopped");boolean truncated=h.getBoolean("truncated");
         int total=h.getInt("total"),eligible=h.getInt("eligible"),selected=h.getInt("selected"),done=h.getInt("done"),queries=h.getInt("queries");
         if(total<0||total>100||eligible<0||eligible>total||selected<1||selected>eligible||done<0||done>queries||queries<2||queries>302)throw new java.io.IOException("History counts");
@@ -2253,7 +2254,9 @@ public final class MainActivity extends Activity {
                     org.json.JSONObject entry=adv.getJSONObject(j);
                     if(source.equals(entry.getString("source"))&&entries.put(entry.getString("id"),entry.getString("cvss"))!=null)throw new java.io.IOException("Duplicate advisory");
                 }
-                boolean full=!history.getBoolean("truncated")&&!history.getBoolean("stopped")&&row.getInt(osv?"osvState":"nvdState")==1&&entries.size()==row.getInt(osv?"osvCount":"nvdCount");
+                boolean full=SourceQuality.comparable(history.optInt("qualityVersion",0),history.getBoolean("stopped"),history.getBoolean("truncated"),
+                    row.getInt(osv?"osvState":"nvdState"),row.getInt(osv?"osvCount":"nvdCount"),entries.size(),
+                    HistoryPolicy.timestamp(row.getString(osv?"osvChecked":"nvdChecked")));
                 out.add(new AdvisoryDelta.Group(row.getString("id"),row.getString("name"),row.getString("product"),version,source,identity,full,entries));
             }
         }
@@ -2309,6 +2312,7 @@ public final class MainActivity extends Activity {
             .append(t(R.string.delta_baseline)).append(": ").append(slotLabel(slot)).append("\nUTC: ").append(old.getString("finished")).append(" → ").append(latest.getString("finished")).append("\n")
             .append("EPSS: ").append(old.getString("epssModel")).append(" / ").append(old.getString("epssDate")).append(" → ").append(latest.getString("epssModel")).append(" / ").append(latest.getString("epssDate")).append("\n")
             .append("CISA KEV: ").append(old.getString("kevVersion")).append(" → ").append(latest.getString("kevVersion")).append("\n\n");
+        if(old.optInt("qualityVersion",0)!=SourceQuality.VERSION||latest.optInt("qualityVersion",0)!=SourceQuality.VERSION)text.append(t(R.string.quality_legacy)).append("\n");
         if(old.getBoolean("truncated")||latest.getBoolean("truncated"))text.append(t(R.string.history_truncated)).append("\n");
         if(old.getBoolean("stopped")||latest.getBoolean("stopped"))text.append(t(R.string.auto_stopped)).append("\n");
         text.append(t(R.string.trend_coverage)).append(": ").append(before.stream().filter(g->g.complete).count()).append("/").append(before.size()).append(" → ").append(after.stream().filter(g->g.complete).count()).append("/").append(after.size()).append("\n");

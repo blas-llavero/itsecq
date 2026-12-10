@@ -473,4 +473,5 @@
     <string name="evolution_open">Constats confirmés ouverts</string>
     <string name="evolution_closed">Clôturés avec note de contre-vérification</string>
     <string name="evolution_unverified">Clôturés sans note de contre-vérification</string>
+    <string name="quality_legacy">L’historique ancien ne comporte pas les nouveaux contrôles des sources. Les différences propres à un audit sont indéterminées.</string>
 </resources>

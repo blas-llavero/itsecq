@@ -473,4 +473,5 @@
     <string name="evolution_open">Offene bestätigte Befunde</string>
     <string name="evolution_closed">Geschlossen mit Nachprüfungsnotiz</string>
     <string name="evolution_unverified">Geschlossen ohne Nachprüfungsnotiz</string>
+    <string name="quality_legacy">Ältere Historie enthält die neuen Quellenprüfungen nicht. Nur in einem Audit vorhandene Unterschiede sind unklar.</string>
 </resources>

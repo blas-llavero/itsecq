@@ -126,6 +126,11 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/AdvisoryDelta.java app/src/main/java/org/itsecq/android/EvolutionMetrics.java tests/EvolutionMetricsTest.java
           java -cp "$classes" org.itsecq.android.EvolutionMetricsTest
+      - name: Test automatic source quality policy
+        run: |
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/SourceQuality.java tests/SourceQualityTest.java
+          java -cp "$classes" org.itsecq.android.SourceQualityTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

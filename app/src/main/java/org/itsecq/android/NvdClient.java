@@ -107,15 +107,17 @@ final class NvdClient {
     static Result query(String cpe,String version)throws Exception{
         if(!valid(cpe,version))throw new IOException("CPE");
         JSONObject response=request(cpe);
-        int total=response.getInt("totalResults"),start=response.getInt("startIndex");
+        int total=SourceQuality.integer(response.get("totalResults")),start=SourceQuality.integer(response.get("startIndex")),pageSize=SourceQuality.integer(response.get("resultsPerPage"));
         JSONArray rows=response.getJSONArray("vulnerabilities");
-        if(total<0||start!=0||rows.length()>100||rows.length()>total||(total>0&&rows.length()==0))throw new IOException("Schema");
+        boolean partial=SourceQuality.nvdPartial(total,start,pageSize,rows.length(),false);
         ArrayList<Advisory> list=new ArrayList<>();Set<String> seen=new HashSet<>();
         for(int i=0;i<rows.length();i++){
             JSONObject cve=rows.getJSONObject(i).getJSONObject("cve");
-            String id=cve.getString("id"),status=cve.optString("vulnStatus");
-            if(!id.matches("CVE-[0-9]{4}-[0-9]{4,}"))throw new IOException("ID");
-            if("Rejected".equalsIgnoreCase(status)||!seen.add(id))continue;
+            Object rawId=cve.opt("id");if(!(rawId instanceof String))throw new IOException("ID");
+            String id=(String)rawId,status=cve.optString("vulnStatus");
+            if(!id.matches("CVE-[0-9]{4}-[0-9]{4,19}"))throw new IOException("ID");
+            if(!seen.add(id)){partial=true;continue;}
+            if("Rejected".equalsIgnoreCase(status))continue;
             String desc="";JSONArray descriptions=cve.optJSONArray("descriptions");
             if(descriptions!=null)for(int k=0;k<descriptions.length();k++){
                 JSONObject d=descriptions.optJSONObject(k);
@@ -123,6 +125,6 @@ final class NvdClient {
             }
             list.add(new Advisory(id,desc,safe(cve.optString("lastModified"),40),safe(status,60),score(cve),vendorReferences(cve)));
         }
-        return new Result(cpe,list,total,total>rows.length());
+        return new Result(cpe,list,total,partial);
     }
 }

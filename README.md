@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.50-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.51-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -195,3 +195,7 @@ Compare a current historical automatic run with an earlier saved run of the same
 
 ## Security evolution report (v0.1.50-alpha)
 Results and reports > Security evolution report compares an earlier saved history with the latest historical run. Displays a bar chart and detailed source changes; separates baseline/current worksheet remediation counts and auditor-declared retest notes. Dedicated local PDF export with authorization and explicit confidentiality warning; no inferred risk score or proof of remediation. See [evolution report](docs/EVOLUTION_REPORT.md).
+
+
+## Automatic source quality gates (v0.1.51-alpha)
+Reject malformed OSV envelopes and pagination tokens; validate NVD integer/page metadata and mark duplicate source IDs as partial. Historical observations generated before these checks remain viewable but cannot support definitive new/absent classifications. See [source validation](docs/SOURCE_QUALITY.md).
