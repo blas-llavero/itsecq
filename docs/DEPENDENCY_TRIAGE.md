@@ -19,3 +19,7 @@ v0.1.55-alpha: update Android Gradle Plugin from 8.7.3 to 8.13.2 and Gradle from
 Sources: https://github.com/blas-llavero/itsecq/actions/runs/48509288954/artifacts/16383714530 ; https://developer.android.com/build/releases/agp-8-13-0-release-notes ; https://github.com/stleary/JSON-java/security/advisories/GHSA-ghc9-756g-vrcv ; https://central.sonatype.com/artifact/org.json/json/20260719 .
 
 Additional static policy: selected Python AST checks for dynamic execution, unsafe deserialization calls, shell=True, verify=False and TLS bypass; selected Java checks for hostname-verifier changes, WebView scripting and Runtime.exec. Verify merged release manifest as well as source manifest. The rules are deliberately limited, no whole-program dataflow/SAST or exhaustive secret scanning claim. New fixture tests cover AST and merged-manifest behavior. CI validation pending.
+
+
+## v0.1.55-alpha actual CI result
+Workflow 48510294088 succeeded: static and merged-manifest gates passed, dependency check returned review-required (build/test matches). Security artifact 16386195559 contains exact resolved versions and advisory IDs. No runtime matches triggered the gate. Remaining build-tool advisories require review before beta.

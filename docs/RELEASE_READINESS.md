@@ -53,3 +53,7 @@ Automated repository policy and dependency advisory checks added to CI. Inspect 
 
 ## v0.1.55-alpha update
 First CI security report inspected: 128 Maven pairs, 15 build/test matches, no runtime matches in inventoried scopes. Toolchain and test dependency updated; targeted static checks and merged release manifest gate added. Re-run and triage remaining findings before beta; device validation remains pending. See [dependency triage](DEPENDENCY_TRIAGE.md).
+
+
+## v0.1.56-alpha update
+Native API 35 smoke test gate added to CI, with synthetic fixtures and a separate test APK. First execution and additional platform/real-device tests pending. Build-tool advisories remain a beta gate. See [emulator validation](ANDROID_EMULATOR.md).

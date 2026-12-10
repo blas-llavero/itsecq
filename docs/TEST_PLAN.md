@@ -75,3 +75,6 @@
 - v0.1.34: verify VENDOR_FEEDS.md, real endpoint formats, malformed XML/JSON, source failure, dates, partial lists, source status and report snapshot; no inventory disclosure. Device/live tests pending.
 
 - v0.1.35: run SbomCoordinatesTest and SBOM_IMPORT.md cases, valid/malformed/deep JSON, unknown coordinates, capacity, duplicates, provenance roundtrip, cancellation and authorization. Device tests pending.
+
+
+- v0.1.56-alpha: run native smoke tests on a fresh isolated API 35 emulator; see ANDROID_EMULATOR.md. Record first successful run. This does not replace real-device, full interaction or API 26/29/30 tests.

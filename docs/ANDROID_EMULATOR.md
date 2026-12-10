@@ -1,0 +1,11 @@
+# Android emulator validation — v0.1.56-alpha
+
+CI builds a separate instrumentation APK using native Android Instrumentation, with no new app runtime or test framework dependencies. A fresh API 35 x86_64 emulator (SDK Google APIs system image) is created on the disposable Linux runner with KVM. The test runner requires an explicit isolatedFixture argument, debug app, empty vault and fresh relevant preferences. Never install/run instrumentation against production or personal audits. The test APK is not distributed with the ordinary APK.
+
+Checks: ten language resource contexts; MainActivity launch in English, Catalan and Arabic (RTL, secure window, core action presence, automatic/manual mode visibility, input autofill/state-saving); Android Keystore save/read, encrypted-copy recovery, tampered ciphertext, same-name replacement restriction, independent slot keys and key deletion; actual Android portable and full-bundle crypto round trip, wrong password and tamper; platform JSON Unicode and trailing-data rejection; PDF generation and opening first page using PdfRenderer.
+
+The runner does not drive all dialogs or SAF file pickers, perform OAuth or scans, test network transport, verify real-device behavior, rotation, process death, UI layout or all ten language screens. The vault fixture is minimal synthetic JSON, not a complete worksheet saved via the UI. Preferences are set directly, not through the Settings selector. No target data or account credentials. CI requests airplane mode and disables Wi-Fi/mobile data, not a verified network isolation sandbox. Public-source refresh is part of normal app launch. Tests create and remove only synthetic fixture files.
+
+Existing security checks, host tests and lint run first. APK upload is gated on successful emulator execution and explicit instrumentation success marker/code. The emulator report is uploaded separately even on failure when available. Boot/runner failures must be distinguished from app test failures. API 35 only at this stage; API 26/29/30, real devices, full UI flows, recovery after uninstall, permission and network tests still required. CI does not sign a release APK or publish a beta.
+
+References: https://developer.android.com/reference/android/app/Instrumentation ; https://developer.android.com/studio/run/emulator-commandline .
