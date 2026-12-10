@@ -464,4 +464,13 @@
     <string name="trend_uncertain_before">Inconcluyente — solo anterior</string>
     <string name="trend_uncertain_after">Inconcluyente — solo reciente</string>
     <string name="trend_coverage">Grupos de fuentes completos</string>
+    <string name="evolution_title">Informe de evolución de la seguridad</string>
+    <string name="evolution_remediation">Seguimiento de correcciones declarado por el auditor</string>
+    <string name="evolution_note">Son instantáneas separadas, no hallazgos emparejados. Las notas de reverificación son declaraciones del auditor, no pruebas independientes de corrección. Los lotes pueden tener coberturas distintas.</string>
+    <string name="evolution_current">Hoja actual</string>
+    <string name="evolution_no_batch">No hay lote importado coincidente; recuentos no disponibles.</string>
+    <string name="evolution_confirmed_total">Total</string>
+    <string name="evolution_open">Hallazgos confirmados abiertos</string>
+    <string name="evolution_closed">Cerrados con nota de reverificación</string>
+    <string name="evolution_unverified">Cerrados sin nota de reverificación</string>
 </resources>

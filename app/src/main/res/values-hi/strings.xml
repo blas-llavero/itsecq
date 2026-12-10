@@ -464,4 +464,13 @@
     <string name="trend_uncertain_before">अनिर्णायक — केवल पुराने</string>
     <string name="trend_uncertain_after">अनिर्णायक — केवल नए</string>
     <string name="trend_coverage">पूर्ण स्रोत समूह</string>
+    <string name="evolution_title">सुरक्षा विकास रिपोर्ट</string>
+    <string name="evolution_remediation">ऑडिटर द्वारा घोषित सुधार</string>
+    <string name="evolution_note">ये अलग वर्कशीट स्नैपशॉट हैं, मेल किए गए निष्कर्ष नहीं। पुनर्परीक्षण नोट ऑडिटर के कथन हैं, स्वतंत्र प्रमाण नहीं। आयातित बैचों की कवरेज अलग हो सकती है।</string>
+    <string name="evolution_current">वर्तमान वर्कशीट</string>
+    <string name="evolution_no_batch">मेल खाता आयातित निष्कर्ष बैच नहीं; गणना उपलब्ध नहीं।</string>
+    <string name="evolution_confirmed_total">कुल</string>
+    <string name="evolution_open">खुले पुष्ट निष्कर्ष</string>
+    <string name="evolution_closed">पुनर्परीक्षण नोट सहित बंद</string>
+    <string name="evolution_unverified">पुनर्परीक्षण नोट के बिना बंद</string>
 </resources>

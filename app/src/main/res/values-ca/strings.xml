@@ -464,4 +464,13 @@
     <string name="trend_uncertain_before">Inconcloent — només anterior</string>
     <string name="trend_uncertain_after">Inconcloent — només recent</string>
     <string name="trend_coverage">Grups de fonts complets</string>
+    <string name="evolution_title">Informe d’evolució de la seguretat</string>
+    <string name="evolution_remediation">Seguiment de correccions declarat per l’auditor</string>
+    <string name="evolution_note">Són instantànies separades dels fulls, no troballes aparellades. Les notes de reverificació són declaracions de l’auditor, no proves independents de correcció. Els lots importats poden tenir cobertures diferents.</string>
+    <string name="evolution_current">Full actual</string>
+    <string name="evolution_no_batch">No hi ha cap lot de troballes importat coincident; recomptes no disponibles.</string>
+    <string name="evolution_confirmed_total">Total</string>
+    <string name="evolution_open">Troballes confirmades obertes</string>
+    <string name="evolution_closed">Tancades amb nota de reverificació</string>
+    <string name="evolution_unverified">Tancades sense nota de reverificació</string>
 </resources>

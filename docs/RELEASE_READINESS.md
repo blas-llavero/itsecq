@@ -29,3 +29,7 @@ Latest automatic batch can now be saved as bounded historical evidence, separate
 
 ## v0.1.49-alpha update
 Read-only comparison of historical automatic advisory records is implemented; see [advisory comparison](ADVISORY_DELTA.md). Trend report integration, device validation and independent security review remain pending.
+
+
+## v0.1.50-alpha update
+The evolution comparison now has a chart, separate auditor-declared remediation summary and dedicated PDF export. See [evolution report](EVOLUTION_REPORT.md). Device tests, independent review and PDF rendering checks remain pending.

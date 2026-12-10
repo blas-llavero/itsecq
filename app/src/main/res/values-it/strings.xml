@@ -464,4 +464,13 @@
     <string name="trend_uncertain_before">Inconcludente — solo precedente</string>
     <string name="trend_uncertain_after">Inconcludente — solo recente</string>
     <string name="trend_coverage">Gruppi di fonti completi</string>
+    <string name="evolution_title">Rapporto sull’evoluzione della sicurezza</string>
+    <string name="evolution_remediation">Correzioni dichiarate dal revisore</string>
+    <string name="evolution_note">Istantanee separate, non rilievi associati. Le note di verifica sono dichiarazioni, non prove indipendenti. I lotti possono avere coperture diverse.</string>
+    <string name="evolution_current">Foglio attuale</string>
+    <string name="evolution_no_batch">Nessun lotto importato corrispondente; conteggi non disponibili.</string>
+    <string name="evolution_confirmed_total">Totale</string>
+    <string name="evolution_open">Rilievi confermati aperti</string>
+    <string name="evolution_closed">Chiusi con nota di verifica</string>
+    <string name="evolution_unverified">Chiusi senza nota di verifica</string>
 </resources>

@@ -464,4 +464,13 @@
     <string name="trend_uncertain_before">无法确定 — 仅旧记录</string>
     <string name="trend_uncertain_after">无法确定 — 仅新记录</string>
     <string name="trend_coverage">完整来源组</string>
+    <string name="evolution_title">安全演变报告</string>
+    <string name="evolution_remediation">审计员声明的整改情况</string>
+    <string name="evolution_note">这些是独立工作表快照，不是逐项匹配的发现。复测备注是审计员声明，而非独立修复证明。不同导入批次覆盖范围可能不同。</string>
+    <string name="evolution_current">当前工作表</string>
+    <string name="evolution_no_batch">没有匹配的导入发现批次；计数不可用。</string>
+    <string name="evolution_confirmed_total">总计</string>
+    <string name="evolution_open">未关闭的确认发现</string>
+    <string name="evolution_closed">已关闭且有复测备注</string>
+    <string name="evolution_unverified">已关闭但无复测备注</string>
 </resources>

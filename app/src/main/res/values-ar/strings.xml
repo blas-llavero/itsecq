@@ -464,4 +464,13 @@
     <string name="trend_uncertain_before">غير حاسم — السابق فقط</string>
     <string name="trend_uncertain_after">غير حاسم — الأحدث فقط</string>
     <string name="trend_coverage">مجموعات المصادر المكتملة</string>
+    <string name="evolution_title">تقرير تطور الأمن</string>
+    <string name="evolution_remediation">متابعة الإصلاحات المعلنة من المدقق</string>
+    <string name="evolution_note">هذه لقطات منفصلة لأوراق العمل وليست نتائج متطابقة. ملاحظات إعادة الاختبار تصريحات من المدقق وليست دليلًا مستقلًا على الإصلاح. قد تختلف تغطية الدفعات المستوردة.</string>
+    <string name="evolution_current">ورقة العمل الحالية</string>
+    <string name="evolution_no_batch">لا توجد دفعة نتائج مستوردة مطابقة؛ الأعداد غير متاحة.</string>
+    <string name="evolution_confirmed_total">الإجمالي</string>
+    <string name="evolution_open">نتائج مؤكدة مفتوحة</string>
+    <string name="evolution_closed">مغلقة مع ملاحظة إعادة اختبار</string>
+    <string name="evolution_unverified">مغلقة دون ملاحظة إعادة اختبار</string>
 </resources>

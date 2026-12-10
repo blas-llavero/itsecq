@@ -464,4 +464,13 @@
     <string name="trend_uncertain_before">Inconclusive — previous only</string>
     <string name="trend_uncertain_after">Inconclusive — newer only</string>
     <string name="trend_coverage">Complete source groups</string>
+    <string name="evolution_title">Security evolution report</string>
+    <string name="evolution_remediation">Auditor-declared remediation</string>
+    <string name="evolution_note">These are separate worksheet snapshots, not matched findings. Retest notes are auditor declarations, not independent proof of a fix. Different imported batches may have different coverage.</string>
+    <string name="evolution_current">Current worksheet</string>
+    <string name="evolution_no_batch">No matching imported finding batch; counts unavailable.</string>
+    <string name="evolution_confirmed_total">Total</string>
+    <string name="evolution_open">Open confirmed findings</string>
+    <string name="evolution_closed">Closed with retest note</string>
+    <string name="evolution_unverified">Closed without retest note</string>
 </resources>

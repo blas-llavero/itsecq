@@ -464,4 +464,13 @@
     <string name="trend_uncertain_before">Unklar — nur früher</string>
     <string name="trend_uncertain_after">Unklar — nur neuer</string>
     <string name="trend_coverage">Vollständige Quellengruppen</string>
+    <string name="evolution_title">Bericht zur Sicherheitsentwicklung</string>
+    <string name="evolution_remediation">Vom Auditor dokumentierte Behebung</string>
+    <string name="evolution_note">Getrennte Arbeitsblattstände ohne Zuordnung einzelner Befunde. Nachprüfungsnotizen sind Angaben des Auditors, kein unabhängiger Nachweis. Importierte Gruppen können unterschiedliche Abdeckung haben.</string>
+    <string name="evolution_current">Aktuelles Arbeitsblatt</string>
+    <string name="evolution_no_batch">Keine passende importierte Befundgruppe; Zahlen nicht verfügbar.</string>
+    <string name="evolution_confirmed_total">Gesamt</string>
+    <string name="evolution_open">Offene bestätigte Befunde</string>
+    <string name="evolution_closed">Geschlossen mit Nachprüfungsnotiz</string>
+    <string name="evolution_unverified">Geschlossen ohne Nachprüfungsnotiz</string>
 </resources>

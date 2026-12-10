@@ -464,4 +464,13 @@
     <string name="trend_uncertain_before">Indéterminé — ancien uniquement</string>
     <string name="trend_uncertain_after">Indéterminé — récent uniquement</string>
     <string name="trend_coverage">Groupes de sources complets</string>
+    <string name="evolution_title">Rapport d’évolution de la sécurité</string>
+    <string name="evolution_remediation">Suivi des corrections déclaré par l’auditeur</string>
+    <string name="evolution_note">Instantanés distincts, sans appariement des constats. Les notes de contre-vérification sont des déclarations, pas des preuves indépendantes. Les lots peuvent avoir des couvertures différentes.</string>
+    <string name="evolution_current">Feuille actuelle</string>
+    <string name="evolution_no_batch">Aucun lot importé correspondant ; totaux indisponibles.</string>
+    <string name="evolution_confirmed_total">Total</string>
+    <string name="evolution_open">Constats confirmés ouverts</string>
+    <string name="evolution_closed">Clôturés avec note de contre-vérification</string>
+    <string name="evolution_unverified">Clôturés sans note de contre-vérification</string>
 </resources>

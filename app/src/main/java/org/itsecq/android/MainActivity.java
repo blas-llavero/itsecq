@@ -2233,7 +2233,7 @@ public final class MainActivity extends Activity {
                     if(java.time.Instant.parse(old.history.getString("finished")).isAfter(java.time.Instant.parse(latest.getString("started")))){
                         info(R.string.trend_title,t(R.string.trend_order));return;
                     }
-                    showAdvisoryComparison(slot,old.history,latest);
+                    showAdvisoryComparison(slot,old,latest,rev,fg);
                 }catch(Exception e){info(R.string.trend_title,t(R.string.history_error));}
             });
         });
@@ -2296,19 +2296,33 @@ public final class MainActivity extends Activity {
         }
     }
     private String trendPercent(double value){return String.format(java.util.Locale.ROOT,"%.4f%%",value*100);}
-    private void showAdvisoryComparison(AuditVault.Slot slot,org.json.JSONObject old,org.json.JSONObject latest)throws Exception{
+    private void showAdvisoryComparison(AuditVault.Slot slot,Worksheet baseline,org.json.JSONObject latest,int rev,int fg)throws Exception{
+        org.json.JSONObject old=baseline.history;
         java.util.List<AdvisoryDelta.Group> before=trendGroups(old),after=trendGroups(latest);
         java.util.List<AdvisoryDelta.Change> changes=AdvisoryDelta.compare(before,after);
         java.util.Map<String,org.json.JSONObject> oldScores=trendScores(old),newScores=trendScores(latest);
         java.util.Set<String> shownScores=new java.util.HashSet<>();
         StringBuilder text=new StringBuilder(t(R.string.trend_notice)).append("\n\n")
+            .append(t(R.string.company)).append(": ").append(baseline.company).append("\n")
+            .append(t(R.string.enterprise_scope)).append(": ").append(baseline.scope).append("\n")
+            .append(t(R.string.domain)).append(": ").append(baseline.domain).append("\n")
             .append(t(R.string.delta_baseline)).append(": ").append(slotLabel(slot)).append("\nUTC: ").append(old.getString("finished")).append(" → ").append(latest.getString("finished")).append("\n")
             .append("EPSS: ").append(old.getString("epssModel")).append(" / ").append(old.getString("epssDate")).append(" → ").append(latest.getString("epssModel")).append(" / ").append(latest.getString("epssDate")).append("\n")
             .append("CISA KEV: ").append(old.getString("kevVersion")).append(" → ").append(latest.getString("kevVersion")).append("\n\n");
         if(old.getBoolean("truncated")||latest.getBoolean("truncated"))text.append(t(R.string.history_truncated)).append("\n");
         if(old.getBoolean("stopped")||latest.getBoolean("stopped"))text.append(t(R.string.auto_stopped)).append("\n");
         text.append(t(R.string.trend_coverage)).append(": ").append(before.stream().filter(g->g.complete).count()).append("/").append(before.size()).append(" → ").append(after.stream().filter(g->g.complete).count()).append("/").append(after.size()).append("\n");
-        for(AdvisoryDelta.Status state:AdvisoryDelta.Status.values())text.append(t(trendLabel(state))).append(": ").append(changes.stream().filter(x->x.status==state).count()).append("\n");
+        int[] counts=EvolutionMetrics.observations(changes);
+        String[] labels=new String[counts.length];
+        for(AdvisoryDelta.Status state:AdvisoryDelta.Status.values()){
+            labels[state.ordinal()]=t(trendLabel(state));text.append(labels[state.ordinal()]).append(": ").append(counts[state.ordinal()]).append("\n");
+        }
+        text.append("\n").append(t(R.string.evolution_remediation)).append("\n").append(t(R.string.evolution_note)).append("\n");
+        appendEvolutionRetest(text,t(R.string.delta_baseline)+" ("+slot.date+")",
+            baseline.imported!=null&&baseline.company.equals(baseline.importedCompany)&&baseline.scope.equals(baseline.importedScope)?baseline.imported:null);
+        appendEvolutionRetest(text,t(R.string.evolution_current)+" (UTC: "+java.time.Instant.now()+")",
+            imported!=null&&baseline.company.equals(importedCompany)&&baseline.scope.equals(importedScope)?imported:null);
+        text.append("\n").append(t(R.string.nvd_attribution)).append("\n").append(t(R.string.disclaimer)).append("\n");
         for(AdvisoryDelta.Status state:AdvisoryDelta.Status.values()){
             boolean heading=false;
             for(AdvisoryDelta.Change change:changes){
@@ -2333,9 +2347,44 @@ public final class MainActivity extends Activity {
                 }
             }
         }
-        TextView detail=new TextView(this);detail.setText(text.toString());detail.setTextIsSelectable(true);infoPanel(detail);
-        ScrollView scroll=new ScrollView(this);scroll.addView(detail);
-        new AlertDialog.Builder(this).setTitle(R.string.trend_title).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
+        final String report=text.toString();
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
+        int max=1;for(int n:counts)max=Math.max(max,n);
+        for(int i=0;i<counts.length;i++){
+            TextView label=new TextView(this);label.setText(labels[i]+": "+counts[i]);bold(label);panel.addView(label);
+            ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(max);bar.setProgress(counts[i]);
+            bar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xff006891));bar.setContentDescription(labels[i]+": "+counts[i]);
+            panel.addView(bar,new LinearLayout.LayoutParams(-1,dp(16)));
+        }
+        TextView detail=new TextView(this);detail.setText(report);detail.setTextIsSelectable(true);infoPanel(detail);panel.addView(detail);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        new AlertDialog.Builder(this).setTitle(R.string.evolution_title).setView(scroll).setPositiveButton(android.R.string.ok,null)
+            .setNeutralButton(R.string.pdf_title,(dialog,which)->{
+                if(!trendExportCurrent(latest,rev,fg))return;
+                if(!validScope()){info(R.string.pdf_title,t(R.string.import_auth));return;}
+                new AlertDialog.Builder(this).setTitle(R.string.pdf_title).setMessage(R.string.pdf_warning).setNegativeButton(android.R.string.cancel,null)
+                    .setPositiveButton(R.string.pdf_title,(dd,ww)->{
+                        if(trendExportCurrent(latest,rev,fg)&&validScope())renderPdfReport(report,t(R.string.evolution_title),t(R.string.trend_title),labels,counts,"ITSECQ-EVOLUTION");
+                    }).show();
+            }).show();
+    }
+    private boolean trendExportCurrent(org.json.JSONObject latest,int rev,int fg){
+        return alive()&&!worksheetBusy()&&rev==scopeRevision&&fg==collectorForegroundRevision&&guidanceForeground&&historicalRun==latest&&historyMatchesCurrent()&&cleanScope();
+    }
+    private void appendEvolutionRetest(StringBuilder text,String heading,EvidenceImport.Batch batch){
+        text.append("\n").append(heading).append("\n");
+        if(batch==null){text.append(t(R.string.evolution_no_batch)).append("\n");return;}
+        EvolutionMetrics.Remediation counts=new EvolutionMetrics.Remediation();
+        for(EvidenceImport.Finding f:batch.findings)counts.add(f.review,f.remediation,f.retest);
+        text.append("SHA-256: ").append(batch.sha256).append("\n")
+            .append(t(R.string.risk_confirmed)).append(" (").append(t(R.string.evolution_confirmed_total)).append("): ").append(counts.confirmed).append("\n")
+            .append(t(R.string.evolution_open)).append(": ").append(counts.open).append("\n")
+            .append(t(R.string.evolution_closed)).append(": ").append(counts.closedWithRetest).append("\n")
+            .append(t(R.string.evolution_unverified)).append(": ").append(counts.closedWithoutRetest).append("\n");
+        for(EvidenceImport.Finding f:batch.findings)if(f.review==2&&f.remediation==3&&!f.retest.trim().isEmpty()){
+            text.append("\n").append(f.title).append(" | ").append(f.asset).append(" | ").append(f.reference).append("\n")
+                .append(t(R.string.fix_retest)).append(": ").append(f.retest).append("\n");
+        }
     }
     private void compareInventory(){
         if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
@@ -3038,7 +3087,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());buttonRow(new int[]{R.string.history_title,R.string.trend_title},v->showHistory(),v->compareAdvisories());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());buttonRow(new int[]{R.string.history_title,R.string.evolution_title},v->showHistory(),v->compareAdvisories());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){
@@ -3131,29 +3180,35 @@ public final class MainActivity extends Activity {
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.pdf_title,(d,w)->{
                 if(!validScope()||pdfBusy)return;
                 String report="UTC: "+java.time.Instant.now()+"\n\n"+reportText(),title=t(R.string.pdf_report),chartTitle=t(R.string.risk_confirmed);
-                if(report.length()>AuditPdf.MAX_CHARS){info(R.string.pdf_title,t(R.string.pdf_error));return;}
                 String[] labels=hasScopedFindings()?severityLabels.clone():new String[0];
                 int[] counts=hasScopedFindings()?activePriorities():new int[0];
-                boolean rtl=getResources().getConfiguration().getLayoutDirection()==View.LAYOUT_DIRECTION_RTL;
-                pdfRevision=scopeRevision;pdfBusy=true;
-                Toast.makeText(this,R.string.running,Toast.LENGTH_SHORT).show();
-                pdfExecutor.execute(()->{
-                    try{
-                        android.graphics.Bitmap logo=android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.itsecq_logo);
-                        byte[] bytes;
-                        try{bytes=AuditPdf.render(logo,title,chartTitle,report,labels,counts,rtl);}finally{if(logo!=null)logo.recycle();}
-                        runOnUiThread(()->{
-                            if(!alive())return;pdfBusy=false;
-                            if(pdfRevision!=scopeRevision||!validScope())return;
-                            pendingPdf=bytes;
-                            try{Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                                .setType("application/pdf").putExtra(Intent.EXTRA_TITLE,"ITSECQ-"+java.time.LocalDate.now()+".pdf");
-                                startActivityForResult(intent,CREATE_PDF);
-                            }catch(Exception e){pendingPdf=null;info(R.string.pdf_title,t(R.string.pdf_error));}
-                        });
-                    }catch(Exception e){runOnUiThread(()->{if(alive()){pdfBusy=false;info(R.string.pdf_title,t(R.string.pdf_error));}});}
-                });
+                renderPdfReport(report,title,chartTitle,labels,counts,"ITSECQ");
             }).show();
+    }
+    private void renderPdfReport(String report,String title,String chartTitle,String[] labels,int[] counts,String prefix){
+        if(!alive()||pdfBusy||pendingPdf!=null||!validScope())return;
+        if(report.length()>AuditPdf.MAX_CHARS){info(R.string.pdf_title,t(R.string.pdf_error));return;}
+        final boolean rtl=getResources().getConfiguration().getLayoutDirection()==View.LAYOUT_DIRECTION_RTL;
+        final int fg=collectorForegroundRevision;
+        pdfRevision=scopeRevision;pdfBusy=true;
+        Toast.makeText(this,R.string.running,Toast.LENGTH_SHORT).show();
+        pdfExecutor.execute(()->{
+            try{
+                android.graphics.Bitmap logo=android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.itsecq_logo);
+                byte[] bytes;
+                try{bytes=AuditPdf.render(logo,title,chartTitle,report,labels,counts,rtl);}finally{if(logo!=null)logo.recycle();}
+                runOnUiThread(()->{
+                    if(!alive())return;pdfBusy=false;
+                    if(pdfRevision!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground||!validScope())return;
+                    pendingPdf=bytes;
+                    try{
+                        Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("application/pdf").putExtra(Intent.EXTRA_TITLE,prefix+"-"+java.time.LocalDate.now()+".pdf");
+                        startActivityForResult(intent,CREATE_PDF);
+                    }catch(Exception e){pendingPdf=null;info(R.string.pdf_title,t(R.string.pdf_error));}
+                });
+            }catch(Exception e){runOnUiThread(()->{if(alive()){pdfBusy=false;info(R.string.pdf_title,t(R.string.pdf_error));}});}
+        });
     }
     private void pdfDestination(int resultCode,Intent data){
         byte[] bytes=pendingPdf;pendingPdf=null;
