@@ -65,3 +65,7 @@ Compatibility matrix for API 26/29/30 and multi-slot restore failure tests added
 
 ## v0.1.58-alpha update
 The first API 35 run failed before ADB connection (exit 124); no actual app smoke result. Added explicit startup diagnostics and bounded polling, retained emulator host log, kept mandatory API 35 gate and separate compatibility workflow. No beta until test evidence and remaining dependency review are complete. See ANDROID_EMULATOR.md.
+
+
+## v0.1.59-alpha update
+The v0.1.58 API 35 failure was diagnosed as missing libpulse.so.0 on the CI host (artifact 16388865790). Added host libpulse0 installation and linker diagnostics before emulator preflight; verification pending. No beta or stable gate relaxed.

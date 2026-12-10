@@ -48,6 +48,17 @@ image="system-images;android-$api;google_apis;x86_64"
 avd_name="itsecq-ci-api$api"
 stage=sdk-install
 "$manager" --sdk_root="$sdk" "platform-tools" "emulator" "$image"
+stage=host-libraries
+# The API 35 v0.1.58 runner failed before boot: qemu could not load libpulse.so.0.
+# -no-audio disables guest audio but does not remove the host linker dependency.
+sudo apt-get update -qq
+sudo apt-get install -y --no-install-recommends libpulse0
+qemu="$sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64"
+[[ -x "$qemu" ]] || { note "QEMU binary unavailable"; exit 1; }
+ldd "$qemu" >> "$report" 2>&1
+# Emulator packages can provide their own libraries via launcher search paths.
+# Report missing entries, but let the real launcher decide if it can resolve them.
+note "Host dependency diagnostics recorded"
 stage=acceleration
 "$emu" -version >> "$report" 2>&1
 "$emu" -accel-check >> "$report" 2>&1
