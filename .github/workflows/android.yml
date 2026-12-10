@@ -131,6 +131,8 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/SourceQuality.java tests/SourceQualityTest.java
           java -cp "$classes" org.itsecq.android.SourceQualityTest
+      - name: Test OSV and NVD parser fixtures
+        run: gradle --no-daemon :app:testDebugUnitTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

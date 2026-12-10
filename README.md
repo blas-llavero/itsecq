@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.51-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.52-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -199,3 +199,7 @@ Results and reports > Security evolution report compares an earlier saved histor
 
 ## Automatic source quality gates (v0.1.51-alpha)
 Reject malformed OSV envelopes and pagination tokens; validate NVD integer/page metadata and mark duplicate source IDs as partial. Historical observations generated before these checks remain viewable but cannot support definitive new/absent classifications. See [source validation](docs/SOURCE_QUALITY.md).
+
+
+## Offline source parser regression tests (v0.1.52-alpha)
+Production OSV/NVD parsing and query loops are tested with injected local fixture responses, including malformed JSON, pagination, duplicates, withdrawn/rejected records, invalid counts, HTTP failures and interrupted calls. Bounded UTF-8 response decoding is shared by both clients. Host tests use JUnit and public-domain JSON-java (test scope only); the Android APK retains the platform JSON parser. See [source validation](docs/SOURCE_QUALITY.md).

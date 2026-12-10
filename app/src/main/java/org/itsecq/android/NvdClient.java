@@ -57,11 +57,8 @@ final class NvdClient {
         try{
             c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(35000);c.setUseCaches(false);
             c.setRequestProperty("Accept","application/json");
-            if(c.getResponseCode()!=200)throw new IOException("HTTP");
-            try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
-                byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(out.size()+n>8*1024*1024)throw new IOException("Limit");out.write(buf,0,n);}
-                return new JSONObject(out.toString("UTF-8"));
-            }
+            SourceQuality.requireSuccess(c.getResponseCode());
+            try(InputStream in=c.getInputStream()){return SourcePayload.readObject(in,8*1024*1024);}
         }finally{c.disconnect();}
     }
     private static String score(JSONObject cve){
@@ -73,7 +70,9 @@ final class NvdClient {
             for(int i=0;i<arr.length();i++){
                 JSONObject m=arr.optJSONObject(i);if(m==null)continue;
                 JSONObject d=m.optJSONObject("cvssData");if(d==null)continue;
-                double n=d.optDouble("baseScore",Double.NaN);if(!Double.isFinite(n)||n<0||n>10)continue;
+                Object raw=d.opt("baseScore");
+                if(!(raw instanceof Number))continue;
+                double n=((Number)raw).doubleValue();if(!Double.isFinite(n)||n<0||n>10)continue;
                 if(chosen==null)chosen=m;
                 if("nvd@nist.gov".equals(m.optString("source"))&&"Primary".equals(m.optString("type"))){chosen=m;break;}
             }
@@ -104,9 +103,15 @@ final class NvdClient {
         }
         return new ArrayList<>(refs);
     }
+    interface PageFetcher {JSONObject fetch(String cpe)throws Exception;}
     static Result query(String cpe,String version)throws Exception{
+        return query(cpe,version,NvdClient::request);
+    }
+    static Result query(String cpe,String version,PageFetcher fetcher)throws Exception{
         if(!valid(cpe,version))throw new IOException("CPE");
-        JSONObject response=request(cpe);
+        if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+        JSONObject response=fetcher.fetch(cpe);
+        if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
         int total=SourceQuality.integer(response.get("totalResults")),start=SourceQuality.integer(response.get("startIndex")),pageSize=SourceQuality.integer(response.get("resultsPerPage"));
         JSONArray rows=response.getJSONArray("vulnerabilities");
         boolean partial=SourceQuality.nvdPartial(total,start,pageSize,rows.length(),false);
@@ -114,7 +119,10 @@ final class NvdClient {
         for(int i=0;i<rows.length();i++){
             JSONObject cve=rows.getJSONObject(i).getJSONObject("cve");
             Object rawId=cve.opt("id");if(!(rawId instanceof String))throw new IOException("ID");
-            String id=(String)rawId,status=cve.optString("vulnStatus");
+            String id=(String)rawId;
+            Object rawStatus=cve.opt("vulnStatus");
+            String status=rawStatus instanceof String?(String)rawStatus:"";
+            if(status.trim().isEmpty())partial=true;
             if(!id.matches("CVE-[0-9]{4}-[0-9]{4,19}"))throw new IOException("ID");
             if(!seen.add(id)){partial=true;continue;}
             if("Rejected".equalsIgnoreCase(status))continue;

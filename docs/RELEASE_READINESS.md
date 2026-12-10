@@ -37,3 +37,7 @@ The evolution comparison now has a chart, separate auditor-declared remediation 
 
 ## v0.1.51-alpha update
 Started automatic source quality validation: strict OSV/NVD envelope and pagination checks, duplicate handling, conservative legacy history comparison. See [source quality](SOURCE_QUALITY.md). Full parser fixtures, live controlled tests, Android tests and independent review remain open.
+
+
+## v0.1.52-alpha update
+Added offline production parser regression fixtures and bounded response decoding. See [source quality](SOURCE_QUALITY.md). Controlled transport and Android-device validation, lifecycle tests, and independent security review remain open.

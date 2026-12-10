@@ -40,11 +40,8 @@ final class OsvClient {
             c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Accept","application/json");
             byte[] data=payload.toString().getBytes(StandardCharsets.UTF_8);c.setFixedLengthStreamingMode(data.length);
             try(OutputStream out=c.getOutputStream()){out.write(data);}
-            if(c.getResponseCode()!=200)throw new IOException("HTTP");
-            try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
-                byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(out.size()+n>2*1024*1024)throw new IOException("Limit");out.write(buf,0,n);}
-                return new JSONObject(out.toString("UTF-8"));
-            }
+            SourceQuality.requireSuccess(c.getResponseCode());
+            try(InputStream in=c.getInputStream()){return SourcePayload.readObject(in,2*1024*1024);}
         }finally{c.disconnect();}
     }
     // Report explicit fixed events only for the exact affected package, without
@@ -67,7 +64,11 @@ final class OsvClient {
         }
         return String.join(", ",versions);
     }
+    interface PageFetcher {JSONObject fetch(JSONObject payload)throws Exception;}
     static Result query(String eco,String pkg,String version)throws Exception{
+        return query(eco,pkg,version,OsvClient::request);
+    }
+    static Result query(String eco,String pkg,String version,PageFetcher fetcher)throws Exception{
         if(!valid(eco,pkg,version))throw new IOException("Invalid coordinates");
         List<Advisory> found=new ArrayList<>();Set<String> seen=new HashSet<>(),tokens=new HashSet<>();
         String token="";boolean partial=false,duplicate=false;
@@ -75,16 +76,21 @@ final class OsvClient {
             if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
             JSONObject body=new JSONObject().put("package",new JSONObject().put("ecosystem",eco).put("name",pkg)).put("version",version);
             if(!token.isEmpty())body.put("page_token",token);
-            JSONObject response=request(body);
+            JSONObject response=fetcher.fetch(body);
+            if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
             JSONArray rows=response.optJSONArray("vulns");
             SourceQuality.osvEnvelope(response.length(),response.has("vulns"),rows!=null,response.has("next_page_token"),
                 response.opt("next_page_token") instanceof String,response.has("error")||response.has("code")||response.has("message"));
             if(rows!=null)for(int i=0;i<rows.length();i++){
                 JSONObject row=rows.getJSONObject(i);
-                if(!row.optString("withdrawn","").isEmpty()&&!row.isNull("withdrawn"))continue;
                 Object rawId=row.opt("id");if(!(rawId instanceof String))throw new IOException("ID");
                 String id=(String)rawId;if(!id.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,119}"))throw new IOException("ID");
                 if(!seen.add(id)){duplicate=true;continue;}
+                Object withdrawn=row.opt("withdrawn");
+                if(withdrawn!=null&&withdrawn!=JSONObject.NULL){
+                    if(!(withdrawn instanceof String))throw new IOException("Withdrawal");
+                    if(!((String)withdrawn).isEmpty())continue;
+                }
                 if(found.size()>=MAX_RESULTS){partial=true;break;}
                 JSONArray aliases=row.optJSONArray("aliases");StringBuilder cv=new StringBuilder();
                 if(aliases!=null)for(int k=0;k<Math.min(aliases.length(),100);k++){

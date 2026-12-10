@@ -6,6 +6,9 @@ import java.util.Set;
 /** Fail closed for malformed source envelopes; completeness is not proof of safety. */
 final class SourceQuality {
     static final int VERSION=1;
+    static void requireSuccess(int status)throws IOException{
+        if(status!=200)throw new IOException("HTTP "+status);
+    }
     static int integer(Object value)throws IOException{
         if(!(value instanceof Number))throw new IOException("Integer");
         double n=((Number)value).doubleValue();
