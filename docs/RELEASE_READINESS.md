@@ -69,3 +69,7 @@ The first API 35 run failed before ADB connection (exit 124); no actual app smok
 
 ## v0.1.59-alpha update
 The v0.1.58 API 35 failure was diagnosed as missing libpulse.so.0 on the CI host (artifact 16388865790). Added host libpulse0 installation and linker diagnostics before emulator preflight; verification pending. No beta or stable gate relaxed.
+
+
+## v0.1.60-alpha update
+The v0.1.59 API 35 report confirms the host audio-library repair and usable KVM; AVD creation/listing still fails. Explicit isolated AVD home and finer diagnostics added. App instrumentation remains unvalidated. Keep mandatory API 35 gate and same-candidate compatibility requirement.

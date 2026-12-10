@@ -23,7 +23,7 @@ cleanup(){
     status=$?
     trap - EXIT
     set +e
-    printf 'stage=%s exit=%s\n' "$stage" "$status" >> "$report"
+    printf 'stage=%s exit=%s\n' "$stage" "$status" | tee -a "$report"
     if [[ -n "$pid" ]]; then
         timeout 10 "$adb" devices -l >> "$report" 2>&1
         if [[ "$status" != "0" ]]; then
@@ -62,9 +62,33 @@ note "Host dependency diagnostics recorded"
 stage=acceleration
 "$emu" -version >> "$report" 2>&1
 "$emu" -accel-check >> "$report" 2>&1
+stage=avd-home
+# Ubuntu 24.04 runners can resolve Android user data differently in the Java
+# avdmanager and the native emulator. Use a single private, disposable home.
+unset XDG_CONFIG_HOME ANDROID_SDK_HOME
+export ANDROID_USER_HOME="$(mktemp -d "$RUNNER_TEMP/itsecq-android-api$api.XXXXXX")"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+chmod 700 "$ANDROID_USER_HOME" "$ANDROID_AVD_HOME"
+note "ANDROID_USER_HOME=$ANDROID_USER_HOME"
+note "ANDROID_AVD_HOME=$ANDROID_AVD_HOME"
 stage=avd-create
-printf 'no\n' | "$avd" create avd --force --name "$avd_name" --package "$image" --device pixel_2
-"$emu" -list-avds | grep -Fxq "$avd_name"
+printf 'no\n' | "$avd" create avd --force --name "$avd_name" --package "$image" --device pixel_2 \
+    --path "$ANDROID_AVD_HOME/$avd_name.avd" 2>&1 | tee -a "$report"
+stage=avd-manager-list
+"$avd" list avd 2>&1 | tee -a "$report"
+stage=avd-file-check
+[[ -f "$ANDROID_AVD_HOME/$avd_name.ini" && -f "$ANDROID_AVD_HOME/$avd_name.avd/config.ini" ]] || {
+    note "AVD metadata missing from explicit home"; exit 1;
+}
+stage=emulator-avd-list
+avds="$("$emu" -list-avds 2> >(tee -a "$report" >&2))"
+note "Emulator AVD list:"
+note "$avds"
+if ! grep -Fxq "$avd_name" <<< "$avds"; then
+    note "Emulator does not recognize the newly created AVD"; exit 1
+fi
 stage=adb-preflight
 "$adb" start-server
 # Refuse to reuse any pre-existing device or emulator.
