@@ -57,3 +57,7 @@ First CI security report inspected: 128 Maven pairs, 15 build/test matches, no r
 
 ## v0.1.56-alpha update
 Native API 35 smoke test gate added to CI, with synthetic fixtures and a separate test APK. First execution and additional platform/real-device tests pending. Build-tool advisories remain a beta gate. See [emulator validation](ANDROID_EMULATOR.md).
+
+
+## v0.1.57-alpha update
+Compatibility matrix for API 26/29/30 and multi-slot restore failure tests added. API 35 remains the main APK gate. First API 35 run had compiled both APKs but emulator execution was still in progress at source update. Require same-commit evidence across all four APIs before beta, plus build-tool advisory triage and physical-device tests. See [emulator validation](ANDROID_EMULATOR.md).

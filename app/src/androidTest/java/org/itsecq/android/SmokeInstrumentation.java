@@ -55,6 +55,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 &&ctx.getSharedPreferences("archive_folder",Context.MODE_PRIVATE).getAll().isEmpty(),"Fresh installation required");
             stage="localized-resources";resources(ctx);
             stage="keystore-vault";storage(vault);
+            stage="multi-slot-recovery";multiSlot(vault);
             stage="portable-backups";portable();
             stage="platform-json";
             require(SourcePayload.parseObject("{\"sample\":\"Català 中文 العربية\"}",512).getString("sample").contains("中文"),"JSON Unicode");
@@ -68,7 +69,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 }
             }finally{settings.edit().remove("language").remove("automatic_mode").commit();}
             result.putString("smoke","ITSECQ_SMOKE_PASS");
-            result.putString("coverage","resources-10;activity-3;keystore;portable;bundle;json;pdf");
+            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;portable;bundle;json;pdf");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             result.putString("smoke","ITSECQ_SMOKE_FAIL");
@@ -119,6 +120,29 @@ public final class SmokeInstrumentation extends Instrumentation {
             require(json.equals(vault.read(slot(vault,copy))),"Independent key");
         }finally{
             // The vault was verified empty before any synthetic data was created.
+            for(AuditVault.Slot row:vault.list())vault.remove(row);
+        }
+        require(vault.list().isEmpty(),"Fixture cleanup");
+    }
+    private static void multiSlot(AuditVault vault)throws Exception{
+        require(vault.list().isEmpty(),"Empty fixture vault");
+        String baseline=fixture("CI existing"),id=vault.saveNew(baseline);
+        try{
+            String a=fixture("CI imported A"),b=fixture("CI imported B");
+            vault.saveMany(Arrays.asList(a,b));
+            require(vault.list().size()==3,"Additive restore");
+            require(vault.exportAll().containsAll(Arrays.asList(baseline,a,b)),"Export all");
+            require(baseline.equals(vault.read(slot(vault,id))),"Existing slot unchanged");
+            // First item can be written, second exceeds the slot limit. Ordinary
+            // exceptions must remove only the newly created slots.
+            char[] chars=new char[AuditVault.MAX+1];Arrays.fill(chars,'x');
+            rejected(()->vault.saveMany(Arrays.asList(fixture("CI rollback"),new String(chars))));
+            Arrays.fill(chars,'\0');
+            require(vault.list().size()==3,"Rollback new slots");
+            require(vault.exportAll().containsAll(Arrays.asList(baseline,a,b)),"Rollback retained original slots");
+            rejected(()->vault.saveMany(Collections.nCopies(AuditVault.MAX_SLOTS,fixture("CI capacity"))));
+            require(vault.list().size()==3,"Capacity precheck");
+        }finally{
             for(AuditVault.Slot row:vault.list())vault.remove(row);
         }
         require(vault.list().isEmpty(),"Fixture cleanup");

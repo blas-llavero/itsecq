@@ -78,3 +78,6 @@
 
 
 - v0.1.56-alpha: run native smoke tests on a fresh isolated API 35 emulator; see ANDROID_EMULATOR.md. Record first successful run. This does not replace real-device, full interaction or API 26/29/30 tests.
+
+
+- v0.1.57-alpha: execute compatibility workflow on API 26/29/30 and main smoke workflow on API 35 for the same candidate commit. Verify additive restore, multi-slot ordinary failure rollback and capacity refusal. Distinguish emulator setup failures from app failures; record evidence. Real-device and interrupted-process restore tests still pending.
