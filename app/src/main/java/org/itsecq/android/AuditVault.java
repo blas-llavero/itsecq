@@ -52,7 +52,7 @@ final class AuditVault {
             java.util.List<Slot> result=new java.util.ArrayList<>();
             for(String key:ids()){
                 try{
-                    org.json.JSONObject o=new org.json.JSONObject(new AuditVault(directory,key).loadInternal());
+                    org.json.JSONObject o=SourcePayload.parseObject(new AuditVault(directory,key).loadInternal(),MAX);
                     if(o.getInt("schema")!=1)throw new IOException("Schema");
                     result.add(new Slot(key,o.getString("company"),o.getString("scope"),o.getString("domain"),o.optString("savedUtc",""),o.optString("auditName",o.getString("company")),true));
                 }catch(Exception e){result.add(new Slot(key,"","","","","",false));}
@@ -102,7 +102,7 @@ final class AuditVault {
     void replace(Slot slot,String json)throws Exception{
         synchronized(LOCK){
             AuditVault target=new AuditVault(directory,slot.id);
-            org.json.JSONObject old=new org.json.JSONObject(target.loadInternal()),next=new org.json.JSONObject(json);
+            org.json.JSONObject old=SourcePayload.parseObject(target.loadInternal(),MAX),next=SourcePayload.parseObject(json,MAX);
             for(String key:new String[]{"company","scope","domain"})if(!old.getString(key).equals(next.getString(key)))throw new IOException("Scope mismatch");
             if(!old.optString("auditName",old.getString("company")).equals(next.optString("auditName",next.getString("company"))))throw new IOException("Name mismatch");
             target.saveInternal(json);

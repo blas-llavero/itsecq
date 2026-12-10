@@ -20,6 +20,10 @@ final class SourcePayload {
             out.write(buf,0,n);
         }
         String text=StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(out.toByteArray())).toString();
+        return parseObject(text,limit);
+    }
+    static JSONObject parseObject(String text,int limit)throws IOException,JSONException{
+        if(text==null||limit<1||limit>8*1024*1024||text.length()>limit||text.getBytes(StandardCharsets.UTF_8).length>limit)throw new IOException("Size");
         int depth=0;boolean quoted=false,escaped=false;
         for(int i=0;i<text.length();i++){
             char ch=text.charAt(i);

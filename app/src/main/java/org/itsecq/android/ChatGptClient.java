@@ -75,7 +75,7 @@ final class ChatGptClient {
             if(bearer!=null)c.setRequestProperty("Authorization","Bearer "+bearer);
             if(body!=null){c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/x-www-form-urlencoded");try(OutputStream out=c.getOutputStream()){out.write(body.getBytes(StandardCharsets.UTF_8));}}
             int code=c.getResponseCode();if(code!=200)throw new AuthFailure("HTTP "+code);
-            try(InputStream in=c.getInputStream()){return new JSONObject(read(in,2*1024*1024));}
+            try(InputStream in=c.getInputStream()){return SourcePayload.readObject(in,2*1024*1024);}
         }finally{c.disconnect();}
     }
     private javax.crypto.SecretKey key()throws Exception{
@@ -120,7 +120,8 @@ final class ChatGptClient {
     }
     private static JSONObject validateId(String jwt,String client,String nonce)throws Exception{
         String[] p=jwt.split("\\.",-1);if(p.length!=3)throw new SecurityException();
-        JSONObject h=new JSONObject(new String(un64(p[0]),StandardCharsets.UTF_8));
+        if(jwt.length()>131072)throw new SecurityException();
+        JSONObject h=SourcePayload.readObject(new ByteArrayInputStream(un64(p[0])),16384);
         if(!"RS256".equals(h.optString("alg"))||h.optString("kid").isEmpty())throw new SecurityException();
         JSONArray keys=request(AUTH+"/.well-known/jwks.json",null,null).getJSONArray("keys");
         PublicKey publicKey=null;
@@ -135,7 +136,7 @@ final class ChatGptClient {
         if(publicKey==null)throw new SecurityException();
         Signature sig=Signature.getInstance("SHA256withRSA");sig.initVerify(publicKey);sig.update((p[0]+"."+p[1]).getBytes(StandardCharsets.US_ASCII));
         if(!sig.verify(un64(p[2])))throw new SecurityException();
-        JSONObject claims=new JSONObject(new String(un64(p[1]),StandardCharsets.UTF_8));
+        JSONObject claims=SourcePayload.readObject(new ByteArrayInputStream(un64(p[1])),65536);
         long now=System.currentTimeMillis()/1000;
         Object aud=claims.get("aud");boolean audience=client.equals(aud);
         if(aud instanceof JSONArray){JSONArray a=(JSONArray)aud;for(int i=0;i<a.length();i++)if(client.equals(a.optString(i)))audience=true;if(a.length()>1&&!client.equals(claims.optString("azp")))audience=false;}
@@ -244,13 +245,15 @@ final class ChatGptClient {
             int code=c.getResponseCode();if(code!=200)throw new IOException("HTTP "+code);
             StringBuilder output=new StringBuilder();boolean completed=false;
             try(InputStream in=c.getInputStream()){
-                int events=0;
+                int events=0;long received=0;
                 while(events++<50000){
-                    String row=line(in,262144);
+                    if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+                    String row=line(in,262144);received+=row.getBytes(StandardCharsets.UTF_8).length+2L;
+                    if(received>8*1024*1024)throw new IOException("Stream limit");
                     if(row.isEmpty()){if(completed)break;continue;}
                     if(!row.startsWith("data:"))continue;
                     String data=row.substring(5).trim();if("[DONE]".equals(data))break;
-                    JSONObject event=new JSONObject(data);String type=event.optString("type");
+                    JSONObject event=SourcePayload.parseObject(data,262144);String type=event.optString("type");
                     if("response.output_text.delta".equals(type)){output.append(event.optString("delta"));if(output.length()>60000)throw new IOException("Output too large");}
                     else if("response.completed".equals(type)){completed=true;break;}
                     else if("error".equals(type)||"response.failed".equals(type)||"response.incomplete".equals(type))throw new IOException("Incomplete inference");
@@ -265,7 +268,7 @@ final class ChatGptClient {
             try{
                 JSONObject discovery=request(AUTH+"/.well-known/openid-configuration",null,null);
                 String endpoint=discovery.getString("revocation_endpoint");Uri u=Uri.parse(endpoint);
-                if(!"https".equals(u.getScheme())||!"auth.openai.com".equals(u.getHost())||u.getUserInfo()!=null)throw new SecurityException();
+                if(!"https".equals(u.getScheme())||!"auth.openai.com".equals(u.getHost())||u.getUserInfo()!=null||(u.getPort()!=-1&&u.getPort()!=443)||u.getFragment()!=null)throw new SecurityException();
                 HttpsURLConnection c=connect(endpoint);try{c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/x-www-form-urlencoded");
                     try(OutputStream out=c.getOutputStream()){out.write(form("token",session.getString("refresh_token"),"token_type_hint","refresh_token","client_id",session.getString("client_id")).getBytes(StandardCharsets.UTF_8));}
                     revoked=c.getResponseCode()==200;

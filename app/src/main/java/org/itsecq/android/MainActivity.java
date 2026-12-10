@@ -835,7 +835,7 @@ public final class MainActivity extends Activity {
     }
     private EditText formField(LinearLayout panel,int label,String initial,int max){
         TextView heading=new TextView(this);heading.setText(label);heading.setTextColor(NAVY);bold(heading);heading.setPadding(0,dp(6),0,dp(3));panel.addView(heading);
-        EditText e=new EditText(this);styleField(e);e.setSaveEnabled(false);e.setSingleLine(true);e.setHint(label);e.setContentDescription(t(label));
+        EditText e=new EditText(this);styleField(e);e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);e.setSingleLine(true);e.setHint(label);e.setContentDescription(t(label));
         e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});e.setText(initial);addFieldHelp(panel,e,t(label),fieldHelpIndex(label),null);return e;
     }
     private boolean verifiedIdentity(Asset a){return a.networkRole.isEmpty()&&!a.identityEvidence.isEmpty()&&!a.identityDate.isEmpty();}
@@ -1747,7 +1747,7 @@ public final class MainActivity extends Activity {
         int v=o.getInt(key);if(v<0||v>=count)throw new java.io.IOException("Range");return v;
     }
     private Worksheet decode(String json)throws Exception{
-        org.json.JSONObject root=new org.json.JSONObject(json);
+        org.json.JSONObject root=SourcePayload.parseObject(json,AuditVault.MAX);
         if(root.getInt("schema")!=1)throw new java.io.IOException("Schema");
         Worksheet w=new Worksheet();w.company=root.getString("company");w.domain=root.getString("domain");w.scope=root.getString("scope");w.auditName=root.optString("auditName",w.company);
         w.language=effectiveLanguage;w.observation="";w.needsRecheck=true;w.importedCompany="";w.importedScope="";
@@ -2509,7 +2509,7 @@ public final class MainActivity extends Activity {
     }
     private void showSaveName(java.util.List<AuditVault.Slot> slots){
         final int rev=scopeRevision;
-        EditText name=new EditText(this);styleField(name);name.setSingleLine(true);name.setSaveEnabled(false);
+        EditText name=new EditText(this);styleField(name);name.setSingleLine(true);name.setSaveEnabled(false);name.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(120)});
         name.setText(auditName.isEmpty()?company.getText().toString():auditName);
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
@@ -2989,7 +2989,7 @@ public final class MainActivity extends Activity {
     }
     private EditText edit(int hint){return editWithHelp(hint,t(hint),null);}
     private EditText editWithHelp(int hint,String title,String example){
-        EditText e=new EditText(this);e.setHint(hint);e.setSingleLine(true);e.setSaveEnabled(false);styleField(e);
+        EditText e=new EditText(this);e.setHint(hint);e.setSingleLine(true);e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);styleField(e);
         addFieldHelp(content,e,title,fieldHelpIndex(hint),example);return e;
     }
 

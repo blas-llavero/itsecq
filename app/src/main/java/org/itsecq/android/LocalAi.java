@@ -33,11 +33,8 @@ final class LocalAi {
             if(body!=null){c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");
                 byte[] bytes=body.toString().getBytes(StandardCharsets.UTF_8);c.setFixedLengthStreamingMode(bytes.length);
                 try(OutputStream out=c.getOutputStream()){out.write(bytes);}}
-            if(c.getResponseCode()!=200)throw new IOException("HTTP");
-            try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
-                byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(out.size()+n>262144)throw new IOException("LIMIT");out.write(buf,0,n);}
-                return new JSONObject(out.toString("UTF-8"));
-            }
+            SourceQuality.requireSuccess(c.getResponseCode());
+            try(InputStream in=c.getInputStream()){return SourcePayload.readObject(in,262144);}
         }finally{c.disconnect();}
     }
     static List<Model> models(String base)throws Exception{

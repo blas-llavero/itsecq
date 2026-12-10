@@ -40,6 +40,13 @@ public class SourceParserTest {
         rejects(()->SourcePayload.readObject(new ByteArrayInputStream(new byte[]{(byte)0xc3,0x28}),100));
         rejects(()->SourcePayload.readObject(new ByteArrayInputStream("{}".getBytes(StandardCharsets.UTF_8)),1));
     }
+    @Test public void boundedLocalJson()throws Exception{
+        assertEquals("Català",SourcePayload.parseObject("{\"x\":\"Català\"}",100).getString("x"));
+        rejects(()->SourcePayload.parseObject("{\"x\":\"中文\"}",12));
+        rejects(()->SourcePayload.parseObject("{} {}",100));
+        rejects(()->SourcePayload.parseObject("{\"x\":"+"[".repeat(49)+"0"+"]".repeat(49)+"}",1000));
+        rejects(()->SourcePayload.parseObject(null,100));
+    }
     @Test public void osvEmptyAndValidation()throws Exception{
         OsvClient.Result empty=OsvClient.query("PyPI","fixture","1",p->json("{}"));
         assertTrue(empty.entries.isEmpty());assertFalse(empty.partial);

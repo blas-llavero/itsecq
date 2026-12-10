@@ -41,3 +41,7 @@ Started automatic source quality validation: strict OSV/NVD envelope and paginat
 
 ## v0.1.52-alpha update
 Added offline production parser regression fixtures and bounded response decoding. See [source quality](SOURCE_QUALITY.md). Controlled transport and Android-device validation, lifecycle tests, and independent security review remain open.
+
+
+## v0.1.53-alpha update
+Started targeted source-level security review and addressed five review observations (code changes and policy). See [security review](SECURITY_REVIEW.md). Independent assessment, complete control coverage, dependency scan and real device verification remain pending.
