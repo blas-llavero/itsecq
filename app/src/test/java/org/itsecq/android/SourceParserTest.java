@@ -40,6 +40,11 @@ public class SourceParserTest {
         rejects(()->SourcePayload.readObject(new ByteArrayInputStream(new byte[]{(byte)0xc3,0x28}),100));
         rejects(()->SourcePayload.readObject(new ByteArrayInputStream("{}".getBytes(StandardCharsets.UTF_8)),1));
     }
+    @Test public void boundedNumericTokens()throws Exception{
+        rejects(()->SourcePayload.parseObject("{\"x\":"+"9".repeat(1001)+"}",4096));
+        assertEquals(2,SourcePayload.parseObject("{\"x\":2}",100).getInt("x"));
+        assertEquals(1200,SourcePayload.parseObject("{\"x\":\""+"9".repeat(1200)+"\"}",4096).getString("x").length());
+    }
     @Test public void boundedLocalJson()throws Exception{
         assertEquals("Català",SourcePayload.parseObject("{\"x\":\"Català\"}",100).getString("x"));
         rejects(()->SourcePayload.parseObject("{\"x\":\"中文\"}",12));

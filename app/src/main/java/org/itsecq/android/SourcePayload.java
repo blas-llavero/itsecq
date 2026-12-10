@@ -24,9 +24,12 @@ final class SourcePayload {
     }
     static JSONObject parseObject(String text,int limit)throws IOException,JSONException{
         if(text==null||limit<1||limit>8*1024*1024||text.length()>limit||text.getBytes(StandardCharsets.UTF_8).length>limit)throw new IOException("Size");
-        int depth=0;boolean quoted=false,escaped=false;
+        int depth=0,numberChars=0;boolean quoted=false,escaped=false;
         for(int i=0;i<text.length();i++){
             char ch=text.charAt(i);
+            if(!quoted&&(ch>='0'&&ch<='9'||ch=='+'||ch=='-'||ch=='.'||ch=='e'||ch=='E')){
+                if(++numberChars>1000)throw new IOException("Numeric token limit");
+            }else numberChars=0;
             if(quoted){
                 if(ch<32)throw new IOException("Control character");
                 if(escaped)escaped=false;

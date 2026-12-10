@@ -12,3 +12,7 @@ Every main-branch Android workflow runs a local policy check before dependency r
 References: https://google.github.io/osv.dev/post-v1-querybatch/ and https://docs.gradle.org/8.9/javadoc/org/gradle/api/artifacts/result/ResolutionResult.html. 
 
 Before beta: inspect first real reports, triage all matches including toolchain, broaden secret scanning/SAST and dependency coverage, verify merged release manifest and sign/test a candidate on devices. Passing this check does not establish MASVS conformance.
+
+
+## v0.1.55-alpha
+Added targeted Python AST and Java checks and merged release manifest policy validation. See [dependency triage](DEPENDENCY_TRIAGE.md) for the first actual OSV report and toolchain updates. No findings suppressed.

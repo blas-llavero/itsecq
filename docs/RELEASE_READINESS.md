@@ -49,3 +49,7 @@ Started targeted source-level security review and addressed five review observat
 
 ## v0.1.54-alpha update
 Automated repository policy and dependency advisory checks added to CI. Inspect first execution and triage matches before beta. Full SAST, comprehensive secret history scanning and independent review remain pending. See [security automation](SECURITY_AUTOMATION.md).
+
+
+## v0.1.55-alpha update
+First CI security report inspected: 128 Maven pairs, 15 build/test matches, no runtime matches in inventoried scopes. Toolchain and test dependency updated; targeted static checks and merged release manifest gate added. Re-run and triage remaining findings before beta; device validation remains pending. See [dependency triage](DEPENDENCY_TRIAGE.md).

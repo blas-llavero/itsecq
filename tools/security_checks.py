@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Targeted repository policy and public Maven advisory checks; no secret values logged."""
 import argparse
+import ast
 import datetime
 import json
 import pathlib
@@ -25,9 +26,31 @@ SECRET_PATTERNS = [
     re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
     re.compile(r"\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{32,255}\b"),
 ]
-DANGEROUS_JAVA = re.compile(r"\b(?:setDefaultHostnameVerifier|setDefaultSSLSocketFactory|setWebContentsDebuggingEnabled)\s*\(")
+DANGEROUS_JAVA = re.compile(r"\b(?:setDefaultHostnameVerifier|setDefaultSSLSocketFactory|setWebContentsDebuggingEnabled|setHostnameVerifier|addJavascriptInterface|setJavaScriptEnabled)\s*\(|\bRuntime\s*\.\s*getRuntime\s*\(\s*\)\s*\.\s*exec\s*\(")
 KEY_SUFFIXES = {".jks", ".keystore", ".p12", ".pfx", ".key"}
 ALLOWED_BINARY = {"app/src/main/res/drawable-nodpi/itsecq_icon.webp", "app/src/main/res/drawable-nodpi/itsecq_logo.webp"}
+
+def python_source_issues(content):
+    """Selected AST rules; not interprocedural taint analysis."""
+    findings = []
+    tree = ast.parse(content)
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        fn = node.func
+        name = fn.id if isinstance(fn, ast.Name) else fn.attr if isinstance(fn, ast.Attribute) else ""
+        if name in {"eval", "exec", "system", "popen", "loads"}:
+            # loads alone is safe for JSON; distinguish known unsafe pickle/marshal.
+            owner = fn.value.id if isinstance(fn, ast.Attribute) and isinstance(fn.value, ast.Name) else ""
+            if name in {"eval", "exec"} or name in {"system", "popen"} and owner == "os" or name == "loads" and owner in {"pickle", "marshal"}:
+                findings.append(("python-unsafe-call", node.lineno))
+        if name in {"_create_unverified_context", "disable_warnings"}:
+            findings.append(("python-tls-bypass", node.lineno))
+        for kw in node.keywords:
+            if kw.arg in {"shell", "verify"} and name in {"run", "Popen", "call", "check_call", "check_output", "get", "post", "request"}:
+                if isinstance(kw.value, ast.Constant) and ((kw.arg == "shell" and kw.value.value is True) or (kw.arg == "verify" and kw.value.value is False)):
+                    findings.append(("python-insecure-option", node.lineno))
+    return findings
 
 def static_checks(root):
     issues = []
@@ -56,6 +79,9 @@ def static_checks(root):
         except UnicodeError:
             add("unreviewed-binary", path)
             continue
+        if path.startswith(("collectors/", "tools/")) and path.endswith(".py"):
+            for rule, line_no in python_source_issues(content):
+                add(rule, path, line_no)
         for line_no, line in enumerate(content.splitlines(), 1):
             if any(pattern.search(line) for pattern in SECRET_PATTERNS):
                 add("potential-secret", path, line_no)
@@ -65,8 +91,14 @@ def static_checks(root):
                 match = re.match(r"\s*(?:-\s*)?uses:\s*([^\s#]+)", line)
                 if match and not re.fullmatch(r"[^@]+@[0-9a-f]{40}", match[1]):
                     add("unpinned-action", path, line_no)
-    manifest_path = "app/src/main/AndroidManifest.xml"
-    manifest = ET.parse(root / manifest_path).getroot()
+    issues.extend(manifest_checks(root / "app/src/main/AndroidManifest.xml", "app/src/main/AndroidManifest.xml"))
+    return issues
+
+def manifest_checks(file, manifest_path):
+    issues = []
+    def add(rule, path):
+        issues.append({"rule": rule, "file": path})
+    manifest = ET.parse(file).getroot()
     application = manifest.find("application")
     if application is None:
         add("missing-application", manifest_path)
@@ -83,7 +115,10 @@ def static_checks(root):
             if component.tag not in ("activity", "activity-alias", "service", "receiver", "provider"):
                 continue
             if component.get(ANDROID + "exported") == "true":
-                exported.add(component.get(ANDROID + "name"))
+                name = component.get(ANDROID + "name", "")
+                if name.startswith("org.itsecq.android."):
+                    name = name[len("org.itsecq.android"):]
+                exported.add(name)
             elif component.get(ANDROID + "exported") != "false":
                 add("implicit-export", manifest_path)
         if exported != {".MainActivity", ".AuthReturnActivity"}:
@@ -178,8 +213,9 @@ def write_report(path, data):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["static", "dependencies"])
+    parser.add_argument("mode", choices=["static", "dependencies", "merged-manifest"])
     parser.add_argument("--inventory", type=pathlib.Path)
+    parser.add_argument("--manifest", type=pathlib.Path)
     parser.add_argument("--report", type=pathlib.Path, required=True)
     args = parser.parse_args()
     report = {"schema": 1, "checkedUtc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -187,6 +223,11 @@ def main():
     try:
         if args.mode == "static":
             report["issues"] = static_checks(ROOT)
+            report["status"] = "blocked" if report["issues"] else "pass"
+        elif args.mode == "merged-manifest":
+            if args.manifest is None:
+                raise ValueError("manifest required")
+            report["issues"] = manifest_checks(args.manifest, "merged-release/AndroidManifest.xml")
             report["status"] = "blocked" if report["issues"] else "pass"
         else:
             if args.inventory is None or args.inventory.stat().st_size > 2 * 1024 * 1024:
