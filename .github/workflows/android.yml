@@ -116,6 +116,11 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/HistoryPolicy.java tests/HistoryPolicyTest.java
           java -cp "$classes" org.itsecq.android.HistoryPolicyTest
+      - name: Test historical advisory comparison
+        run: |
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/AdvisoryDelta.java tests/AdvisoryDeltaTest.java
+          java -cp "$classes" org.itsecq.android.AdvisoryDeltaTest
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Checksum

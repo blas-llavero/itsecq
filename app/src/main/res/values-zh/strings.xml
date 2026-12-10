@@ -455,4 +455,13 @@
     <string name="history_empty">没有公司、范围和域名相同的历史自动结果。</string>
     <string name="history_truncated">历史详情因存储限制截断。计数指来源结果，不一定是保留记录。</string>
     <string name="history_error">无法记录或读取历史结果。</string>
+    <string name="trend_title">比较历史漏洞公告</string>
+    <string name="trend_notice">按来源和资产统计记录，不是唯一 CVE 或已确认漏洞。显示版本变更。缺失不证明修复；不完整或不可比较的来源无法得出结论。评分是历史观察。</string>
+    <string name="trend_order">请选择在较新运行开始前已完成的基准运行。</string>
+    <string name="trend_new">新返回记录</string>
+    <string name="trend_persistent">持续存在记录</string>
+    <string name="trend_absent">不再返回记录</string>
+    <string name="trend_uncertain_before">无法确定 — 仅旧记录</string>
+    <string name="trend_uncertain_after">无法确定 — 仅新记录</string>
+    <string name="trend_coverage">完整来源组</string>
 </resources>

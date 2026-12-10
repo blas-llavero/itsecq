@@ -25,3 +25,7 @@ Whole-vault backup and optional restoration of selected preferences are implemen
 
 ## v0.1.48-alpha update
 Latest automatic batch can now be saved as bounded historical evidence, separate from live results. See [history](AUDIT_HISTORY.md). Multi-audit trend comparison, real-device tests and independent review remain pending.
+
+
+## v0.1.49-alpha update
+Read-only comparison of historical automatic advisory records is implemented; see [advisory comparison](ADVISORY_DELTA.md). Trend report integration, device validation and independent security review remain pending.

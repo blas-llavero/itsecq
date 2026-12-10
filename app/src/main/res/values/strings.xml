@@ -455,4 +455,13 @@
     <string name="history_empty">No historical automatic result matches this company, scope and domain.</string>
     <string name="history_truncated">Historical detail truncated by storage limits. Counts refer to source results, not necessarily retained entries.</string>
     <string name="history_error">Historical results could not be captured or read.</string>
+    <string name="trend_title">Compare historical advisories</string>
+    <string name="trend_notice">Source records per asset, not unique CVEs or confirmed vulnerabilities. Version changes are shown. A missing record never proves remediation; incomplete or unmatched sources are inconclusive. Score changes are historical source observations.</string>
+    <string name="trend_order">Choose a baseline whose run finished before the newer run started.</string>
+    <string name="trend_new">Newly returned records</string>
+    <string name="trend_persistent">Persistent records</string>
+    <string name="trend_absent">No longer returned</string>
+    <string name="trend_uncertain_before">Inconclusive — previous only</string>
+    <string name="trend_uncertain_after">Inconclusive — newer only</string>
+    <string name="trend_coverage">Complete source groups</string>
 </resources>

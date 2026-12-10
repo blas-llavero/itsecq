@@ -455,4 +455,13 @@
     <string name="history_empty">Aucun résultat historique avec la même entreprise, le même périmètre et domaine.</string>
     <string name="history_truncated">Détails historiques tronqués par les limites de stockage. Les totaux correspondent aux résultats des sources.</string>
     <string name="history_error">Impossible de capturer ou de lire les résultats historiques.</string>
+    <string name="trend_title">Comparer les avis historiques</string>
+    <string name="trend_notice">Enregistrements par source et actif, pas des CVE uniques ni des vulnérabilités confirmées. Les changements de version sont affichés. Une absence ne prouve pas une correction ; les sources incomplètes ou non comparables sont indéterminées. Les scores sont historiques.</string>
+    <string name="trend_order">Choisissez une référence terminée avant le début de la nouvelle exécution.</string>
+    <string name="trend_new">Nouveaux enregistrements retournés</string>
+    <string name="trend_persistent">Enregistrements persistants</string>
+    <string name="trend_absent">Enregistrements non retournés</string>
+    <string name="trend_uncertain_before">Indéterminé — ancien uniquement</string>
+    <string name="trend_uncertain_after">Indéterminé — récent uniquement</string>
+    <string name="trend_coverage">Groupes de sources complets</string>
 </resources>

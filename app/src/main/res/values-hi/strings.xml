@@ -455,4 +455,13 @@
     <string name="history_empty">समान कंपनी, दायरा और डोमेन के ऐतिहासिक परिणाम नहीं हैं।</string>
     <string name="history_truncated">संग्रहण सीमा के कारण ऐतिहासिक विवरण संक्षिप्त है। गणना स्रोत परिणामों की है।</string>
     <string name="history_error">ऐतिहासिक परिणाम दर्ज या पढ़े नहीं जा सके।</string>
+    <string name="trend_title">ऐतिहासिक चेतावनियों की तुलना</string>
+    <string name="trend_notice">स्रोत और एसेट के रिकॉर्ड, अद्वितीय CVE या पुष्ट भेद्यताएँ नहीं। संस्करण बदलाव दिखते हैं। अनुपस्थिति सुधार का प्रमाण नहीं; अधूरे या अतुलनीय स्रोत अनिर्णायक हैं। स्कोर ऐतिहासिक हैं।</string>
+    <string name="trend_order">नए रन के आरंभ से पहले समाप्त हुआ संदर्भ रन चुनें।</string>
+    <string name="trend_new">नए लौटे रिकॉर्ड</string>
+    <string name="trend_persistent">लगातार मौजूद रिकॉर्ड</string>
+    <string name="trend_absent">अब नहीं लौटे रिकॉर्ड</string>
+    <string name="trend_uncertain_before">अनिर्णायक — केवल पुराने</string>
+    <string name="trend_uncertain_after">अनिर्णायक — केवल नए</string>
+    <string name="trend_coverage">पूर्ण स्रोत समूह</string>
 </resources>

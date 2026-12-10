@@ -455,4 +455,13 @@
     <string name="history_empty">Keine historischen Ergebnisse für identisches Unternehmen, Umfang und Domäne.</string>
     <string name="history_truncated">Historische Details durch Speichergrenzen gekürzt. Zahlen beziehen sich auf Quellenresultate.</string>
     <string name="history_error">Historische Ergebnisse konnten nicht erfasst oder gelesen werden.</string>
+    <string name="trend_title">Historische Schwachstellenhinweise vergleichen</string>
+    <string name="trend_notice">Einträge je Quelle und Asset, keine eindeutigen CVEs oder bestätigten Schwachstellen. Versionsänderungen werden gezeigt. Fehlen beweist keine Behebung; unvollständige oder nicht vergleichbare Quellen sind unklar. Bewertungen sind historisch.</string>
+    <string name="trend_order">Referenzlauf wählen, der vor Beginn des neueren Laufs endete.</string>
+    <string name="trend_new">Neu zurückgegebene Einträge</string>
+    <string name="trend_persistent">Fortbestehende Einträge</string>
+    <string name="trend_absent">Nicht mehr zurückgegeben</string>
+    <string name="trend_uncertain_before">Unklar — nur früher</string>
+    <string name="trend_uncertain_after">Unklar — nur neuer</string>
+    <string name="trend_coverage">Vollständige Quellengruppen</string>
 </resources>

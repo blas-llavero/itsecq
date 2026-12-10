@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.48-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.49-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -187,3 +187,7 @@ Export all readable saved audits (up to 20, 8 MiB total plaintext) and selected 
 
 ## Historical automatic audit results (v0.1.48-alpha)
 The latest completed or stopped scoped automatic batch is captured as a bounded structured historical observation. Save the audit to retain it in encrypted snapshots and backups. Results and reports > Historical automatic results displays OSV/NVD candidates, source state, query dates, NVD CVSS text, EPSS and KEV observations. Historical results never populate live risk or control status. Partial/stopped/size-limited records are labeled; not proof of vulnerability or remediation. See [historical observations](docs/AUDIT_HISTORY.md).
+
+
+## Historical advisory comparison (v0.1.49-alpha)
+Compare a current historical automatic run with an earlier saved run of the same company, scope and domain. Match stable local asset UUID, product and source coordinates (version changes shown). Separate newly observed, persistent, no longer returned and inconclusive source records; absence is never proof of remediation. Persistent records show available CVSS/EPSS/KEV changes. Read-only, local, no automatic status changes. See [comparison](docs/ADVISORY_DELTA.md).

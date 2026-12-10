@@ -2191,6 +2191,152 @@ public final class MainActivity extends Activity {
                 if(permission.isChecked())checkDomain(next);else next.run();
             }).show();
     }
+    private void compareAdvisories(){
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        if(!cleanScope()||!historyMatchesCurrent()){info(R.string.trend_title,t(R.string.history_empty));return;}
+        final int rev=scopeRevision,fg=collectorForegroundRevision;
+        final String c=company.getText().toString(),sc=scope.getText().toString(),dom=domain.getText().toString();
+        final org.json.JSONObject latest=historicalRun;
+        vaultBusy=true;
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.trend_title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+        vaultExecutor.execute(()->{
+            java.util.List<AuditVault.Slot> candidates=new java.util.ArrayList<>();boolean ok=false;
+            try{for(AuditVault.Slot slot:vault.list())if(slot.readable&&slot.company.equals(c)&&slot.scope.equals(sc)&&slot.domain.equals(dom))candidates.add(slot);ok=true;}catch(Exception ignored){}
+            final boolean loaded=ok;
+            runOnUiThread(()->{
+                if(!alive())return;waiting.dismiss();vaultBusy=false;
+                if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground||historicalRun!=latest||!historyMatchesCurrent()||!cleanScope())return;
+                if(!loaded){info(R.string.trend_title,t(R.string.vault_error));return;}
+                if(candidates.isEmpty()){info(R.string.trend_title,t(R.string.delta_empty));return;}
+                String[] labels=new String[candidates.size()];for(int i=0;i<labels.length;i++)labels[i]=slotLabel(candidates.get(i));
+                new AlertDialog.Builder(this).setTitle(R.string.delta_baseline).setItems(labels,(d,i)->{
+                    if(rev==scopeRevision&&fg==collectorForegroundRevision&&guidanceForeground&&historicalRun==latest&&historyMatchesCurrent()&&cleanScope()&&!worksheetBusy())readAdvisoryComparison(candidates.get(i),latest,rev,fg);
+                }).setNegativeButton(android.R.string.cancel,null).show();
+            });
+        });
+    }
+    private void readAdvisoryComparison(AuditVault.Slot slot,org.json.JSONObject latest,int rev,int fg){
+        final String c=company.getText().toString(),sc=scope.getText().toString(),dom=domain.getText().toString();
+        vaultBusy=true;
+        AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.trend_title).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
+        vaultExecutor.execute(()->{
+            String json=null;try{json=vault.read(slot);}catch(Exception ignored){}
+            final String loaded=json;
+            runOnUiThread(()->{
+                if(!alive())return;waiting.dismiss();vaultBusy=false;
+                if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground||historicalRun!=latest||!historyMatchesCurrent()||!cleanScope())return;
+                try{
+                    if(loaded==null)throw new java.io.IOException("Read");
+                    Worksheet old=decode(loaded);
+                    if(!c.equals(old.company)||!sc.equals(old.scope)||!dom.equals(old.domain))throw new java.io.IOException("Scope");
+                    if(old.history==null){info(R.string.trend_title,t(R.string.history_empty));return;}
+                    if(java.time.Instant.parse(old.history.getString("finished")).isAfter(java.time.Instant.parse(latest.getString("started")))){
+                        info(R.string.trend_title,t(R.string.trend_order));return;
+                    }
+                    showAdvisoryComparison(slot,old.history,latest);
+                }catch(Exception e){info(R.string.trend_title,t(R.string.history_error));}
+            });
+        });
+    }
+    private java.util.List<AdvisoryDelta.Group> trendGroups(org.json.JSONObject history)throws Exception{
+        java.util.List<AdvisoryDelta.Group> out=new java.util.ArrayList<>();
+        org.json.JSONArray rows=history.getJSONArray("rows");
+        for(int i=0;i<rows.length();i++){
+            org.json.JSONObject row=rows.getJSONObject(i);
+            String version=row.getString("version"),eco=row.getString("eco"),pkg=row.getString("package"),cpe=row.getString("cpe");
+            for(String source:new String[]{"OSV","NVD"}){
+                boolean osv="OSV".equals(source);
+                String identity=osv?(OsvClient.valid(eco,pkg,version)?eco+"|"+pkg:""):(NvdClient.valid(cpe,version)?AdvisoryDelta.nvdIdentity(cpe,version):"");
+                if(identity.isEmpty())continue;
+                java.util.Map<String,String> entries=new java.util.TreeMap<>();org.json.JSONArray adv=row.getJSONArray("advisories");
+                for(int j=0;j<adv.length();j++){
+                    org.json.JSONObject entry=adv.getJSONObject(j);
+                    if(source.equals(entry.getString("source"))&&entries.put(entry.getString("id"),entry.getString("cvss"))!=null)throw new java.io.IOException("Duplicate advisory");
+                }
+                boolean full=!history.getBoolean("truncated")&&!history.getBoolean("stopped")&&row.getInt(osv?"osvState":"nvdState")==1&&entries.size()==row.getInt(osv?"osvCount":"nvdCount");
+                out.add(new AdvisoryDelta.Group(row.getString("id"),row.getString("name"),row.getString("product"),version,source,identity,full,entries));
+            }
+        }
+        return out;
+    }
+    private java.util.Map<String,org.json.JSONObject> trendScores(org.json.JSONObject history)throws Exception{
+        java.util.Map<String,org.json.JSONObject> out=new java.util.HashMap<>();
+        org.json.JSONArray rows=history.getJSONArray("rows");
+        for(int i=0;i<rows.length();i++){
+            org.json.JSONObject row=rows.getJSONObject(i);org.json.JSONArray scores=row.getJSONArray("scores");
+            for(int j=0;j<scores.length();j++){
+                org.json.JSONObject score=scores.getJSONObject(j);
+                if(out.put(row.getString("id")+"|"+score.getString("id"),score)!=null)throw new java.io.IOException("Duplicate score");
+            }
+        }
+        return out;
+    }
+    private java.util.Set<String> trendCves(org.json.JSONObject history,AdvisoryDelta.Group group,String advisory)throws Exception{
+        java.util.Set<String> out=new java.util.TreeSet<>();
+        if(HistoryPolicy.cve(advisory))out.add(advisory);
+        org.json.JSONArray rows=history.getJSONArray("rows");
+        for(int i=0;i<rows.length();i++){
+            org.json.JSONObject row=rows.getJSONObject(i);if(!group.asset.equals(row.getString("id")))continue;
+            org.json.JSONArray adv=row.getJSONArray("advisories");
+            for(int j=0;j<adv.length();j++){
+                org.json.JSONObject entry=adv.getJSONObject(j);
+                if(group.source.equals(entry.getString("source"))&&advisory.equals(entry.getString("id")))
+                    for(String alias:entry.getString("aliases").split(",\\s*"))if(HistoryPolicy.cve(alias))out.add(alias);
+            }
+        }
+        return out;
+    }
+    private int trendLabel(AdvisoryDelta.Status status){
+        switch(status){
+            case NEW:return R.string.trend_new;
+            case PERSISTENT:return R.string.trend_persistent;
+            case ABSENT:return R.string.trend_absent;
+            case UNCERTAIN_BEFORE:return R.string.trend_uncertain_before;
+            default:return R.string.trend_uncertain_after;
+        }
+    }
+    private String trendPercent(double value){return String.format(java.util.Locale.ROOT,"%.4f%%",value*100);}
+    private void showAdvisoryComparison(AuditVault.Slot slot,org.json.JSONObject old,org.json.JSONObject latest)throws Exception{
+        java.util.List<AdvisoryDelta.Group> before=trendGroups(old),after=trendGroups(latest);
+        java.util.List<AdvisoryDelta.Change> changes=AdvisoryDelta.compare(before,after);
+        java.util.Map<String,org.json.JSONObject> oldScores=trendScores(old),newScores=trendScores(latest);
+        java.util.Set<String> shownScores=new java.util.HashSet<>();
+        StringBuilder text=new StringBuilder(t(R.string.trend_notice)).append("\n\n")
+            .append(t(R.string.delta_baseline)).append(": ").append(slotLabel(slot)).append("\nUTC: ").append(old.getString("finished")).append(" → ").append(latest.getString("finished")).append("\n")
+            .append("EPSS: ").append(old.getString("epssModel")).append(" / ").append(old.getString("epssDate")).append(" → ").append(latest.getString("epssModel")).append(" / ").append(latest.getString("epssDate")).append("\n")
+            .append("CISA KEV: ").append(old.getString("kevVersion")).append(" → ").append(latest.getString("kevVersion")).append("\n\n");
+        if(old.getBoolean("truncated")||latest.getBoolean("truncated"))text.append(t(R.string.history_truncated)).append("\n");
+        if(old.getBoolean("stopped")||latest.getBoolean("stopped"))text.append(t(R.string.auto_stopped)).append("\n");
+        text.append(t(R.string.trend_coverage)).append(": ").append(before.stream().filter(g->g.complete).count()).append("/").append(before.size()).append(" → ").append(after.stream().filter(g->g.complete).count()).append("/").append(after.size()).append("\n");
+        for(AdvisoryDelta.Status state:AdvisoryDelta.Status.values())text.append(t(trendLabel(state))).append(": ").append(changes.stream().filter(x->x.status==state).count()).append("\n");
+        for(AdvisoryDelta.Status state:AdvisoryDelta.Status.values()){
+            boolean heading=false;
+            for(AdvisoryDelta.Change change:changes){
+                if(change.status!=state)continue;
+                if(!heading){text.append("\n").append(t(trendLabel(state))).append("\n");heading=true;}
+                AdvisoryDelta.Group row=change.after!=null?change.after:change.before;
+                text.append("\n").append(row.name).append(" | ").append(row.product).append(" | ").append(row.source).append(" | ").append(change.id).append("\n");
+                if(change.before!=null&&change.after!=null)text.append(t(R.string.record_version)).append(": ").append(change.before.version).append(" → ").append(change.after.version).append("\n");
+                else text.append(t(R.string.record_version)).append(": ").append(row.version).append("\n");
+                if(state!=AdvisoryDelta.Status.PERSISTENT)continue;
+                String cvss1=change.before.advisories.get(change.id),cvss2=change.after.advisories.get(change.id);
+                if(!cvss1.equals(cvss2))text.append("CVSS: ").append(cvss1.isEmpty()?"—":cvss1).append(" → ").append(cvss2.isEmpty()?"—":cvss2).append("\n");
+                java.util.Set<String> ids=trendCves(old,change.before,change.id);ids.retainAll(trendCves(latest,change.after,change.id));
+                for(String id:ids){
+                    String key=row.asset+"|"+id;
+                    org.json.JSONObject a=oldScores.get(key),b=newScores.get(key);
+                    if(a==null||b==null||!shownScores.add(key))continue;
+                    if(a.has("epss")&&b.has("epss")&&Double.compare(a.getDouble("epss"),b.getDouble("epss"))!=0)
+                        text.append(id).append(" | EPSS: ").append(trendPercent(a.getDouble("epss"))).append(" → ").append(trendPercent(b.getDouble("epss"))).append("\n");
+                    if(a.has("kev")&&b.has("kev")&&a.getBoolean("kev")!=b.getBoolean("kev"))
+                        text.append(id).append(" | CISA KEV: ").append(t(a.getBoolean("kev")?R.string.present:R.string.absent)).append(" → ").append(t(b.getBoolean("kev")?R.string.present:R.string.absent)).append("\n");
+                }
+            }
+        }
+        TextView detail=new TextView(this);detail.setText(text.toString());detail.setTextIsSelectable(true);infoPanel(detail);
+        ScrollView scroll=new ScrollView(this);scroll.addView(detail);
+        new AlertDialog.Builder(this).setTitle(R.string.trend_title).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
+    }
     private void compareInventory(){
         if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
         if(!cleanScope()){info(R.string.vault_title,t(R.string.audit_scope_error));return;}
@@ -2892,7 +3038,7 @@ public final class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());button(R.string.history_title,v->showHistory());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
+        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());buttonRow(new int[]{R.string.history_title,R.string.trend_title},v->showHistory(),v->compareAdvisories());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private void updateSummary(){

@@ -455,4 +455,13 @@
     <string name="history_empty">No hi ha resultats històrics automàtics amb la mateixa empresa, abast i domini.</string>
     <string name="history_truncated">Detall històric limitat per l’emmagatzematge. Els recomptes corresponen als resultats de les fonts, no necessàriament als registres conservats.</string>
     <string name="history_error">No s’han pogut capturar o llegir els resultats històrics.</string>
+    <string name="trend_title">Compara les vulnerabilitats històriques</string>
+    <string name="trend_notice">Registres per font i actiu, no CVE únics ni vulnerabilitats confirmades. Es mostren els canvis de versió. L’absència no demostra una correcció; les fonts incompletes o no comparables són inconclusives. Les puntuacions són observacions històriques.</string>
+    <string name="trend_order">Tria una auditoria de referència amb una execució finalitzada abans de començar la més recent.</string>
+    <string name="trend_new">Registres nous retornats</string>
+    <string name="trend_persistent">Registres persistents</string>
+    <string name="trend_absent">Registres que ja no apareixen</string>
+    <string name="trend_uncertain_before">Inconcloent — només anterior</string>
+    <string name="trend_uncertain_after">Inconcloent — només recent</string>
+    <string name="trend_coverage">Grups de fonts complets</string>
 </resources>

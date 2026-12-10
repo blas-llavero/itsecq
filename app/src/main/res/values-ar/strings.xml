@@ -455,4 +455,13 @@
     <string name="history_empty">لا نتائج تاريخية لنفس الشركة والنطاق واسم النطاق.</string>
     <string name="history_truncated">تم اقتطاع التفاصيل التاريخية بسبب حدود التخزين. الأعداد تشير إلى نتائج المصادر.</string>
     <string name="history_error">تعذر تسجيل النتائج التاريخية أو قراءتها.</string>
+    <string name="trend_title">مقارنة التنبيهات التاريخية</string>
+    <string name="trend_notice">سجلات لكل مصدر وأصل، وليست معرفات CVE فريدة أو ثغرات مؤكدة. تظهر تغييرات الإصدارات. الغياب لا يثبت الإصلاح؛ المصادر الناقصة أو غير القابلة للمقارنة غير حاسمة. الدرجات تاريخية.</string>
+    <string name="trend_order">اختر تشغيلًا مرجعيًا انتهى قبل بدء التشغيل الأحدث.</string>
+    <string name="trend_new">سجلات جديدة ظهرت</string>
+    <string name="trend_persistent">سجلات مستمرة</string>
+    <string name="trend_absent">سجلات لم تعد تظهر</string>
+    <string name="trend_uncertain_before">غير حاسم — السابق فقط</string>
+    <string name="trend_uncertain_after">غير حاسم — الأحدث فقط</string>
+    <string name="trend_coverage">مجموعات المصادر المكتملة</string>
 </resources>

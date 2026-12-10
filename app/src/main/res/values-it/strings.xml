@@ -455,4 +455,13 @@
     <string name="history_empty">Nessun risultato storico con la stessa azienda, ambito e dominio.</string>
     <string name="history_truncated">Dettagli storici troncati dai limiti di archiviazione. I conteggi si riferiscono ai risultati delle fonti.</string>
     <string name="history_error">Impossibile acquisire o leggere i risultati storici.</string>
+    <string name="trend_title">Confronta avvisi storici</string>
+    <string name="trend_notice">Record per fonte e asset, non CVE unici né vulnerabilità confermate. Sono mostrate variazioni di versione. L’assenza non prova una correzione; fonti incomplete o non comparabili sono inconcludenti. Punteggi storici.</string>
+    <string name="trend_order">Scegli una riferimento concluso prima dell’inizio dell’esecuzione recente.</string>
+    <string name="trend_new">Nuovi record restituiti</string>
+    <string name="trend_persistent">Record persistenti</string>
+    <string name="trend_absent">Record non più restituiti</string>
+    <string name="trend_uncertain_before">Inconcludente — solo precedente</string>
+    <string name="trend_uncertain_after">Inconcludente — solo recente</string>
+    <string name="trend_coverage">Gruppi di fonti completi</string>
 </resources>
