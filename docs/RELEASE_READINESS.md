@@ -73,3 +73,7 @@ The v0.1.58 API 35 failure was diagnosed as missing libpulse.so.0 on the CI host
 
 ## v0.1.60-alpha update
 The v0.1.59 API 35 report confirms the host audio-library repair and usable KVM; AVD creation/listing still fails. Explicit isolated AVD home and finer diagnostics added. App instrumentation remains unvalidated. Keep mandatory API 35 gate and same-candidate compatibility requirement.
+
+
+## v0.1.61-alpha update
+Native emulator checks passed APIs 29, 30 and 35 on v0.1.60-alpha. API 26 failed during fixture setup before installation. Targeted legacy setup changes and diagnostics added; require all four same-commit results, remaining dependency triage and physical-device verification before stable. No gate bypass.

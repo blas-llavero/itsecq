@@ -26,6 +26,8 @@ cleanup(){
     printf 'stage=%s exit=%s\n' "$stage" "$status" | tee -a "$report"
     if [[ -n "$pid" ]]; then
         timeout 10 "$adb" devices -l >> "$report" 2>&1
+        free -m >> "$report" 2>&1
+        if [[ -r /sys/fs/cgroup/memory.events ]]; then cat /sys/fs/cgroup/memory.events >> "$report"; fi
         if [[ "$status" != "0" ]]; then
             # Disposable synthetic test environment: retain only the last 100 lines
             # of emulator host diagnostics; do not dump guest application data.
@@ -96,9 +98,13 @@ if "$adb" devices | grep -Eq '^[^[:space:]]+[[:space:]]+(device|offline|unauthor
     note "Unexpected pre-existing ADB device"; exit 1
 fi
 stage=emulator-launch
-note "Starting fresh emulator with software graphics"
+# Oreo's older system image needs fewer resources than recent Android.
+memory=3072
+if [[ "$api" == "26" ]]; then memory=2048; fi
+note "Starting fresh emulator with software graphics and ${memory} MiB RAM"
+free -m >> "$report"
 "$emu" -avd "$avd_name" -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
-    -gpu swiftshader -memory 3072 -cores 2 -accel on -camera-back none -camera-front none \
+    -gpu swiftshader -memory "$memory" -cores 2 -accel on -camera-back none -camera-front none \
     -feature -Vulkan > "$bootlog" 2>&1 < /dev/null &
 pid=$!
 stage=adb-connect
@@ -118,19 +124,44 @@ until [[ "$(timeout 10 "$adb" shell getprop sys.boot_completed 2>/dev/null | tr 
 done
 note "Android boot completed"
 [[ "$("$adb" shell getprop ro.build.version.sdk | tr -d '\r')" == "$api" ]]
-stage=fixture-setup
-"$adb" shell wm dismiss-keyguard
-if "$adb" shell pm path org.itsecq.android | grep -q "^package:"; then
+stage=package-manager-ready
+# sys.boot_completed alone does not ensure every system service is ready.
+deadline=$((SECONDS+120))
+until timeout 10 "$adb" shell pm path android | grep -q '^package:'; do
+    if ! kill -0 "$pid" 2>/dev/null || (( SECONDS >= deadline )); then note "Package manager unavailable"; exit 1; fi
+    sleep 5
+done
+stage=fixture-unlock
+if [[ "$api" == "26" ]]; then
+    "$adb" shell input keyevent 82
+else
+    "$adb" shell wm dismiss-keyguard
+fi
+stage=fixture-package-check
+installed="$("$adb" shell pm list packages org.itsecq.android)"
+if grep -q '^package:org.itsecq.android' <<< "$installed"; then
     note "Unexpected existing app"; exit 1
 fi
+stage=fixture-animations
 "$adb" shell settings put global window_animation_scale 0
 "$adb" shell settings put global transition_animation_scale 0
 "$adb" shell settings put global animator_duration_scale 0
-if ! "$adb" shell cmd connectivity airplane-mode enable; then
+stage=fixture-airplane
+if [[ "$api" == "26" ]]; then
+    # Oreo predates the connectivity airplane-mode shell implementation.
+    "$adb" shell settings put global airplane_mode_on 1
+    "$adb" shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true
+elif ! "$adb" shell cmd connectivity airplane-mode enable; then
     "$adb" shell settings put global airplane_mode_on 1
 fi
+stage=fixture-wifi
 "$adb" shell svc wifi disable
+stage=fixture-mobile-data
 "$adb" shell svc data disable
+stage=fixture-health
+[[ "$("$adb" shell settings get global airplane_mode_on | tr -d '\r')" == "1" ]]
+[[ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]
+note "Fixture setup completed"
 stage=apk-install
 "$adb" install app/build/outputs/apk/debug/app-debug.apk
 "$adb" install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
