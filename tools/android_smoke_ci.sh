@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
-api="${1:-35}"
+api="$1"
 case "$api" in
     26|29|30|35) ;;
     *) echo "Unsupported Android API"; exit 2 ;;
@@ -11,53 +11,98 @@ adb="$sdk/platform-tools/adb"
 emu="$sdk/emulator/emulator"
 mkdir -p build/reports/emulator
 report="build/reports/emulator/smoke-api$api.txt"
-echo "Android API $api isolated smoke run" > "$report"
-# Disposable GitHub-hosted runner only. Never run this script against a physical device.
-[[ "$GITHUB_ACTIONS" == "true" ]] || { echo "CI runner required"; exit 1; }
-[[ -c /dev/kvm ]] || { echo "KVM unavailable" >> "$report"; exit 1; }
+bootlog="build/reports/emulator/emulator-api$api.txt"
+stage=preflight
+pid=""
+printf 'Android API %s isolated smoke run\n' "$api" > "$report"
+# This runner is destructive to its disposable AVD only. Never run on a personal host.
+[[ "$GITHUB_ACTIONS" == "true" && "$RUNNER_ENVIRONMENT" == "github-hosted" ]] || { echo "GitHub-hosted CI required"; exit 1; }
+export ANDROID_SERIAL=emulator-5554
+note(){ printf '%s\n' "$*" | tee -a "$report"; }
+cleanup(){
+    status=$?
+    trap - EXIT
+    set +e
+    printf 'stage=%s exit=%s\n' "$stage" "$status" >> "$report"
+    if [[ -n "$pid" ]]; then
+        timeout 10 "$adb" devices -l >> "$report" 2>&1
+        if [[ "$status" != "0" ]]; then
+            # Disposable synthetic test environment: retain only the last 100 lines
+            # of emulator host diagnostics; do not dump guest application data.
+            tail -n 100 "$bootlog" || true
+        fi
+        timeout 10 "$adb" -s emulator-5554 emu kill >/dev/null 2>&1
+        kill "$pid" >/dev/null 2>&1
+        wait "$pid" >/dev/null 2>&1
+    fi
+    exit "$status"
+}
+trap cleanup EXIT
+[[ -c /dev/kvm ]] || { note "KVM device unavailable"; exit 1; }
 sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+[[ -r /dev/kvm && -w /dev/kvm ]] || { note "KVM access denied"; exit 1; }
 manager="$(find "$sdk/cmdline-tools" -type f -name sdkmanager -print -quit)"
 [[ -n "$manager" ]]
 avd="$(dirname "$manager")/avdmanager"
 image="system-images;android-$api;google_apis;x86_64"
 avd_name="itsecq-ci-api$api"
+stage=sdk-install
 "$manager" --sdk_root="$sdk" "platform-tools" "emulator" "$image"
-printf 'no\n' | "$avd" create avd --force --name "$avd_name" --package "$image"
+stage=acceleration
+"$emu" -version >> "$report" 2>&1
+"$emu" -accel-check >> "$report" 2>&1
+stage=avd-create
+printf 'no\n' | "$avd" create avd --force --name "$avd_name" --package "$image" --device pixel_2
+"$emu" -list-avds | grep -Fxq "$avd_name"
+stage=adb-preflight
 "$adb" start-server
-export ANDROID_SERIAL=emulator-5554
-"$emu" -avd "$avd_name" -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -memory 2048 -cores 2 -accel on > "$RUNNER_TEMP/itsecq-emulator.log" 2>&1 &
+# Refuse to reuse any pre-existing device or emulator.
+if "$adb" devices | grep -Eq '^[^[:space:]]+[[:space:]]+(device|offline|unauthorized|recovery|sideload|bootloader)'; then
+    note "Unexpected pre-existing ADB device"; exit 1
+fi
+stage=emulator-launch
+note "Starting fresh emulator with software graphics"
+"$emu" -avd "$avd_name" -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
+    -gpu swiftshader -memory 3072 -cores 2 -accel on -camera-back none -camera-front none \
+    -feature -Vulkan > "$bootlog" 2>&1 < /dev/null &
 pid=$!
-cleanup(){
-    "$adb" -s emulator-5554 emu kill >/dev/null 2>&1 || true
-    kill "$pid" >/dev/null 2>&1 || true
-}
-trap cleanup EXIT
-timeout 300 "$adb" wait-for-device
-deadline=$((SECONDS+300))
-until [[ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; do
-    if ! kill -0 "$pid" 2>/dev/null; then echo "Emulator exited before boot" >> "$report"; exit 1; fi
-    if (( SECONDS >= deadline )); then echo "Boot timeout" >> "$report"; exit 1; fi
+stage=adb-connect
+deadline=$((SECONDS+600))
+until [[ "$(timeout 10 "$adb" -s emulator-5554 get-state 2>/dev/null || true)" == "device" ]]; do
+    if ! kill -0 "$pid" 2>/dev/null; then note "Emulator exited before ADB connected"; exit 1; fi
+    if (( SECONDS >= deadline )); then note "ADB connection timeout"; exit 1; fi
     sleep 5
 done
+note "ADB connected"
+stage=system-boot
+deadline=$((SECONDS+600))
+until [[ "$(timeout 10 "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == "1" ]]; do
+    if ! kill -0 "$pid" 2>/dev/null; then note "Emulator exited before boot"; exit 1; fi
+    if (( SECONDS >= deadline )); then note "Android boot timeout"; exit 1; fi
+    sleep 5
+done
+note "Android boot completed"
 [[ "$("$adb" shell getprop ro.build.version.sdk | tr -d '\r')" == "$api" ]]
+stage=fixture-setup
 "$adb" shell wm dismiss-keyguard
-# Confirm both packages are fresh; installation is never performed on a physical device.
 if "$adb" shell pm path org.itsecq.android | grep -q "^package:"; then
-    echo "Unexpected existing app" >> "$report"; exit 1
+    note "Unexpected existing app"; exit 1
 fi
 "$adb" shell settings put global window_animation_scale 0
 "$adb" shell settings put global transition_animation_scale 0
 "$adb" shell settings put global animator_duration_scale 0
-# No target or AI checks; normal app launch includes public feed refresh.
 if ! "$adb" shell cmd connectivity airplane-mode enable; then
-    # Older Android releases may not implement the connectivity shell command.
     "$adb" shell settings put global airplane_mode_on 1
 fi
 "$adb" shell svc wifi disable
 "$adb" shell svc data disable
+stage=apk-install
 "$adb" install app/build/outputs/apk/debug/app-debug.apk
 "$adb" install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+stage=instrumentation
 timeout 300 "$adb" shell am instrument -w -r -e isolatedFixture true \
     org.itsecq.android.test/org.itsecq.android.SmokeInstrumentation | tr -d '\r' | tee -a "$report"
 grep -Fxq 'INSTRUMENTATION_RESULT: smoke=ITSECQ_SMOKE_PASS' "$report"
 grep -Fxq 'INSTRUMENTATION_CODE: -1' "$report"
+stage=passed
+note "Smoke validation passed"

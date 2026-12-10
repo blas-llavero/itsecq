@@ -11,7 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -150,7 +150,7 @@ jobs:
       - name: Build native Android smoke test APK
         run: gradle --no-daemon :app:assembleDebugAndroidTest
       - name: Android API 35 emulator smoke tests
-        run: bash tools/android_smoke_ci.sh
+        run: bash tools/android_smoke_ci.sh 35
       - name: Checksum
         run: sha256sum app/build/outputs/apk/debug/app-debug.apk > app/build/outputs/apk/debug/app-debug.apk.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

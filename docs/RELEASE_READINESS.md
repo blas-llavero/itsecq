@@ -61,3 +61,7 @@ Native API 35 smoke test gate added to CI, with synthetic fixtures and a separat
 
 ## v0.1.57-alpha update
 Compatibility matrix for API 26/29/30 and multi-slot restore failure tests added. API 35 remains the main APK gate. First API 35 run had compiled both APKs but emulator execution was still in progress at source update. Require same-commit evidence across all four APIs before beta, plus build-tool advisory triage and physical-device tests. See [emulator validation](ANDROID_EMULATOR.md).
+
+
+## v0.1.58-alpha update
+The first API 35 run failed before ADB connection (exit 124); no actual app smoke result. Added explicit startup diagnostics and bounded polling, retained emulator host log, kept mandatory API 35 gate and separate compatibility workflow. No beta until test evidence and remaining dependency review are complete. See ANDROID_EMULATOR.md.
