@@ -45,3 +45,7 @@ Added offline production parser regression fixtures and bounded response decodin
 
 ## v0.1.53-alpha update
 Started targeted source-level security review and addressed five review observations (code changes and policy). See [security review](SECURITY_REVIEW.md). Independent assessment, complete control coverage, dependency scan and real device verification remain pending.
+
+
+## v0.1.54-alpha update
+Automated repository policy and dependency advisory checks added to CI. Inspect first execution and triage matches before beta. Full SAST, comprehensive secret history scanning and independent review remain pending. See [security automation](SECURITY_AUTOMATION.md).

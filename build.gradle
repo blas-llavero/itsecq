@@ -1,1 +1,38 @@
 plugins { id 'com.android.application' version '8.7.3' apply false }
+
+
+// Resolve exact Maven versions without adding runtime dependencies.
+tasks.register('securityInventory') {
+    doLast {
+        def application = project(':app')
+        def configurationsToCheck = [
+            'runtime-debug': application.configurations.getByName('debugRuntimeClasspath'),
+            'runtime-release': application.configurations.getByName('releaseRuntimeClasspath'),
+            'test': application.configurations.getByName('debugUnitTestRuntimeClasspath'),
+            'build-root': rootProject.buildscript.configurations.getByName('classpath'),
+            'build-app': application.buildscript.configurations.getByName('classpath')
+        ]
+        def rows = []
+        configurationsToCheck.each { scope, cfg ->
+            if (!cfg.canBeResolved) throw new GradleException("Unresolvable security inventory scope: " + scope)
+            def graph = cfg.incoming.resolutionResult
+            if (graph.allDependencies.any { it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult })
+                throw new GradleException("Unresolved dependency in " + scope)
+            graph.allComponents.each { component ->
+                if (component.id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier) {
+                    def id = component.id
+                    rows.add([scope: scope, name: id.group + ':' + id.module, version: id.version])
+                }
+            }
+        }
+        if (!rows.any { it.scope == 'build-root' && it.name == 'com.android.tools.build:gradle' })
+            throw new GradleException('Android build plugin absent from inventory')
+        def output = rootProject.layout.buildDirectory.file('reports/security/dependencies.json').get().asFile
+        output.parentFile.mkdirs()
+        output.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(
+            [schema: 1, scopes: configurationsToCheck.keySet().toList(), components: rows.unique().sort { a,b ->
+                (a.scope + ':' + a.name + ':' + a.version) <=> (b.scope + ':' + b.name + ':' + b.version)
+            }]
+        )), 'UTF-8')
+    }
+}

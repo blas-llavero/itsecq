@@ -16,6 +16,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Test repository security checks
+        run: python3 tests/security_checks_test.py
+      - name: Repository security policy
+        run: python3 tools/security_checks.py static --report build/reports/security/static.json
       - name: Reject unapproved media
         shell: bash
         run: |
@@ -51,6 +55,10 @@ jobs:
           fi
           test -f "$sdk/platforms/android-35/android.jar"
           test -x "$sdk/build-tools/35.0.0/aapt2"
+      - name: Resolve dependency security inventory
+        run: gradle --no-daemon securityInventory
+      - name: Check public Maven advisories
+        run: python3 tools/security_checks.py dependencies --inventory build/reports/security/dependencies.json --report build/reports/security/osv.json
       - name: Test deterministic HTTPS criteria
         shell: bash
         run: |
@@ -145,3 +153,12 @@ jobs:
             app/build/outputs/apk/debug/app-debug.apk.sha256
           retention-days: 3
           if-no-files-found: error
+
+      - name: Security reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: itsecq-security
+          path: build/reports/security/*.json
+          retention-days: 30
+          if-no-files-found: warn

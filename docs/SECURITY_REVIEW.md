@@ -29,3 +29,6 @@ Date: 2026-12-10. Baseline dcaffb08da130eb699d07fc348e0a43c29263ba6 (v0.1.52-alp
 4. Record test evidence against exact commit; address blocking findings, then independent security review and signed release candidate.
 
 No claim of MASVS conformance. All findings have source-level status only until executed tests are recorded.
+
+
+Follow-up v0.1.54-alpha: selected repository and resolved Maven dependency checks added in [security automation](SECURITY_AUTOMATION.md). Scope remains limited; findings require review.
