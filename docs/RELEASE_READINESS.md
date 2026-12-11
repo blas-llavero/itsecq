@@ -81,3 +81,7 @@ Native emulator checks passed APIs 29, 30 and 35 on v0.1.60-alpha. API 26 failed
 
 ## v0.1.62-alpha update
 v0.1.61-alpha passed native smoke checks on APIs 29, 30 and 35. API 26 blocked by protected airplane-mode broadcast before installation. Removed unsupported operation only on API 26, retaining radio-disable commands and all app tests. No verified network isolation. Require successful same-commit compatibility checks before beta; toolchain advisory review and real-device validation still pending.
+
+
+## v0.1.63-alpha update
+v0.1.62-alpha passed smoke checks on APIs 29, 30 and 35. API 26 failed at fixture-wifi before installation. API 26 now uses a network-permitted synthetic smoke profile instead of attempting unsupported or failing radio setup; this is not offline validation. All app checks remain mandatory. Require same-commit four-API smoke evidence and separate offline/network checks before stable. Build-tool advisories, complete UI flows and physical-device validation remain pending.

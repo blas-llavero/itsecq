@@ -146,27 +146,27 @@ stage=fixture-animations
 "$adb" shell settings put global window_animation_scale 0
 "$adb" shell settings put global transition_animation_scale 0
 "$adb" shell settings put global animator_duration_scale 0
-stage=fixture-airplane
+stage=fixture-network
 if [[ "$api" == "26" ]]; then
-    # Oreo denies the protected AIRPLANE_MODE broadcast to the shell UID.
-    # Do not fake the airplane setting or elevate privileges. Disable the
-    # individual radios below, using the existing disposable fixture only.
-    note "API 26: airplane-mode command unsupported; disable Wi-Fi and mobile data instead"
-elif ! "$adb" shell cmd connectivity airplane-mode enable; then
-    "$adb" shell settings put global airplane_mode_on 1
-fi
-stage=fixture-wifi
-"$adb" shell svc wifi disable
-stage=fixture-mobile-data
-"$adb" shell svc data disable
-stage=fixture-health
-if [[ "$api" != "26" ]]; then
-    [[ "$("$adb" shell settings get global airplane_mode_on | tr -d '\r')" == "1" ]]
+    # Oreo fixture compatibility: v0.1.61 failed on a protected broadcast
+    # and v0.1.62 exited 137 on svc wifi. Neither failure reached app tests.
+    # This profile is NOT an offline test. The app can refresh public feeds.
+    # SmokeInstrumentation checks only synthetic local data; no target or AI action.
+    note "API 26: network availability permitted for synthetic smoke checks"
+    note "Offline/network-isolation validation not performed on API 26"
 else
-    # Record actual settings for diagnosis, without claiming verified isolation.
-    note "API 26 wifi_on=$("$adb" shell settings get global wifi_on | tr -d '\r')"
-    note "API 26 mobile_data=$("$adb" shell settings get global mobile_data | tr -d '\r')"
+    stage=fixture-airplane
+    if ! "$adb" shell cmd connectivity airplane-mode enable; then
+        "$adb" shell settings put global airplane_mode_on 1
+    fi
+    stage=fixture-wifi
+    "$adb" shell svc wifi disable
+    stage=fixture-mobile-data
+    "$adb" shell svc data disable
+    stage=fixture-health
+    [[ "$("$adb" shell settings get global airplane_mode_on | tr -d '\r')" == "1" ]]
 fi
+stage=fixture-health
 [[ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]
 note "Fixture setup completed"
 stage=apk-install
