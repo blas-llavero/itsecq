@@ -1,0 +1,32 @@
+name: Beta evidence check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  evidence:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test beta evidence policy
+        run: python3 tests/beta_evidence_test.py
+      - name: Check same-commit evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/beta_evidence.py --repo "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --report build/reports/beta/evidence.json
+      - name: Beta evidence report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: itsecq-beta-evidence
+          path: build/reports/beta/evidence.json
+          retention-days: 30
+          if-no-files-found: warn

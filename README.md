@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.63-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.64-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -247,3 +247,7 @@ The v0.1.61-alpha native smoke checks passed on API 29, 30 and 35. API 26 failed
 
 ## Oreo smoke fixture network profile (v0.1.63-alpha)
 The v0.1.62-alpha native checks passed on API 29, 30 and 35. API 26 exited 137 at the Wi-Fi disable command before app installation. The API 26 fixture no longer runs airplane-mode or radio-disable commands; it is a network-permitted synthetic smoke test, not an offline test. Other API setup and all app checks are unchanged. See [emulator validation](docs/ANDROID_EMULATOR.md).
+
+
+## Beta evidence check (v0.1.64-alpha)
+Manual read-only CI workflow checks the latest same-commit main and compatibility runs, all four smoke steps, and the main security reports. Build/test advisory matches block beta evidence (alpha gate unchanged). No release is published. See [beta evidence](docs/BETA_EVIDENCE.md).

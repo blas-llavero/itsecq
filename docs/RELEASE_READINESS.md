@@ -85,3 +85,7 @@ v0.1.61-alpha passed native smoke checks on APIs 29, 30 and 35. API 26 blocked b
 
 ## v0.1.63-alpha update
 v0.1.62-alpha passed smoke checks on APIs 29, 30 and 35. API 26 failed at fixture-wifi before installation. API 26 now uses a network-permitted synthetic smoke profile instead of attempting unsupported or failing radio setup; this is not offline validation. All app checks remain mandatory. Require same-commit four-API smoke evidence and separate offline/network checks before stable. Build-tool advisories, complete UI flows and physical-device validation remain pending.
+
+
+## v0.1.64-alpha update
+API 26 smoke passed on v0.1.63-alpha (job 149922119424), and API 29 passed. Other two results were still running at preparation. Added a manual same-commit beta evidence gate with strict security status and advisory match checks. No change to app runtime behaviour or alpha gate. Manual physical device, offline, full UI, signing and security assessment remain required. See [beta evidence](BETA_EVIDENCE.md).

@@ -7,6 +7,10 @@ on:
       - '.github/workflows/android-compatibility.yml'
       - 'tools/android_smoke_ci.sh'
       - 'app/src/androidTest/**'
+      - 'app/src/main/**'
+      - 'app/build.gradle'
+      - 'build.gradle'
+      - 'settings.gradle'
   workflow_dispatch:
 
 permissions:
