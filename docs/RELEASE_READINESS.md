@@ -89,3 +89,7 @@ v0.1.62-alpha passed smoke checks on APIs 29, 30 and 35. API 26 failed at fixtur
 
 ## v0.1.64-alpha update
 API 26 smoke passed on v0.1.63-alpha (job 149922119424), and API 29 passed. Other two results were still running at preparation. Added a manual same-commit beta evidence gate with strict security status and advisory match checks. No change to app runtime behaviour or alpha gate. Manual physical device, offline, full UI, signing and security assessment remain required. See [beta evidence](BETA_EVIDENCE.md).
+
+
+## v0.1.65-alpha update
+The v0.1.63-alpha smoke tests passed on API 26/29/30/35; API 26 was network-permitted, not offline. Its actual OSV artifact showed 12 build-root matches across 131 Maven pairs. Targeted buildscript updates requested for six dependency families; see DEPENDENCY_TRIAGE.md. Verify resolution, new OSV findings and all tests on the candidate commit before beta. No change to runtime dependencies, no waived gates. Manual acceptance remains pending.

@@ -23,3 +23,23 @@ Additional static policy: selected Python AST checks for dynamic execution, unsa
 
 ## v0.1.55-alpha actual CI result
 Workflow 48510294088 succeeded: static and merged-manifest gates passed, dependency check returned review-required (build/test matches). Security artifact 16386195559 contains exact resolved versions and advisory IDs. No runtime matches triggered the gate. Remaining build-tool advisories require review before beta.
+
+
+## v0.1.65-alpha — targeted build-tool dependency updates (2026-12-11)
+
+Inspected the actual v0.1.63-alpha security artifact 16513875015 (run 48767280893, commit b5a7ca4687a70fd0a5506198e0c2b314111c59f9, checkedUtc 2026-12-11T10:49:40.131101+00:00). 131 distinct Maven name/version pairs, 12 matched components, all build-root; no runtime or test matches. Status review-required. Source and manifest checks passed, and all four emulator smoke checks passed on that commit. 
+
+| Family | Resolved baseline | Requested build-tool version | Baseline matched modules |
+|---|---|---|---|
+| Guava | 33.3.1-jre | 33.8.0-jre | 1 |
+| Netty | 4.1.110.Final | 4.1.142.Final | 6 |
+| Commons Compress | 1.21 | 1.28.0 | 1 |
+| jose4j | 0.9.5 | 0.9.6 | 1 |
+| Bouncy Castle jdk18on | 1.79 | 1.87 | 2 |
+| JDOM2 | 2.0.6 | 2.0.6.1 | 1 |
+
+The root buildscript declares these targeted direct classpath dependencies. All eleven Netty modules and three Bouncy Castle modules present in the baseline graph are requested at aligned versions; no blanket force of unrelated transitives, no exclusions or advisory suppression. AGP 8.13.2, Gradle 8.13, Java 17, minSdk 26 and target/compile SDK 35 unchanged. Requested versions are not proof of actual resolution or binary compatibility; the resulting dependency graph, OSV results, lint, host tests and all four emulator checks must be verified. No APK runtime dependencies added. No claim that every advisory is corrected until evidence exists.
+
+Sources: https://github.com/google/guava ; https://github.com/google/guava/security/advisories/GHSA-xxph-c9ww-hj94 ; https://netty.io/news/2026/12/07/4-1-142-Final.html ; https://commons.apache.org/ ; https://commons.apache.org/proper/commons-compress/security.html ; https://github.com/advisories/GHSA-3677-xxcr-wjqv ; https://www.bouncycastle.org/download/bouncy-castle-java/ ; https://github.com/advisories/GHSA-2363-cqg2-863c .
+
+If resolution fails, inspect the specific incompatible version or repository and revise the targeted upgrade rather than disabling the security check. Recheck new advisories including transitive dependencies introduced by upgrades. Strict beta evidence workflow remains separate and manual; do not approve beta merely from alpha build success.
