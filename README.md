@@ -72,7 +72,7 @@ English (default), Catalan, Spanish, French, German, Portuguese, Italian, Simpli
 
 ## Status, privacy and scope
 
-Initial v0.1.61-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
+Initial v0.1.62-alpha; no telemetry, separate paid API keys, exploitation or automatic remediation. No production audit certification or incident recovery guarantee. Up to 20 local encrypted audit snapshots can be explicitly created, saved, loaded and deleted. New audit resets the worksheet after confirmation. The legacy saved audit is retained and included in the list. Unsaved changes are lost on process death. See [encrypted storage](docs/AUDIT_VAULT.md). Language changes retain manual notes and statuses; repeat any previous HTTPS observation to obtain localized output. Export before leaving if needed. Screenshots are restricted with Android FLAG_SECURE. Sharing transfers data to the selected app; it is not an encrypted evidence vault. No credentials or real customer records should be entered. Build and device tests are pending. See [test plan](docs/TEST_PLAN.md) and [security guidance](SECURITY.md).
 
 ## Media approval
 
@@ -239,3 +239,7 @@ The v0.1.59-alpha API 35 host report confirms PulseAudio installation and usable
 
 ## Android Oreo fixture preparation (v0.1.61-alpha)
 The v0.1.60-alpha native smoke checks passed on API 29, 30 and 35. API 26 booted but fixture setup exited 137 before APK installation. Use an Oreo-compatible unlock and airplane-mode setup, lower API 26 guest RAM, wait for the package manager and record finer-grained diagnostics. No test gate or app behavior changed. New validation pending.
+
+
+## Oreo shell permission compatibility (v0.1.62-alpha)
+The v0.1.61-alpha native smoke checks passed on API 29, 30 and 35. API 26 failed before installation because Android denied the protected airplane-mode broadcast. The runner now omits that unsupported operation on API 26 only, retains Wi-Fi/mobile data disable commands and records their settings. No privileged workaround, runtime change or instrumentation bypass. See [emulator validation](docs/ANDROID_EMULATOR.md).

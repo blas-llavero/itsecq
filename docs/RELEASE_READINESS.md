@@ -77,3 +77,7 @@ The v0.1.59 API 35 report confirms the host audio-library repair and usable KVM;
 
 ## v0.1.61-alpha update
 Native emulator checks passed APIs 29, 30 and 35 on v0.1.60-alpha. API 26 failed during fixture setup before installation. Targeted legacy setup changes and diagnostics added; require all four same-commit results, remaining dependency triage and physical-device verification before stable. No gate bypass.
+
+
+## v0.1.62-alpha update
+v0.1.61-alpha passed native smoke checks on APIs 29, 30 and 35. API 26 blocked by protected airplane-mode broadcast before installation. Removed unsupported operation only on API 26, retaining radio-disable commands and all app tests. No verified network isolation. Require successful same-commit compatibility checks before beta; toolchain advisory review and real-device validation still pending.

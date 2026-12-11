@@ -148,9 +148,10 @@ stage=fixture-animations
 "$adb" shell settings put global animator_duration_scale 0
 stage=fixture-airplane
 if [[ "$api" == "26" ]]; then
-    # Oreo predates the connectivity airplane-mode shell implementation.
-    "$adb" shell settings put global airplane_mode_on 1
-    "$adb" shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true
+    # Oreo denies the protected AIRPLANE_MODE broadcast to the shell UID.
+    # Do not fake the airplane setting or elevate privileges. Disable the
+    # individual radios below, using the existing disposable fixture only.
+    note "API 26: airplane-mode command unsupported; disable Wi-Fi and mobile data instead"
 elif ! "$adb" shell cmd connectivity airplane-mode enable; then
     "$adb" shell settings put global airplane_mode_on 1
 fi
@@ -159,7 +160,13 @@ stage=fixture-wifi
 stage=fixture-mobile-data
 "$adb" shell svc data disable
 stage=fixture-health
-[[ "$("$adb" shell settings get global airplane_mode_on | tr -d '\r')" == "1" ]]
+if [[ "$api" != "26" ]]; then
+    [[ "$("$adb" shell settings get global airplane_mode_on | tr -d '\r')" == "1" ]]
+else
+    # Record actual settings for diagnosis, without claiming verified isolation.
+    note "API 26 wifi_on=$("$adb" shell settings get global wifi_on | tr -d '\r')"
+    note "API 26 mobile_data=$("$adb" shell settings get global mobile_data | tr -d '\r')"
+fi
 [[ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]
 note "Fixture setup completed"
 stage=apk-install
