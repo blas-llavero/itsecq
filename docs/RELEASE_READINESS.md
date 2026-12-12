@@ -97,3 +97,7 @@ The v0.1.63-alpha smoke tests passed on API 26/29/30/35; API 26 was network-perm
 
 ## v0.1.66-alpha update
 v0.1.65-alpha main and compatibility runs both succeeded after reruns. Latest main log reports static, dependencies and manifest pass and API 35 instrumentation pass. API 26/29/30 jobs succeeded. Added automatic read-only beta evidence check and attempt-specific security artifacts, latest job selection, recheck, and policy fixtures. New candidate validation pending; no beta published. Manual acceptance still required.
+
+
+## v0.1.67-alpha update
+v0.1.66-alpha passed four-API and automated beta evidence checks (48954313166). Added native interactive regression tests of mode selection, unauthorized start rejection, reset, and local save/load including reauthorization. New candidate test results pending. Actual network audit, offline, lifecycle, SAF, physical-device and independent review remain open; no beta published.

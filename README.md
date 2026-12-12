@@ -259,3 +259,7 @@ The v0.1.63-alpha OSV report identified 12 matching Maven components, all build-
 
 ## Automated beta evidence checks (v0.1.66-alpha)
 The v0.1.65-alpha candidate passed all four emulator checks and the OSV inventory check after reruns. Security artifacts now identify their run attempt; the beta evidence workflow checks the latest job results and exact attempt report, and runs automatically after successful main/compatibility workflows. No automatic release. See [beta evidence](docs/BETA_EVIDENCE.md).
+
+
+## Interactive audit regression tests (v0.1.67-alpha)
+The v0.1.66-alpha candidate passed all four emulator checks and the automatic beta evidence gate. New native smoke coverage exercises actual mode selection, unauthorized start rejection, reset cancellation/confirmation and named audit save/load with renewed consent. Synthetic fixture only; no external audit is started. See [emulator validation](docs/ANDROID_EMULATOR.md).

@@ -3,6 +3,7 @@ package org.itsecq.android;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.app.UiAutomation;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -12,6 +13,8 @@ import android.os.Bundle;
 import android.os.LocaleList;
 import android.os.ParcelFileDescriptor;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.CheckBox;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -67,9 +70,12 @@ public final class SmokeInstrumentation extends Instrumentation {
                     require(settings.edit().putString("language",code).putBoolean("automatic_mode","ca".equals(code)).commit(),"Preferences");
                     launch(ctx,code,"ca".equals(code));
                 }
+                stage="interactive-fixture";
+                require(settings.edit().putString("language","en").putBoolean("automatic_mode",false).commit(),"Interactive preferences");
+                interactive(ctx,vault);
             }finally{settings.edit().remove("language").remove("automatic_mode").commit();}
             result.putString("smoke","ITSECQ_SMOKE_PASS");
-            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;portable;bundle;json;pdf");
+            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;portable;bundle;json;pdf;ui-mode;scope-guard;ui-save-load;ui-reset");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             result.putString("smoke","ITSECQ_SMOKE_FAIL");
@@ -201,6 +207,169 @@ public final class SmokeInstrumentation extends Instrumentation {
         if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)count+=checkedFields(group.getChildAt(i));}
         return count;
     }
+
+    private void mainCheck(Checked action)throws Exception{
+        AtomicReference<Throwable> error=new AtomicReference<>();
+        runOnMainSync(()->{try{action.run();}catch(Throwable failure){error.set(failure);}});
+        if(error.get()!=null)throw new AssertionError("Interactive view check",error.get());
+        waitForIdleSync();
+    }
+    private static EditText field(View view,String hint){
+        if(view instanceof EditText&&hint.contentEquals(((EditText)view).getHint()==null?"":((EditText)view).getHint()))return (EditText)view;
+        if(view instanceof ViewGroup){
+            ViewGroup group=(ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++){EditText found=field(group.getChildAt(i),hint);if(found!=null)return found;}
+        }
+        return null;
+    }
+    private static CheckBox checkbox(View view,String text){
+        if(view instanceof CheckBox&&text.contentEquals(((CheckBox)view).getText()))return (CheckBox)view;
+        if(view instanceof ViewGroup){
+            ViewGroup group=(ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++){CheckBox found=checkbox(group.getChildAt(i),text);if(found!=null)return found;}
+        }
+        return null;
+    }
+    private static View content(Activity a){return a.findViewById(android.R.id.content);}
+    private static EditText requiredField(Activity a,int id)throws Exception{
+        EditText f=field(content(a),a.getString(id));require(f!=null,"Missing worksheet field");return f;
+    }
+    private static CheckBox requiredCheck(Activity a,int id)throws Exception{
+        CheckBox c=checkbox(content(a),a.getString(id));require(c!=null,"Missing authorization control");return c;
+    }
+    private void press(Activity a,String label)throws Exception{
+        mainCheck(()->{
+            Button b=button(content(a),label);
+            require(b!=null&&b.isEnabled()&&b.getVisibility()==View.VISIBLE,"Available action");
+            require(b.performClick(),"Action listener");
+        });
+    }
+    private String modeLabel(Activity a,boolean auto){
+        return a.getString(R.string.audit_mode)+": "+a.getString(auto?R.string.guidance_auto:R.string.guidance_manual);
+    }
+    private void verifyMode(Activity a,boolean auto)throws Exception{
+        mainCheck(()->{
+            require(button(content(a),modeLabel(a,auto))!=null,"Mode label");
+            Button b=button(content(a),a.getString(R.string.auto_start));
+            require(b!=null&&b.getVisibility()==(auto?View.VISIBLE:View.GONE),"Mode start visibility");
+            require(a.getSharedPreferences("settings",Context.MODE_PRIVATE).getBoolean("automatic_mode",false)==auto,"Mode persisted");
+        });
+    }
+    // Only inspect accessibility nodes from the disposable target app. No
+    // screenshots, external apps, hidden APIs or real audit actions.
+    private void dialogNode(String label,boolean prefix,boolean click)throws Exception{
+        UiAutomation automation=getUiAutomation();
+        long deadline=android.os.SystemClock.elapsedRealtime()+12000;
+        while(android.os.SystemClock.elapsedRealtime()<deadline){
+            AccessibilityNodeInfo root=automation.getRootInActiveWindow();
+            if(root!=null){
+                try{
+                    if(root.getPackageName()!=null&&"org.itsecq.android".contentEquals(root.getPackageName())){
+                        List<AccessibilityNodeInfo> nodes=root.findAccessibilityNodeInfosByText(label);
+                        try{
+                            for(AccessibilityNodeInfo node:nodes){
+                                CharSequence value=node.getText();
+                                if(value==null||!node.isVisibleToUser())continue;
+                                String text=value.toString();
+                                if(!(prefix?text.startsWith(label):text.equalsIgnoreCase(label)))continue;
+                                if(!click)return;
+                                AccessibilityNodeInfo parent=node;
+                                for(int i=0;i<4&&parent!=null;i++){
+                                    if(parent.isClickable()&&parent.isEnabled()&&parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)){
+                                        if(parent!=node)parent.recycle();
+                                        waitForIdleSync();return;
+                                    }
+                                    AccessibilityNodeInfo next=parent.getParent();
+                                    if(parent!=node)parent.recycle();
+                                    parent=next;
+                                }
+                                if(parent!=null&&parent!=node)parent.recycle();
+                            }
+                        }finally{for(AccessibilityNodeInfo node:nodes)node.recycle();}
+                    }
+                }finally{root.recycle();}
+            }
+            android.os.SystemClock.sleep(100);
+        }
+        throw new IOException("Expected dialog interaction unavailable");
+    }
+    private void interactive(Context ctx,AuditVault vault)throws Exception{
+        require(vault.list().isEmpty(),"Empty interactive fixture");
+        Intent intent=new Intent(Intent.ACTION_MAIN).setClass(ctx,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Activity a=startActivitySync(intent);
+        try{
+            waitForIdleSync();
+            stage="ui-mode-auto";
+            verifyMode(a,false);
+            press(a,modeLabel(a,false));
+            dialogNode(a.getString(R.string.guidance_auto),false,true);
+            verifyMode(a,true);
+            stage="ui-unauthorized-start";
+            press(a,a.getString(R.string.auto_start));
+            dialogNode(a.getString(R.string.corr_scope),false,false);
+            dialogNode(a.getString(android.R.string.ok),false,true);
+            require(vault.list().isEmpty(),"No unauthorized saved audit");
+            stage="ui-mode-manual";
+            press(a,modeLabel(a,true));
+            dialogNode(a.getString(R.string.guidance_manual),false,true);
+            verifyMode(a,false);
+            stage="ui-synthetic-fields";
+            final String company="CI synthetic interactive",scope="CI test scope",domain="example.invalid";
+            mainCheck(()->{
+                requiredField(a,R.string.company).setText(company);
+                requiredField(a,R.string.enterprise_scope).setText(scope);
+                requiredField(a,R.string.domain).setText(domain);
+                // Consent flags are set only for a local save/load test.
+                // No domain check or network audit is started.
+                requiredCheck(a,R.string.enterprise_authorization).setChecked(true);
+                requiredCheck(a,R.string.permission).setChecked(true);
+            });
+            stage="ui-reset-cancel";
+            press(a,a.getString(R.string.audit_new));
+            dialogNode(a.getString(R.string.audit_new_confirm),false,false);
+            dialogNode(a.getString(android.R.string.cancel),false,true);
+            mainCheck(()->require(company.contentEquals(requiredField(a,R.string.company).getText()),"Cancel preserves worksheet"));
+            stage="ui-save-new";
+            press(a,a.getString(R.string.vault_save));
+            dialogNode(a.getString(R.string.audit_save_new),false,true);
+            dialogNode(a.getString(R.string.vault_done),true,false);
+            dialogNode(a.getString(android.R.string.ok),false,true);
+            List<AuditVault.Slot> saved=vault.list();
+            require(saved.size()==1&&saved.get(0).readable,"One saved worksheet");
+            JSONObject json=SourcePayload.parseObject(vault.read(saved.get(0)),AuditVault.MAX);
+            require(company.equals(json.getString("company"))&&scope.equals(json.getString("scope"))&&domain.equals(json.getString("domain")),"Saved worksheet");
+            require(!json.has("authorized")&&!json.has("scopeAuthorized"),"No saved consent flags");
+            stage="ui-reset-confirm";
+            press(a,a.getString(R.string.audit_new));
+            dialogNode(a.getString(R.string.audit_new),false,true);
+            mainCheck(()->{
+                require(requiredField(a,R.string.company).getText().length()==0,"Company reset");
+                require(requiredField(a,R.string.enterprise_scope).getText().length()==0,"Scope reset");
+                require(!requiredCheck(a,R.string.enterprise_authorization).isChecked(),"Scope consent reset");
+                require(!requiredCheck(a,R.string.permission).isChecked(),"Domain consent reset");
+            });
+            require(vault.list().size()==1,"Reset preserves saved audit");
+            stage="ui-load-confirm";
+            press(a,a.getString(R.string.vault_load));
+            dialogNode(company,true,true);
+            dialogNode(a.getString(R.string.vault_load_confirm),true,false);
+            dialogNode(a.getString(R.string.language_apply),false,true);
+            dialogNode(a.getString(R.string.vault_done),false,false);
+            dialogNode(a.getString(android.R.string.ok),false,true);
+            mainCheck(()->{
+                require(company.contentEquals(requiredField(a,R.string.company).getText()),"Restored company");
+                require(scope.contentEquals(requiredField(a,R.string.enterprise_scope).getText()),"Restored scope");
+                require(domain.contentEquals(requiredField(a,R.string.domain).getText()),"Restored domain");
+                require(!requiredCheck(a,R.string.enterprise_authorization).isChecked(),"Scope requires renewed consent");
+                require(!requiredCheck(a,R.string.permission).isChecked(),"Domain requires renewed consent");
+            });
+        }finally{
+            runOnMainSync(a::finish);waitForIdleSync();
+            for(AuditVault.Slot row:vault.list())vault.remove(row);
+        }
+        require(vault.list().isEmpty(),"Interactive cleanup");
+    }
+
     private void launch(Context ctx,String code,boolean auto)throws Exception{
         Intent intent=new Intent(Intent.ACTION_MAIN).setClass(ctx,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Activity activity=startActivitySync(intent);

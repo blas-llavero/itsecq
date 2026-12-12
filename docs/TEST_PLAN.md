@@ -81,3 +81,7 @@
 
 
 - v0.1.57-alpha: execute compatibility workflow on API 26/29/30 and main smoke workflow on API 35 for the same candidate commit. Verify additive restore, multi-slot ordinary failure rollback and capacity refusal. Distinguish emulator setup failures from app failures; record evidence. Real-device and interrupted-process restore tests still pending.
+
+
+## Interactive CI checks (v0.1.67-alpha)
+New synthetic MainActivity flow exercises mode selector, missing scope guard, cancel/confirm worksheet reset, actual named local save and load dialogs, and restored fields with consent flags cleared. Tests use target-app accessibility nodes, not screenshots. No live audit, external document provider, process interruption, physical-device or offline test. Verify all four APIs and investigate any fixture failure separately from app defects.
