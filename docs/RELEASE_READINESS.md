@@ -113,3 +113,7 @@ Implemented exact per-batch source memoization and NVD interruption handling, wi
 
 ## v0.1.69-alpha update
 Added local read-only npm project metadata collection and deterministic collector fixtures; no APK runtime change beyond version metadata. No manual device test requested. v0.1.68-alpha compatibility smoke failed at ui-mode-auto with IOException (same stage as v0.1.67-alpha); root cause remains unconfirmed and the gate is not bypassed. New collector validation and earlier interactive validation remain pending.
+
+
+## v0.1.70-alpha update
+v0.1.69-alpha passed the collector fixtures, exact lookup reuse and lint/build steps in run 48956735036. Interactive smoke still fails at ui-mode-auto (IOException); no new validated APK. Added optional local Linux Docker inventory with two fixed read-only Engine list calls and fixture checks. No live daemon access was attempted, no new Android runtime permissions, and no existing gate removed. New automated results pending.

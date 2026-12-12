@@ -114,6 +114,49 @@ class CollectorTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 c.main(["--authorized","--npm-project","unused","--python-packages","--output","unused.json"])
 
+    def test_docker_metadata_only(self):
+        digest = "sha256:" + "a"*64
+        ident = "b"*64
+        payloads = {
+            c.DOCKER_PATHS[0]: [{"Id": digest, "RepoTags": ["example:1", "example:2"], "Labels": {"fixture": "excluded"}},
+                                {"Id": "sha256:" + "c"*64, "RepoTags": ["<none>:<none>"]}],
+            c.DOCKER_PATHS[1]: [{"Id": ident, "ImageID": digest, "Names": ["/not-exported"],
+                                 "Command": "not-exported", "Mounts": [{"Source": "not-exported"}]}]
+        }
+        seen = []
+        def fetch(path):
+            seen.append(path)
+            return payloads[path]
+        rows = c.docker_rows(fetch)
+        self.assertEqual(seen, list(c.DOCKER_PATHS))
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(rows[0], {"type": "container", "name": "Image: example:1", "version": digest})
+        self.assertEqual(rows[-1], {"type": "container", "name": "Container: " + ident, "version": digest})
+        self.assertNotIn("not-exported", json.dumps(rows))
+        self.assertTrue(all("purl" not in row for row in rows))
+        payloads[c.DOCKER_PATHS[1]][0]["ImageID"] = "unknown"
+        self.assertNotIn("version", c.docker_rows(fetch)[-1])
+        payloads[c.DOCKER_PATHS[0]][0]["Id"] = "invalid"
+        with self.assertRaises(ValueError):
+            c.docker_rows(fetch)
+
+    def test_docker_endpoint_and_cli(self):
+        with patch.object(c, "LocalDockerConnection") as conn:
+            with self.assertRaises(ValueError):
+                c.docker_list("/containers/create")
+            conn.assert_not_called()
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            target = Path(d) / "docker.json"
+            with patch.object(c, "docker_rows", return_value=[c.component("Image: test:1", "sha256:" + "a"*64, "container")]) as collect:
+                with self.assertRaises(SystemExit):
+                    c.main(["--docker-local","--output",str(target)])
+                with self.assertRaises(SystemExit):
+                    c.main(["--authorized","--docker-local","--python-packages","--output",str(target)])
+                collect.assert_not_called()
+                self.assertEqual(c.main(["--authorized","--docker-local","--output",str(target)]),0)
+                collect.assert_called_once()
+            self.assertEqual(len(json.loads(target.read_text())["components"]),1)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

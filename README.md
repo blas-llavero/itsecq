@@ -273,3 +273,7 @@ Automatic analysis reuses successful exact OSV, NVD and public registry observat
 
 ## Installed npm project inventory (v0.1.69-alpha)
 The local collector can export direct installed npm package names and versions from an explicitly selected project's node_modules, without running npm or scripts. Optional candidate npm PURLs require review before online disclosure. Existing CycloneDX import and authorization flow are unchanged. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+
+## Local Docker inventory (v0.1.70-alpha)
+The optional local collector now reads image and container list metadata from an explicitly authorized Linux Docker Engine over its fixed Unix socket. It does not start containers, inspect internal files or infer vulnerability coordinates. Existing Docker socket privileges are required; never grant elevated access just for the collector. See [local collectors](docs/LOCAL_COLLECTORS.md).

@@ -3,6 +3,7 @@
 """Local, read-only software inventory exporter for ITSECQ. Python 3.9+."""
 import argparse
 import importlib.metadata
+import http.client
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ import plistlib
 import re
 import subprocess
 import stat
+import socket
 import sys
 import unicodedata
 from urllib.parse import quote
@@ -236,6 +238,90 @@ def npm_rows(project, include_purls):
             rows.append(None)
     return rows
 
+
+# Fixed local Engine endpoints. Never use DOCKER_HOST, contexts, TCP or SSH.
+DOCKER_SOCKET = "/var/run/docker.sock"
+DOCKER_PATHS = ("/v1.44/images/json", "/v1.44/containers/json?all=1")
+DOCKER_LIMIT = 4 * 1024 * 1024
+DOCKER_ID = re.compile(r"sha256:[a-f0-9]{64}")
+DOCKER_CONTAINER_ID = re.compile(r"[a-f0-9]{64}")
+
+class LocalDockerConnection(http.client.HTTPConnection):
+    def __init__(self):
+        super().__init__("localhost", timeout=10)
+
+    def connect(self):
+        # Socket access is privileged. Never acquire or change permissions.
+        if not sys.platform.startswith("linux") or not stat.S_ISSOCK(os.stat(DOCKER_SOCKET).st_mode):
+            raise ValueError("Local Linux Docker socket required")
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            self.sock.settimeout(self.timeout)
+            self.sock.connect(DOCKER_SOCKET)
+        except Exception:
+            self.sock.close()
+            raise
+
+def docker_list(path):
+    if path not in DOCKER_PATHS:
+        raise ValueError("Unsupported Docker endpoint")
+    conn = LocalDockerConnection()
+    try:
+        conn.request("GET", path, headers={"Accept": "application/json", "Connection": "close"})
+        with conn.getresponse() as response:
+            if response.status != 200:
+                raise ValueError("Docker inventory unavailable")
+            raw = response.read(DOCKER_LIMIT + 1)
+        if len(raw) > DOCKER_LIMIT:
+            raise ValueError("Docker response limit")
+        rows = json.loads(raw.decode("utf-8"), object_pairs_hook=strict_object,
+                          parse_constant=reject_constant)
+        if not isinstance(rows, list) or len(rows) > MAX_COMPONENTS:
+            raise ValueError("Docker list shape or count")
+        return rows
+    finally:
+        conn.close()
+
+def docker_rows(fetch=docker_list):
+    images, containers = (fetch(path) for path in DOCKER_PATHS)
+    rows = []
+    # The Engine image ID identifies local content, not a software version
+    # or the registry manifest digest. Never map it to public CPE/PURL.
+    for image in images:
+        if not isinstance(image, dict):
+            raise ValueError("Invalid image record")
+        image_id = image.get("Id")
+        if not isinstance(image_id, str) or not DOCKER_ID.fullmatch(image_id):
+            raise ValueError("Invalid image identifier")
+        tags = image.get("RepoTags")
+        if tags is None:
+            tags = []
+        if not isinstance(tags, list) or len(tags) > 100:
+            raise ValueError("Invalid image tags")
+        valid = [tag for tag in tags if isinstance(tag, str) and tag != "<none>:<none>"
+                 and clean(tag, 88) == tag and tag]
+        # One row per tag; untagged/oversize names retain content ID only.
+        if valid:
+            for tag in sorted(set(valid)):
+                rows.append(component("Image: " + tag, image_id, "container"))
+        else:
+            rows.append(component("Image: untagged", image_id, "container"))
+        if len(rows) > MAX_COMPONENTS:
+            raise ValueError("Docker output count")
+    for item in containers:
+        if not isinstance(item, dict):
+            raise ValueError("Invalid container record")
+        ident, image_id = item.get("Id"), item.get("ImageID")
+        if not isinstance(ident, str) or not DOCKER_CONTAINER_ID.fullmatch(ident):
+            raise ValueError("Invalid container identifier")
+        # Export a container ID instead of name, labels, commands or mounts.
+        # A missing/unrecognized image ID remains unknown, not guessed.
+        version = image_id if isinstance(image_id, str) and DOCKER_ID.fullmatch(image_id) else ""
+        rows.append(component("Container: " + ident, version, "container"))
+        if len(rows) > MAX_COMPONENTS:
+            raise ValueError("Docker output count")
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -274,6 +360,7 @@ def main(argv=None):
     parser.add_argument("--python-purls", action="store_true", help="Include candidate PyPI coordinates; may be private; review before disclosure")
     parser.add_argument("--npm-project", help="Inventory only direct installed node_modules metadata in this authorized project directory")
     parser.add_argument("--npm-purls", action="store_true", help="Include candidate npm coordinates; review before disclosure")
+    parser.add_argument("--docker-local", action="store_true", help="List images and containers from an explicitly authorized local Linux Docker daemon")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -283,8 +370,12 @@ def main(argv=None):
         parser.error("--npm-purls requires --npm-project")
     if args.npm_project and (args.python_packages or args.python_purls):
         parser.error("Use separate exports for npm projects and machine/Python inventory")
+    if args.docker_local and (args.npm_project or args.npm_purls or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for Docker inventory")
     try:
-        if args.npm_project:
+        if args.docker_local:
+            rows, sources = docker_rows(), ["Local Docker Engine (image and container metadata)"]
+        elif args.npm_project:
             rows, sources = npm_rows(args.npm_project, args.npm_purls), ["Selected npm project (direct installed metadata)"]
         elif sys.platform == "win32":
             rows, sources = windows_rows()
@@ -309,8 +400,10 @@ def main(argv=None):
             print("Direct package metadata only; no nested, linked or workspace package coverage guarantee.")
         if args.npm_purls:
             print("Review candidate npm coordinates: private packages must not be sent to public services.")
+        if args.docker_local:
+            print("Local image IDs are not software versions; review tags and scope before mapping.")
         return 0
-    except (OSError, ValueError, subprocess.SubprocessError, UnicodeError, plistlib.InvalidFileException, RecursionError):
+    except (OSError, ValueError, subprocess.SubprocessError, UnicodeError, plistlib.InvalidFileException, RecursionError, http.client.HTTPException):
         # Do not expose paths, registry entries or raw command output in errors.
         print("Collection failed: source unavailable, invalid data, output already exists, or inventory limit exceeded. Check local permissions, use a new output file, and narrow with --match if necessary.", file=sys.stderr)
         return 1
