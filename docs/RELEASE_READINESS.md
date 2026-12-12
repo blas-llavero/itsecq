@@ -128,3 +128,6 @@ v0.1.71-alpha main run 48958588201 completed collector fixtures and lint/build s
 
 ## v0.1.73-alpha update
 Added offline pip list JSON import and synthetic fixtures. Previous dialog-window smoke correction is still under automated validation. No release gate relaxed; new CI and end-to-end testing pending.
+
+## v0.1.74-alpha update
+v0.1.73-alpha run 49025146583 completed collector fixtures (17 tests) and Android builds but failed interactive smoke at ui-mode-auto (IOException). Added offline Conda report import and synthetic fixtures; no release gate relaxed. New CI pending.

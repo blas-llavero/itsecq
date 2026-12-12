@@ -537,6 +537,31 @@ def pip_report_rows(path, include_purls):
         rows.append(component(name, version, "library", purl))
     return rows
 
+# Read an authorized conda list --json snapshot, not an environment or solver.
+def conda_report_rows(path):
+    source = Path(path).absolute()
+    if ".." in source.parts or not all(local_kind(p, stat.S_ISDIR) for p in source.parents) or not local_kind(source, stat.S_ISREG):
+        raise ValueError("Ordinary local conda report required")
+    with source.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not raw or len(raw) > MAX_BYTES:
+        raise ValueError("Conda report size")
+    items = json.loads(raw.decode("utf-8"), object_pairs_hook=strict_object,
+                       parse_constant=reject_constant)
+    if not isinstance(items, list) or len(items) > MAX_COMPONENTS:
+        raise ValueError("Conda report shape or count")
+    rows = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("Invalid conda report record")
+        name, version = clean(item.get("name"), 92), clean(item.get("version"), 80)
+        if not name or not version or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
+            rows.append(None)
+            continue
+        # Conda builds and channels do not establish PyPI identity.
+        rows.append(component("Conda: " + name, version, "library"))
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -584,6 +609,7 @@ def main(argv=None):
     parser.add_argument("--java-purls", action="store_true", help="Include candidate Maven coordinates; review before disclosure")
     parser.add_argument("--pip-report", help="Read an existing authorized pip list JSON report")
     parser.add_argument("--pip-report-purls", action="store_true", help="Include candidate PyPI coordinates; review before disclosure")
+    parser.add_argument("--conda-report", help="Read an existing authorized conda list JSON report")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -610,8 +636,12 @@ def main(argv=None):
         parser.error("--pip-report-purls requires --pip-report")
     if args.pip_report and (java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
         parser.error("Use a separate export for pip reports")
+    if args.conda_report and (args.pip_report or args.pip_report_purls or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for conda reports")
     try:
-        if args.pip_report:
+        if args.conda_report:
+            rows, sources = conda_report_rows(args.conda_report), ["Local conda list report"]
+        elif args.pip_report:
             rows, sources = pip_report_rows(args.pip_report, args.pip_report_purls), ["Local pip list report"]
         elif args.maven_tree:
             rows, sources = maven_rows(args.maven_tree, args.java_scope, args.java_purls), ["Maven dependency tree"]
@@ -652,6 +682,8 @@ def main(argv=None):
             print("Declared and status-reported images are separate observations; no live cluster verification.")
         if java_source:
             print("Resolved report observations only; no installed or deployed binary verification.")
+        if args.conda_report:
+            print("Conda name/version observations only; build and channel identity not exported; no automatic PURL mapping.")
         if args.pip_report:
             print("Report observations only; no installed binary verification or environment discovery.")
         if args.pip_report_purls:

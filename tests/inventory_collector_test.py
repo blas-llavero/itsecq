@@ -303,6 +303,36 @@ class CollectorTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     c.main(["--authorized","--pip-report",str(source),"--docker-local","--output",str(target)])
 
+    def test_conda_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d).resolve() / "conda.json"
+            target = source.parent / "export.json"
+            source.write_text(json.dumps([
+                {"name":"numpy","version":"2.1","build_string":"private-build","channel":"https://private.invalid/token"},
+                {"name":"numpy","version":"2.1","channel":"other"},
+                {"name":"bad/name","version":"1"},
+                {"name":"missing"}
+            ]))
+            rows, skipped = c.select(c.conda_report_rows(source),"")
+            self.assertEqual(rows,[c.component("Conda: numpy","2.1","library")])
+            self.assertEqual(skipped,2)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--conda-report",str(source),"--output",str(target)]),0)
+            self.assertNotIn("private",target.read_text())
+            self.assertNotIn("purl",target.read_text())
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    c.main(["--authorized","--conda-report",str(source),"--pip-report",str(source),"--output",str(target)])
+            source.write_text('[{"name":"a","name":"b","version":"1"}]')
+            with self.assertRaises(ValueError):
+                c.conda_report_rows(source)
+            source.write_text("{}")
+            with self.assertRaises(ValueError):
+                c.conda_report_rows(source)
+            with patch.object(c,"MAX_BYTES",1):
+                with self.assertRaises(ValueError):
+                    c.conda_report_rows(source)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

@@ -288,3 +288,6 @@ Convert an authorized local Maven dependency-tree JSON or ITSECQ schema-1 Gradle
 
 ## Offline Python environment reports (v0.1.73-alpha)
 Import authorized pip list JSON snapshots from selected environments without invoking pip or sending data externally. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+## Offline Conda inventory (v0.1.74-alpha)
+Convert an authorized local Conda JSON inventory to name/version observations without invoking Conda or disclosing channel URLs. See [local collectors](docs/LOCAL_COLLECTORS.md).
