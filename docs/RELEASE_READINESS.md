@@ -117,3 +117,7 @@ Added local read-only npm project metadata collection and deterministic collecto
 
 ## v0.1.70-alpha update
 v0.1.69-alpha passed the collector fixtures, exact lookup reuse and lint/build steps in run 48956735036. Interactive smoke still fails at ui-mode-auto (IOException); no new validated APK. Added optional local Linux Docker inventory with two fixed read-only Engine list calls and fixture checks. No live daemon access was attempted, no new Android runtime permissions, and no existing gate removed. New automated results pending.
+
+
+## v0.1.71-alpha update
+v0.1.70-alpha run 48957850016 passed local collector fixtures, lookup reuse and lint/build. Interactive emulator smoke remains blocked at ui-mode-auto (IOException). Added offline namespace-scoped Kubernetes PodList conversion with synthetic fixtures; no live cluster or credentials used, no new Android runtime permissions. Actual new CI results pending. No beta or stable gate relaxed.

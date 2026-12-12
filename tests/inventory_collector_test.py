@@ -157,6 +157,62 @@ class CollectorTests(unittest.TestCase):
                 collect.assert_called_once()
             self.assertEqual(len(json.loads(target.read_text())["components"]),1)
 
+    def test_kubernetes_snapshot(self):
+        digest = "sha256:" + "a"*64
+        pod = {"apiVersion":"v1","kind":"Pod","metadata":{"namespace":"fixture","name":"not-exported"},
+               "spec":{"containers":[{"name":"app","image":"app:new","env":[{"value":"not-exported"}]}],
+                       "initContainers":[{"name":"init","image":"init:1"}],
+                       "ephemeralContainers":[{"name":"debug","image":"debug:1"}]},
+               "status":{"containerStatuses":[{"name":"app","image":"app:old","imageID":"docker-pullable://registry/app@"+digest}],
+                         "initContainerStatuses":[{"name":"init","image":"init:1","imageID":"unknown"}]}}
+        snapshot = {"apiVersion":"v1","kind":"PodList","metadata":{},"items":[pod]}
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            source = root / "pods.json"
+            target = root / "inventory.json"
+            source.write_text(json.dumps(snapshot))
+            rows, skipped = c.select(c.kubernetes_rows(source,"fixture"),"")
+            self.assertEqual(skipped,0)
+            by_name = {r["name"]:r for r in rows}
+            self.assertEqual(set(by_name), {"K8s declared: app:new","K8s declared: init:1","K8s declared: debug:1",
+                                            "K8s observed: app:old","K8s observed: init:1"})
+            self.assertEqual(by_name["K8s observed: app:old"]["version"],digest)
+            self.assertNotIn("version",by_name["K8s declared: app:new"])
+            self.assertNotIn("version",by_name["K8s observed: init:1"])
+            self.assertNotIn("not-exported",json.dumps(rows))
+            self.assertTrue(all("purl" not in row for row in rows))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--kubernetes-pods",str(source),"--kubernetes-namespace","fixture","--output",str(target)]),0)
+            self.assertEqual(len(json.loads(target.read_text())["components"]),5)
+            with self.assertRaises(ValueError):
+                c.kubernetes_rows(source,"other")
+            snapshot["kind"]="List"
+            source.write_text(json.dumps(snapshot))
+            self.assertEqual(len(c.kubernetes_rows(source,"fixture")),5)
+            snapshot["metadata"]["continue"]="next"
+            source.write_text(json.dumps(snapshot))
+            with self.assertRaises(ValueError):
+                c.kubernetes_rows(source,"fixture")
+            snapshot["metadata"]={}
+            pod["status"]["containerStatuses"][0]["name"]="unknown"
+            source.write_text(json.dumps(snapshot))
+            with self.assertRaises(ValueError):
+                c.kubernetes_rows(source,"fixture")
+            with patch.object(c,"MAX_BYTES",16):
+                with self.assertRaises(ValueError):
+                    c.kubernetes_rows(source,"fixture")
+
+    def test_kubernetes_options_and_ids(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                c.main(["--authorized","--kubernetes-pods","unused","--output","unused.json"])
+            with self.assertRaises(SystemExit):
+                c.main(["--authorized","--kubernetes-pods","unused","--kubernetes-namespace","fixture","--docker-local","--output","unused.json"])
+        self.assertEqual(c.k8s_digest("containerd://sha256:"+"f"*64),"sha256:"+"f"*64)
+        self.assertEqual(c.k8s_digest("sha256:invalid"),"")
+        self.assertEqual(c.k8s_image("https://example.invalid/image"),"")
+        self.assertEqual(c.k8s_image("registry.example:5000/app:1"),"registry.example:5000/app:1")
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

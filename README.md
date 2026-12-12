@@ -277,3 +277,7 @@ The local collector can export direct installed npm package names and versions f
 
 ## Local Docker inventory (v0.1.70-alpha)
 The optional local collector now reads image and container list metadata from an explicitly authorized Linux Docker Engine over its fixed Unix socket. It does not start containers, inspect internal files or infer vulnerability coordinates. Existing Docker socket privileges are required; never grant elevated access just for the collector. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+
+## Offline Kubernetes inventory (v0.1.71-alpha)
+Convert an explicitly authorized local PodList JSON snapshot for one namespace to CycloneDX image observations. Declared images and status-reported images remain separate; no cluster connection, kubeconfig, Secrets collection or automatic vulnerability mapping. See [local collectors](docs/LOCAL_COLLECTORS.md).

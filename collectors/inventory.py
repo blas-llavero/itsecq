@@ -322,6 +322,95 @@ def docker_rows(fetch=docker_list):
             raise ValueError("Docker output count")
     return rows
 
+
+# Offline PodList import only. Never invoke kubectl or load kubeconfig.
+K8S_NAMESPACE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+K8S_IMAGE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@-]{0,85}")
+K8S_GROUPS = (("containers", "containerStatuses"),
+              ("initContainers", "initContainerStatuses"),
+              ("ephemeralContainers", "ephemeralContainerStatuses"))
+
+def k8s_array(obj, key, required=False):
+    if not isinstance(obj, dict):
+        raise ValueError("Invalid Kubernetes object")
+    rows = obj.get(key, None if required else [])
+    if not isinstance(rows, list) or len(rows) > MAX_COMPONENTS:
+        raise ValueError("Invalid Kubernetes array")
+    return rows
+
+def k8s_image(value):
+    return value if isinstance(value, str) and K8S_IMAGE.fullmatch(value) and "://" not in value else ""
+
+def k8s_digest(value):
+    # The reported identifier may be a local image ID or repository digest.
+    # Do not assert which, or treat either as an installed software version.
+    if not isinstance(value, str) or len(value) > 512:
+        return ""
+    match = re.fullmatch(r"(?:(?:docker-pullable|docker|containerd|cri-o)://)?(?:[A-Za-z0-9][A-Za-z0-9._:/-]*@)?(sha256:[a-f0-9]{64})", value)
+    return match.group(1) if match else ""
+
+def kubernetes_rows(path, namespace):
+    if not K8S_NAMESPACE.fullmatch(namespace):
+        raise ValueError("An exact Kubernetes namespace is required")
+    source = Path(path).absolute()
+    if ".." in source.parts or not all(local_kind(p, stat.S_ISDIR) for p in source.parents) or not local_kind(source, stat.S_ISREG):
+        raise ValueError("Ordinary local JSON file required")
+    with source.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not raw or len(raw) > MAX_BYTES:
+        raise ValueError("Kubernetes input size")
+    root = json.loads(raw.decode("utf-8"), object_pairs_hook=strict_object,
+                      parse_constant=reject_constant)
+    if not isinstance(root, dict) or root.get("apiVersion") != "v1" or root.get("kind") not in ("PodList", "List"):
+        raise ValueError("Expected v1 PodList or List")
+    metadata = root.get("metadata", {})
+    if not isinstance(metadata, dict) or metadata.get("continue", "") != "":
+        raise ValueError("Incomplete Kubernetes list")
+    pods = k8s_array(root, "items", True)
+    rows = []
+    count = 0
+
+    def append(row):
+        nonlocal count
+        count += 1
+        if count > MAX_COMPONENTS:
+            raise ValueError("Kubernetes observation limit")
+        rows.append(row)
+
+    for pod in pods:
+        if not isinstance(pod, dict) or pod.get("kind") != "Pod" or pod.get("apiVersion") != "v1":
+            raise ValueError("Unexpected list item")
+        meta = pod.get("metadata")
+        if not isinstance(meta, dict) or meta.get("namespace") != namespace:
+            raise ValueError("Pod outside authorized namespace")
+        spec, status = pod.get("spec"), pod.get("status", {})
+        if not isinstance(spec, dict) or not isinstance(status, dict):
+            raise ValueError("Invalid pod spec/status")
+        for spec_key, status_key in K8S_GROUPS:
+            names = set()
+            for item in k8s_array(spec, spec_key, spec_key == "containers"):
+                if not isinstance(item, dict):
+                    raise ValueError("Invalid container spec")
+                name = item.get("name")
+                if not isinstance(name, str) or not K8S_NAMESPACE.fullmatch(name) or name in names:
+                    raise ValueError("Invalid container name")
+                names.add(name)
+                image = k8s_image(item.get("image"))
+                append(component("K8s declared: " + image, "", "container") if image else None)
+            observed = set()
+            for item in k8s_array(status, status_key):
+                if not isinstance(item, dict):
+                    raise ValueError("Invalid container status")
+                name = item.get("name")
+                if not isinstance(name, str) or name not in names or name in observed:
+                    raise ValueError("Unexpected container status")
+                observed.add(name)
+                image = k8s_image(item.get("image"))
+                digest = k8s_digest(item.get("imageID"))
+                # Keep status separate from spec; they can disagree during updates.
+                append(component("K8s observed: " + image, digest, "container") if image else None)
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -361,6 +450,8 @@ def main(argv=None):
     parser.add_argument("--npm-project", help="Inventory only direct installed node_modules metadata in this authorized project directory")
     parser.add_argument("--npm-purls", action="store_true", help="Include candidate npm coordinates; review before disclosure")
     parser.add_argument("--docker-local", action="store_true", help="List images and containers from an explicitly authorized local Linux Docker daemon")
+    parser.add_argument("--kubernetes-pods", help="Read an authorized local v1 PodList or List JSON snapshot")
+    parser.add_argument("--kubernetes-namespace", help="Exact authorized namespace for every pod in the snapshot")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -372,8 +463,14 @@ def main(argv=None):
         parser.error("Use separate exports for npm projects and machine/Python inventory")
     if args.docker_local and (args.npm_project or args.npm_purls or args.python_packages or args.python_purls):
         parser.error("Use a separate export for Docker inventory")
+    if bool(args.kubernetes_pods) != bool(args.kubernetes_namespace):
+        parser.error("--kubernetes-pods and --kubernetes-namespace must be used together")
+    if args.kubernetes_pods and (args.docker_local or args.npm_project or args.npm_purls or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for Kubernetes inventory")
     try:
-        if args.docker_local:
+        if args.kubernetes_pods:
+            rows, sources = kubernetes_rows(args.kubernetes_pods, args.kubernetes_namespace), ["Local Kubernetes pod snapshot"]
+        elif args.docker_local:
             rows, sources = docker_rows(), ["Local Docker Engine (image and container metadata)"]
         elif args.npm_project:
             rows, sources = npm_rows(args.npm_project, args.npm_purls), ["Selected npm project (direct installed metadata)"]
@@ -402,6 +499,8 @@ def main(argv=None):
             print("Review candidate npm coordinates: private packages must not be sent to public services.")
         if args.docker_local:
             print("Local image IDs are not software versions; review tags and scope before mapping.")
+        if args.kubernetes_pods:
+            print("Declared and status-reported images are separate observations; no live cluster verification.")
         return 0
     except (OSError, ValueError, subprocess.SubprocessError, UnicodeError, plistlib.InvalidFileException, RecursionError, http.client.HTTPException):
         # Do not expose paths, registry entries or raw command output in errors.
