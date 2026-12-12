@@ -121,3 +121,7 @@ v0.1.69-alpha passed the collector fixtures, exact lookup reuse and lint/build s
 
 ## v0.1.71-alpha update
 v0.1.70-alpha run 48957850016 passed local collector fixtures, lookup reuse and lint/build. Interactive emulator smoke remains blocked at ui-mode-auto (IOException). Added offline namespace-scoped Kubernetes PodList conversion with synthetic fixtures; no live cluster or credentials used, no new Android runtime permissions. Actual new CI results pending. No beta or stable gate relaxed.
+
+
+## v0.1.72-alpha update
+v0.1.71-alpha main run 48958588201 completed collector fixtures and lint/build successfully; emulator result was not yet confirmed at preparation. Added offline Java report conversion for Maven dependency trees and schema-1 Gradle module inventories, with scope selection and optional candidate mappings. No Android runtime change beyond version metadata. Existing interactive smoke issue remains pending; no release gate removed. New automated validation pending; no manual device test requested.

@@ -411,6 +411,103 @@ def kubernetes_rows(path, namespace):
                 append(component("K8s observed: " + image, digest, "container") if image else None)
     return rows
 
+
+# Import already-resolved dependency reports; no build execution or repository access.
+JAVA_SEGMENT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_][A-Za-z0-9_-]*)*")
+JAVA_VERSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:+~-]{0,79}")
+JAVA_SCOPE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
+MAVEN_SCOPES = ("compile", "runtime", "test", "provided", "system", "import")
+
+def java_report(path):
+    source = Path(path).absolute()
+    if ".." in source.parts or not all(local_kind(p, stat.S_ISDIR) for p in source.parents) or not local_kind(source, stat.S_ISREG):
+        raise ValueError("Ordinary local JSON report required")
+    with source.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not raw or len(raw) > MAX_BYTES:
+        raise ValueError("Java report size")
+    root = json.loads(raw.decode("utf-8"), object_pairs_hook=strict_object,
+                      parse_constant=reject_constant)
+    if not isinstance(root, dict):
+        raise ValueError("Java report object required")
+    return root
+
+def java_component(group, artifact, version, include_purls):
+    if (not isinstance(group, str) or not isinstance(artifact, str)
+            or not JAVA_SEGMENT.fullmatch(group) or not JAVA_SEGMENT.fullmatch(artifact)
+            or len(group) + len(artifact) + 1 > 100
+            or not isinstance(version, str) or not JAVA_VERSION.fullmatch(version)
+            or version.upper() in ("LATEST", "RELEASE")
+            or version.startswith("latest.") or version.endswith("+")):
+        return None
+    # Snapshots and system/classified/nonstandard artifacts must not be
+    # silently mapped to a public release with a different identity.
+    purl = ""
+    if include_purls and not version.upper().endswith("-SNAPSHOT"):
+        purl = "pkg:maven/" + group + "/" + artifact + "@" + quote(version, safe="")
+    return component(group + ":" + artifact, version, "library", purl)
+
+def maven_rows(path, scope, include_purls):
+    if scope not in MAVEN_SCOPES:
+        raise ValueError("Exact Maven dependency scope required")
+    root = java_report(path)
+    if not all(isinstance(root.get(k), str) and root[k] for k in ("groupId", "artifactId", "version", "type")) or root.get("scope", "") != "":
+        raise ValueError("Expected Maven dependency tree root")
+    if "children" not in root or not isinstance(root["children"], list):
+        raise ValueError("Maven dependency tree required")
+    stack = [(root, 0)]
+    rows = []
+    visited = 0
+    while stack:
+        node, depth = stack.pop()
+        visited += 1
+        if visited > MAX_COMPONENTS + 1 or depth > 40 or not isinstance(node, dict):
+            raise ValueError("Maven tree structure or limit")
+        children = node.get("children", [])
+        if not isinstance(children, list) or len(children) > MAX_COMPONENTS:
+            raise ValueError("Maven child list")
+        if len(stack) + len(children) + visited > MAX_COMPONENTS + 1:
+            raise ValueError("Maven tree count")
+        stack.extend((child, depth + 1) for child in reversed(children))
+        if depth == 0:
+            continue
+        if node.get("scope") not in MAVEN_SCOPES or not isinstance(node.get("type"), str):
+            raise ValueError("Invalid Maven dependency scope or type")
+        if node["scope"] != scope:
+            continue
+        # Unclassified jar/aar coordinates only. Do not equate POMs,
+        # system artifacts or classifiers with the ordinary public package.
+        mapped = include_purls and node["type"] in ("jar", "aar") and node.get("classifier", "") == "" and scope not in ("system", "import")
+        rows.append(java_component(node.get("groupId"), node.get("artifactId"),
+                                   node.get("version"), mapped))
+    return rows
+
+def gradle_rows(path, scope, include_purls):
+    if not JAVA_SCOPE.fullmatch(scope):
+        raise ValueError("Exact Gradle report scope required")
+    root = java_report(path)
+    scopes, components = root.get("scopes"), root.get("components")
+    if type(root.get("schema")) is not int or root["schema"] != 1:
+        raise ValueError("Expected ITSECQ resolved inventory schema 1")
+    if (not isinstance(scopes, list) or not 1 <= len(scopes) <= 100
+            or not all(isinstance(s, str) and JAVA_SCOPE.fullmatch(s) for s in scopes)
+            or len(set(scopes)) != len(scopes) or scope not in scopes
+            or not isinstance(components, list) or len(components) > MAX_COMPONENTS):
+        raise ValueError("Gradle report scope or count")
+    rows = []
+    for item in components:
+        if not isinstance(item, dict) or item.get("scope") not in scopes:
+            raise ValueError("Invalid Gradle component scope")
+        if item["scope"] != scope:
+            continue
+        name = item.get("name")
+        if not isinstance(name, str) or name.count(":") != 1:
+            rows.append(None)
+            continue
+        group, artifact = name.split(":")
+        rows.append(java_component(group, artifact, item.get("version"), include_purls))
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -452,6 +549,10 @@ def main(argv=None):
     parser.add_argument("--docker-local", action="store_true", help="List images and containers from an explicitly authorized local Linux Docker daemon")
     parser.add_argument("--kubernetes-pods", help="Read an authorized local v1 PodList or List JSON snapshot")
     parser.add_argument("--kubernetes-namespace", help="Exact authorized namespace for every pod in the snapshot")
+    parser.add_argument("--maven-tree", help="Read an existing Maven dependency:tree JSON report")
+    parser.add_argument("--gradle-inventory", help="Read an existing ITSECQ schema-1 resolved Gradle report")
+    parser.add_argument("--java-scope", help="Exact reported dependency scope or configuration label")
+    parser.add_argument("--java-purls", action="store_true", help="Include candidate Maven coordinates; review before disclosure")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -467,8 +568,19 @@ def main(argv=None):
         parser.error("--kubernetes-pods and --kubernetes-namespace must be used together")
     if args.kubernetes_pods and (args.docker_local or args.npm_project or args.npm_purls or args.python_packages or args.python_purls):
         parser.error("Use a separate export for Kubernetes inventory")
+    java_source = bool(args.maven_tree or args.gradle_inventory)
+    if args.maven_tree and args.gradle_inventory:
+        parser.error("Choose only one Java report")
+    if java_source != bool(args.java_scope) or (args.java_purls and not java_source):
+        parser.error("Java report requires --java-scope; --java-purls requires a Java report")
+    if java_source and (args.kubernetes_pods or args.kubernetes_namespace or args.docker_local or args.npm_project or args.npm_purls or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for Java dependencies")
     try:
-        if args.kubernetes_pods:
+        if args.maven_tree:
+            rows, sources = maven_rows(args.maven_tree, args.java_scope, args.java_purls), ["Maven dependency tree"]
+        elif args.gradle_inventory:
+            rows, sources = gradle_rows(args.gradle_inventory, args.java_scope, args.java_purls), ["Gradle resolved module report"]
+        elif args.kubernetes_pods:
             rows, sources = kubernetes_rows(args.kubernetes_pods, args.kubernetes_namespace), ["Local Kubernetes pod snapshot"]
         elif args.docker_local:
             rows, sources = docker_rows(), ["Local Docker Engine (image and container metadata)"]
@@ -501,6 +613,10 @@ def main(argv=None):
             print("Local image IDs are not software versions; review tags and scope before mapping.")
         if args.kubernetes_pods:
             print("Declared and status-reported images are separate observations; no live cluster verification.")
+        if java_source:
+            print("Resolved report observations only; no installed or deployed binary verification.")
+        if args.java_purls:
+            print("Review candidate Maven coordinates: private packages must not be sent to public services.")
         return 0
     except (OSError, ValueError, subprocess.SubprocessError, UnicodeError, plistlib.InvalidFileException, RecursionError, http.client.HTTPException):
         # Do not expose paths, registry entries or raw command output in errors.

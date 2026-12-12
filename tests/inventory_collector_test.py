@@ -213,6 +213,69 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(c.k8s_image("https://example.invalid/image"),"")
         self.assertEqual(c.k8s_image("registry.example:5000/app:1"),"registry.example:5000/app:1")
 
+    def test_java_maven_tree(self):
+        def node(name, version="1.2.3", scope="compile", **extra):
+            return dict(groupId="org.example", artifactId=name, version=version,
+                        scope=scope, type="jar", **extra)
+        root = node("project", scope="", children=[
+            node("direct", children=[node("transitive")]),
+            node("test-only", scope="test"),
+            node("classified", classifier="tests"),
+            node("snapshot", version="2.0-SNAPSHOT"),
+            node("range", version="[1,2)"),
+        ])
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d).resolve()
+            source = base / "tree.json"
+            target = base / "export.json"
+            source.write_text(json.dumps(root))
+            rows, skipped = c.select(c.maven_rows(source,"compile",True),"")
+            by_name = {r["name"]:r for r in rows}
+            self.assertEqual(set(by_name), {"org.example:direct","org.example:transitive","org.example:classified","org.example:snapshot"})
+            self.assertEqual(skipped,1)
+            self.assertEqual(by_name["org.example:transitive"]["purl"],"pkg:maven/org.example/transitive@1.2.3")
+            self.assertNotIn("purl",by_name["org.example:classified"])
+            self.assertNotIn("purl",by_name["org.example:snapshot"])
+            self.assertTrue(all("purl" not in r for r in c.maven_rows(source,"compile",False) if r))
+            self.assertEqual(c.maven_rows(source,"test",False),[c.component("org.example:test-only","1.2.3","library")])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--maven-tree",str(source),"--java-scope","compile","--java-purls","--output",str(target)]),0)
+            self.assertEqual(len(json.loads(target.read_text())["components"]),4)
+            root["children"][0]["children"]="bad"
+            source.write_text(json.dumps(root))
+            with self.assertRaises(ValueError):
+                c.maven_rows(source,"compile",True)
+
+    def test_java_gradle_report(self):
+        root = {"schema":1,"scopes":["runtime","test"],
+                "components":[{"scope":"runtime","name":"org.example:lib","version":"2.1"},
+                              {"scope":"test","name":"org.example:testlib","version":"3.0"},
+                              {"scope":"runtime","name":"org.example:dynamic","version":"1.+"}]}
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d).resolve() / "deps.json"
+            source.write_text(json.dumps(root))
+            rows = c.gradle_rows(source,"runtime",True)
+            self.assertEqual(rows[0]["purl"],"pkg:maven/org.example/lib@2.1")
+            self.assertIsNone(rows[1])
+            self.assertNotIn("purl", c.gradle_rows(source,"runtime",False)[0])
+            with self.assertRaises(ValueError):
+                c.gradle_rows(source,"missing",True)
+            root["components"][1]["scope"]="unknown"
+            source.write_text(json.dumps(root))
+            with self.assertRaises(ValueError):
+                c.gradle_rows(source,"runtime",True)
+            with patch.object(c,"MAX_BYTES",16):
+                with self.assertRaises(ValueError):
+                    c.gradle_rows(source,"runtime",True)
+
+    def test_java_option_validation(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            for args in (["--maven-tree","unused"],["--java-scope","test"],
+                         ["--java-purls"],["--maven-tree","a","--gradle-inventory","b","--java-scope","test"],
+                         ["--maven-tree","a","--java-scope","test","--docker-local"]):
+                with self.assertRaises(SystemExit):
+                    c.main(["--authorized","--output","unused.json"]+args)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"
