@@ -134,3 +134,6 @@ v0.1.73-alpha run 49025146583 completed collector fixtures (17 tests) and Androi
 
 ## v0.1.75-alpha update
 v0.1.74-alpha CI was still pending at preparation. Added offline NuGet report import, explicit framework selection and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.
+
+## v0.1.76-alpha update
+v0.1.75-alpha CI was in progress at preparation. Added offline Composer lock import with separate scopes and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.

@@ -362,6 +362,33 @@ class CollectorTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     c.main(["--authorized","--nuget-report",str(source),"--output",str(target)])
 
+    def test_composer_lock(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d).resolve() / "composer.lock"
+            target = source.parent / "export.json"
+            data = {"packages":[{"name":"example/lib","version":"v1.2.3","source":{"url":"https://private.invalid/token"}},
+                                 {"name":"example/dev","version":"dev-main"},{"name":"invalid","version":"1"}],
+                    "packages-dev":[{"name":"example/test","version":"2.0.0"}]}
+            source.write_text(json.dumps(data))
+            rows = c.composer_rows(source,"production",True)
+            self.assertEqual(rows[0]["purl"],"pkg:composer/example/lib@v1.2.3")
+            self.assertNotIn("purl",rows[1])
+            self.assertIsNone(rows[2])
+            self.assertNotIn("purl",c.composer_rows(source,"production",False)[0])
+            self.assertEqual(c.composer_rows(source,"development",False)[0]["name"],"example/test")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--composer-lock",str(source),"--composer-scope","production","--output",str(target)]),0)
+            self.assertNotIn("private",target.read_text())
+            self.assertNotIn("example/test",target.read_text())
+            with contextlib.redirect_stderr(io.StringIO()):
+                for extra in ([],["--composer-scope","production","--docker-local"]):
+                    with self.assertRaises(SystemExit):
+                        c.main(["--authorized","--composer-lock",str(source),"--output",str(target)]+extra)
+            data["packages-dev"] = {}
+            source.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                c.composer_rows(source,"production",False)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

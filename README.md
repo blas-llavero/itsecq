@@ -294,3 +294,6 @@ Convert an authorized local Conda JSON inventory to name/version observations wi
 
 ## Offline NuGet inventory (v0.1.75-alpha)
 Convert an authorized local single-project .NET package JSON report for a selected target framework to CycloneDX. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+## Offline PHP Composer inventory (v0.1.76-alpha)
+Convert an authorized local Composer lock snapshot to CycloneDX with separate production and development scopes. See [local collectors](docs/LOCAL_COLLECTORS.md).

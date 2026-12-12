@@ -607,6 +607,31 @@ def nuget_report_rows(path, framework, include_purls):
             rows.append(component(name, version, "library", purl))
     return rows
 
+# Read a Composer lock snapshot, not installed or deployed packages.
+def composer_rows(path, scope, include_purls):
+    if scope not in ("production", "development"):
+        raise ValueError("Exact Composer scope required")
+    root = java_report(path)
+    production, development = root.get("packages"), root.get("packages-dev")
+    if not isinstance(production, list) or not isinstance(development, list) or len(production) + len(development) > MAX_COMPONENTS:
+        raise ValueError("Composer lock package lists or count")
+    rows = []
+    for item in production if scope == "production" else development:
+        if not isinstance(item, dict):
+            raise ValueError("Invalid Composer package")
+        name, version = item.get("name"), item.get("version")
+        if (not isinstance(name, str) or len(name) > 100
+                or not re.fullmatch(r"[a-z0-9][a-z0-9_.-]*/[a-z0-9][a-z0-9_.-]*", name)
+                or not isinstance(version, str) or len(version) > 80
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", version)):
+            rows.append(None)
+            continue
+        purl = ""
+        if include_purls and re.fullmatch(r"v?[0-9]+(?:\.[0-9]+){1,3}", version):
+            purl = "pkg:composer/" + name + "@" + quote(version, safe="")
+        rows.append(component(name, version, "library", purl))
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -658,6 +683,9 @@ def main(argv=None):
     parser.add_argument("--nuget-report", help="Read an existing authorized single-project dotnet package list JSON report")
     parser.add_argument("--nuget-framework", help="Exact reported target framework")
     parser.add_argument("--nuget-purls", action="store_true", help="Include candidate NuGet coordinates; review before disclosure")
+    parser.add_argument("--composer-lock", help="Read an existing authorized Composer lock JSON file")
+    parser.add_argument("--composer-scope", choices=("production", "development"), help="Select packages or packages-dev only")
+    parser.add_argument("--composer-purls", action="store_true", help="Include candidate Composer coordinates; review before disclosure")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -690,8 +718,14 @@ def main(argv=None):
         parser.error("NuGet report requires --nuget-framework; --nuget-purls requires a report")
     if args.nuget_report and (args.conda_report or args.pip_report or args.pip_report_purls or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
         parser.error("Use a separate export for NuGet reports")
+    if bool(args.composer_lock) != bool(args.composer_scope) or (args.composer_purls and not args.composer_lock):
+        parser.error("Composer lock requires --composer-scope; --composer-purls requires a lock")
+    if args.composer_lock and (args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for Composer locks")
     try:
-        if args.nuget_report:
+        if args.composer_lock:
+            rows, sources = composer_rows(args.composer_lock, args.composer_scope, args.composer_purls), ["Local Composer lock (" + args.composer_scope + ")"]
+        elif args.nuget_report:
             rows, sources = nuget_report_rows(args.nuget_report, args.nuget_framework, args.nuget_purls), ["Local NuGet package report"]
         elif args.conda_report:
             rows, sources = conda_report_rows(args.conda_report), ["Local conda list report"]
@@ -736,6 +770,10 @@ def main(argv=None):
             print("Declared and status-reported images are separate observations; no live cluster verification.")
         if java_source:
             print("Resolved report observations only; no installed or deployed binary verification.")
+        if args.composer_lock:
+            print("Locked dependency observations only; no installed or deployed package verification.")
+        if args.composer_purls:
+            print("Review candidate Composer coordinates: private packages must not be sent to public services.")
         if args.nuget_report:
             print("Resolved report observations only; transitive coverage depends on the report; no deployed binary verification.")
         if args.nuget_purls:
