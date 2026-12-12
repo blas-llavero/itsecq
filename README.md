@@ -306,3 +306,6 @@ Convert an authorized local resolved Cargo metadata report to CycloneDX, disting
 
 ## Offline C/C++ inventories (v0.1.79-alpha)
 Convert authorized Conan 2 graph JSON and vcpkg installed status snapshots to CycloneDX. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+## Offline R renv inventory (v0.1.80-alpha)
+Convert an authorized local renv lock snapshot to CycloneDX, with optional candidate CRAN coordinates. See [local collectors](docs/LOCAL_COLLECTORS.md).

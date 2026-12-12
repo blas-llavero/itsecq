@@ -478,6 +478,35 @@ class CollectorTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     c.main(["--authorized","--vcpkg-status",str(status),"--output",str(target)])
 
+    def test_renv_lock(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d).resolve() / "renv.lock"
+            target = source.parent / "export.json"
+            data = {"Packages":{
+                "example":{"Package":"example","Version":"1.2-3","Source":"Repository","Repository":"CRAN"},
+                "fork":{"Package":"fork","Version":"2.0","Source":"GitHub","RemoteUrl":"https://private.invalid/repo"},
+                "custom":{"Package":"custom","Version":"1.0","Source":"Repository","Repository":"CRAN","RemoteUrl":"https://private.invalid/"},
+                "bad":{"Package":"different","Version":"1.0"}
+            }}
+            source.write_text(json.dumps(data))
+            rows = c.renv_rows(source,True)
+            self.assertEqual(rows[0]["purl"],"pkg:cran/example@1.2-3")
+            self.assertEqual(rows[1]["name"],"R other source: fork")
+            self.assertNotIn("purl",rows[1])
+            self.assertNotIn("purl",rows[2])
+            self.assertIsNone(rows[3])
+            self.assertNotIn("purl",c.renv_rows(source,False)[0])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--renv-lock",str(source),"--output",str(target)]),0)
+            self.assertNotIn("private",target.read_text())
+            source.write_text('{"Packages":{"x":{},"x":{}}}')
+            with self.assertRaises(ValueError):
+                c.renv_rows(source,False)
+            with contextlib.redirect_stderr(io.StringIO()):
+                for extra in (["--renv-purls"],["--renv-lock",str(source),"--docker-local"]):
+                    with self.assertRaises(SystemExit):
+                        c.main(["--authorized","--output",str(target)]+extra)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

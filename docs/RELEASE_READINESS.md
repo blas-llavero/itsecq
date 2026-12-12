@@ -146,3 +146,6 @@ v0.1.77-alpha compatibility workflow failed; alpha build was still in progress a
 
 ## v0.1.79-alpha update
 v0.1.78-alpha CI was pending at preparation. Added offline Conan and vcpkg import with explicit context/triplet and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.
+
+## v0.1.80-alpha update
+v0.1.79-alpha CI was pending at preparation. Added offline renv import and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.

@@ -789,6 +789,31 @@ def vcpkg_rows(path, triplet):
     flush()
     return rows
 
+# Read an existing renv lock snapshot, without executing R.
+def renv_rows(path, include_purls):
+    root = java_report(path)
+    packages = root.get("Packages")
+    if not isinstance(packages, dict) or len(packages) > MAX_COMPONENTS:
+        raise ValueError("renv package map required")
+    rows = []
+    for name, item in packages.items():
+        if not isinstance(item, dict):
+            raise ValueError("Invalid renv package record")
+        version = item.get("Version")
+        if (item.get("Package") != name or len(name) > 85
+                or not re.fullmatch(r"[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]|[A-Za-z]", name)
+                or not isinstance(version, str) or len(version) > 80
+                or not re.fullmatch(r"[0-9]+(?:[.-][0-9]+)+", version)):
+            rows.append(None)
+            continue
+        origin = item.get("Source")
+        cran = origin == "Repository" and item.get("Repository") == "CRAN" and not any(k.startswith("Remote") for k in item)
+        # Repository labels alone cannot prove public origin. Do not infer
+        # a CRAN PURL from a GitHub, Bioconductor or custom repository record.
+        purl = "pkg:cran/" + name + "@" + quote(version, safe="") if cran and include_purls else ""
+        rows.append(component(name if cran else "R other source: " + name, version, "library", purl))
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -851,6 +876,8 @@ def main(argv=None):
     parser.add_argument("--conan-context", choices=("host", "build"), help="Exact Conan context")
     parser.add_argument("--vcpkg-status", help="Read an existing authorized vcpkg installed status file")
     parser.add_argument("--vcpkg-triplet", help="Exact installed triplet")
+    parser.add_argument("--renv-lock", help="Read an existing authorized renv.lock JSON file")
+    parser.add_argument("--renv-purls", action="store_true", help="Include candidate CRAN coordinates; review before disclosure")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -899,8 +926,14 @@ def main(argv=None):
         parser.error("Conan and vcpkg require their respective context or triplet")
     if (args.conan_report or args.vcpkg_status) and (args.conan_report and args.vcpkg_status or args.cargo_report or args.go_report or args.composer_lock or args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
         parser.error("Use a separate export for each C/C++ source")
+    if args.renv_purls and not args.renv_lock:
+        parser.error("--renv-purls requires --renv-lock")
+    if args.renv_lock and (args.conan_report or args.vcpkg_status or args.cargo_report or args.go_report or args.composer_lock or args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for renv locks")
     try:
-        if args.conan_report:
+        if args.renv_lock:
+            rows, sources = renv_rows(args.renv_lock, args.renv_purls), ["Local renv lock"]
+        elif args.conan_report:
             rows, sources = conan_rows(args.conan_report, args.conan_context), ["Local Conan graph"]
         elif args.vcpkg_status:
             rows, sources = vcpkg_rows(args.vcpkg_status, args.vcpkg_triplet), ["Local vcpkg installed status"]
@@ -955,6 +988,10 @@ def main(argv=None):
             print("Declared and status-reported images are separate observations; no live cluster verification.")
         if java_source:
             print("Resolved report observations only; no installed or deployed binary verification.")
+        if args.renv_lock:
+            print("Locked R package observations only; no installed package verification.")
+        if args.renv_purls:
+            print("Review candidate CRAN coordinates and repository identity before disclosure.")
         if args.conan_report or args.vcpkg_status:
             print("Package metadata observations only; no binary verification or automatic public PURL mapping.")
         if args.cargo_report:
