@@ -259,12 +259,31 @@ public final class SmokeInstrumentation extends Instrumentation {
     // screenshots, external apps, hidden APIs or real audit actions.
     private void dialogNode(String label,boolean prefix,boolean click)throws Exception{
         UiAutomation automation=getUiAutomation();
+        android.accessibilityservice.AccessibilityServiceInfo info=automation.getServiceInfo();
+        info.flags|=android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
+        automation.setServiceInfo(info);
         long deadline=android.os.SystemClock.elapsedRealtime()+12000;
         while(android.os.SystemClock.elapsedRealtime()<deadline){
-            AccessibilityNodeInfo root=automation.getRootInActiveWindow();
+            AccessibilityNodeInfo root=null;
+            List<android.view.accessibility.AccessibilityWindowInfo> windows=automation.getWindows();
+            try{
+                for(android.view.accessibility.AccessibilityWindowInfo window:windows){
+                    if(window.getType()!=android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION)continue;
+                    AccessibilityNodeInfo candidate=window.getRoot();
+                    if(candidate==null)continue;
+                    if(candidate.getPackageName()!=null&&getTargetContext().getPackageName().contentEquals(candidate.getPackageName())){
+                        List<AccessibilityNodeInfo> matches=candidate.findAccessibilityNodeInfosByText(label);
+                        boolean matched=!matches.isEmpty();
+                        for(AccessibilityNodeInfo match:matches)match.recycle();
+                        if(matched){root=candidate;break;}
+                    }
+                    candidate.recycle();
+                }
+            }finally{for(android.view.accessibility.AccessibilityWindowInfo window:windows)window.recycle();}
+            if(root==null)root=automation.getRootInActiveWindow();
             if(root!=null){
                 try{
-                    if(root.getPackageName()!=null&&"org.itsecq.android".contentEquals(root.getPackageName())){
+                    if(root.getPackageName()!=null&&getTargetContext().getPackageName().contentEquals(root.getPackageName())){
                         List<AccessibilityNodeInfo> nodes=root.findAccessibilityNodeInfosByText(label);
                         try{
                             for(AccessibilityNodeInfo node:nodes){
