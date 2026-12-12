@@ -13,6 +13,8 @@ Open-source Android cybersecurity assessment tool for data engineering companies
 2. Copy the APK to your Android device, or download it directly. Open it in Android Files. Temporarily allow installation from that source if prompted; keep Play Protect enabled.
 3. Review the installation prompt, install, revoke the temporary permission, and open ITSECQ from the app launcher. Android 8.0 or later is required. Debug builds are for testing, not production.
 
+**Release preparation:** [Signing and distribution guide](docs/RELEASE_DISTRIBUTION.md) · [Technical privacy notice](docs/PRIVACY_NOTICE.md) · [Release acceptance record template](docs/RELEASE_RECORD.md). These are preparation documents, not a released beta.
+
 ## How to use
 
 1. Enter the company and authorized hostname (e.g. `example.com`, not a URL).

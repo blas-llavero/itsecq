@@ -101,3 +101,7 @@ v0.1.65-alpha main and compatibility runs both succeeded after reruns. Latest ma
 
 ## v0.1.67-alpha update
 v0.1.66-alpha passed four-API and automated beta evidence checks (48954313166). Added native interactive regression tests of mode selection, unauthorized start rejection, reset, and local save/load including reauthorization. New candidate test results pending. Actual network audit, offline, lifecycle, SAF, physical-device and independent review remain open; no beta published.
+
+
+## Distribution preparation (2026-12-12; no version bump)
+The v0.1.66-alpha automated beta evidence passed (run 48954313166); v0.1.67-alpha interactive regression CI was still in progress at preparation. Added RELEASE_DISTRIBUTION.md, PRIVACY_NOTICE.md and RELEASE_RECORD.md to prepare non-device-dependent work. No APK runtime code, version metadata, signing credentials or release publication changed. The maintainer's explicit approval, signed artifact verification, physical-device and other outstanding acceptance checks remain required. Documentation-only main pushes still trigger the existing CI policies.
