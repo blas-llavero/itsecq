@@ -109,3 +109,7 @@ The v0.1.66-alpha automated beta evidence passed (run 48954313166); v0.1.67-alph
 
 ## v0.1.68-alpha update
 Implemented exact per-batch source memoization and NVD interruption handling, with deterministic host regression fixture and existing CI gates. No manual device test requested; actual CI validation remains pending. Earlier interactive tests and all release acceptance requirements remain in place. Documentation-only distribution preparation at 81a3b4c3be51a6cd5a6f4b16bdd665759035d42b preserved.
+
+
+## v0.1.69-alpha update
+Added local read-only npm project metadata collection and deterministic collector fixtures; no APK runtime change beyond version metadata. No manual device test requested. v0.1.68-alpha compatibility smoke failed at ui-mode-auto with IOException (same stage as v0.1.67-alpha); root cause remains unconfirmed and the gate is not bypassed. New collector validation and earlier interactive validation remain pending.

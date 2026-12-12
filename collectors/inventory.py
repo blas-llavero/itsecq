@@ -9,6 +9,7 @@ from pathlib import Path
 import plistlib
 import re
 import subprocess
+import stat
 import sys
 import unicodedata
 from urllib.parse import quote
@@ -137,6 +138,104 @@ def python_rows(include_purls):
         rows.append(component(name, version, "library", purl))
     return rows
 
+
+# Read the installed metadata, not dependency ranges or a lockfile. Do not
+# resolve npm links, run package lifecycle scripts or traverse nested trees.
+NPM_NAME = re.compile(r"(?:@[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)*/)?[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)*")
+NPM_SCOPE = re.compile(r"@[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)*")
+NPM_VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?")
+NPM_FILE_LIMIT = 128 * 1024
+NPM_TOTAL_LIMIT = 16 * 1024 * 1024
+NPM_ENTRY_LIMIT = 4000
+
+def local_kind(path, kind):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    # Windows junctions and other reparse points are excluded too.
+    if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+        return False
+    return kind(info.st_mode)
+
+def strict_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON field")
+        result[key] = value
+    return result
+
+def reject_constant(_value):
+    raise ValueError("Invalid JSON constant")
+
+def npm_rows(project, include_purls):
+    root = Path(project).absolute()
+    if ".." in root.parts or not all(local_kind(p, stat.S_ISDIR) for p in (root, *root.parents)):
+        raise ValueError("Project must be an ordinary directory")
+    modules = root / "node_modules"
+    if not local_kind(modules, stat.S_ISDIR):
+        raise ValueError("No ordinary node_modules directory")
+    rows = []
+    visited = 0
+    total_bytes = 0
+
+    def entries(directory):
+        nonlocal visited
+        for path in directory.iterdir():
+            visited += 1
+            if visited > NPM_ENTRY_LIMIT:
+                raise ValueError("npm directory entry limit")
+            yield path
+
+    def read_package(directory, expected):
+        nonlocal total_bytes
+        if not local_kind(directory, stat.S_ISDIR):
+            rows.append(None)
+            return
+        metadata = directory / "package.json"
+        if not local_kind(metadata, stat.S_ISREG):
+            rows.append(None)
+            return
+        with metadata.open("rb") as stream:
+            raw = stream.read(NPM_FILE_LIMIT + 1)
+        total_bytes += len(raw)
+        if len(raw) > NPM_FILE_LIMIT or total_bytes > NPM_TOTAL_LIMIT:
+            raise ValueError("npm metadata size limit")
+        data = json.loads(raw.decode("utf-8"), object_pairs_hook=strict_object,
+                          parse_constant=reject_constant)
+        if not isinstance(data, dict) or data.get("name") != expected:
+            # Aliases or mismatched directory identities are not inferred.
+            rows.append(None)
+            return
+        name, version = clean(expected, 100), clean(data.get("version"), 80)
+        if not name or not version:
+            rows.append(None)
+            return
+        purl = ""
+        if include_purls and data.get("private", False) is False and NPM_VERSION.fullmatch(version):
+            purl = "pkg:npm/" + quote(name, safe="/") + "@" + quote(version, safe="")
+        rows.append(component(name, version, "library", purl))
+
+    for entry in entries(modules):
+        if entry.name.startswith("."):
+            continue
+        if NPM_SCOPE.fullmatch(entry.name):
+            if not local_kind(entry, stat.S_ISDIR):
+                rows.append(None)
+                continue
+            for child in entries(entry):
+                expected = entry.name + "/" + child.name
+                if NPM_NAME.fullmatch(expected) and len(expected) <= 100:
+                    read_package(child, expected)
+                else:
+                    rows.append(None)
+        elif NPM_NAME.fullmatch(entry.name) and len(entry.name) <= 100:
+            read_package(entry, entry.name)
+        else:
+            rows.append(None)
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -173,13 +272,21 @@ def main(argv=None):
     parser.add_argument("--match", default="", help="Optional case-insensitive literal software-name filter")
     parser.add_argument("--python-packages", action="store_true", help="Also list packages visible to this Python interpreter")
     parser.add_argument("--python-purls", action="store_true", help="Include candidate PyPI coordinates; may be private; review before disclosure")
+    parser.add_argument("--npm-project", help="Inventory only direct installed node_modules metadata in this authorized project directory")
+    parser.add_argument("--npm-purls", action="store_true", help="Include candidate npm coordinates; review before disclosure")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
     if args.python_purls and not args.python_packages:
         parser.error("--python-purls requires --python-packages")
+    if args.npm_purls and not args.npm_project:
+        parser.error("--npm-purls requires --npm-project")
+    if args.npm_project and (args.python_packages or args.python_purls):
+        parser.error("Use separate exports for npm projects and machine/Python inventory")
     try:
-        if sys.platform == "win32":
+        if args.npm_project:
+            rows, sources = npm_rows(args.npm_project, args.npm_purls), ["Selected npm project (direct installed metadata)"]
+        elif sys.platform == "win32":
             rows, sources = windows_rows()
         elif sys.platform == "darwin":
             rows, sources = mac_rows()
@@ -193,13 +300,17 @@ def main(argv=None):
         rows, skipped = select(rows, args.match)
         write_inventory(args.output, rows)
         print("Sources: " + ", ".join(sources))
-        print(f"Exported: {len(rows)}; invalid/missing names skipped: {skipped}")
+        print(f"Exported: {len(rows)}; invalid/missing/unsupported records skipped: {skipped}")
         if len(rows) > 100:
             print("ITSECQ currently accepts only 100 total assets per worksheet; select a subset.")
         if args.python_purls:
             print("Review candidate PyPI coordinates: private packages must not be sent to public services.")
+        if args.npm_project:
+            print("Direct package metadata only; no nested, linked or workspace package coverage guarantee.")
+        if args.npm_purls:
+            print("Review candidate npm coordinates: private packages must not be sent to public services.")
         return 0
-    except (OSError, ValueError, subprocess.SubprocessError, UnicodeError, plistlib.InvalidFileException):
+    except (OSError, ValueError, subprocess.SubprocessError, UnicodeError, plistlib.InvalidFileException, RecursionError):
         # Do not expose paths, registry entries or raw command output in errors.
         print("Collection failed: source unavailable, invalid data, output already exists, or inventory limit exceeded. Check local permissions, use a new output file, and narrow with --match if necessary.", file=sys.stderr)
         return 1

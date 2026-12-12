@@ -269,3 +269,7 @@ The v0.1.66-alpha candidate passed all four emulator checks and the automatic be
 
 ## Exact lookup reuse (v0.1.68-alpha)
 Automatic analysis reuses successful exact OSV, NVD and public registry observations only within the current authorized batch, preserving each selected asset and original timestamps and partial status. This avoids redundant public requests for identical software coordinates. Failures are not cached; no persistent or cross-audit cache, consent bypass or new network destination. See [automatic audit](docs/AUTOMATIC_AUDIT.md).
+
+
+## Installed npm project inventory (v0.1.69-alpha)
+The local collector can export direct installed npm package names and versions from an explicitly selected project's node_modules, without running npm or scripts. Optional candidate npm PURLs require review before online disclosure. Existing CycloneDX import and authorization flow are unchanged. See [local collectors](docs/LOCAL_COLLECTORS.md).

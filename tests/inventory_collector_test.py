@@ -48,6 +48,72 @@ class CollectorTests(unittest.TestCase):
             self.assertEqual(json.loads(target.read_text()), data)
             with self.assertRaises(ValueError):
                 c.write_inventory(Path(d) / "large.json", [c.component("x", "1")] * 2001)
+    def test_npm_direct_metadata_and_opt_in(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            modules = root / "node_modules"
+            def package(relative, name, version="1.2.3", **extra):
+                directory = modules / relative
+                directory.mkdir(parents=True)
+                (directory / "package.json").write_text(json.dumps(dict(name=name, version=version, **extra)), encoding="utf-8")
+            package("example", "example")
+            package("@scope/pkg", "@scope/pkg", "2.0.0-beta.1+local")
+            package("private", "private", private=True)
+            package("alias", "different")
+            package("example/node_modules/nested", "nested")
+            package("non-semver", "non-semver", "custom")
+            package(".hidden", ".hidden")
+            (modules / ".bin").mkdir()
+            (root / "package-lock.json").write_text('{"packages":{"node_modules/absent":{"version":"1.0.0"}}}')
+            rows, skipped = c.select(c.npm_rows(root, True), "")
+            by_name = {r["name"]: r for r in rows}
+            self.assertEqual(set(by_name), {"example", "@scope/pkg", "private", "non-semver"})
+            self.assertEqual(by_name["example"]["purl"], "pkg:npm/example@1.2.3")
+            self.assertEqual(by_name["@scope/pkg"]["purl"], "pkg:npm/%40scope/pkg@2.0.0-beta.1%2Blocal")
+            self.assertNotIn("purl", by_name["private"])
+            self.assertNotIn("purl", by_name["non-semver"])
+            self.assertEqual(skipped, 1)
+            self.assertTrue(all("purl" not in row for row in c.npm_rows(root, False) if row))
+            target = root / "export.json"
+            with contextlib.redirect_stdout(io.StringIO()), patch.object(c, "linux_rows", side_effect=AssertionError("Machine inventory not requested")):
+                self.assertEqual(c.main(["--authorized","--npm-project",str(root),"--npm-purls","--output",str(target)]),0)
+            self.assertEqual(len(json.loads(target.read_text())["components"]),4)
+
+    def test_npm_links_and_limits(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            modules = root / "node_modules"
+            modules.mkdir()
+            outside = root / "outside"
+            outside.mkdir()
+            (outside / "package.json").write_text('{"name":"link","version":"1.0.0"}')
+            try:
+                (modules / "link").symlink_to(outside, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlink creation unavailable")
+            self.assertEqual(c.npm_rows(root, True), [None])
+            ordinary = modules / "ordinary"
+            ordinary.mkdir()
+            (ordinary / "package.json").symlink_to(outside / "package.json")
+            self.assertEqual(c.npm_rows(root, True), [None, None])
+            with patch.object(c, "NPM_ENTRY_LIMIT", 1):
+                with self.assertRaises(ValueError):
+                    c.npm_rows(root, True)
+            (ordinary / "package.json").unlink()
+            (ordinary / "package.json").write_text(" " * 129 * 1024)
+            with self.assertRaises(ValueError):
+                c.npm_rows(root, True)
+            (ordinary / "package.json").write_text('{"name":"ordinary","name":"ordinary","version":"1.0.0"}')
+            with self.assertRaises(ValueError):
+                c.npm_rows(root, True)
+
+    def test_npm_option_validation(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                c.main(["--authorized","--npm-purls","--output","unused.json"])
+            with self.assertRaises(SystemExit):
+                c.main(["--authorized","--npm-project","unused","--python-packages","--output","unused.json"])
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"
