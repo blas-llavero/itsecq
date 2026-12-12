@@ -508,6 +508,35 @@ def gradle_rows(path, scope, include_purls):
         rows.append(java_component(group, artifact, item.get("version"), include_purls))
     return rows
 
+# Read an existing pip list --format=json report without invoking pip.
+def pip_report_rows(path, include_purls):
+    source = Path(path).absolute()
+    if ".." in source.parts or not all(local_kind(p, stat.S_ISDIR) for p in source.parents) or not local_kind(source, stat.S_ISREG):
+        raise ValueError("Ordinary local pip report required")
+    with source.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not raw or len(raw) > MAX_BYTES:
+        raise ValueError("pip report size")
+    items = json.loads(raw.decode("utf-8"), object_pairs_hook=strict_object,
+                       parse_constant=reject_constant)
+    if not isinstance(items, list) or len(items) > MAX_COMPONENTS:
+        raise ValueError("pip report shape or count")
+    rows = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("Invalid pip report record")
+        name, version = clean(item.get("name"), 100), clean(item.get("version"), 80)
+        if not name or not version:
+            rows.append(None)
+            continue
+        purl = ""
+        if (include_purls and "editable_project_location" not in item
+                and re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?", name)
+                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._!+-]{0,79}", version)):
+            purl = "pkg:pypi/" + re.sub(r"[-_.]+", "-", name).lower() + "@" + quote(version, safe="")
+        rows.append(component(name, version, "library", purl))
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -553,6 +582,8 @@ def main(argv=None):
     parser.add_argument("--gradle-inventory", help="Read an existing ITSECQ schema-1 resolved Gradle report")
     parser.add_argument("--java-scope", help="Exact reported dependency scope or configuration label")
     parser.add_argument("--java-purls", action="store_true", help="Include candidate Maven coordinates; review before disclosure")
+    parser.add_argument("--pip-report", help="Read an existing authorized pip list JSON report")
+    parser.add_argument("--pip-report-purls", action="store_true", help="Include candidate PyPI coordinates; review before disclosure")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -575,8 +606,14 @@ def main(argv=None):
         parser.error("Java report requires --java-scope; --java-purls requires a Java report")
     if java_source and (args.kubernetes_pods or args.kubernetes_namespace or args.docker_local or args.npm_project or args.npm_purls or args.python_packages or args.python_purls):
         parser.error("Use a separate export for Java dependencies")
+    if args.pip_report_purls and not args.pip_report:
+        parser.error("--pip-report-purls requires --pip-report")
+    if args.pip_report and (java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for pip reports")
     try:
-        if args.maven_tree:
+        if args.pip_report:
+            rows, sources = pip_report_rows(args.pip_report, args.pip_report_purls), ["Local pip list report"]
+        elif args.maven_tree:
             rows, sources = maven_rows(args.maven_tree, args.java_scope, args.java_purls), ["Maven dependency tree"]
         elif args.gradle_inventory:
             rows, sources = gradle_rows(args.gradle_inventory, args.java_scope, args.java_purls), ["Gradle resolved module report"]
@@ -615,6 +652,10 @@ def main(argv=None):
             print("Declared and status-reported images are separate observations; no live cluster verification.")
         if java_source:
             print("Resolved report observations only; no installed or deployed binary verification.")
+        if args.pip_report:
+            print("Report observations only; no installed binary verification or environment discovery.")
+        if args.pip_report_purls:
+            print("Review candidate PyPI coordinates: private packages must not be sent to public services.")
         if args.java_purls:
             print("Review candidate Maven coordinates: private packages must not be sent to public services.")
         return 0

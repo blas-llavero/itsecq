@@ -276,6 +276,33 @@ class CollectorTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     c.main(["--authorized","--output","unused.json"]+args)
 
+    def test_pip_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d).resolve() / "pip.json"
+            target = source.parent / "export.json"
+            source.write_text(json.dumps([
+                {"name":"Example_Package","version":"1.2+local"},
+                {"name":"Editable","version":"2.0","editable_project_location":"/private/path"},
+                {"name":"bad","version":None}
+            ]))
+            rows = c.pip_report_rows(source, True)
+            self.assertEqual(rows[0]["purl"],"pkg:pypi/example-package@1.2%2Blocal")
+            self.assertNotIn("purl",rows[1])
+            self.assertNotIn("purl",c.pip_report_rows(source,False)[0])
+            self.assertIsNone(rows[2])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--pip-report",str(source),"--output",str(target)]),0)
+            self.assertNotIn("/private/path",target.read_text())
+            source.write_text('[{"name":"a","name":"b","version":"1"}]')
+            with self.assertRaises(ValueError):
+                c.pip_report_rows(source,False)
+            source.write_text("{}")
+            with self.assertRaises(ValueError):
+                c.pip_report_rows(source,False)
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    c.main(["--authorized","--pip-report",str(source),"--docker-local","--output",str(target)])
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

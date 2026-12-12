@@ -285,3 +285,6 @@ Convert an explicitly authorized local PodList JSON snapshot for one namespace t
 
 ## Java resolved dependency reports (v0.1.72-alpha)
 Convert an authorized local Maven dependency-tree JSON or ITSECQ schema-1 Gradle resolved module report to CycloneDX for an explicitly selected scope. Optional candidate Maven PURLs require review. No build execution, downloads or installed-binary verification. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+## Offline Python environment reports (v0.1.73-alpha)
+Import authorized pip list JSON snapshots from selected environments without invoking pip or sending data externally. See [local collectors](docs/LOCAL_COLLECTORS.md).
