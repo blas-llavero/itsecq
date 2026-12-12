@@ -291,3 +291,6 @@ Import authorized pip list JSON snapshots from selected environments without inv
 
 ## Offline Conda inventory (v0.1.74-alpha)
 Convert an authorized local Conda JSON inventory to name/version observations without invoking Conda or disclosing channel URLs. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+## Offline NuGet inventory (v0.1.75-alpha)
+Convert an authorized local single-project .NET package JSON report for a selected target framework to CycloneDX. See [local collectors](docs/LOCAL_COLLECTORS.md).

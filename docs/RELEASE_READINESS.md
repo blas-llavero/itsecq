@@ -131,3 +131,6 @@ Added offline pip list JSON import and synthetic fixtures. Previous dialog-windo
 
 ## v0.1.74-alpha update
 v0.1.73-alpha run 49025146583 completed collector fixtures (17 tests) and Android builds but failed interactive smoke at ui-mode-auto (IOException). Added offline Conda report import and synthetic fixtures; no release gate relaxed. New CI pending.
+
+## v0.1.75-alpha update
+v0.1.74-alpha CI was still pending at preparation. Added offline NuGet report import, explicit framework selection and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.

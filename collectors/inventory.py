@@ -562,6 +562,51 @@ def conda_report_rows(path):
         rows.append(component("Conda: " + name, version, "library"))
     return rows
 
+# Read an existing dotnet package list JSON report (version 1).
+def nuget_report_rows(path, framework, include_purls):
+    if not JAVA_SCOPE.fullmatch(framework):
+        raise ValueError("Exact target framework required")
+    root = java_report(path)
+    projects = root.get("projects")
+    if type(root.get("version")) is not int or root["version"] != 1 or not isinstance(projects, list) or len(projects) != 1:
+        raise ValueError("Single-project version-1 NuGet report required")
+    project = projects[0]
+    if not isinstance(project, dict):
+        raise ValueError("Invalid NuGet project")
+    frameworks = project.get("frameworks")
+    if not isinstance(frameworks, list) or not 1 <= len(frameworks) <= 100:
+        raise ValueError("NuGet framework list")
+    selected = None
+    seen = set()
+    for entry in frameworks:
+        if not isinstance(entry, dict):
+            raise ValueError("Invalid NuGet framework")
+        label = entry.get("framework")
+        if not isinstance(label, str) or not label or label in seen:
+            raise ValueError("Invalid or duplicate framework")
+        seen.add(label)
+        if label == framework:
+            selected = entry
+    if selected is None:
+        raise ValueError("Requested framework absent")
+    rows = []
+    for key in ("topLevelPackages", "transitivePackages"):
+        packages = selected.get(key, [])
+        if not isinstance(packages, list) or len(rows) + len(packages) > MAX_COMPONENTS:
+            raise ValueError("NuGet package list or count")
+        for item in packages:
+            if not isinstance(item, dict):
+                raise ValueError("Invalid NuGet package")
+            name, version = item.get("id"), item.get("resolvedVersion")
+            if (not isinstance(name, str) or len(name) > 100 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name)
+                    or not isinstance(version, str) or len(version) > 80
+                    or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?", version)):
+                rows.append(None)
+                continue
+            purl = "pkg:nuget/" + quote(name, safe="") + "@" + quote(version, safe="") if include_purls else ""
+            rows.append(component(name, version, "library", purl))
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -610,6 +655,9 @@ def main(argv=None):
     parser.add_argument("--pip-report", help="Read an existing authorized pip list JSON report")
     parser.add_argument("--pip-report-purls", action="store_true", help="Include candidate PyPI coordinates; review before disclosure")
     parser.add_argument("--conda-report", help="Read an existing authorized conda list JSON report")
+    parser.add_argument("--nuget-report", help="Read an existing authorized single-project dotnet package list JSON report")
+    parser.add_argument("--nuget-framework", help="Exact reported target framework")
+    parser.add_argument("--nuget-purls", action="store_true", help="Include candidate NuGet coordinates; review before disclosure")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -638,8 +686,14 @@ def main(argv=None):
         parser.error("Use a separate export for pip reports")
     if args.conda_report and (args.pip_report or args.pip_report_purls or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
         parser.error("Use a separate export for conda reports")
+    if bool(args.nuget_report) != bool(args.nuget_framework) or (args.nuget_purls and not args.nuget_report):
+        parser.error("NuGet report requires --nuget-framework; --nuget-purls requires a report")
+    if args.nuget_report and (args.conda_report or args.pip_report or args.pip_report_purls or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for NuGet reports")
     try:
-        if args.conda_report:
+        if args.nuget_report:
+            rows, sources = nuget_report_rows(args.nuget_report, args.nuget_framework, args.nuget_purls), ["Local NuGet package report"]
+        elif args.conda_report:
             rows, sources = conda_report_rows(args.conda_report), ["Local conda list report"]
         elif args.pip_report:
             rows, sources = pip_report_rows(args.pip_report, args.pip_report_purls), ["Local pip list report"]
@@ -682,6 +736,10 @@ def main(argv=None):
             print("Declared and status-reported images are separate observations; no live cluster verification.")
         if java_source:
             print("Resolved report observations only; no installed or deployed binary verification.")
+        if args.nuget_report:
+            print("Resolved report observations only; transitive coverage depends on the report; no deployed binary verification.")
+        if args.nuget_purls:
+            print("Review candidate NuGet coordinates: private packages must not be sent to public services.")
         if args.conda_report:
             print("Conda name/version observations only; build and channel identity not exported; no automatic PURL mapping.")
         if args.pip_report:
