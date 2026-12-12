@@ -137,3 +137,6 @@ v0.1.74-alpha CI was still pending at preparation. Added offline NuGet report im
 
 ## v0.1.76-alpha update
 v0.1.75-alpha CI was in progress at preparation. Added offline Composer lock import with separate scopes and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.
+
+## v0.1.77-alpha update
+v0.1.76-alpha CI was in progress at preparation. Added offline Go module report import and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.

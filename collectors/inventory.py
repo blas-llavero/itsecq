@@ -632,6 +632,47 @@ def composer_rows(path, scope, include_purls):
         rows.append(component(name, version, "library", purl))
     return rows
 
+# Read an existing go list -m -json all stream without executing Go.
+def go_report_rows(path, include_purls):
+    source = Path(path).absolute()
+    if ".." in source.parts or not all(local_kind(p, stat.S_ISDIR) for p in source.parents) or not local_kind(source, stat.S_ISREG):
+        raise ValueError("Ordinary local Go report required")
+    with source.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not raw or len(raw) > MAX_BYTES:
+        raise ValueError("Go report size")
+    data = raw.decode("utf-8")
+    decoder = json.JSONDecoder(object_pairs_hook=strict_object, parse_constant=reject_constant)
+    pos, count, rows = 0, 0, []
+    while pos < len(data):
+        while pos < len(data) and data[pos] in " \t\r\n":
+            pos += 1
+        if pos == len(data):
+            break
+        item, pos = decoder.raw_decode(data, pos)
+        count += 1
+        if count > MAX_COMPONENTS or not isinstance(item, dict):
+            raise ValueError("Go report shape or count")
+        if item.get("Error") is not None:
+            raise ValueError("Go module resolution error")
+        if item.get("Main") is True:
+            continue
+        if item.get("Replace") is not None:
+            # Never mistake a replaced module for its original public version.
+            rows.append(None)
+            continue
+        name, version = item.get("Path"), item.get("Version")
+        if (not isinstance(name, str) or len(name) > 100
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._~-]*(?:/[A-Za-z0-9][A-Za-z0-9._~-]*)+", name)
+                or any(part in (".", "..") for part in name.split("/"))
+                or not isinstance(version, str) or len(version) > 80
+                or not re.fullmatch(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+incompatible)?", version)):
+            rows.append(None)
+            continue
+        purl = "pkg:golang/" + quote(name, safe="/") + "@" + quote(version, safe="") if include_purls else ""
+        rows.append(component(name, version, "library", purl))
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -686,6 +727,8 @@ def main(argv=None):
     parser.add_argument("--composer-lock", help="Read an existing authorized Composer lock JSON file")
     parser.add_argument("--composer-scope", choices=("production", "development"), help="Select packages or packages-dev only")
     parser.add_argument("--composer-purls", action="store_true", help="Include candidate Composer coordinates; review before disclosure")
+    parser.add_argument("--go-report", help="Read an existing authorized go list -m -json all report")
+    parser.add_argument("--go-purls", action="store_true", help="Include candidate Go coordinates; review before disclosure")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -722,8 +765,14 @@ def main(argv=None):
         parser.error("Composer lock requires --composer-scope; --composer-purls requires a lock")
     if args.composer_lock and (args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
         parser.error("Use a separate export for Composer locks")
+    if args.go_purls and not args.go_report:
+        parser.error("--go-purls requires --go-report")
+    if args.go_report and (args.composer_lock or args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for Go reports")
     try:
-        if args.composer_lock:
+        if args.go_report:
+            rows, sources = go_report_rows(args.go_report, args.go_purls), ["Local Go module report"]
+        elif args.composer_lock:
             rows, sources = composer_rows(args.composer_lock, args.composer_scope, args.composer_purls), ["Local Composer lock (" + args.composer_scope + ")"]
         elif args.nuget_report:
             rows, sources = nuget_report_rows(args.nuget_report, args.nuget_framework, args.nuget_purls), ["Local NuGet package report"]
@@ -770,6 +819,10 @@ def main(argv=None):
             print("Declared and status-reported images are separate observations; no live cluster verification.")
         if java_source:
             print("Resolved report observations only; no installed or deployed binary verification.")
+        if args.go_report:
+            print("Module graph observations only; replaced modules skipped; no deployed binary verification.")
+        if args.go_purls:
+            print("Review candidate Go coordinates: private modules must not be sent to public services.")
         if args.composer_lock:
             print("Locked dependency observations only; no installed or deployed package verification.")
         if args.composer_purls:

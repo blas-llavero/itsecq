@@ -389,6 +389,36 @@ class CollectorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c.composer_rows(source,"production",False)
 
+    def test_go_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d).resolve() / "modules.json"
+            target = source.parent / "export.json"
+            data = [{"Path":"example.invalid/main","Main":True},
+                    {"Path":"example.invalid/lib","Version":"v1.2.3","Dir":"/private/path"},
+                    {"Path":"example.invalid/indirect","Version":"v0.0.0-20260101000000-abcdef123456","Indirect":True},
+                    {"Path":"example.invalid/replaced","Version":"v1.0.0","Replace":{"Path":"../private"}},
+                    {"Path":"example.invalid/bad","Version":"latest"}]
+            source.write_text("\n".join(json.dumps(item) for item in data))
+            rows = c.go_report_rows(source,True)
+            self.assertEqual(rows[0]["purl"],"pkg:golang/example.invalid/lib@v1.2.3")
+            self.assertEqual(rows[1]["version"],"v0.0.0-20260101000000-abcdef123456")
+            self.assertEqual(rows[2:],[None,None])
+            self.assertNotIn("purl",c.go_report_rows(source,False)[0])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--go-report",str(source),"--output",str(target)]),0)
+            self.assertNotIn("private",target.read_text())
+            self.assertNotIn("replaced",target.read_text())
+            source.write_text('{"Path":"a","Path":"b"}')
+            with self.assertRaises(ValueError):
+                c.go_report_rows(source,False)
+            source.write_text('{"Error":{"Err":"unavailable"}}')
+            with self.assertRaises(ValueError):
+                c.go_report_rows(source,False)
+            with contextlib.redirect_stderr(io.StringIO()):
+                for extra in (["--go-purls"],["--go-report",str(source),"--docker-local"]):
+                    with self.assertRaises(SystemExit):
+                        c.main(["--authorized","--output",str(target)]+extra)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

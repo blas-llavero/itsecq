@@ -297,3 +297,6 @@ Convert an authorized local single-project .NET package JSON report for a select
 
 ## Offline PHP Composer inventory (v0.1.76-alpha)
 Convert an authorized local Composer lock snapshot to CycloneDX with separate production and development scopes. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+## Offline Go module inventory (v0.1.77-alpha)
+Convert an authorized local Go module JSON stream to CycloneDX without executing Go or resolving dependencies. See [local collectors](docs/LOCAL_COLLECTORS.md).
