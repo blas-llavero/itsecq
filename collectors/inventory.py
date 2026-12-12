@@ -717,6 +717,78 @@ def cargo_report_rows(path, include_purls):
         raise ValueError("Incomplete Cargo resolution")
     return rows
 
+# Import existing Conan 2 graph JSON and vcpkg installed-status snapshots.
+def conan_rows(path, context):
+    if context not in ("host", "build"):
+        raise ValueError("Exact Conan context required")
+    root = java_report(path)
+    graph = root.get("graph")
+    nodes = graph.get("nodes") if isinstance(graph, dict) else None
+    if not isinstance(nodes, dict) or len(nodes) > MAX_COMPONENTS:
+        raise ValueError("Conan graph nodes required")
+    rows = []
+    for node in nodes.values():
+        if not isinstance(node, dict):
+            raise ValueError("Invalid Conan graph node")
+        if node.get("context") != context or node.get("recipe") in ("Consumer", "Virtual"):
+            continue
+        ref = node.get("ref")
+        if not isinstance(ref, str):
+            rows.append(None)
+            continue
+        # Keep only ordinary name/version coordinates, excluding user/channel
+        # and recipe revisions from identity. No automatic public mapping.
+        match = re.fullmatch(r"([a-zA-Z0-9][a-zA-Z0-9_.-]{0,89})/([a-zA-Z0-9][a-zA-Z0-9_.+-]{0,79})(?:#[a-fA-F0-9]+)?", ref)
+        if not match:
+            rows.append(None)
+            continue
+        rows.append(component("Conan: " + match[1], match[2], "library"))
+    return rows
+
+def vcpkg_rows(path, triplet):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", triplet):
+        raise ValueError("Exact vcpkg triplet required")
+    source = Path(path).absolute()
+    if ".." in source.parts or not all(local_kind(p, stat.S_ISDIR) for p in source.parents) or not local_kind(source, stat.S_ISREG):
+        raise ValueError("Ordinary local vcpkg status required")
+    with source.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not raw or len(raw) > MAX_BYTES:
+        raise ValueError("vcpkg status size")
+    rows, fields, count = [], {}, 0
+    def flush():
+        nonlocal fields, count
+        if not fields:
+            return
+        count += 1
+        if count > MAX_COMPONENTS:
+            raise ValueError("vcpkg record limit")
+        if fields.get("Architecture") == triplet and fields.get("Status") == "install ok installed" and not fields.get("Feature"):
+            name, version = fields.get("Package", ""), fields.get("Version", "")
+            port = fields.get("Port-Version", "0")
+            if (re.fullmatch(r"[a-z0-9][a-z0-9-]{0,89}", name)
+                    and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,79}", version)
+                    and re.fullmatch(r"[0-9]{1,9}", port)):
+                if port != "0":
+                    version += "#" + port
+                rows.append(component("vcpkg: " + name, version, "library") if len(version) <= 80 else None)
+            else:
+                rows.append(None)
+        fields = {}
+    for line in raw.decode("utf-8").splitlines():
+        if not line.strip():
+            flush()
+        elif line.startswith((" ", "\t")):
+            if not fields:
+                raise ValueError("Invalid vcpkg continuation")
+        else:
+            key, sep, value = line.partition(":")
+            if not sep or not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*", key) or key in fields:
+                raise ValueError("Invalid or duplicate vcpkg field")
+            fields[key] = value.strip()
+    flush()
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -775,6 +847,10 @@ def main(argv=None):
     parser.add_argument("--go-purls", action="store_true", help="Include candidate Go coordinates; review before disclosure")
     parser.add_argument("--cargo-report", help="Read an existing authorized resolved Cargo metadata JSON report")
     parser.add_argument("--cargo-purls", action="store_true", help="Include candidate crates.io coordinates; review before disclosure")
+    parser.add_argument("--conan-report", help="Read an existing authorized Conan 2 graph JSON report")
+    parser.add_argument("--conan-context", choices=("host", "build"), help="Exact Conan context")
+    parser.add_argument("--vcpkg-status", help="Read an existing authorized vcpkg installed status file")
+    parser.add_argument("--vcpkg-triplet", help="Exact installed triplet")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -819,8 +895,16 @@ def main(argv=None):
         parser.error("--cargo-purls requires --cargo-report")
     if args.cargo_report and (args.go_report or args.composer_lock or args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
         parser.error("Use a separate export for Cargo reports")
+    if bool(args.conan_report) != bool(args.conan_context) or bool(args.vcpkg_status) != bool(args.vcpkg_triplet):
+        parser.error("Conan and vcpkg require their respective context or triplet")
+    if (args.conan_report or args.vcpkg_status) and (args.conan_report and args.vcpkg_status or args.cargo_report or args.go_report or args.composer_lock or args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for each C/C++ source")
     try:
-        if args.cargo_report:
+        if args.conan_report:
+            rows, sources = conan_rows(args.conan_report, args.conan_context), ["Local Conan graph"]
+        elif args.vcpkg_status:
+            rows, sources = vcpkg_rows(args.vcpkg_status, args.vcpkg_triplet), ["Local vcpkg installed status"]
+        elif args.cargo_report:
             rows, sources = cargo_report_rows(args.cargo_report, args.cargo_purls), ["Local Cargo metadata report"]
         elif args.go_report:
             rows, sources = go_report_rows(args.go_report, args.go_purls), ["Local Go module report"]
@@ -871,6 +955,8 @@ def main(argv=None):
             print("Declared and status-reported images are separate observations; no live cluster verification.")
         if java_source:
             print("Resolved report observations only; no installed or deployed binary verification.")
+        if args.conan_report or args.vcpkg_status:
+            print("Package metadata observations only; no binary verification or automatic public PURL mapping.")
         if args.cargo_report:
             print("Resolved graph observations only; local packages excluded; no deployed binary verification.")
         if args.cargo_purls:

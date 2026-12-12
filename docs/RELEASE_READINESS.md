@@ -143,3 +143,6 @@ v0.1.76-alpha CI was in progress at preparation. Added offline Go module report 
 
 ## v0.1.78-alpha update
 v0.1.77-alpha compatibility workflow failed; alpha build was still in progress at preparation. Added offline Cargo metadata import and synthetic tests. No release gates relaxed. New CI pending.
+
+## v0.1.79-alpha update
+v0.1.78-alpha CI was pending at preparation. Added offline Conan and vcpkg import with explicit context/triplet and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.

@@ -447,6 +447,37 @@ class CollectorTests(unittest.TestCase):
                     with self.assertRaises(SystemExit):
                         c.main(["--authorized","--output",str(target)]+extra)
 
+    def test_cpp_reports(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d).resolve()
+            source = base / "conan.json"
+            target = base / "export.json"
+            source.write_text(json.dumps({"graph":{"nodes":{
+                "0":{"recipe":"Consumer","context":"host","ref":"main/1"},
+                "1":{"context":"host","ref":"example/1.2.3#abcdef"},
+                "2":{"context":"build","ref":"tool/2.0"},
+                "3":{"context":"host","ref":"private/1.0@user/channel"}
+            }}}))
+            self.assertEqual(c.conan_rows(source,"host"),[c.component("Conan: example","1.2.3","library"),None])
+            self.assertEqual(c.conan_rows(source,"build"),[c.component("Conan: tool","2.0","library")])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--conan-report",str(source),"--conan-context","host","--output",str(target)]),0)
+            self.assertNotIn("private",target.read_text())
+            status = base / "status"
+            status.write_text("Package: example\nVersion: 1.2.3\nPort-Version: 2\nArchitecture: x64-linux\nStatus: install ok installed\n\n"
+                              "Package: example\nFeature: extra\nArchitecture: x64-linux\nStatus: install ok installed\n\n"
+                              "Package: other\nVersion: 2\nArchitecture: arm64-linux\nStatus: install ok installed\n")
+            self.assertEqual(c.vcpkg_rows(status,"x64-linux"),[c.component("vcpkg: example","1.2.3#2","library")])
+            self.assertEqual(c.vcpkg_rows(status,"arm64-linux"),[c.component("vcpkg: other","2","library")])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--vcpkg-status",str(status),"--vcpkg-triplet","x64-linux","--output",str(base/"vcpkg.json")]),0)
+            status.write_text("Package: a\nPackage: b\n")
+            with self.assertRaises(ValueError):
+                c.vcpkg_rows(status,"x64-linux")
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    c.main(["--authorized","--vcpkg-status",str(status),"--output",str(target)])
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

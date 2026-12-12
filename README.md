@@ -303,3 +303,6 @@ Convert an authorized local Go module JSON stream to CycloneDX without executing
 
 ## Offline Rust Cargo inventory (v0.1.78-alpha)
 Convert an authorized local resolved Cargo metadata report to CycloneDX, distinguishing crates.io from other sources. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+## Offline C/C++ inventories (v0.1.79-alpha)
+Convert authorized Conan 2 graph JSON and vcpkg installed status snapshots to CycloneDX. See [local collectors](docs/LOCAL_COLLECTORS.md).
