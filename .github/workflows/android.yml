@@ -145,6 +145,12 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/SourceQuality.java tests/SourceQualityTest.java
           java -cp "$classes" org.itsecq.android.SourceQualityTest
+      - name: Test exact per-audit source reuse
+        shell: bash
+        run: |
+          classes="$(mktemp -d)"
+          javac -d "$classes" app/src/main/java/org/itsecq/android/BatchLookupMemo.java tests/BatchLookupMemoTest.java
+          java -cp "$classes" org.itsecq.android.BatchLookupMemoTest
       - name: Test OSV and NVD parser fixtures
         run: gradle --no-daemon :app:testDebugUnitTest
       - name: Lint and build

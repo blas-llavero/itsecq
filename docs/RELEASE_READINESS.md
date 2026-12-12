@@ -105,3 +105,7 @@ v0.1.66-alpha passed four-API and automated beta evidence checks (48954313166). 
 
 ## Distribution preparation (2026-12-12; no version bump)
 The v0.1.66-alpha automated beta evidence passed (run 48954313166); v0.1.67-alpha interactive regression CI was still in progress at preparation. Added RELEASE_DISTRIBUTION.md, PRIVACY_NOTICE.md and RELEASE_RECORD.md to prepare non-device-dependent work. No APK runtime code, version metadata, signing credentials or release publication changed. The maintainer's explicit approval, signed artifact verification, physical-device and other outstanding acceptance checks remain required. Documentation-only main pushes still trigger the existing CI policies.
+
+
+## v0.1.68-alpha update
+Implemented exact per-batch source memoization and NVD interruption handling, with deterministic host regression fixture and existing CI gates. No manual device test requested; actual CI validation remains pending. Earlier interactive tests and all release acceptance requirements remain in place. Documentation-only distribution preparation at 81a3b4c3be51a6cd5a6f4b16bdd665759035d42b preserved.

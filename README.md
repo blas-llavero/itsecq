@@ -265,3 +265,7 @@ The v0.1.65-alpha candidate passed all four emulator checks and the OSV inventor
 
 ## Interactive audit regression tests (v0.1.67-alpha)
 The v0.1.66-alpha candidate passed all four emulator checks and the automatic beta evidence gate. New native smoke coverage exercises actual mode selection, unauthorized start rejection, reset cancellation/confirmation and named audit save/load with renewed consent. Synthetic fixture only; no external audit is started. See [emulator validation](docs/ANDROID_EMULATOR.md).
+
+
+## Exact lookup reuse (v0.1.68-alpha)
+Automatic analysis reuses successful exact OSV, NVD and public registry observations only within the current authorized batch, preserving each selected asset and original timestamps and partial status. This avoids redundant public requests for identical software coordinates. Failures are not cached; no persistent or cross-audit cache, consent bypass or new network destination. See [automatic audit](docs/AUTOMATIC_AUDIT.md).

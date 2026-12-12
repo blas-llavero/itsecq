@@ -369,22 +369,38 @@ public final class MainActivity extends Activity {
         });
         autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{r.requestStop();autoAuditDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);autoAuditDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(false);autoAuditProgress.setText(R.string.auto_stopping);});
         autoAuditExecutor.execute(()->{
+            // Each selected asset still receives its own source observation.
+            // Reuse only exact successful coordinates within this authorized run.
+            BatchLookupMemo<OsvClient.Result> osvMemo=new BatchLookupMemo<>(100);
+            BatchLookupMemo<NvdClient.Result> nvdMemo=new BatchLookupMemo<>(100);
+            BatchLookupMemo<String[]> registryMemo=new BatchLookupMemo<>(100);
             try{
                 if(r.awaitNext()){try{r.kev=currentKev!=null?currentKev:KevClient.query();r.kevState=1;}catch(Exception e){r.kevState=2;}autoTick(r);}
                 for(AutoAsset a:r.rows){
                     if(!r.awaitNext())break;
                     if(a.osv){
-                        try{a.osvResult=OsvClient.query(a.eco,a.pkg,a.version);a.osvState=a.osvResult.partial?3:1;}catch(Exception e){a.osvState=2;}
+                        try{a.osvResult=osvMemo.get(()->OsvClient.query(a.eco,a.pkg,a.version),a.eco,a.pkg,a.version);a.osvState=a.osvResult.partial?3:1;}catch(Exception e){a.osvState=2;}
                         autoTick(r);
                     }
                     if(!r.awaitNext())break;
                     if(a.nvd){
-                        try{Thread.sleep(6100);if(!r.awaitNext())break;a.nvdResult=NvdClient.query(a.cpe,a.version);a.nvdState=a.nvdResult.partial?3:1;}catch(Exception e){a.nvdState=2;}
+                        try{
+                            a.nvdResult=nvdMemo.get(()->{
+                                Thread.sleep(6100);
+                                if(!r.awaitNext())throw new java.io.InterruptedIOException();
+                                return NvdClient.query(a.cpe,a.version);
+                            },a.cpe,a.version);
+                            a.nvdState=a.nvdResult.partial?3:1;
+                        }catch(InterruptedException e){Thread.currentThread().interrupt();r.requestStop();break;}
+                        catch(Exception e){if(r.stop||Thread.currentThread().isInterrupted())break;a.nvdState=2;}
                         autoTick(r);
                     }
                     if(!r.awaitNext())break;
                     if(!a.registry.isEmpty()){
-                        try{a.publishedVersion=RegistryClient.query(a.eco,a.pkg);a.publishedChecked=java.time.Instant.now().toString();a.registryState=1;}catch(Exception e){a.registryState=2;}
+                        try{
+                            String[] observed=registryMemo.get(()->new String[]{RegistryClient.query(a.eco,a.pkg),java.time.Instant.now().toString()},a.eco,a.pkg);
+                            a.publishedVersion=observed[0];a.publishedChecked=observed[1];a.registryState=1;
+                        }catch(Exception e){a.registryState=2;}
                         autoTick(r);
                     }
                 }
