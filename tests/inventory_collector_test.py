@@ -419,6 +419,34 @@ class CollectorTests(unittest.TestCase):
                     with self.assertRaises(SystemExit):
                         c.main(["--authorized","--output",str(target)]+extra)
 
+    def test_cargo_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d).resolve() / "cargo.json"
+            target = source.parent / "export.json"
+            data = {"version":1,"workspace_members":["main"],"resolve":{"nodes":[{"id":i} for i in ("main","lib","fork","local")]},
+                    "packages":[{"id":"main","name":"main","version":"1.0.0","source":None},
+                                {"id":"lib","name":"example","version":"1.2.3","source":"registry+https://github.com/rust-lang/crates.io-index"},
+                                {"id":"fork","name":"example","version":"1.2.3","source":"git+https://private.invalid/repo"},
+                                {"id":"local","name":"local","version":"1.0.0","source":None}]}
+            source.write_text(json.dumps(data))
+            rows = c.cargo_report_rows(source,True)
+            self.assertEqual(rows[0]["purl"],"pkg:cargo/example@1.2.3")
+            self.assertEqual(rows[1]["name"],"Cargo other source: example")
+            self.assertNotIn("purl",rows[1])
+            self.assertIsNone(rows[2])
+            self.assertNotIn("purl",c.cargo_report_rows(source,False)[0])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--cargo-report",str(source),"--output",str(target)]),0)
+            self.assertNotIn("private",target.read_text())
+            data["resolve"] = None
+            source.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                c.cargo_report_rows(source,False)
+            with contextlib.redirect_stderr(io.StringIO()):
+                for extra in (["--cargo-purls"],["--cargo-report",str(source),"--docker-local"]):
+                    with self.assertRaises(SystemExit):
+                        c.main(["--authorized","--output",str(target)]+extra)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

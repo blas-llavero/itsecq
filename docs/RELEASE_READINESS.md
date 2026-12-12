@@ -140,3 +140,6 @@ v0.1.75-alpha CI was in progress at preparation. Added offline Composer lock imp
 
 ## v0.1.77-alpha update
 v0.1.76-alpha CI was in progress at preparation. Added offline Go module report import and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.
+
+## v0.1.78-alpha update
+v0.1.77-alpha compatibility workflow failed; alpha build was still in progress at preparation. Added offline Cargo metadata import and synthetic tests. No release gates relaxed. New CI pending.

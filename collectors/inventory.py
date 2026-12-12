@@ -673,6 +673,50 @@ def go_report_rows(path, include_purls):
         rows.append(component(name, version, "library", purl))
     return rows
 
+# Read cargo metadata --format-version 1 output, without running Cargo.
+def cargo_report_rows(path, include_purls):
+    root = java_report(path)
+    packages, members = root.get("packages"), root.get("workspace_members")
+    if type(root.get("version")) is not int or root["version"] != 1:
+        raise ValueError("Cargo metadata version 1 required")
+    if not isinstance(packages, list) or len(packages) > MAX_COMPONENTS or not isinstance(members, list) or len(members) > MAX_COMPONENTS or not all(isinstance(m, str) for m in members):
+        raise ValueError("Cargo metadata package or workspace list")
+    resolve = root.get("resolve")
+    if not isinstance(resolve, dict) or not isinstance(resolve.get("nodes"), list) or len(resolve["nodes"]) > MAX_COMPONENTS:
+        raise ValueError("Resolved Cargo metadata required")
+    ids = set()
+    for node in resolve["nodes"]:
+        if not isinstance(node, dict) or not isinstance(node.get("id"), str) or node["id"] in ids:
+            raise ValueError("Invalid Cargo resolution node")
+        ids.add(node["id"])
+    workspace = set(members)
+    if not workspace or not workspace.issubset(ids):
+        raise ValueError("Invalid Cargo workspace")
+    seen, rows = set(), []
+    for item in packages:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str) or item["id"] in seen:
+            raise ValueError("Invalid Cargo package record")
+        ident = item["id"]
+        seen.add(ident)
+        if ident not in ids or ident in workspace:
+            continue
+        name, version, origin = item.get("name"), item.get("version"), item.get("source")
+        if origin is None or not isinstance(origin, str):
+            rows.append(None)
+            continue
+        if (not isinstance(name, str) or len(name) > 100 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name)
+                or not isinstance(version, str) or len(version) > 80
+                or not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?", version)):
+            rows.append(None)
+            continue
+        public = origin in ("registry+https://github.com/rust-lang/crates.io-index", "sparse+https://index.crates.io/")
+        # Do not map private registries or Git forks to crates.io.
+        purl = "pkg:cargo/" + quote(name, safe="") + "@" + quote(version, safe="") if include_purls and public else ""
+        rows.append(component(name if public else "Cargo other source: " + name, version, "library", purl))
+    if not ids.issubset(seen):
+        raise ValueError("Incomplete Cargo resolution")
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -729,6 +773,8 @@ def main(argv=None):
     parser.add_argument("--composer-purls", action="store_true", help="Include candidate Composer coordinates; review before disclosure")
     parser.add_argument("--go-report", help="Read an existing authorized go list -m -json all report")
     parser.add_argument("--go-purls", action="store_true", help="Include candidate Go coordinates; review before disclosure")
+    parser.add_argument("--cargo-report", help="Read an existing authorized resolved Cargo metadata JSON report")
+    parser.add_argument("--cargo-purls", action="store_true", help="Include candidate crates.io coordinates; review before disclosure")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -769,8 +815,14 @@ def main(argv=None):
         parser.error("--go-purls requires --go-report")
     if args.go_report and (args.composer_lock or args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
         parser.error("Use a separate export for Go reports")
+    if args.cargo_purls and not args.cargo_report:
+        parser.error("--cargo-purls requires --cargo-report")
+    if args.cargo_report and (args.go_report or args.composer_lock or args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for Cargo reports")
     try:
-        if args.go_report:
+        if args.cargo_report:
+            rows, sources = cargo_report_rows(args.cargo_report, args.cargo_purls), ["Local Cargo metadata report"]
+        elif args.go_report:
             rows, sources = go_report_rows(args.go_report, args.go_purls), ["Local Go module report"]
         elif args.composer_lock:
             rows, sources = composer_rows(args.composer_lock, args.composer_scope, args.composer_purls), ["Local Composer lock (" + args.composer_scope + ")"]
@@ -819,6 +871,10 @@ def main(argv=None):
             print("Declared and status-reported images are separate observations; no live cluster verification.")
         if java_source:
             print("Resolved report observations only; no installed or deployed binary verification.")
+        if args.cargo_report:
+            print("Resolved graph observations only; local packages excluded; no deployed binary verification.")
+        if args.cargo_purls:
+            print("Review candidate crates.io coordinates before disclosure.")
         if args.go_report:
             print("Module graph observations only; replaced modules skipped; no deployed binary verification.")
         if args.go_purls:

@@ -300,3 +300,6 @@ Convert an authorized local Composer lock snapshot to CycloneDX with separate pr
 
 ## Offline Go module inventory (v0.1.77-alpha)
 Convert an authorized local Go module JSON stream to CycloneDX without executing Go or resolving dependencies. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+## Offline Rust Cargo inventory (v0.1.78-alpha)
+Convert an authorized local resolved Cargo metadata report to CycloneDX, distinguishing crates.io from other sources. See [local collectors](docs/LOCAL_COLLECTORS.md).
