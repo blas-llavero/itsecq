@@ -43,3 +43,7 @@ The root buildscript declares these targeted direct classpath dependencies. All 
 Sources: https://github.com/google/guava ; https://github.com/google/guava/security/advisories/GHSA-xxph-c9ww-hj94 ; https://netty.io/news/2026/12/07/4-1-142-Final.html ; https://commons.apache.org/ ; https://commons.apache.org/proper/commons-compress/security.html ; https://github.com/advisories/GHSA-3677-xxcr-wjqv ; https://www.bouncycastle.org/download/bouncy-castle-java/ ; https://github.com/advisories/GHSA-2363-cqg2-863c .
 
 If resolution fails, inspect the specific incompatible version or repository and revise the targeted upgrade rather than disabling the security check. Recheck new advisories including transitive dependencies introduced by upgrades. Strict beta evidence workflow remains separate and manual; do not approve beta merely from alpha build success.
+
+
+## v0.1.65-alpha validation
+Main run 48768671571 attempt 2 (job 150274557600) completed successfully and logged Security check: dependencies pass, as well as static and merged-manifest pass. Compatibility run 48768671509 attempt 2 completed successfully. Security artifact 16565573886, APK 16565901674. No OSV matches in the inventoried scope according to the pass policy; this is not proof of no vulnerabilities. Retain the actual inventory and repeat on future candidates.

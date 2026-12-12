@@ -2,6 +2,10 @@ name: Beta evidence check
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Android alpha build", "Android compatibility tests"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -9,19 +13,29 @@ permissions:
 
 jobs:
   evidence:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main' &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Test beta evidence policy
         run: python3 tests/beta_evidence_test.py
       - name: Check same-commit evidence
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/beta_evidence.py --repo "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --report build/reports/beta/evidence.json
+          CANDIDATE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          python3 tools/beta_evidence.py --repo "$GITHUB_REPOSITORY" --sha "$CANDIDATE_SHA" --report build/reports/beta/evidence.json
       - name: Beta evidence report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

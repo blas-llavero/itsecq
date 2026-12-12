@@ -255,3 +255,7 @@ Manual read-only CI workflow checks the latest same-commit main and compatibilit
 
 ## Build-tool dependency security updates (v0.1.65-alpha)
 The v0.1.63-alpha OSV report identified 12 matching Maven components, all build-root. Targeted root buildscript dependency updates align Netty and Bouncy Castle modules and update Guava, Commons Compress, jose4j and JDOM2. No APK runtime dependency is added. Resolution, OSV recheck, compilation and four-API compatibility remain required. See [dependency triage](docs/DEPENDENCY_TRIAGE.md).
+
+
+## Automated beta evidence checks (v0.1.66-alpha)
+The v0.1.65-alpha candidate passed all four emulator checks and the OSV inventory check after reruns. Security artifacts now identify their run attempt; the beta evidence workflow checks the latest job results and exact attempt report, and runs automatically after successful main/compatibility workflows. No automatic release. See [beta evidence](docs/BETA_EVIDENCE.md).

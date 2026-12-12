@@ -17,7 +17,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Test repository security checks
-        run: python3 tests/security_checks_test.py
+        run: |
+          python3 tests/security_checks_test.py
+          python3 tests/beta_evidence_test.py
       - name: Repository security policy
         run: python3 tools/security_checks.py static --report build/reports/security/static.json
       - name: Reject unapproved media
@@ -166,7 +168,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: itsecq-security
+          name: itsecq-security-attempt-${{ github.run_attempt }}
           path: build/reports/security/*.json
           retention-days: 30
           if-no-files-found: warn

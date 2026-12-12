@@ -93,3 +93,7 @@ API 26 smoke passed on v0.1.63-alpha (job 149922119424), and API 29 passed. Othe
 
 ## v0.1.65-alpha update
 The v0.1.63-alpha smoke tests passed on API 26/29/30/35; API 26 was network-permitted, not offline. Its actual OSV artifact showed 12 build-root matches across 131 Maven pairs. Targeted buildscript updates requested for six dependency families; see DEPENDENCY_TRIAGE.md. Verify resolution, new OSV findings and all tests on the candidate commit before beta. No change to runtime dependencies, no waived gates. Manual acceptance remains pending.
+
+
+## v0.1.66-alpha update
+v0.1.65-alpha main and compatibility runs both succeeded after reruns. Latest main log reports static, dependencies and manifest pass and API 35 instrumentation pass. API 26/29/30 jobs succeeded. Added automatic read-only beta evidence check and attempt-specific security artifacts, latest job selection, recheck, and policy fixtures. New candidate validation pending; no beta published. Manual acceptance still required.

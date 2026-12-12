@@ -32,6 +32,25 @@ class BetaEvidenceTest(unittest.TestCase):
         jobs[0]["steps"][0]["conclusion"] = "skipped"
         self.assertFalse(gate.successful_jobs(run, jobs, required))
 
+    def test_attempt_artifact(self):
+        name = "itsecq-security-attempt-2"
+        artifact = {"name": name, "id": 10, "expired": False, "size_in_bytes": 100,
+                    "workflow_run": {"id": 1, "head_sha": SHA}}
+        payload = {"total_count": 1, "artifacts": [artifact]}
+        self.assertEqual(gate.select_artifact(payload, name, SHA, 1), artifact)
+        for invalid in (
+            {"total_count": 2, "artifacts": [artifact, artifact]},
+            {"total_count": 0, "artifacts": []},
+            {"total_count": 1, "artifacts": [dict(artifact, expired=True)]},
+            {"total_count": 1, "artifacts": [dict(artifact, name="itsecq-security-attempt-1")]},
+        ):
+            with self.assertRaises(ValueError):
+                gate.select_artifact(invalid, name, SHA, 1)
+        with self.assertRaises(ValueError):
+            gate.select_artifact(payload, name, OTHER, 1)
+        with self.assertRaises(ValueError):
+            gate.select_artifact(payload, name, SHA, 2)
+
     def test_security(self):
         reports = {name: {"schema": 1, "commit": SHA, "status": "pass", "issues": []}
                    for name in ("static", "manifest")}

@@ -51,6 +51,19 @@ def security_blockers(reports, sha):
             blockers.append("security-" + name + "-inconsistent")
     return blockers
 
+def select_artifact(payload, name, sha, run_id):
+    artifacts = payload.get("artifacts", [])
+    matches = [a for a in artifacts if a.get("name") == name]
+    if payload.get("total_count") != 1 or len(matches) != 1:
+        raise ValueError("Missing or ambiguous attempt artifact")
+    artifact = matches[0]
+    run = artifact.get("workflow_run") or {}
+    if (artifact.get("expired") is not False or run.get("head_sha") != sha
+            or run.get("id") != run_id or type(artifact.get("id")) is not int
+            or not 0 < artifact.get("size_in_bytes", 0) <= 8 * 1024 * 1024):
+        raise ValueError("Invalid attempt artifact")
+    return artifact
+
 def gh_json(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", endpoint], text=True, timeout=60))
 
@@ -67,20 +80,26 @@ def check(repo, sha):
         try:
             run = select_run(gh_json(f"repos/{repo}/actions/workflows/{workflow}/runs?head_sha={sha}&per_page=100"), sha)
             run_id, attempt = int(run["id"]), int(run["run_attempt"])
-            jobs = gh_json(f"repos/{repo}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+            # Include unchanged successful jobs after partial reruns.
+            jobs = gh_json(f"repos/{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100")
             passed = successful_jobs(run, jobs["jobs"], required) and jobs["total_count"] == len(required)
             result["runs"][workflow] = {"id": run_id, "attempt": attempt, "passed": passed}
             if not passed:
                 blockers.append(workflow + "-not-passed")
             elif workflow == "android.yml":
-                main = run_id
+                main = (run_id, attempt)
         except Exception as error:
             blockers.append(workflow + "-evidence-unavailable")
             result["runs"][workflow] = {"errorType": type(error).__name__}
     if main is not None:
         try:
+            run_id, attempt = main
+            artifact_name = f"itsecq-security-attempt-{attempt}"
+            listing = gh_json(f"repos/{repo}/actions/runs/{run_id}/artifacts?name={artifact_name}&per_page=100")
+            artifact = select_artifact(listing, artifact_name, sha, run_id)
+            result["securityArtifact"] = {"id": artifact["id"], "name": artifact_name}
             with tempfile.TemporaryDirectory() as directory:
-                subprocess.run(["gh", "run", "download", str(main), "--repo", repo, "--name", "itsecq-security",
+                subprocess.run(["gh", "run", "download", str(run_id), "--repo", repo, "--name", artifact_name,
                                 "--dir", directory], check=True, timeout=90, stdout=subprocess.DEVNULL)
                 reports = {}
                 for name in ("static", "manifest", "osv"):
@@ -99,6 +118,16 @@ def check(repo, sha):
             result["securityErrorType"] = type(error).__name__
     else:
         blockers.append("security-evidence-unavailable")
+    for workflow, selected in result["runs"].items():
+        if not selected.get("passed"):
+            continue
+        try:
+            latest = select_run(gh_json(f"repos/{repo}/actions/workflows/{workflow}/runs?head_sha={sha}&per_page=100"), sha)
+            if (latest["id"] != selected["id"] or latest["run_attempt"] != selected["attempt"]
+                    or latest.get("status") != "completed" or latest.get("conclusion") != "success"):
+                blockers.append(workflow + "-evidence-changed")
+        except Exception:
+            blockers.append(workflow + "-recheck-unavailable")
     result["status"] = "blocked" if blockers else "automated-evidence-pass"
     return result
 
