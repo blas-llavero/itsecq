@@ -814,6 +814,49 @@ def renv_rows(path, include_purls):
         rows.append(component(name if cran else "R other source: " + name, version, "library", purl))
     return rows
 
+# Read an existing Bundler lock snapshot without executing Ruby.
+def bundler_rows(path, include_purls):
+    source = Path(path).absolute()
+    if ".." in source.parts or not all(local_kind(p, stat.S_ISDIR) for p in source.parents) or not local_kind(source, stat.S_ISREG):
+        raise ValueError("Ordinary local Bundler lock required")
+    with source.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not raw or len(raw) > MAX_BYTES:
+        raise ValueError("Bundler lock size")
+    rows, section, remotes, specs, count = [], "", [], False, 0
+    for line in raw.decode("utf-8").splitlines():
+        if not line.strip():
+            continue
+        if not line.startswith((" ", "\t")):
+            section, remotes, specs = line, [], False
+            continue
+        if section not in ("GEM", "GIT", "PATH", "PLUGIN SOURCE"):
+            continue
+        if line.startswith("  remote: ") and not specs:
+            remotes.append(line[10:])
+            continue
+        if line == "  specs:":
+            specs = True
+            continue
+        if not specs:
+            continue
+        if not line.startswith("    ") or line.startswith("     "):
+            continue
+        count += 1
+        if count > MAX_COMPONENTS:
+            raise ValueError("Bundler package limit")
+        match = re.fullmatch(r"    ([A-Za-z0-9][A-Za-z0-9_.-]{0,80}) \(([0-9][A-Za-z0-9.-]{0,79})\)", line)
+        if not match:
+            rows.append(None)
+            continue
+        name, version = match.groups()
+        public = section == "GEM" and remotes == ["https://rubygems.org/"]
+        # Platform-suffixed versions and nonpublic sources are not mapped.
+        mapped = public and include_purls and re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", version)
+        purl = "pkg:gem/" + quote(name, safe="") + "@" + quote(version, safe="") if mapped else ""
+        rows.append(component(name if public else "Ruby other source: " + name, version, "library", purl))
+    return rows
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -878,6 +921,8 @@ def main(argv=None):
     parser.add_argument("--vcpkg-triplet", help="Exact installed triplet")
     parser.add_argument("--renv-lock", help="Read an existing authorized renv.lock JSON file")
     parser.add_argument("--renv-purls", action="store_true", help="Include candidate CRAN coordinates; review before disclosure")
+    parser.add_argument("--bundler-lock", help="Read an existing authorized Gemfile.lock")
+    parser.add_argument("--bundler-purls", action="store_true", help="Include candidate RubyGems coordinates; review before disclosure")
     args = parser.parse_args(argv)
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
@@ -930,8 +975,14 @@ def main(argv=None):
         parser.error("--renv-purls requires --renv-lock")
     if args.renv_lock and (args.conan_report or args.vcpkg_status or args.cargo_report or args.go_report or args.composer_lock or args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
         parser.error("Use a separate export for renv locks")
+    if args.bundler_purls and not args.bundler_lock:
+        parser.error("--bundler-purls requires --bundler-lock")
+    if args.bundler_lock and (args.renv_lock or args.conan_report or args.vcpkg_status or args.cargo_report or args.go_report or args.composer_lock or args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
+        parser.error("Use a separate export for Bundler locks")
     try:
-        if args.renv_lock:
+        if args.bundler_lock:
+            rows, sources = bundler_rows(args.bundler_lock, args.bundler_purls), ["Local Bundler lock"]
+        elif args.renv_lock:
             rows, sources = renv_rows(args.renv_lock, args.renv_purls), ["Local renv lock"]
         elif args.conan_report:
             rows, sources = conan_rows(args.conan_report, args.conan_context), ["Local Conan graph"]
@@ -988,6 +1039,10 @@ def main(argv=None):
             print("Declared and status-reported images are separate observations; no live cluster verification.")
         if java_source:
             print("Resolved report observations only; no installed or deployed binary verification.")
+        if args.bundler_lock:
+            print("Locked Ruby package observations only; no installed package verification.")
+        if args.bundler_purls:
+            print("Review candidate RubyGems coordinates before disclosure.")
         if args.renv_lock:
             print("Locked R package observations only; no installed package verification.")
         if args.renv_purls:

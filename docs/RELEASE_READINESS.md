@@ -149,3 +149,6 @@ v0.1.78-alpha CI was pending at preparation. Added offline Conan and vcpkg impor
 
 ## v0.1.80-alpha update
 v0.1.79-alpha CI was pending at preparation. Added offline renv import and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.
+
+## v0.1.81-alpha update
+v0.1.80-alpha CI was pending at preparation. Added offline Bundler import and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.

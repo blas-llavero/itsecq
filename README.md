@@ -309,3 +309,6 @@ Convert authorized Conan 2 graph JSON and vcpkg installed status snapshots to Cy
 
 ## Offline R renv inventory (v0.1.80-alpha)
 Convert an authorized local renv lock snapshot to CycloneDX, with optional candidate CRAN coordinates. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+## Offline Ruby Bundler inventory (v0.1.81-alpha)
+Convert an authorized local Gemfile.lock snapshot to CycloneDX with optional candidate RubyGems coordinates. See [local collectors](docs/LOCAL_COLLECTORS.md).

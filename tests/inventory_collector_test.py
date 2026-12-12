@@ -507,6 +507,28 @@ class CollectorTests(unittest.TestCase):
                     with self.assertRaises(SystemExit):
                         c.main(["--authorized","--output",str(target)]+extra)
 
+    def test_bundler_lock(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d).resolve() / "Gemfile.lock"
+            target = source.parent / "export.json"
+            source.write_text("GEM\n  remote: https://rubygems.org/\n  specs:\n    example (1.2.3)\n      child (>= 1)\n    native (2.0-x86_64-linux)\n\nGIT\n  remote: https://private.invalid/repo\n  specs:\n    fork (1.0)\n\nDEPENDENCIES\n  example\n")
+            rows = c.bundler_rows(source,True)
+            self.assertEqual(rows[0]["purl"],"pkg:gem/example@1.2.3")
+            self.assertNotIn("purl",rows[1])
+            self.assertEqual(rows[2]["name"],"Ruby other source: fork")
+            self.assertNotIn("purl",rows[2])
+            self.assertNotIn("purl",c.bundler_rows(source,False)[0])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(["--authorized","--bundler-lock",str(source),"--output",str(target)]),0)
+            self.assertNotIn("private",target.read_text())
+            with patch.object(c,"MAX_COMPONENTS",1):
+                with self.assertRaises(ValueError):
+                    c.bundler_rows(source,False)
+            with contextlib.redirect_stderr(io.StringIO()):
+                for extra in (["--bundler-purls"],["--bundler-lock",str(source),"--docker-local"]):
+                    with self.assertRaises(SystemExit):
+                        c.main(["--authorized","--output",str(target)]+extra)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"
