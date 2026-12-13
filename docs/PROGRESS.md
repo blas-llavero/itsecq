@@ -2,6 +2,13 @@
 
 Update this file with each development checkpoint. Start by comparing main, app/build.gradle and GitHub Actions for the exact commit. Read [release readiness](RELEASE_READINESS.md), [beta evidence](BETA_EVIDENCE.md) and [test plan](TEST_PLAN.md) before promotion.
 
+## 2026-12-13 · v0.1.84-alpha · versionCode 85
+
+- Confirmed v0.1.82-alpha passed all four APIs and [automated beta evidence](https://github.com/blas-llavero/itsecq/actions/runs/49133793483) for e7159dc. Its debug APK SHA-256 was 1baae2dfa965192fd03a511a204635f7c9745990d8198692de5411b95d41f119.
+- v0.1.83-alpha (73d91e0) passed APIs 26 and 30. API 29 in [compatibility 29](https://github.com/blas-llavero/itsecq/actions/runs/49133528951) and API 35 in [build 88](https://github.com/blas-llavero/itsecq/actions/runs/49133528988) remained in smoke checks for over 20 minutes at review. Root cause unconfirmed. Additional synthetic CLI checks covered Go, Cargo and renv auto-selection.
+- Added elapsed times and command deadlines to the disposable emulator job, including bounded shutdown. A failed device listing now stops setup. No test or success marker removed. Bash syntax and local static checks passed. Application behavior unchanged since 0.1.83.
+- Check the latest candidate SHA in the beta job log, as workflow_run can display a newer branch tip. Record the next verified result here. Physical-device, independent review and release-signing requirements remain open. See [release record](RELEASE_RECORD.md).
+
 ## 2026-12-13 · v0.1.83-alpha · versionCode 84
 
 - Previous commit e7159dc. [Build 87](https://github.com/blas-llavero/itsecq/actions/runs/49133191722) passed the collector tests and lint/build. [Compatibility 28](https://github.com/blas-llavero/itsecq/actions/runs/49133191705) passed API 26 and 29 including the formerly failing interactive checks. Verify remaining jobs and the current candidate separately.
