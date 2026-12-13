@@ -42,3 +42,15 @@ After approval, publish a versioned tag pointing to the exact candidate commit a
 If a release is found defective, mark the release notes clearly, communicate privately through SECURITY.md as appropriate, and prepare a corrected higher versionCode signed with the approved identity. Do not silently replace an already published APK under the same version. Review new advisories and maintain source and artifact provenance. Key compromise or loss needs a separate owner-led response; do not promise recovery of direct-distribution signing keys. No release signing or publishing is automated by this document.
 
 Official references: https://developer.android.com/build/building-cmdline ; https://developer.android.com/tools/apksigner ; https://developer.android.com/studio/publish/app-signing .
+
+## 6. Read-only package verification
+
+From the exact candidate checkout with trusted Android SDK Build Tools 35.0.0, use the public certificate SHA-256 independently recorded by the owner. Never copy a digest from an unverified download to establish trust.
+
+```bash
+python3 -B tools/verify_apk.py dist/itsecq-release.apk \
+  --build-tools "$ANDROID_HOME/build-tools/35.0.0" \
+  --certificate-sha256 "$TRUSTED_PUBLIC_CERTIFICATE_SHA256"
+```
+
+The verifier calls apksigner, zipalign and aapt, checks the application identity, version, minimum and target SDK, build type, single signer and unchanged bytes. Save the resulting checksum and public certificate digest in the acceptance record. No private key or password is needed. A matching certificate cannot establish source provenance, legal clearance, quality or owner approval. Multi-signer packages require separate review. The CI-only debug-fixture mode records a digest without authenticating a release publisher. Never substitute it for the owner check.

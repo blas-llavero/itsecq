@@ -24,3 +24,9 @@ For device acceptance use [test plan](docs/TEST_PLAN.md), [release record](docs/
 On a device with no default network, the activity test presses refresh and checks the localized offline text and absence of an active refresh indicator. Look for offline=no-default-network-pass. A network-present result is not offline evidence. No traffic capture is performed. Test captive portals, DNS failure, return to foreground and reconnect on real devices separately.
 
 VerifiedDocumentTest uses synthetic streams for short reads, extra bytes, differing content, null streams, zero progress, close failure, provider revocation and cancellation. The Android picker, remote provider behavior and system grant lifetime still require device verification.
+
+## Activity and package verification
+
+The recreation scenario modifies a synthetic scope, checks both consent flags were cleared, switches from English/manual to Catalan/automatic and recreates the activity. It checks Unicode text, selected mode, secure window and consent flags without starting an audit. Real display rotation, keyboard and accessibility service tests remain separate.
+
+The API 35 runner calls tests/apk_test.py and inspects the actual debug APK before emulator setup. Compare apkSha256 in the report to the downloaded artifact. This validates debug packaging only. See [owner verification](docs/RELEASE_DISTRIBUTION.md#6-read-only-package-verification).

@@ -87,10 +87,11 @@ public final class SmokeInstrumentation extends Instrumentation {
                 stage="interactive-fixture";
                 require(settings.edit().putString("language","en").putBoolean("automatic_mode",false).commit(),"Interactive preferences");
                 interactive(ctx,vault);
+                recreateWorksheet(ctx,settings);
             }finally{settings.edit().remove("language").remove("automatic_mode").commit();}
             result.putString("offline",offlineChecked?"no-default-network-pass":"network-present");
             result.putString("smoke","ITSECQ_SMOKE_PASS");
-            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;interrupted-restore;portable-recovery;portable;bundle;json;pdf;ui-mode;scope-guard;ui-save-load;ui-reset");
+            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;interrupted-restore;portable-recovery;portable;bundle;json;pdf;ui-mode;scope-guard;ui-save-load;ui-reset;ui-recreate;field-accessibility");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             result.putString("smoke","ITSECQ_SMOKE_FAIL");
@@ -494,6 +495,66 @@ public final class SmokeInstrumentation extends Instrumentation {
         require(vault.list().isEmpty(),"Interactive cleanup");
     }
 
+    private void recreateWorksheet(Context ctx,SharedPreferences settings)throws Exception{
+        Intent intent=new Intent(Intent.ACTION_MAIN).setClass(ctx,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Activity first=startActivitySync(intent),next=null;
+        ActivityMonitor monitor=addMonitor(MainActivity.class.getName(),null,false);
+        try{
+            stage="ui-recreate-prepare";
+            mainCheck(()->{
+                requiredField(first,R.string.company).setText("CI català 例");
+                requiredField(first,R.string.domain).setText("example.invalid");
+                requiredField(first,R.string.enterprise_scope).setText("Initial fixture");
+                CheckBox scope=requiredCheck(first,R.string.enterprise_authorization);
+                CheckBox domain=requiredCheck(first,R.string.permission);
+                scope.setChecked(true);domain.setChecked(true);
+                requiredField(first,R.string.enterprise_scope).setText("Revised fixture");
+                require(!scope.isChecked()&&!domain.isChecked(),"Scope change clears both grants");
+            });
+            stage="ui-recreate-language";
+            require(settings.edit().putString("language","ca").putBoolean("automatic_mode",true).commit(),"Changed preferences");
+            runOnMainSync(first::recreate);
+            next=monitor.waitForActivityWithTimeout(20000);
+            require(next!=null&&next!=first,"Activity recreated");
+            final Activity restored=next;
+            waitForIdleSync();
+            stage="ui-recreate-verify";
+            verifyMode(restored,true);
+            mainCheck(()->{
+                require("ca".equals(restored.getResources().getConfiguration().getLocales().get(0).getLanguage()),"Applied locale");
+                require("CI català 例".contentEquals(requiredField(restored,R.string.company).getText()),"Recreated company");
+                require("example.invalid".contentEquals(requiredField(restored,R.string.domain).getText()),"Recreated domain");
+                require("Revised fixture".contentEquals(requiredField(restored,R.string.enterprise_scope).getText()),"Recreated scope");
+                require(!requiredCheck(restored,R.string.enterprise_authorization).isChecked(),"Recreated scope consent");
+                require(!requiredCheck(restored,R.string.permission).isChecked(),"Recreated domain consent");
+                require((restored.getWindow().getAttributes().flags&WindowManager.LayoutParams.FLAG_SECURE)!=0,"Secure replacement window");
+            });
+        }finally{
+            removeMonitor(monitor);
+            if(next!=null)runOnMainSync(next::finish);
+            else runOnMainSync(first::finish);
+            waitForIdleSync();
+        }
+    }
+
+    private static void checkFieldActions(View view,int[] counts){
+        if(view instanceof Button){
+            String label=((Button)view).getText().toString();
+            if("?".equals(label)||"▾".equals(label)){
+                CharSequence description=view.getContentDescription();
+                int minimum=Math.round(48*view.getResources().getDisplayMetrics().density);
+                if(description==null||description.toString().trim().length()<2||!view.isClickable()
+                        ||view.getLayoutParams().width<minimum||view.getLayoutParams().height<minimum)
+                    throw new AssertionError("Contextual action accessibility");
+                counts["?".equals(label)?0:1]++;
+            }
+        }
+        if(view instanceof ViewGroup){
+            ViewGroup group=(ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++)checkFieldActions(group.getChildAt(i),counts);
+        }
+    }
+
     private static boolean containsText(View view,String text){
         if(view instanceof android.widget.TextView&&((android.widget.TextView)view).getText().toString().contains(text))return true;
         if(view instanceof ViewGroup){
@@ -526,6 +587,9 @@ public final class SmokeInstrumentation extends Instrumentation {
                     String mode=activity.getString(R.string.audit_mode)+": "+activity.getString(auto?R.string.guidance_auto:R.string.guidance_manual);
                     Button start=button(content,activity.getString(R.string.auto_start));
                     if(button(content,mode)==null||start==null||start.getVisibility()!=(auto?View.VISIBLE:View.GONE))throw new AssertionError("Audit mode");
+                    int[] actions=new int[2];
+                    checkFieldActions(content,actions);
+                    if(actions[0]<42||actions[1]<42)throw new AssertionError("Missing contextual actions");
                     if(checkedFields(content)<3)throw new AssertionError("Missing worksheet fields");
                     if("ar".equals(code)&&activity.getResources().getConfiguration().getLayoutDirection()!=View.LAYOUT_DIRECTION_RTL)throw new AssertionError("RTL");
                 }catch(Throwable failure){error.set(failure);}

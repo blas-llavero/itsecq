@@ -4,7 +4,7 @@ Status: pre-release technical documentation, 2026-12-12. This describes the curr
 
 | Operation | Data and destination | Control / limitation |
 |---|---|---|
-| Open app or refresh feeds | Requests to public CISA KEV, FIRST EPSS, Microsoft, Ubuntu and Debian sources. Ordinary connection metadata is visible to those services. | No company, audit notes, inventory list or candidate CVE IDs needed for startup refresh. Volatile feed cache. |
+| Open app or refresh feeds | When Android reports a validated connection, requests to public CISA KEV, FIRST EPSS, Microsoft, Ubuntu and Debian sources. Ordinary connection metadata is visible to those services. | No company, audit notes, inventory list or candidate CVE IDs needed for startup refresh. Volatile feed cache. |
 | HTTPS check | A HEAD request to the exact authorized domain. Destination sees network metadata. | Explicit domain authorization; no redirect following. |
 | Network inventory and announced services | Local link configuration; optional DNS-SD queries on the authorized network. | Passive configuration is not host discovery; DNS-SD sends local discovery requests and requires selection. |
 | Vulnerability and version lookups | Selected public package/version coordinates or CPE sent to OSV, NVD and supported package registries. | Explicit review and consent; avoid private package names and identifiers. Public source terms apply. |

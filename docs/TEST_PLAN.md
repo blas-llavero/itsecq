@@ -84,4 +84,4 @@
 
 
 ## Interactive CI checks (v0.1.67-alpha)
-New synthetic MainActivity flow exercises mode selector, missing scope guard, cancel/confirm worksheet reset, actual named local save and load dialogs, and restored fields with consent flags cleared. Tests use target-app accessibility nodes, not screenshots. No live audit, external document provider, process interruption, physical-device or offline test. Verify all four APIs and investigate any fixture failure separately from app defects.
+New synthetic MainActivity flow exercises mode selector, missing scope guard, cancel/confirm worksheet reset, actual named local save and load dialogs, and restored fields with consent flags cleared. Since v0.1.82-alpha the tests interact with the real in-process dialogs and controls. No live audit, external document provider, process interruption, physical-device or offline test. Verify all four APIs and investigate any fixture failure separately from app defects.

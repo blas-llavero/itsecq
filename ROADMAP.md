@@ -6,7 +6,7 @@ The release checklist in [RELEASE_RECORD](docs/RELEASE_RECORD.md) is authoritati
 |---|---|---|
 | 1. Build and compatibility | Same-SHA build, static and manifest policy, dependency checks, lint, tests and API 26/29/30/35 | Verify each new SHA |
 | 2. Automated beta review | Final successful evidence run with matching CANDIDATE_SHA | Verify after both workflows complete |
-| 3. Signed package | Release certificate fingerprint, APK inspection and SHA-256 | Prepare verification tooling, then check owner-signed candidate |
+| 3. Signed package | Release certificate fingerprint, APK inspection and SHA-256 | Check owner-signed candidate with tools/verify_apk.py and inspect the release manifest |
 | 4. Device rollout | Real clean install, upgrade, signature mismatch and recovery record | Physical phone and tablet coverage |
 | 5. Interaction | [Test plan](docs/TEST_PLAN.md) and [audit workflow](docs/AUDIT_WORKFLOW.md) | Offline and reconnect, scoped authorization, cancellation, lifecycle, guided and automatic flows, export, PDF, ten locales, RTL, TalkBack and large text |
 | 6. Recovery | [Vault](docs/AUDIT_VAULT.md), [portable](docs/PORTABLE_BACKUP.md) and [full backup](docs/FULL_BACKUP.md) evidence | API 35 reinstall and staged restart passed in 0.1.87. Check mid-write termination, real provider denial, truncation, key loss and preference isolation |

@@ -2,6 +2,14 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-13 · v0.1.89-alpha · versionCode 90
+
+Added lifecycle and contextual action checks, a package verifier and four negative/positive test groups. Verify the debug metadata, recreation markers and final same-commit evidence. Local tests passed. No owner signing operation performed.
+
+### Verified 0.1.88 results
+
+Commit 0b303003a4b9e27a59af904a0214baa3e27404f9 passed [build](https://github.com/blas-llavero/itsecq/actions/runs/49145025768), [compatibility](https://github.com/blas-llavero/itsecq/actions/runs/49145025767) and [evidence](https://github.com/blas-llavero/itsecq/actions/runs/49145683776). Debug SHA-256 d40f86acaa94b4eea0f18532a7d7f8d35f5c79ca26243f4a12d179faea699d6a. API 29 and 30 reported no-default-network-pass. API 26 and 35 reported network-present. Provider stream tests and API 35 reinstall passed. Two of ten gates fully evidenced for this build.
+
 ## 2026-12-13 · v0.1.88-alpha · versionCode 89
 
 Offline feed handling, localized status, foreground retry and encrypted document verification added. Local Python tests, resource consistency and static checks passed. Check Android logs for the offline marker and inspect the new provider tests.

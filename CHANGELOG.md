@@ -1,5 +1,10 @@
 # ITSECQ changelog
 
+## 0.1.89-alpha
+- Exercise activity recreation with changed language, mode and revoked scope. Validate contextual controls for labels and minimum layout dimensions.
+- Add an offline verifier for APK identity, certificate fingerprint, alignment and checksum. Run the separate debug check on API 35.
+- Clarify portable recovery and public feed privacy documentation.
+
 ## 0.1.88-alpha
 - Pause public updates without a validated network. Keep the existing snapshot and retry deferred updates in the foreground. Display localized status in ten languages.
 - Verify encrypted exports in chunks. Reject provider errors, trailing bytes, short reads and missing progress. Add stream fixtures and resource parity checks.

@@ -61,6 +61,12 @@ manager="$(find "$sdk/cmdline-tools" -type f -name sdkmanager -print -quit)"
 avd="$(dirname "$manager")/avdmanager"
 image="system-images;android-$api;google_apis;x86_64"
 avd_name="itsecq-ci-api$api"
+if [[ "$api" == "35" ]]; then
+    enter_stage debug-apk-verification
+    python3 -B tests/apk_test.py
+    python3 -B tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk \
+        --build-tools "$sdk/build-tools/35.0.0" --debug-fixture | tee -a "$report"
+fi
 enter_stage sdk-install
 timeout -k 10s 600s "$manager" --sdk_root="$sdk" "platform-tools" "emulator" "$image"
 enter_stage host-libraries
