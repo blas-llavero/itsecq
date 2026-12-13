@@ -2,6 +2,14 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.93-alpha · versionCode 94
+
+Expanded representative collector acceptance coverage to pip, Cargo and Gradle synthetic reports. The fixtures check exact source labels, removal of unused private paths and repository metadata, public coordinate opt-in, private/editable coordinate suppression where the source identifies it, and exact Gradle deduplication. Added an Android instrumentation check for CycloneDX byte hash and original component-index provenance; an unmapped private record remains unmapped. These fixtures do not establish public visibility for arbitrary Java coordinates or replace real-file review. Verify the new exact-SHA workflows before counting either automated gate.
+
+### Verified 0.1.92 results
+
+Commit 0544936bbd5c2a60c17d96fe63b8ae1616100b2d passed [build](https://github.com/blas-llavero/itsecq/actions/runs/49170592729), [compatibility](https://github.com/blas-llavero/itsecq/actions/runs/49170592747) and final [evidence](https://github.com/blas-llavero/itsecq/actions/runs/49171198879). API 35 logged `ITSECQ_REINSTALL_PASS`, `provider=verified-truncated-revoked-retry-pass` and `ITSECQ_SMOKE_PASS`. The debug APK metadata report recorded SHA-256 `8adedccc9acad34d9a8ee2bc4a96fa4bbe4d1f20adfff0cb9af78a7f93ddf417`. Gates 1 and 2 are fully evidenced for this alpha build. No release approval.
+
 ## 2026-12-13 · v0.1.92-alpha · versionCode 93
 
 Added one generated, redacted npm collector acceptance fixture. It checks the exact source label, omission of a candidate public coordinate for a record explicitly marked private, removal of an exact duplicate, exclusion of unused repository metadata and the warning when an export exceeds the 100-asset Android worksheet limit. The fixture does not establish compatibility with a real private registry or replace Android/device import checks. Verify the new exact-SHA workflows before counting either automated gate.

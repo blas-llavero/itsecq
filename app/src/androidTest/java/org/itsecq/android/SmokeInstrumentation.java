@@ -22,6 +22,7 @@ import android.widget.EditText;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import org.json.JSONObject;
@@ -81,6 +82,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 stage="document-provider";DocumentProviderFixture.run(ctx);
                 result.putString("provider","verified-truncated-revoked-retry-pass");
             }
+            stage="sbom-provenance";sbomProvenance(result);
             stage="pdf-renderer";pdf(ctx);
             try{
                 for(String code:new String[]{"en","ca","ar"}){
@@ -95,7 +97,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             }finally{settings.edit().remove("language").remove("automatic_mode").commit();}
             result.putString("offline",offlineChecked?"no-default-network-pass":"network-present");
             result.putString("smoke","ITSECQ_SMOKE_PASS");
-            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;interrupted-restore;portable-recovery;portable;bundle;json;provider;pdf;ui-mode;scope-guard;ui-save-load;ui-reset;ui-recreate;field-accessibility");
+            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;interrupted-restore;portable-recovery;portable;bundle;json;provider;sbom-provenance;pdf;ui-mode;scope-guard;ui-save-load;ui-reset;ui-recreate;field-accessibility");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             result.putString("smoke","ITSECQ_SMOKE_FAIL");
@@ -166,6 +168,22 @@ public final class SmokeInstrumentation extends Instrumentation {
             settingsLabels.add(localized.getString(R.string.settings));
         }
         require(settingsLabels.size()>=7,"Localization coverage");
+    }
+    private static void sbomProvenance(Bundle result)throws Exception{
+        String json="{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"version\":1,\"components\":["
+            +"{\"type\":\"library\",\"name\":\"public-example\",\"version\":\"1.2.3\",\"purl\":\"pkg:npm/public-example@1.2.3\"},"
+            +"{\"type\":\"library\",\"name\":\"private-example\",\"version\":\"1.2.3\"},"
+            +"{\"type\":\"library\",\"name\":\"public-example\",\"version\":\"1.2.3\",\"purl\":\"pkg:npm/public-example@1.2.3\"}]}";
+        byte[] bytes=json.getBytes(StandardCharsets.UTF_8);
+        SbomImport.Batch batch=SbomImport.parse(new ByteArrayInputStream(bytes));
+        require(batch.total==3&&batch.rows.size()==3&&batch.skipped==0&&batch.unmapped==1,"SBOM counts");
+        require(batch.rows.get(0).index==0&&batch.rows.get(1).index==1&&batch.rows.get(2).index==2,"SBOM indices");
+        require(batch.rows.get(0).mapping!=null&&batch.rows.get(2).mapping!=null
+            &&batch.rows.get(1).mapping==null,"SBOM private mapping");
+        StringBuilder hash=new StringBuilder();
+        for(byte b:MessageDigest.getInstance("SHA-256").digest(bytes))hash.append(String.format(Locale.ROOT,"%02x",b&255));
+        require(hash.toString().equals(batch.hash),"SBOM hash provenance");
+        result.putString("sbom","hash-index-private-pass");
     }
     private static String fixture(String name)throws Exception{
         return new JSONObject().put("schema",1).put("company","Synthetic CI company")

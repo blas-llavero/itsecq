@@ -1,5 +1,10 @@
 # ITSECQ changelog
 
+## 0.1.93-alpha
+- Add redacted Python, Cargo and Gradle collector acceptance fixtures for source labels, private metadata exclusion, coordinate review and exact deduplication.
+- Verify Android CycloneDX hash and component-index provenance while leaving an unmapped private record unmapped.
+- Record the verified same-commit 0.1.92 build, compatibility and beta evidence.
+
 ## 0.1.92-alpha
 - Add one redacted representative collector fixture covering source attribution, private coordinate suppression, exact deduplication and the Android worksheet-limit warning.
 - Record the verified same-commit 0.1.91 build, compatibility, provider and beta evidence.

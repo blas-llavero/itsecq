@@ -659,6 +659,76 @@ class CollectorTests(unittest.TestCase):
             self.assertNotIn("confidential.invalid", exported + notice)
             self.assertEqual(len(json.loads(exported)["components"]), 102)
 
+    def test_representative_dependency_group_acceptance(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            cases = []
+
+            pip = root / "pip.json"
+            pip.write_text(json.dumps([
+                {"name":"public-python","version":"1.2.3"},
+                {"name":"private-python","version":"2.0",
+                 "editable_project_location":"/confidential/project"},
+            ]), encoding="utf-8")
+            cases.append((
+                ["--pip-report",str(pip),"--pip-report-purls"],
+                "Local pip list report",
+                "pkg:pypi/public-python@1.2.3",
+                "private-python",
+            ))
+
+            cargo = root / "cargo.json"
+            cargo.write_text(json.dumps({
+                "version":1,"workspace_members":["workspace"],
+                "resolve":{"nodes":[{"id":"workspace"},{"id":"public"},{"id":"private"}]},
+                "packages":[
+                    {"id":"workspace","name":"workspace","version":"1.0.0","source":None},
+                    {"id":"public","name":"public-crate","version":"1.2.3",
+                     "source":"sparse+https://index.crates.io/"},
+                    {"id":"private","name":"private-crate","version":"2.0.0",
+                     "source":"git+https://confidential.invalid/private"},
+                ],
+            }), encoding="utf-8")
+            cases.append((
+                ["--cargo-report",str(cargo),"--cargo-purls"],
+                "Local Cargo metadata report",
+                "pkg:cargo/public-crate@1.2.3",
+                "Cargo other source: private-crate",
+            ))
+
+            gradle = root / "gradle.json"
+            gradle.write_text(json.dumps({
+                "schema":1,"scopes":["runtime"],
+                "components":[
+                    {"scope":"runtime","name":"org.example:public-lib","version":"3.0",
+                     "repository":"https://confidential.invalid/token"},
+                    {"scope":"runtime","name":"org.example:public-lib","version":"3.0"},
+                ],
+            }), encoding="utf-8")
+            cases.append((
+                ["--gradle-inventory",str(gradle),"--java-scope","runtime","--java-purls"],
+                "Gradle resolved module report",
+                "pkg:maven/org.example/public-lib@3.0",
+                "org.example:public-lib",
+            ))
+
+            for index,(flags,source_label,public_purl,private_name) in enumerate(cases):
+                with self.subTest(source=source_label):
+                    target=root/f"group-{index}.json"
+                    with contextlib.redirect_stdout(io.StringIO()) as output:
+                        self.assertEqual(c.main(["--authorized","--output",str(target)]+flags),0)
+                    text=target.read_text(encoding="utf-8")
+                    rows=json.loads(text)["components"]
+                    self.assertIn("Sources: "+source_label,output.getvalue())
+                    self.assertIn(public_purl,text)
+                    self.assertIn(private_name,text)
+                    self.assertNotIn("confidential",text+output.getvalue())
+                    if source_label != "Gradle resolved module report":
+                        private=next(row for row in rows if row["name"]==private_name)
+                        self.assertNotIn("purl",private)
+                    else:
+                        self.assertEqual(len(rows),1)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"
