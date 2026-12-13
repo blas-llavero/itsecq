@@ -194,6 +194,36 @@ note "Fixture setup completed"
 enter_stage apk-install
 timeout -k 5s 120s "$adb" install app/build/outputs/apk/debug/app-debug.apk
 timeout -k 5s 120s "$adb" install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+if [[ "$api" == "35" ]]; then
+    # Require the dedicated, freshly installed debug fixture. No payloads in logs.
+    installation_phase(){
+        local phase="$1" output
+        shift
+        enter_stage "installation-$phase"
+        output="$(timeout -k 10s 120s "$adb" shell am instrument -w -r -e isolatedFixture true \
+            -e installation "$phase" "$@" org.itsecq.android.test/org.itsecq.android.SmokeInstrumentation | tr -d '\r')"
+        grep -Fxq "INSTRUMENTATION_RESULT: installation=$phase-pass" <<< "$output"
+        grep -Fxq 'INSTRUMENTATION_CODE: -1' <<< "$output"
+        if [[ "$phase" == export ]]; then
+            portable="$(sed -n 's/^INSTRUMENTATION_RESULT: portable=//p' <<< "$output")"
+            bound="$(sed -n 's/^INSTRUMENTATION_RESULT: bound=//p' <<< "$output")"
+            for value in "$portable" "$bound"; do
+                [[ "$value" =~ ^[A-Za-z0-9+/]+=*$ && ${#value} -lt 8192 ]]
+            done
+        fi
+    }
+    installation_phase export
+    enter_stage fixture-reinstall
+    fixture_adb uninstall org.itsecq.android.test
+    fixture_adb uninstall org.itsecq.android
+    timeout -k 5s 120s "$adb" install app/build/outputs/apk/debug/app-debug.apk
+    timeout -k 5s 120s "$adb" install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+    installation_phase import -e portable "$portable" -e bound "$bound"
+    unset portable bound
+    fixture_adb shell am force-stop org.itsecq.android
+    installation_phase resume
+    note "ITSECQ_REINSTALL_PASS"
+fi
 enter_stage instrumentation
 timeout -k 10s 300s "$adb" shell am instrument -w -r -e isolatedFixture true \
     org.itsecq.android.test/org.itsecq.android.SmokeInstrumentation | tr -d '\r' | tee -a "$report"

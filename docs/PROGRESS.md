@@ -1,6 +1,7 @@
 # ITSECQ development status
+Current status is maintained in [root PROGRESS.md](../PROGRESS.md). This file preserves earlier checkpoints.
 
-Update this file with each development checkpoint. Start by comparing main, app/build.gradle and GitHub Actions for the exact commit. Read [release readiness](RELEASE_READINESS.md), [beta evidence](BETA_EVIDENCE.md) and [test plan](TEST_PLAN.md) before promotion.
+Start by comparing main, app/build.gradle and GitHub Actions for the exact commit. Read [release readiness](RELEASE_READINESS.md), [beta evidence](BETA_EVIDENCE.md) and [test plan](TEST_PLAN.md) before promotion.
 
 ## 2026-12-13 · v0.1.86-alpha · versionCode 87
 

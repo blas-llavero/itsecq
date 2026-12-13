@@ -1,0 +1,22 @@
+# ITSECQ changelog
+
+## 0.1.87-alpha
+- Added a synthetic cross-installation recovery check on the disposable API 35 runner.
+- Added root planning, evidence, testing and handoff documents.
+
+## 0.1.86-alpha
+- Restricted the Ubuntu runner dependency installation to Ubuntu package sources.
+
+## 0.1.85-alpha
+- Added private staging and recovery of interrupted full-vault imports, collision protection and key-loss tests.
+
+## 0.1.84-alpha
+- Bounded emulator setup and shutdown, with timed stage diagnostics.
+
+## 0.1.83-alpha
+- Added automatic file selection for 14 local report names and seven ecosystem groups.
+
+## 0.1.82-alpha
+- Added Scala/sbt reports, fixed Bundler platform versions and tested native worksheet dialogs directly.
+
+[Earlier release history](docs/RELEASE_READINESS.md)

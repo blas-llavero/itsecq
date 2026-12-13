@@ -1,6 +1,6 @@
 # ITSECQ — IT Security Quality
 
-[Development status and next steps](docs/PROGRESS.md)
+[Development status and next steps](PROGRESS.md)
 
 ![ITSECQ logo](app/src/main/res/drawable-nodpi/itsecq_logo.webp)
 

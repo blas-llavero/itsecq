@@ -1,0 +1,9 @@
+# ITSECQ development instructions
+
+Read this file, ROADMAP.md, PROGRESS.md, CHANGELOG.md, KNOWN_ISSUES.md, NEXT_STEPS.md and TESTING.md at the start of each session. Fetch origin/main, check for local changes, inspect app/build.gradle and verify Actions against the exact source SHA. Preserve unrelated work. If the branch advanced, reconcile before committing. Never force-push.
+
+Continue the first executable item in NEXT_STEPS.md. Handle CI regressions first. Work through independent items while a decision is pending. Commit meaningful checkpoints directly to main. Increment versionName and versionCode together for new application builds. Document behavior, limitations, tests actually run and the next step. Keep English project files and report progress to the owner in Catalan. Use the root PROGRESS.md as the current record and docs/PROGRESS.md as history.
+
+Preserve the Android Java 17 app, API 26 minimum, ten locales, existing UI, manual and automatic operation, 31 worksheet sections, accessible help, selectable content and unknown states. Keep separate encrypted audits, scoped consent and user review before disclosure. Do not equate missing evidence with compliance. Keep offline local functions independent of AI. Never add paid APIs, purchased credits, third-party billing, unapproved media, private reports or secrets. Use only included resources and free public-repository runners. Keep collector work local and read-only. Use synthetic data for tests. Never run destructive emulator fixtures on personal devices.
+
+Link the latest verified debug APK and exact Actions runs when available. Record the checksum for the actual bytes. Distinguish debug builds from controlled release signing. Do not publish, sign on behalf of the owner, or promote a release without the evidence and approvals in docs/RELEASE_RECORD.md. Keep unresolved requirements visible. Avoid empty commits and concurrent runs making the same edits.

@@ -31,9 +31,15 @@ public final class SmokeInstrumentation extends Instrumentation {
     private static final String[] LANGUAGES={"en","ca","es","fr","de","pt","it","zh","hi","ar"};
     private String stage="initialization";
     private boolean isolated;
+    private String phase,portable,bound;
     @Override public void onCreate(Bundle args){
         super.onCreate(args);
         isolated=args!=null&&"true".equals(args.getString("isolatedFixture"));
+        if(isolated){
+            phase=args.getString("installation");
+            portable=args.getString("portable");
+            bound=args.getString("bound");
+        }
         start();
     }
     private static void require(boolean condition,String name)throws IOException{
@@ -52,10 +58,16 @@ public final class SmokeInstrumentation extends Instrumentation {
             require(isolated,"Explicit isolated fixture required");
             require((ctx.getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0,"Debug only");
             AuditVault vault=new AuditVault(ctx);
-            require(vault.list().isEmpty(),"Empty fixture vault required");
+
             SharedPreferences settings=ctx.getSharedPreferences("settings",Context.MODE_PRIVATE);
             require(settings.getAll().isEmpty()&&ctx.getSharedPreferences("chatgpt_private",Context.MODE_PRIVATE).getAll().isEmpty()
                 &&ctx.getSharedPreferences("archive_folder",Context.MODE_PRIVATE).getAll().isEmpty(),"Fresh installation required");
+            if(phase!=null){
+                installationFixture(ctx,vault,result);
+                finish(Activity.RESULT_OK,result);
+                return;
+            }
+            require(vault.list().isEmpty(),"Empty fixture vault required");
             stage="localized-resources";resources(ctx);
             stage="keystore-vault";storage(vault);
             stage="multi-slot-recovery";multiSlot(vault);
@@ -86,6 +98,54 @@ public final class SmokeInstrumentation extends Instrumentation {
             finish(Activity.RESULT_CANCELED,result);
         }
     }
+    // These phases run only on a fresh, disposable API 35 debug emulator.
+    // The host carries two short encrypted synthetic records across uninstall.
+    private void installationFixture(Context ctx,AuditVault vault,Bundle result)throws Exception{
+        stage="installation-"+phase;
+        require(android.os.Build.VERSION.SDK_INT==35,"API 35 fixture");
+        String a=fixture("CI install A"),b=fixture("CI install B");
+        char[] pass="CI-only-portable-installation-test".toCharArray();
+        byte[] plain=null;
+        try{
+            if("export".equals(phase)){
+                require(vault.list().isEmpty(),"Fresh export");
+                String id=vault.saveNew(a);
+                vault.saveNew(b);
+                plain=BackupBundle.encode("{}",vault.exportAll());
+                byte[] encrypted=PortableAudit.encryptPayload(plain,pass,true);
+                result.putString("portable",android.util.Base64.encodeToString(encrypted,android.util.Base64.NO_WRAP));
+                result.putString("bound",android.util.Base64.encodeToString(vault.encryptedCopy(id),android.util.Base64.NO_WRAP));
+            }else if("import".equals(phase)){
+                require(vault.list().isEmpty(),"Reinstall must clear app data");
+                require(bound!=null&&portable!=null&&bound.length()<8192&&portable.length()<8192,"Fixture envelope");
+                byte[] archive=android.util.Base64.decode(bound,android.util.Base64.DEFAULT);
+                AuditArchiveFormat.slotId(archive);
+                rejected(()->vault.recoverArchive(archive));
+                plain=PortableAudit.decryptPayload(android.util.Base64.decode(portable,android.util.Base64.DEFAULT),pass,true);
+                BackupBundle data=BackupBundle.decode(plain);
+                require(data.audits.size()==2&&data.audits.containsAll(Arrays.asList(a,b)),"Exact imported pair");
+                vault.saveMany(data.audits);
+                // Interrupt a ready batch after one move. The next process must
+                // finish it without duplicates or changes to the first slot.
+                File root=ctx.getNoBackupFilesDir(),ready=new File(root,AuditVault.READY);
+                File record=new File(root,"audit-v2-"+vault.list().get(1).id+".enc");
+                require(ready.mkdir()&&record.renameTo(new File(ready,record.getName())),"Stage process restart");
+            }else if("resume".equals(phase)){
+                File ready=new File(ctx.getNoBackupFilesDir(),AuditVault.READY);
+                require(ready.isDirectory(),"Committed batch present at restart");
+                List<String> rows=vault.exportAll();
+                require(rows.size()==2&&rows.containsAll(Arrays.asList(a,b))&&!ready.exists(),"Restart recovery");
+                require(vault.list().size()==2,"Idempotent recovery");
+                for(AuditVault.Slot row:vault.list())vault.remove(row);
+                require(vault.list().isEmpty(),"Installation fixture cleanup");
+            }else throw new IOException("Unknown fixture");
+            result.putString("installation",phase+"-pass");
+        }finally{
+            Arrays.fill(pass,Character.MIN_VALUE);
+            if(plain!=null)Arrays.fill(plain,(byte)0);
+        }
+    }
+
     private static void resources(Context ctx)throws Exception{
         Set<String> settingsLabels=new HashSet<>();
         for(String code:LANGUAGES){
