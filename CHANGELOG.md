@@ -1,5 +1,9 @@
 # ITSECQ changelog
 
+## 0.1.91-alpha
+- Add a private in-process Android document provider fixture on API 35.
+- Verify a successful encrypted write, truncated readback rejection, revoked access rejection and clean retry.
+
 ## 0.1.90-alpha
 - Preserve a deferred public-feed refresh across background completion and a rapid foreground return.
 - Prevent duplicate refreshes during reconnect and keep feed refresh separate from an active audit.

@@ -2,7 +2,7 @@
 
 | ID | Status | Impact and next check |
 |---|---|---|
-| REC-01 | Partial | Interrupted restore state fixtures passed on 0.1.86. API 35 reinstall and restart with a staged batch passed on 0.1.87. Verify mid-write termination and real providers. Settings remain a separate commit. |
+| REC-01 | Partial | Interrupted restore state fixtures passed on 0.1.86. API 35 reinstall and restart with a staged batch passed on 0.1.87. The 0.1.91 in-process provider fixture covers truncation and revoked access. Verify mid-write termination and real providers. Settings remain a separate commit. |
 | OFF-01 | Partial | 0.1.89 checked the offline UI on APIs 29, 30 and 35. The 0.1.90 policy adds deterministic foreground reconnect tests. Verify captive portals, source failures and local work on devices. API 26 allows network access in CI. |
 | UI-01 | Partial | Automated dialog and sizing checks do not prove accessibility. Test TalkBack, large text, physical keyboards, rotation, Arabic layout and all translated screens. |
 | DATA-01 | Partial | Local parsers cover documented subsets. Text parsers can omit unsupported records. Worksheet limit is 100 assets. Validate representative redacted fixtures and provenance. |

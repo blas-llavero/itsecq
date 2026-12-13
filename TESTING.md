@@ -25,6 +25,8 @@ On a device with no default network, the activity test presses refresh and check
 
 VerifiedDocumentTest uses synthetic streams for short reads, extra bytes, differing content, null streams, zero progress, close failure, provider revocation and cancellation. The Android picker, remote provider behavior and system grant lifetime still require device verification.
 
+On API 35, DocumentProviderFixture uses one private cache file and an unregistered in-process provider. It verifies exact readback, truncation rejection, revoked read access and a successful retry. Look for `provider=verified-truncated-revoked-retry-pass`. It does not simulate the system picker, persisted URI grants, remote synchronization or device storage failure.
+
 FeedRefreshPolicyTest checks offline startup, manual retry suppression while offline, one reconnect retry, 60-second coalescing, a reconnect that completes in the background and exclusion while an audit is active. It is a deterministic state test and does not prove Android callback delivery or remote-source availability.
 
 ## Activity and package verification

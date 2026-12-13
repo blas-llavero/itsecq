@@ -77,6 +77,10 @@ public final class SmokeInstrumentation extends Instrumentation {
             stage="platform-json";
             require(SourcePayload.parseObject("{\"sample\":\"Català 中文 العربية\"}",512).getString("sample").contains("中文"),"JSON Unicode");
             try{SourcePayload.parseObject("{} {}",32);throw new AssertionError("Trailing data");}catch(IOException|org.json.JSONException expected){}
+            if(android.os.Build.VERSION.SDK_INT>=35){
+                stage="document-provider";DocumentProviderFixture.run(ctx);
+                result.putString("provider","verified-truncated-revoked-retry-pass");
+            }
             stage="pdf-renderer";pdf(ctx);
             try{
                 for(String code:new String[]{"en","ca","ar"}){
@@ -91,7 +95,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             }finally{settings.edit().remove("language").remove("automatic_mode").commit();}
             result.putString("offline",offlineChecked?"no-default-network-pass":"network-present");
             result.putString("smoke","ITSECQ_SMOKE_PASS");
-            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;interrupted-restore;portable-recovery;portable;bundle;json;pdf;ui-mode;scope-guard;ui-save-load;ui-reset;ui-recreate;field-accessibility");
+            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;interrupted-restore;portable-recovery;portable;bundle;json;provider;pdf;ui-mode;scope-guard;ui-save-load;ui-reset;ui-recreate;field-accessibility");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             result.putString("smoke","ITSECQ_SMOKE_FAIL");

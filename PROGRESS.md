@@ -2,6 +2,14 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-13 · v0.1.91-alpha · versionCode 92
+
+Added an isolated API 35 document-provider fixture covering exact encrypted readback, truncation, revoked access and retry. The fixture has no manifest registration, external grant or production data. Verify the `provider=verified-truncated-revoked-retry-pass` marker and all existing gates in GitHub Actions.
+
+### Verified 0.1.90 results
+
+Commit 7cd7d02e81b52ec93c1a46b28728bed0dd75c531 passed [build](https://github.com/blas-llavero/itsecq/actions/runs/49164394606), [compatibility](https://github.com/blas-llavero/itsecq/actions/runs/49164394669) and [evidence](https://github.com/blas-llavero/itsecq/actions/runs/49165049485). The downloaded debug APK matched SHA-256 `63049992e6f708d6eb0097a56cfb0476156615b5e9ccf30ef12a1f953a5c22d1`. API 35 logged reinstall and offline markers. Gates 1 and 2 are fully evidenced for this alpha build. No release approval.
+
 ## 2026-12-13 · v0.1.90-alpha · versionCode 91
 
 Added a deterministic foreground reconnect policy for public feeds. Local Python tests, static policy, shell syntax and whitespace passed. The selected environment did not provide Gradle, so Android compilation and the four-API matrix must be verified by GitHub Actions for the new commit.
