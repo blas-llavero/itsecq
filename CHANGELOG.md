@@ -1,5 +1,9 @@
 # ITSECQ changelog
 
+## 0.1.92-alpha
+- Add one redacted representative collector fixture covering source attribution, private coordinate suppression, exact deduplication and the Android worksheet-limit warning.
+- Record the verified same-commit 0.1.91 build, compatibility, provider and beta evidence.
+
 ## 0.1.91-alpha
 - Add a private in-process Android document provider fixture on API 35.
 - Verify a successful encrypted write, truncated readback rejection, revoked access rejection and clean retry.

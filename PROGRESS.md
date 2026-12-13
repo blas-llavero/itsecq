@@ -2,6 +2,14 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-13 · v0.1.92-alpha · versionCode 93
+
+Added one generated, redacted npm collector acceptance fixture. It checks the exact source label, omission of a candidate public coordinate for a record explicitly marked private, removal of an exact duplicate, exclusion of unused repository metadata and the warning when an export exceeds the 100-asset Android worksheet limit. The fixture does not establish compatibility with a real private registry or replace Android/device import checks. Verify the new exact-SHA workflows before counting either automated gate.
+
+### Verified 0.1.91 results
+
+Commit 6414f11de121b67191cfcca96d6f47b328bd6ed4 passed [build](https://github.com/blas-llavero/itsecq/actions/runs/49165276330), [compatibility](https://github.com/blas-llavero/itsecq/actions/runs/49165276296) and final [evidence](https://github.com/blas-llavero/itsecq/actions/runs/49165941944). API 35 logged `provider=verified-truncated-revoked-retry-pass`, `ITSECQ_REINSTALL_PASS` and `ITSECQ_SMOKE_PASS`. The debug APK metadata report recorded SHA-256 `c418a17172d17b895b5dd8fd034fc279edd4fba4c47f8007ac38ba06424942b9`. Gates 1 and 2 are fully evidenced for this alpha build. The earlier evidence run failed while its companion workflow was incomplete; the final same-SHA run passed without suppressing that result. No release approval.
+
 ## 2026-12-13 · v0.1.91-alpha · versionCode 92
 
 Added an isolated API 35 document-provider fixture covering exact encrypted readback, truncation, revoked access and retry. The fixture has no manifest registration, external grant or production data. Verify the `provider=verified-truncated-revoked-retry-pass` marker and all existing gates in GitHub Actions.

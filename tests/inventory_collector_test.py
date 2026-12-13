@@ -617,6 +617,48 @@ class CollectorTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     c.local_report(source,kind)
 
+    def test_representative_private_provenance_dedup_and_worksheet_limit(self):
+        """One redacted fixture covers the remaining collector acceptance risks."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            modules = root / "node_modules"
+            modules.mkdir()
+            for name, private in (("public-example", False), ("private-example", True)):
+                package = modules / name
+                package.mkdir()
+                (package / "package.json").write_text(json.dumps({
+                    "name": name,
+                    "version": "1.2.3",
+                    "private": private,
+                    "repository": "https://confidential.invalid/redacted",
+                }), encoding="utf-8")
+
+            rows = c.npm_rows(root, True)
+            rows.extend([c.component("public-example", "1.2.3", "library",
+                                     "pkg:npm/public-example@1.2.3")]
+                        + [c.component(f"synthetic-{index:03d}", "1.0", "library")
+                           for index in range(100)])
+            selected, skipped = c.select(rows, "")
+            by_name = {row["name"]: row for row in selected}
+            self.assertEqual(skipped, 0)
+            self.assertEqual(len(selected), 102)
+            self.assertEqual(by_name["public-example"]["purl"],
+                             "pkg:npm/public-example@1.2.3")
+            self.assertNotIn("purl", by_name["private-example"])
+
+            target = root / "representative.cdx.json"
+            with patch.object(c, "npm_rows", return_value=rows), \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(c.main(["--authorized", "--npm-project", str(root),
+                                         "--npm-purls", "--output", str(target)]), 0)
+            exported = target.read_text(encoding="utf-8")
+            notice = output.getvalue()
+            self.assertIn("Sources: Selected npm project (direct installed metadata)", notice)
+            self.assertIn("only 100 total assets per worksheet", notice)
+            self.assertIn("Review candidate npm coordinates", notice)
+            self.assertNotIn("confidential.invalid", exported + notice)
+            self.assertEqual(len(json.loads(exported)["components"]), 102)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"
