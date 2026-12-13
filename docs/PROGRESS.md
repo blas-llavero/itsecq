@@ -2,6 +2,12 @@
 
 Update this file with each development checkpoint. Start by comparing main, app/build.gradle and GitHub Actions for the exact commit. Read [release readiness](RELEASE_READINESS.md), [beta evidence](BETA_EVIDENCE.md) and [test plan](TEST_PLAN.md) before promotion.
 
+## 2026-12-13 · v0.1.86-alpha · versionCode 87
+
+- On ded95cf, [API 29](https://github.com/blas-llavero/itsecq/actions/runs/49141093308/job/151165947552) passed both new recovery scenarios. [API 26](https://github.com/blas-llavero/itsecq/actions/runs/49141093308/job/151165947995) failed before launching the emulator when an unrelated Microsoft package feed returned HTTP 403 at host-libraries.
+- The disposable Ubuntu 24.04 runner now skips installation when libpulse0 is already installed. Otherwise it restricts that package operation to the runner's Ubuntu sources. Signature checks and all Android tests remain enabled. No change to app behavior since v0.1.85-alpha.
+- Verify the new build and compatibility jobs plus the final same-commit beta evidence. See [full backup](FULL_BACKUP.md#interrupted-restoration) for supported recovery and unresolved validation. Next prioritize actual cross-installation recovery and offline behavior. Physical device verification, independent review and owner-controlled signing remain open.
+
 ## 2026-12-13 · v0.1.85-alpha · versionCode 86
 
 - Confirmed fef74ec passed [build 89](https://github.com/blas-llavero/itsecq/actions/runs/49136695653), [compatibility 30](https://github.com/blas-llavero/itsecq/actions/runs/49136695636) and [automated evidence](https://github.com/blas-llavero/itsecq/actions/runs/49137258248). The debug APK checksum matched f45d147a760ebc6e1778e6b1857ae48aa1a9e76383d2378364b74297fb63f890.

@@ -66,8 +66,16 @@ timeout -k 10s 600s "$manager" --sdk_root="$sdk" "platform-tools" "emulator" "$i
 enter_stage host-libraries
 # The API 35 v0.1.58 runner failed before boot: qemu could not load libpulse.so.0.
 # -no-audio disables guest audio but does not remove the host linker dependency.
-sudo timeout -k 10s 300s apt-get update -qq
-sudo timeout -k 10s 300s apt-get install -y --no-install-recommends libpulse0
+# Ubuntu 24.04 hosted runners include unrelated vendor feeds. Use only the
+# runner's Ubuntu sources for this dependency, preserving apt signature checks.
+if ! dpkg-query -W -f='${Status}\n' libpulse0 2>/dev/null | grep -Fxq 'install ok installed'; then
+    ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+    [[ -s "$ubuntu_sources" ]] || { note "Ubuntu package sources unavailable"; exit 1; }
+    apt_options=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o Dir::Etc::sourceparts=-
+                 -o APT::Get::List-Cleanup=0 -o Acquire::Retries=2)
+    sudo timeout -k 10s 300s apt-get "${apt_options[@]}" update -qq
+    sudo timeout -k 10s 300s apt-get "${apt_options[@]}" install -y --no-install-recommends libpulse0
+fi
 qemu="$sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64"
 [[ -x "$qemu" ]] || { note "QEMU binary unavailable"; exit 1; }
 ldd "$qemu" >> "$report" 2>&1
