@@ -92,3 +92,22 @@ Use an authorized local JSON export of one project's resolved sbt UpdateReport. 
 `python3 collectors/inventory.py --authorized --sbt-report update.json --java-scope compile --output scala.cdx.json`
 
 The configuration may also be an object with a name. Select one exact configuration. Export resolved artifact names including Scala cross-version suffixes. Evicted modules are ignored. Missing or ambiguous eviction status in the selected scope fails the import. Limits are 4 MiB, 100 configurations and 2,000 module entries across the report. No build execution, network access, source parsing, or installation inference. Text dependency trees, build.sbt and binary caches are unsupported. Optional --java-purls adds candidate Maven identifiers for review. Check private sources before sharing any output. Synthetic fixture coverage only.
+
+## Automatic local report selection
+
+From v0.1.83-alpha, supply a single authorized file to the optional desktop collector. It selects a reader by exact filename. For example, use `python3 collectors/inventory.py --authorized --local-report Package.resolved --output swift.cdx.json`. For a renamed file, add `--format swift`. Import the resulting CycloneDX JSON in Android after reviewing the content. The selector never searches folders, runs package managers, combines scopes, adds PURLs or falls back to machine inventory. An unknown filename without a format override fails. New text readers recognize only the subsets below. Skipped entries and names without versions can leave coverage incomplete.
+
+| Filename | Format | Supported observations |
+|---|---|---|
+| Package.resolved | swift | SwiftPM schema 1, 2 or 3 pins with version, excluding branch pins |
+| pub-deps.json | pub | Dart Pub dependencies JSON with root and packages, excluding root |
+| Manifest.toml | julia | Julia Pkg manifest 2.0 dependency tables with version, Python 3.11+ |
+| cpanfile.snapshot | cpan | Perl Carton 1.0 DISTRIBUTIONS headers, excluding module metadata |
+| mix.lock | hex | Single-line Elixir Hex package tuples with literal atom names |
+| rebar.lock | rebar | Erlang version 1.x lock with literal binary pkg tuples only |
+| plan.json | cabal | Haskell Cabal install-plan, excluding local style |
+| stack-deps.txt | stack | Haskell Stack plain package and numeric version pairs |
+| luarocks.tsv | luarocks | LuaRocks tab-separated name, version, installed and tree columns |
+| Gemfile.lock, renv.lock, cargo-metadata.json, go-modules.json, pip-list.json | bundler, renv, cargo, go, pip | Existing readers with the same limits as their dedicated options |
+
+These are offline observations. Plans and locks do not prove installation. Text readers are extractors without full syntax validation. Unsupported entries such as Git dependencies may be omitted entirely. Review the original report separately. Package names and versions may identify private software. Keep separate outputs per source to preserve scope. The Android worksheet still limits the number of assets to 100. Use --match to narrow the selection. Fixtures are synthetic.

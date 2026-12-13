@@ -567,6 +567,56 @@ class CollectorTests(unittest.TestCase):
                     with self.assertRaises(SystemExit):
                         c.main(["--authorized","--output",str(target)]+extra)
 
+    def test_auto_report_formats(self):
+        cases = {
+            "Package.resolved": '{"version":3,"pins":[{"identity":"sample","location":"confidential_marker_42","state":{"version":"1.0"}},{"identity":"branch","state":{"branch":"main"}}]}',
+            "pub-deps.json": '{"root":"confidential_marker_42","packages":[{"name":"confidential_marker_42","version":"2.0"},{"name":"sample","version":"1.0"}]}',
+            "plan.json": '{"install-plan":[{"type":"configured","style":"local","pkg-name":"confidential_marker_42","pkg-version":"2"},{"type":"pre-existing","pkg-name":"sample","pkg-version":"1.0"}]}',
+            "cpanfile.snapshot": "# carton snapshot format: version 1.0\nDISTRIBUTIONS\n  sample-1.0\n    pathname: confidential_marker_42\n",
+            "mix.lock": '%{\n  "sample": {:hex, :sample, "1.0", "confidential_marker_42", [:mix], [], "hexpm", "confidential_marker_42"},\n}\n',
+            "stack-deps.txt": "sample 1.0\n",
+            "rebar.lock": '{"1.2", [{<<"sample">>,{pkg,<<"sample">>,<<"1.0">>},0}]}.',
+            "luarocks.tsv": "sample\t1.0\tinstalled\t/confidential_marker_42/path\n",
+            "pip-list.json": '[{"name":"sample","version":"1.0","location":"confidential_marker_42"}]',
+            "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    sample (1.0)\n",
+        }
+        if c.sys.version_info >= (3,11):
+            cases["Manifest.toml"] = 'manifest_format = "2.0"\n[[deps.sample]]\nversion = "1.0"\npath = "confidential_marker_42"\n'
+        with tempfile.TemporaryDirectory() as d, patch.object(c,"command",side_effect=AssertionError):
+            for name, content in cases.items():
+                with self.subTest(name=name), contextlib.redirect_stdout(io.StringIO()) as out:
+                    source = Path(d).resolve() / name
+                    target = source.with_name(name+".cdx.json")
+                    source.write_text(content)
+                    self.assertEqual(c.main(["--authorized","--local-report",str(source),"--output",str(target)]),0)
+                    self.assertEqual(json.loads(target.read_text())["components"],[c.component("sample","1.0","library")])
+                    self.assertNotIn("confidential_marker_42",out.getvalue()+target.read_text())
+
+    def test_auto_report_boundaries(self):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), patch.object(c,"linux_rows",side_effect=AssertionError):
+            source = Path(d).resolve() / "unknown.json"
+            target = source.with_name("export.json")
+            source.write_text('{"version":1,"object":{"pins":[{"package":"Example","state":{"version":"1.2"}}]}}')
+            args = ["--output",str(target)]
+            for flags in (["--local-report",str(source)],["--authorized","--local-report",""],
+                          ["--authorized","--format","swift"],["--authorized","--local-report",str(source),"--python-packages"]):
+                with self.assertRaises(SystemExit):
+                    c.main(args+flags)
+            args += ["--authorized","--local-report",str(source)]
+            self.assertEqual(c.main(args),1)
+            self.assertFalse(target.exists())
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(args+["--format","swift"]),0)
+            with patch.object(c,"MAX_BYTES",4), self.assertRaises(ValueError):
+                c.local_report(source,"swift")
+            with patch.object(c,"MAX_COMPONENTS",0), self.assertRaises(ValueError):
+                c.local_report(source,"swift")
+            for kind, content in (("swift",'{"version":2,"version":3,"pins":[]}'),("pub","{}"),
+                                  ("cabal",'{"install-plan":[null]}'),("hex","invalid"),("cpan","invalid")):
+                source.write_text(content)
+                with self.assertRaises(ValueError):
+                    c.local_report(source,kind)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

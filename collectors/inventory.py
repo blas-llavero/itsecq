@@ -418,15 +418,18 @@ JAVA_VERSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:+~-]{0,79}")
 JAVA_SCOPE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
 MAVEN_SCOPES = ("compile", "runtime", "test", "provided", "system", "import")
 
-def java_report(path):
+def report_text(path):
     source = Path(path).absolute()
     if ".." in source.parts or not all(local_kind(p, stat.S_ISDIR) for p in source.parents) or not local_kind(source, stat.S_ISREG):
-        raise ValueError("Ordinary local JSON report required")
+        raise ValueError("Ordinary local report required")
     with source.open("rb") as stream:
         raw = stream.read(MAX_BYTES + 1)
     if not raw or len(raw) > MAX_BYTES:
-        raise ValueError("Java report size")
-    root = json.loads(raw.decode("utf-8"), object_pairs_hook=strict_object,
+        raise ValueError("Local report size")
+    return raw.decode("utf-8")
+
+def java_report(path):
+    root = json.loads(report_text(path), object_pairs_hook=strict_object,
                       parse_constant=reject_constant)
     if not isinstance(root, dict):
         raise ValueError("Java report object required")
@@ -898,6 +901,137 @@ def bundler_rows(path, include_purls):
         rows.append(component(name if public else "Ruby other source: " + name, version, "library", purl))
     return rows
 
+# One explicitly chosen file, never a project scan or a package-manager call.
+REPORT_NAMES = {
+    "Package.resolved": "swift", "pub-deps.json": "pub", "Manifest.toml": "julia",
+    "cpanfile.snapshot": "cpan", "mix.lock": "hex", "plan.json": "cabal",
+    "stack-deps.txt": "stack", "rebar.lock": "rebar",
+    "luarocks.tsv": "luarocks", "renv.lock": "renv", "Gemfile.lock": "bundler",
+    "cargo-metadata.json": "cargo", "go-modules.json": "go", "pip-list.json": "pip",
+}
+
+def package_row(name, version):
+    if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}", name)
+            or not isinstance(version, str) or not re.fullmatch(r"v?[0-9][A-Za-z0-9._+~-]{0,78}", version)
+            or version.endswith("+")):
+        return None
+    return component(name, version, "library")
+
+def json_packages(root, key):
+    entries = root.get(key) if isinstance(root, dict) else None
+    if not isinstance(entries, list) or len(entries) > MAX_COMPONENTS:
+        raise ValueError("Invalid package list")
+    for item in entries:
+        if not isinstance(item, dict):
+            raise ValueError("Invalid package entry")
+        yield item
+
+def resolved_rows(path, kind):
+    root = java_report(path)
+    rows = []
+    if kind == "swift":
+        schema = root.get("version")
+        if type(schema) is not int or schema not in (1, 2, 3):
+            raise ValueError("Unsupported Swift lock version")
+        for pin in json_packages(root.get("object") if schema == 1 else root, "pins"):
+            state = pin.get("state")
+            if not isinstance(state, dict):
+                raise ValueError("Missing Swift state")
+            name = pin.get("package" if schema == 1 else "identity")
+            rows.append(None if state.get("branch") else package_row(name, state.get("version")))
+    elif kind == "pub":
+        if not isinstance(root.get("root"), str) or not root["root"]:
+            raise ValueError("Missing Pub root")
+        for item in json_packages(root, "packages"):
+            if item.get("kind") == "root" or item.get("name") == root["root"]:
+                continue
+            rows.append(package_row(item.get("name"), item.get("version")))
+    elif kind == "cabal":
+        for unit in json_packages(root, "install-plan"):
+            if unit.get("type") not in ("configured", "pre-existing"):
+                raise ValueError("Unknown Cabal unit")
+            if unit.get("style") != "local":
+                rows.append(package_row(unit.get("pkg-name"), unit.get("pkg-version")))
+    else:
+        raise ValueError("Unknown report")
+    return rows
+
+def manifest_rows(data):
+    try:
+        import tomllib
+    except ImportError as exc:
+        raise ValueError("Julia manifests require Python 3.11+") from exc
+    root = tomllib.loads(data)
+    deps = root.get("deps")
+    if root.get("manifest_format") != "2.0" or not isinstance(deps, dict):
+        raise ValueError("Julia Manifest v2 required")
+    rows = []
+    for name, entries in deps.items():
+        for entry in json_packages(deps, name):
+            if len(rows) >= MAX_COMPONENTS:
+                raise ValueError("Julia module limit")
+            rows.append(package_row(name, entry.get("version")))
+    return rows
+
+def text_packages(data, kind):
+    if kind == "julia":
+        return manifest_rows(data)
+    rows = []
+    if kind == "hex" and not (data.strip().startswith("%{") and data.strip().endswith("}")):
+        raise ValueError("Expected Mix lock map")
+    if kind == "cpan" and not data.startswith("# carton snapshot format: version 1.0"):
+        raise ValueError("Expected Carton snapshot")
+    if kind == "rebar":
+        # Extract literal package tuples only. Never load an Erlang term.
+        if not re.match(r'^\s*\{"1\.[0-9]+",\s*\[', data):
+            raise ValueError("Expected versioned rebar lock")
+        for match in re.finditer(r'\{\s*<<"[a-zA-Z0-9_-]+">>,\s*\{pkg,\s*<<"([a-zA-Z0-9_-]+)">>,\s*<<"([^"]+)">>\}', data):
+            if len(rows) >= MAX_COMPONENTS:
+                raise ValueError("Package limit")
+            rows.append(package_row(*match.groups()))
+        return rows
+    in_dists = False
+    for line in data.splitlines():
+        if not line.strip():
+            continue
+        if kind == "cpan":
+            if not line[0].isspace():
+                in_dists = line == "DISTRIBUTIONS"
+                continue
+            if not in_dists or not re.match(r"^  \S", line):
+                continue
+            match = re.fullmatch(r"  (.{1,100})-(v?[0-9][A-Za-z0-9._+~]{0,78})", line)
+        elif kind == "hex":
+            if line.strip() in ("%{", "}"):
+                continue
+            # Only literal one-line Hex tuples. Never evaluate Elixir terms.
+            match = re.fullmatch(r'\s*"[^"]+":\s*\{:hex,\s*:([a-z][a-z0-9_]*),\s*"([^"]+)",.*\},?\s*', line)
+        elif kind == "stack":
+            match = re.fullmatch(r"([A-Za-z0-9-]+)[ \t]+([0-9]+(?:\.[0-9]+)*)", line)
+        elif kind == "luarocks":
+            match = re.fullmatch(r"([^\t]+)\t([^\t]+)\tinstalled\t.+", line)
+        else:
+            raise ValueError("Unsupported report")
+        if len(rows) >= MAX_COMPONENTS:
+            raise ValueError("Package limit")
+        rows.append(package_row(*match.groups()) if match else None)
+    return rows
+
+def local_report(path, kind):
+    if kind == "auto":
+        kind = REPORT_NAMES.get(Path(path).name)
+    if kind not in REPORT_NAMES.values():
+        raise ValueError("Unknown local report")
+    readers = {"renv": renv_rows, "bundler": bundler_rows, "pip": pip_report_rows,
+               "cargo": cargo_report_rows, "go": go_report_rows}
+    if kind in readers:
+        rows = readers[kind](path, False)
+    elif kind in ("swift", "pub", "cabal"):
+        rows = resolved_rows(path, kind)
+    else:
+        rows = text_packages(report_text(path), kind)
+    return rows, ["Local report (" + kind + ")"]
+
 def select(rows, pattern):
     # Exact tuple deduplication within this source only; never assert physical identity.
     unique = {}
@@ -965,7 +1099,16 @@ def main(argv=None):
     parser.add_argument("--renv-purls", action="store_true", help="Include candidate CRAN coordinates; review before disclosure")
     parser.add_argument("--bundler-lock", help="Read an existing authorized Gemfile.lock")
     parser.add_argument("--bundler-purls", action="store_true", help="Include candidate RubyGems coordinates; review before disclosure")
+    parser.add_argument("--local-report", help="One authorized offline report, auto-selected by filename")
+    parser.add_argument("--format", choices=["auto"] + sorted(REPORT_NAMES.values()), help="Override local report format")
     args = parser.parse_args(argv)
+    if any(isinstance(v, str) and not v.strip() for k, v in vars(args).items() if k != "match"):
+        parser.error("Empty input or output argument")
+    if args.format and not args.local_report:
+        parser.error("--format requires --local-report")
+    if args.local_report and any(v for k, v in vars(args).items()
+                                 if k not in ("local_report", "format", "match", "output", "authorized")):
+        parser.error("Use --local-report separately")
     if not args.authorized:
         parser.error("Explicit local inventory authorization is required")
     if args.python_purls and not args.python_packages:
@@ -1023,7 +1166,9 @@ def main(argv=None):
     if args.bundler_lock and (args.renv_lock or args.conan_report or args.vcpkg_status or args.cargo_report or args.go_report or args.composer_lock or args.nuget_report or args.conda_report or args.pip_report or java_source or args.kubernetes_pods or args.docker_local or args.npm_project or args.python_packages or args.python_purls):
         parser.error("Use a separate export for Bundler locks")
     try:
-        if args.bundler_lock:
+        if args.local_report:
+            rows, sources = local_report(args.local_report, args.format or "auto")
+        elif args.bundler_lock:
             rows, sources = bundler_rows(args.bundler_lock, args.bundler_purls), ["Local Bundler lock"]
         elif args.renv_lock:
             rows, sources = renv_rows(args.renv_lock, args.renv_purls), ["Local renv lock"]
@@ -1072,6 +1217,8 @@ def main(argv=None):
         print(f"Exported: {len(rows)}; invalid/missing/unsupported records skipped: {skipped}")
         if len(rows) > 100:
             print("ITSECQ currently accepts only 100 total assets per worksheet; select a subset.")
+        if args.local_report:
+            print("Local report observations only. Review scope and private names before sharing.")
         if args.python_purls:
             print("Review candidate PyPI coordinates: private packages must not be sent to public services.")
         if args.npm_project:
