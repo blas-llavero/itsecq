@@ -2,6 +2,14 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-13 · v0.1.90-alpha · versionCode 91
+
+Added a deterministic foreground reconnect policy for public feeds. Local Python tests, static policy, shell syntax and whitespace passed. The selected environment did not provide Gradle, so Android compilation and the four-API matrix must be verified by GitHub Actions for the new commit.
+
+### Verified 0.1.89 results
+
+Commit 7e31aad805d933f2b31e04b743cd684918217c26 passed [build](https://github.com/blas-llavero/itsecq/actions/runs/49145837101), [compatibility](https://github.com/blas-llavero/itsecq/actions/runs/49145837109) and [evidence](https://github.com/blas-llavero/itsecq/actions/runs/49146435589). API 35 verified APK metadata, reinstall recovery and SHA-256 `79d1a9b17254c7753253dbf2b4856c8d159d755be604c74f3a67b09cba173472`. APIs 29, 30 and 35 reported `no-default-network-pass`; API 26 reported `network-present`. Every API reported `ui-recreate`, `field-accessibility` and `ITSECQ_SMOKE_PASS`. Gates 1 and 2 are fully evidenced for this alpha build. No release approval.
+
 ## 2026-12-13 · v0.1.89-alpha · versionCode 90
 
 Added lifecycle and contextual action checks, a package verifier and four negative/positive test groups. Verify the debug metadata, recreation markers and final same-commit evidence. Local tests passed. No owner signing operation performed.

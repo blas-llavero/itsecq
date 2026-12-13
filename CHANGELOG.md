@@ -1,5 +1,10 @@
 # ITSECQ changelog
 
+## 0.1.90-alpha
+- Preserve a deferred public-feed refresh across background completion and a rapid foreground return.
+- Prevent duplicate refreshes during reconnect and keep feed refresh separate from an active audit.
+- Add deterministic policy tests for offline startup, reconnect, foreground state, coalescing and audit exclusion.
+
 ## 0.1.89-alpha
 - Exercise activity recreation with changed language, mode and revoked scope. Validate contextual controls for labels and minimum layout dimensions.
 - Add an offline verifier for APK identity, certificate fingerprint, alignment and checksum. Run the separate debug check on API 35.

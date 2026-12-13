@@ -187,8 +187,8 @@ public final class MainActivity extends Activity {
     private final java.util.Map<String,NvdClient.Result> nvdResults=new java.util.HashMap<>();
     private boolean nvdBusy=false;
     private final ExecutorService feedExecutor=Executors.newSingleThreadExecutor();
-    private boolean feedBusy=false,feedAttempted=false;
-    private long feedLastStart=-1,feedSuccessElapsed=-1;
+    private final FeedRefreshPolicy publicRefresh=new FeedRefreshPolicy();
+    private long feedSuccessElapsed=-1;
     private String feedAttemptUtc="";
     private KevClient.Catalog startupKev;
     private EpssFeed.Feed startupEpss;
@@ -211,7 +211,6 @@ public final class MainActivity extends Activity {
             new AlertDialog.Builder(this).setTitle(VendorFeed.NAMES[i]).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
         }).setNegativeButton(android.R.string.cancel,null).show();
     }
-    private boolean feedOffline;
     private android.net.ConnectivityManager.NetworkCallback feedCallback;
 
     private boolean feedNetworkAvailable(){
@@ -232,13 +231,13 @@ public final class MainActivity extends Activity {
             @Override public void onCapabilitiesChanged(android.net.Network network,android.net.NetworkCapabilities caps){
                 if(feedCallback!=this)return;
                 if(!feedNetworkAvailable()){
-                    feedOffline=true;
+                    publicRefresh.disconnected();
                     updateFeedStatus();
-                }else if(feedOffline)refreshFeeds(false);
+                }else if(publicRefresh.offline())refreshFeeds(false);
             }
             @Override public void onLost(android.net.Network network){
                 if(feedCallback==this&&!feedNetworkAvailable()){
-                    feedOffline=true;
+                    publicRefresh.disconnected();
                     updateFeedStatus();
                 }
             }
@@ -259,30 +258,24 @@ public final class MainActivity extends Activity {
     }
     private String feedText(){
         StringBuilder s=new StringBuilder(t(R.string.feed_notice)).append("\n\n");
-        if(feedOffline)s.append(t(R.string.feed_offline)).append("\n");
-        else if(feedBusy)s.append(t(R.string.feed_running)).append("\n");
+        if(publicRefresh.offline())s.append(t(R.string.feed_offline)).append("\n");
+        else if(publicRefresh.busy())s.append(t(R.string.feed_running)).append("\n");
         if(!feedAttemptUtc.isEmpty())s.append(t(R.string.feed_attempt)).append(": ").append(feedAttemptUtc).append("\n");
         s.append("CISA KEV: ").append(autoState(startupKevState)).append("\n");
         if(startupKev!=null)s.append(startupKev.version).append(" | ").append(startupKev.released).append(" | UTC: ").append(startupKev.checked).append("\n");
         s.append("FIRST EPSS: ").append(autoState(startupEpssState)).append("\n");
         if(startupEpss!=null)s.append(startupEpss.model).append(" | ").append(startupEpss.date).append(" | UTC: ").append(startupEpss.checked).append("\n");
         for(int i=0;i<vendorStates.length;i++)s.append(vendorSummary(i)).append("\n");
-        if(!feedBusy&&feedAttempted&&(startupKevState!=1||startupEpssState!=1||vendorStates[0]!=1||vendorStates[1]!=1||vendorStates[2]!=1))s.append(t(R.string.feed_error)).append("\n");
+        if(!publicRefresh.busy()&&publicRefresh.attempted()&&(startupKevState!=1||startupEpssState!=1||vendorStates[0]!=1||vendorStates[1]!=1||vendorStates[2]!=1))s.append(t(R.string.feed_error)).append("\n");
         s.append(t(R.string.feed_private));
         return s.toString();
     }
     private void updateFeedStatus(){if(feedStatus!=null)feedStatus.setText(feedText());}
     private void refreshFeeds(boolean manual){
-        if(feedBusy||autoAuditActive!=null)return;
-        long now=android.os.SystemClock.elapsedRealtime();
-        if(!feedNetworkAvailable()){
-            feedOffline=true;
-            updateFeedStatus();
-            return;
+        if(!publicRefresh.begin(android.os.SystemClock.elapsedRealtime(),manual,feedNetworkAvailable(),autoAuditActive!=null)){
+            updateFeedStatus();return;
         }
-        if(!manual&&!feedOffline&&feedLastStart>=0&&now-feedLastStart<60000)return;
-        feedOffline=false;
-        feedLastStart=now;feedBusy=true;feedAttempted=true;feedAttemptUtc=java.time.Instant.now().toString();
+        feedAttemptUtc=java.time.Instant.now().toString();
         startupKev=null;startupEpss=null;startupKevState=0;startupEpssState=0;feedSuccessElapsed=-1;java.util.Arrays.fill(vendorFeeds,null);java.util.Arrays.fill(vendorStates,0);updateFeedStatus();
         feedExecutor.execute(()->{
             KevClient.Catalog k=null;EpssFeed.Feed e=null;
@@ -301,12 +294,9 @@ public final class MainActivity extends Activity {
             }
             runOnUiThread(()->{
                 if(!alive())return;
-                feedBusy=false;
-                boolean online=feedNetworkAvailable();
-                boolean retry=feedOffline&&feedCallback!=null&&online;
-                feedOffline=!online;
+                boolean retry=publicRefresh.finish(feedNetworkAvailable());
                 updateFeedStatus();
-                if(retry)refreshFeeds(true);
+                if(retry)refreshFeeds(false);
             });
         });
     }
@@ -365,7 +355,7 @@ public final class MainActivity extends Activity {
         return true;
     }
     private void automaticAudit(){
-        if(feedBusy){info(R.string.feed_title,t(R.string.feed_running));return;}
+        if(publicRefresh.busy()){info(R.string.feed_title,t(R.string.feed_running));return;}
         if(worksheetBusy()){info(R.string.auto_title,t(R.string.vault_busy));return;}
         if(!validScope()||!cleanScope()){info(R.string.auto_title,t(R.string.corr_scope));return;}
         if(autoAuditCurrent(autoAuditLast)){
@@ -399,7 +389,7 @@ public final class MainActivity extends Activity {
                 if(!autoAuditCurrent(run)||worksheetBusy())return;
                 new AlertDialog.Builder(this).setTitle(R.string.auto_title).setMessage(t(R.string.auto_consent)+"\n"+t(R.string.registry_consent)+"\n\n"+t(R.string.kev_consent)+"\n"+t(R.string.feed_notice)+"\n\n"+getString(R.string.auto_progress,0,run.queries))
                     .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.auto_start,(x,y)->{
-                        if(autoAuditCurrent(run)&&!worksheetBusy()&&!feedBusy&&guidanceForeground)startAutoAudit(run);
+                        if(autoAuditCurrent(run)&&!worksheetBusy()&&!publicRefresh.busy()&&guidanceForeground)startAutoAudit(run);
                     }).show();
             }).create();
         picker.show();
@@ -479,7 +469,7 @@ public final class MainActivity extends Activity {
                 runOnUiThread(()->{
                     if(!alive()||autoAuditActive!=r)return;
                     autoAuditActive=null;if(autoAuditDialog!=null){autoAuditDialog.dismiss();autoAuditDialog=null;}
-                    if(feedOffline&&feedCallback!=null)refreshFeeds(false);
+                    if(publicRefresh.offline()&&feedCallback!=null)refreshFeeds(false);
                     if(!autoAuditCurrent(r))return;
                     autoAuditLast=r;
                     try{historicalRun=captureHistory(r);}catch(Exception e){historicalRun=null;if(guidanceForeground)Toast.makeText(this,R.string.history_error,Toast.LENGTH_LONG).show();}
@@ -2243,7 +2233,7 @@ public final class MainActivity extends Activity {
     }
     private void startAutomaticWorkflow(){
         if(!automaticMode()||worksheetBusy()||!validScope()||!cleanScope()){info(R.string.auto_title,t(R.string.corr_scope));return;}
-        if(feedBusy){info(R.string.feed_title,t(R.string.feed_running));return;}
+        if(publicRefresh.busy()){info(R.string.feed_title,t(R.string.feed_running));return;}
         final int rev=scopeRevision,fg=collectorForegroundRevision;
         final String c=company.getText().toString(),s=scope.getText().toString();
         final boolean[] network={false};
@@ -3312,8 +3302,8 @@ public final class MainActivity extends Activity {
             final boolean saved=ok;runOnUiThread(()->{if(alive()){pdfBusy=false;info(R.string.pdf_title,t(saved?R.string.pdf_saved:R.string.pdf_error));}});
         });
     }
-    @Override protected void onStart(){super.onStart();observeFeedNetwork();refreshFeeds(false);}
-    @Override protected void onStop(){stopObservingFeedNetwork();super.onStop();}
+    @Override protected void onStart(){super.onStart();publicRefresh.start();observeFeedNetwork();refreshFeeds(false);}
+    @Override protected void onStop(){publicRefresh.stop();stopObservingFeedNetwork();super.onStop();}
     @Override protected void onResume(){super.onResume();guidanceForeground=true;}
     @Override protected void onPause(){collectorForegroundRevision++;guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.requestStop();if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
     @Override protected void onDestroy(){feedExecutor.shutdownNow();if(autoAuditActive!=null)autoAuditActive.requestStop();autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;pendingPortable=null;super.onDestroy();}
