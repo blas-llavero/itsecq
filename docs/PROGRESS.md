@@ -2,6 +2,13 @@
 
 Update this file with each development checkpoint. Start by comparing main, app/build.gradle and GitHub Actions for the exact commit. Read [release readiness](RELEASE_READINESS.md), [beta evidence](BETA_EVIDENCE.md) and [test plan](TEST_PLAN.md) before promotion.
 
+## 2026-12-13 · v0.1.85-alpha · versionCode 86
+
+- Confirmed fef74ec passed [build 89](https://github.com/blas-llavero/itsecq/actions/runs/49136695653), [compatibility 30](https://github.com/blas-llavero/itsecq/actions/runs/49136695636) and [automated evidence](https://github.com/blas-llavero/itsecq/actions/runs/49137258248). The debug APK checksum matched f45d147a760ebc6e1778e6b1857ae48aa1a9e76383d2378364b74297fb63f890.
+- Added [interrupted restore recovery](FULL_BACKUP.md#interrupted-restoration) to the encrypted vault. New Android checks cover pending cleanup, committed replay, duplicate prevention, destination collisions and password recovery after removal of original synthetic keys.
+- Local checks passed for 42 Python tests, help in ten languages, static policy and whitespace. Confirm interrupted-restore and portable-recovery in the latest Android logs. Check beta evidence against the exact SHA.
+- Next steps include cross-installation validation, storage-provider failures, real process termination, offline operation and accessibility. Owner-controlled signing and independent review remain open. Never use real audits for destructive tests.
+
 ## 2026-12-13 · v0.1.84-alpha · versionCode 85
 
 - Confirmed v0.1.82-alpha passed all four APIs and [automated beta evidence](https://github.com/blas-llavero/itsecq/actions/runs/49133793483) for e7159dc. Its debug APK SHA-256 was 1baae2dfa965192fd03a511a204635f7c9745990d8198692de5411b95d41f119.

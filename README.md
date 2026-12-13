@@ -321,3 +321,7 @@ Import resolved Scala modules from a local sbt report for a single configuration
 ## Automatic local report selection (v0.1.83-alpha)
 
 The optional Python collector recognizes 14 report filenames including SwiftPM, Dart Pub, Julia Pkg, Perl Carton, Hex, Rebar, Cabal, Stack and LuaRocks. See [formats and limits](docs/LOCAL_COLLECTORS.md#automatic-local-report-selection).
+
+## Interrupted backup restoration (v0.1.85-alpha)
+
+The encrypted vault now stages full-backup imports before committing the audit batch. See [recovery behavior and limits](docs/FULL_BACKUP.md#interrupted-restoration).

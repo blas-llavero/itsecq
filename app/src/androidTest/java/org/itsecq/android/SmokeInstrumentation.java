@@ -59,6 +59,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             stage="localized-resources";resources(ctx);
             stage="keystore-vault";storage(vault);
             stage="multi-slot-recovery";multiSlot(vault);
+            stage="interrupted-restore";interruptedRestore(ctx,vault);
+            stage="portable-recovery";portableRecovery(ctx,vault);
             stage="portable-backups";portable();
             stage="platform-json";
             require(SourcePayload.parseObject("{\"sample\":\"Català 中文 العربية\"}",512).getString("sample").contains("中文"),"JSON Unicode");
@@ -75,7 +77,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 interactive(ctx,vault);
             }finally{settings.edit().remove("language").remove("automatic_mode").commit();}
             result.putString("smoke","ITSECQ_SMOKE_PASS");
-            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;portable;bundle;json;pdf;ui-mode;scope-guard;ui-save-load;ui-reset");
+            result.putString("coverage","resources-10;activity-3;keystore;multi-slot;interrupted-restore;portable-recovery;portable;bundle;json;pdf;ui-mode;scope-guard;ui-save-load;ui-reset");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             result.putString("smoke","ITSECQ_SMOKE_FAIL");
@@ -153,6 +155,70 @@ public final class SmokeInstrumentation extends Instrumentation {
         }
         require(vault.list().isEmpty(),"Fixture cleanup");
     }
+    private static void interruptedRestore(Context ctx,AuditVault vault)throws Exception{
+        require(vault.list().isEmpty(),"Empty recovery fixture");
+        File root=ctx.getNoBackupFilesDir();
+        File pending=new File(root,AuditVault.PENDING),ready=new File(root,AuditVault.READY);
+        String original=fixture("CI existing"),first=fixture("CI staged A"),second=fixture("CI staged B");
+        String base=vault.saveNew(original);
+        try{
+            String abandoned=vault.saveNew(first);
+            byte[] abandonedCopy=vault.encryptedCopy(abandoned);
+            File staged=new File(root,"audit-v2-"+abandoned+".enc");
+            require(pending.mkdir()&&staged.renameTo(new File(pending,staged.getName())),"Stage interrupted write");
+            require(new File(pending,staged.getName()+".reserved").createNewFile(),"Interrupted reservation");
+            AuditVault reopened=new AuditVault(ctx);
+            require(reopened.list().size()==1&&!pending.exists(),"Discard uncommitted batch");
+            rejected(()->reopened.recoverArchive(abandonedCopy));
+            require(original.equals(reopened.read(slot(reopened,base))),"Preserve prior slot");
+
+            // Model a committed batch interrupted after its first move.
+            reopened.saveNew(first);
+            String remaining=reopened.saveNew(second);
+            File last=new File(root,"audit-v2-"+remaining+".enc");
+            require(ready.mkdir()&&last.renameTo(new File(ready,last.getName())),"Stage committed batch");
+            AuditVault resumed=new AuditVault(ctx);
+            require(resumed.exportAll().containsAll(Arrays.asList(original,first,second))&&!ready.exists(),"Complete committed batch");
+            require(resumed.list().size()==3&&resumed.exportAll().size()==3,"No duplicate recovery");
+
+            // A stale destination must never replace a saved audit or destroy its key.
+            File existing=new File(root,"audit-v2-"+base+".enc");
+            File collision=new File(ready,existing.getName());
+            require(ready.mkdir()&&collision.createNewFile(),"Collision fixture");
+            rejected(()->resumed.list());
+            require(collision.delete(),"Remove synthetic collision");
+            require(resumed.list().size()==3&&original.equals(resumed.read(slot(resumed,base))),"Collision preserved original");
+        }finally{
+            for(AuditVault.Slot row:vault.list())vault.remove(row);
+        }
+    }
+
+    private static void portableRecovery(Context ctx,AuditVault vault)throws Exception{
+        require(vault.list().isEmpty(),"Empty portable fixture");
+        char[] password="synthetic-only-recovery-passphrase".toCharArray();
+        byte[] plain=null,recovered=null;
+        try{
+            String a=fixture("CI català"),b=fixture("CI العربية");
+            String oldId=vault.saveNew(a);
+            vault.saveNew(b);
+            byte[] bound=vault.encryptedCopy(oldId);
+            plain=BackupBundle.encode("{}",vault.exportAll());
+            byte[] portable=PortableAudit.encryptPayload(plain,password,true);
+            for(AuditVault.Slot row:vault.list())vault.remove(row);
+            AuditVault fresh=new AuditVault(ctx);
+            rejected(()->fresh.recoverArchive(bound));
+            recovered=PortableAudit.decryptPayload(portable,password,true);
+            fresh.saveMany(BackupBundle.decode(recovered).audits);
+            require(fresh.list().size()==2&&fresh.exportAll().containsAll(Arrays.asList(a,b)),"Portable restore after key deletion");
+            rejected(()->fresh.recoverArchive(bound));
+        }finally{
+            Arrays.fill(password,Character.MIN_VALUE);
+            if(plain!=null)Arrays.fill(plain,(byte)0);
+            if(recovered!=null)Arrays.fill(recovered,(byte)0);
+            for(AuditVault.Slot row:vault.list())vault.remove(row);
+        }
+    }
+
     private static void portable()throws Exception{
         String json=fixture("CI portable");
         char[] pass="fixture-only-random-style-password".toCharArray(),wrong="fixture-only-wrong-password".toCharArray();

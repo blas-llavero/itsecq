@@ -33,7 +33,8 @@ final class AuditVault {
         final String id,company,scope,domain,date,name;final boolean readable;
         Slot(String id,String company,String scope,String domain,String date,String name,boolean readable){this.id=id;this.company=company;this.scope=scope;this.domain=domain;this.date=date;this.name=name;this.readable=readable;}
     }
-    private java.util.Set<String> ids()throws IOException{
+    private java.util.Set<String> ids()throws Exception{
+        recoverRestore();
         java.util.Set<String> result=new java.util.TreeSet<>();
         File[] entries=directory.listFiles();if(entries==null)throw new IOException("Directory");
         for(File entry:entries){
@@ -83,20 +84,74 @@ final class AuditVault {
             return result;
         }
     }
+    // All callers hold LOCK. Only ciphertext and random slot IDs enter these
+    // app-private directories. A directory rename commits the entire batch.
+    static final String PENDING="restore-v1.pending", READY="restore-v1.ready";
+
+    private void recoverRestore()throws Exception{
+        File pending=new File(directory,PENDING),ready=new File(directory,READY);
+        if(pending.exists()&&ready.exists())throw new IOException("Conflicting restore states");
+        if(pending.exists())finishRestore(pending,false);
+        if(ready.exists())finishRestore(ready,true);
+    }
+    private void finishRestore(File batch,boolean committed)throws Exception{
+        File[] entries=batch.listFiles();
+        if(entries==null||entries.length>MAX_SLOTS*4)throw new IOException("Restore directory");
+        java.util.Set<String> keys=new java.util.TreeSet<>();
+        for(File entry:entries){
+            String name=entry.getName();
+            if(!entry.isFile()||!name.matches("audit-v2-[0-9a-f-]{36}\\.enc"+(committed?"":"(?:\\.bak|\\.new|\\.reserved)?")))
+                throw new IOException("Unexpected restore entry");
+            String key=name.substring(9,45);
+            if(!java.util.UUID.fromString(key).toString().equals(key))throw new IOException("Restore ID");
+            keys.add(key);
+        }
+        if(keys.size()>MAX_SLOTS)throw new IOException("Restore size");
+        // Validate every destination before modifying any file or key.
+        for(String key:keys){
+            if(new AuditVault(directory,key).exists())throw new IOException("Restore collision");
+        }
+        for(String key:keys){
+            AuditVault staged=new AuditVault(batch,key);
+            File source=staged.file.getBaseFile();
+            if(committed){
+                if(!source.renameTo(new File(directory,source.getName())))throw new IOException("Restore move");
+            }else{
+                staged.deleteInternal();
+                for(String suffix:new String[]{".new",".reserved"}){
+                    File extra=new File(source.getPath()+suffix);
+                    if(extra.exists()&&!extra.delete())throw new IOException("Restore cleanup");
+                }
+            }
+        }
+        if(!batch.delete())throw new IOException("Restore directory cleanup");
+    }
     void saveMany(java.util.List<String> audits)throws Exception{
         synchronized(LOCK){
             if(audits.size()>MAX_SLOTS-ids().size())throw new IOException("Slot limit");
-            java.util.List<AuditVault> created=new java.util.ArrayList<>();
+            if(audits.isEmpty())return;
+            File pending=new File(directory,PENDING),ready=new File(directory,READY);
+            if(!pending.mkdir())throw new IOException("Restore staging");
             try{
                 for(String json:audits){
-                    AuditVault target=new AuditVault(directory,java.util.UUID.randomUUID().toString());
-                    if(target.exists())throw new IOException("Collision");
-                    created.add(target);target.saveInternal(json);
+                    String key=java.util.UUID.randomUUID().toString();
+                    AuditVault target=new AuditVault(pending,key);
+                    if(new AuditVault(directory,key).exists()||target.exists())throw new IOException("Collision");
+                    // Reserve the ID before key creation so even a process death
+                    // before startWrite leaves a discoverable cleanup record.
+                    File marker=new File(target.file.getBaseFile().getPath()+".reserved");
+                    if(!marker.createNewFile())throw new IOException("Restore reservation");
+                    target.saveInternal(json);
+                    if(!marker.delete())throw new IOException("Restore reservation cleanup");
                 }
+                if(ready.exists()||!pending.renameTo(ready))throw new IOException("Restore commit");
             }catch(Exception failure){
-                for(AuditVault target:created)try{target.deleteInternal();}catch(Exception rollback){failure.addSuppressed(rollback);}
+                try{finishRestore(pending,false);}catch(Exception rollback){failure.addSuppressed(rollback);}
                 throw failure;
             }
+            // Once committed, retry remaining moves at the next enumeration.
+            // Never undo or overwrite slots already moved into the vault.
+            finishRestore(ready,true);
         }
     }
     void replace(Slot slot,String json)throws Exception{
