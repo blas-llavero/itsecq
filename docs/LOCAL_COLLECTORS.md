@@ -78,3 +78,17 @@ Import an authorized existing renv.lock JSON snapshot using `python3 collectors/
 
 ## Offline Ruby Bundler inventory (v0.1.81-alpha)
 Import an authorized existing Gemfile.lock using `python3 collectors/inventory.py --authorized --bundler-lock Gemfile.lock --output ruby-inventory.json`. Read supported GEM, GIT, PATH and PLUGIN SOURCE spec entries; nested dependency constraints are not package versions. No Ruby/Bundler execution, downloads or project code. Other sources are labelled separately without remote URLs. Optional --bundler-purls emits candidate RubyGems coordinates only for a single exact HTTPS rubygems.org remote and simple numeric versions; review before disclosure. Platform variants retain their reported version string without automatic mapping. Lock observations do not verify installation, platform selection or deployment. Regular local input, 4 MiB and 2000 spec limit. Separate export required. Synthetic tests added; CI pending.
+
+## Scala/sbt
+
+Use an authorized local JSON export of one project's resolved sbt UpdateReport. The supported subset looks like this.
+
+```json
+{"configurations":[{"configuration":"compile","modules":[
+  {"module":{"organization":"org.example","name":"codec_2.13","revision":"2.0"},"evicted":false}
+]}]}
+```
+
+`python3 collectors/inventory.py --authorized --sbt-report update.json --java-scope compile --output scala.cdx.json`
+
+The configuration may also be an object with a name. Select one exact configuration. Export resolved artifact names including Scala cross-version suffixes. Evicted modules are ignored. Missing or ambiguous eviction status in the selected scope fails the import. Limits are 4 MiB, 100 configurations and 2,000 module entries across the report. No build execution, network access, source parsing, or installation inference. Text dependency trees, build.sbt and binary caches are unsupported. Optional --java-purls adds candidate Maven identifiers for review. Check private sources before sharing any output. Synthetic fixture coverage only.

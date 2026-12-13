@@ -152,3 +152,6 @@ v0.1.79-alpha CI was pending at preparation. Added offline renv import and synth
 
 ## v0.1.81-alpha update
 v0.1.80-alpha CI was pending at preparation. Added offline Bundler import and synthetic tests. Interactive smoke remains unresolved; no release gates relaxed. New CI pending.
+
+## v0.1.82-alpha
+See [development status](PROGRESS.md) for the sbt importer, Bundler regression, Android dialog tests and remaining release checks.

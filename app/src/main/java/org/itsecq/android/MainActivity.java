@@ -1826,9 +1826,17 @@ public final class MainActivity extends Activity {
         for(Asset a:records)if(!c.equals(a.company)||!s.equals(a.scope))return false;
         return imported==null||(c.equals(importedCompany)&&s.equals(importedScope));
     }
+    // A weak reference lets in-process instrumentation interact with the real
+    // worksheet controls without inspecting other windows or retaining forms.
+    private java.lang.ref.WeakReference<AlertDialog> worksheetDialog=new java.lang.ref.WeakReference<>(null);
+    AlertDialog currentWorksheetDialog(){return worksheetDialog.get();}
+    private void showWorksheetDialog(AlertDialog dialog){
+        worksheetDialog=new java.lang.ref.WeakReference<>(dialog);
+        dialog.show();
+    }
     private void newAudit(){
         if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
-        new AlertDialog.Builder(this).setTitle(R.string.audit_new).setMessage(R.string.audit_new_confirm)
+        showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.audit_new).setMessage(R.string.audit_new_confirm)
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.audit_new,(d,w)->{
                 if(worksheetBusy())return;
                 Worksheet empty=new Worksheet();empty.company="";empty.domain="";empty.scope="";empty.language=effectiveLanguage;empty.observation="";
@@ -1836,7 +1844,7 @@ public final class MainActivity extends Activity {
                 empty.states=new int[statuses.length];empty.notes=new String[statuses.length];java.util.Arrays.fill(empty.notes,"");
                 empty.assetStates=new int[assetStates.length];empty.assetNotes=new String[assetStates.length];java.util.Arrays.fill(empty.assetNotes,"");
                 applyWorksheet(empty);updateSummary();pageRoot.requestFocus();
-            }).show();
+            }).create());
     }
     private boolean automaticMode(){return getSharedPreferences("settings",MODE_PRIVATE).getBoolean("automatic_mode",false);}
     private void updateMode(){
@@ -1845,11 +1853,11 @@ public final class MainActivity extends Activity {
     }
     private void chooseMode(){
         if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
-        new AlertDialog.Builder(this).setTitle(R.string.audit_mode)
+        showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.audit_mode)
             .setSingleChoiceItems(new String[]{t(R.string.guidance_auto),t(R.string.guidance_manual)},automaticMode()?0:1,(d,i)->{
                 getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("automatic_mode",i==0).apply();
                 updateMode();archiveConfiguration(false);d.dismiss();
-            }).setNegativeButton(android.R.string.cancel,null).show();
+            }).setNegativeButton(android.R.string.cancel,null).create());
     }
     private String folderDisplay(){return archive.selected()==null?t(R.string.archive_internal):archive.label();}
     private void refreshArchiveStatus(){if(archiveStatus!=null)archiveStatus.setText(t(R.string.archive_location)+":\n"+folderDisplay());}
@@ -2516,12 +2524,12 @@ public final class MainActivity extends Activity {
         if(action==0)labels[0]=t(R.string.audit_save_new);
         for(int i=0;i<eligible.size();i++)labels[i+offset]=slotLabel(eligible.get(i));
         int title=action==0?R.string.vault_save:action==1?R.string.vault_load:R.string.vault_delete;
-        new AlertDialog.Builder(this).setTitle(title).setItems(labels,(d,i)->{
+        showWorksheetDialog(new AlertDialog.Builder(this).setTitle(title).setItems(labels,(d,i)->{
             AuditVault.Slot slot=action==0&&i==0?null:eligible.get(i-offset);
             if(action==0&&slot==null&&slots.size()>=AuditVault.MAX_SLOTS){info(R.string.vault_title,t(R.string.audit_limit));return;}
             if(action==1&&!slot.readable){info(R.string.vault_title,t(R.string.audit_unreadable));return;}
             confirmSlot(action,slot);
-        }).setNegativeButton(android.R.string.cancel,null).show();
+        }).setNegativeButton(android.R.string.cancel,null).create());
     }
     private void showSaveName(java.util.List<AuditVault.Slot> slots){
         final int rev=scopeRevision;
@@ -2550,14 +2558,14 @@ public final class MainActivity extends Activity {
             if(matches.size()==1)confirmSlot(0,matches.get(0),value);
             else new AlertDialog.Builder(this).setTitle(R.string.audit_replace_named).setItems(labels,(d,i)->confirmSlot(0,matches.get(i),value)).setNegativeButton(android.R.string.cancel,null).show();
         });
-        dialog.show();
+        showWorksheetDialog(dialog);
     }
     private void confirmSlot(int action,AuditVault.Slot slot){confirmSlot(action,slot,"");}
     private void confirmSlot(int action,AuditVault.Slot slot,String name){
         final int expected=scopeRevision;
         int message=action==0?(slot==null?R.string.audit_save_new:R.string.vault_save_confirm):action==1?R.string.vault_load_confirm:R.string.vault_delete_confirm;
-        new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(t(message)+(slot==null?"":"\n\n"+slotLabel(slot)))
-            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->performSlot(action,slot,name,expected)).show();
+        showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.vault_title).setMessage(t(message)+(slot==null?"":"\n\n"+slotLabel(slot)))
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->performSlot(action,slot,name,expected)).create());
     }
     private void performSlot(int action,AuditVault.Slot slot,String name,int expected){
                 if(worksheetBusy()||expected!=scopeRevision)return;
@@ -2710,7 +2718,7 @@ public final class MainActivity extends Activity {
             }).show();
     }
     private boolean alive(){return !isFinishing()&&!isDestroyed();}
-    private void info(int title,String message){if(alive())new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton(android.R.string.ok,null).show();}
+    private void info(int title,String message){if(alive())showWorksheetDialog(new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton(android.R.string.ok,null).create());}
     private void settings(){
         final String current=preference(this);
         String[] labels=LANGUAGE_NAMES.clone();labels[0]=t(R.string.language_auto);

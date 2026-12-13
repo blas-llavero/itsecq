@@ -3,7 +3,7 @@ package org.itsecq.android;
 
 import android.app.Activity;
 import android.app.Instrumentation;
-import android.app.UiAutomation;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -13,7 +13,7 @@ import android.os.Bundle;
 import android.os.LocaleList;
 import android.os.ParcelFileDescriptor;
 import android.view.View;
-import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.ListView;
 import android.widget.CheckBox;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -255,59 +255,37 @@ public final class SmokeInstrumentation extends Instrumentation {
             require(a.getSharedPreferences("settings",Context.MODE_PRIVATE).getBoolean("automatic_mode",false)==auto,"Mode persisted");
         });
     }
-    // Only inspect accessibility nodes from the disposable target app. No
-    // screenshots, external apps, hidden APIs or real audit actions.
-    private void dialogNode(String label,boolean prefix,boolean click)throws Exception{
-        UiAutomation automation=getUiAutomation();
-        android.accessibilityservice.AccessibilityServiceInfo info=automation.getServiceInfo();
-        info.flags|=android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
-        automation.setServiceInfo(info);
+    private void dialogNode(Activity activity,String label,boolean prefix,boolean click)throws Exception{
         long deadline=android.os.SystemClock.elapsedRealtime()+12000;
         while(android.os.SystemClock.elapsedRealtime()<deadline){
-            AccessibilityNodeInfo root=null;
-            List<android.view.accessibility.AccessibilityWindowInfo> windows=automation.getWindows();
-            try{
-                for(android.view.accessibility.AccessibilityWindowInfo window:windows){
-                    if(window.getType()!=android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION)continue;
-                    AccessibilityNodeInfo candidate=window.getRoot();
-                    if(candidate==null)continue;
-                    if(candidate.getPackageName()!=null&&getTargetContext().getPackageName().contentEquals(candidate.getPackageName())){
-                        List<AccessibilityNodeInfo> matches=candidate.findAccessibilityNodeInfosByText(label);
-                        boolean matched=!matches.isEmpty();
-                        for(AccessibilityNodeInfo match:matches)match.recycle();
-                        if(matched){root=candidate;break;}
-                    }
-                    candidate.recycle();
+            java.util.concurrent.atomic.AtomicBoolean matched=new java.util.concurrent.atomic.AtomicBoolean();
+            mainCheck(()->{
+                AlertDialog dialog=((MainActivity)activity).currentWorksheetDialog();
+                if(dialog==null||!dialog.isShowing())return;
+                if(!click){
+                    android.widget.TextView message=dialog.findViewById(android.R.id.message);
+                    if(message==null||!message.isShown())return;
+                    String text=message.getText().toString();
+                    matched.set(prefix?text.startsWith(label):text.equals(label));
+                    return;
                 }
-            }finally{for(android.view.accessibility.AccessibilityWindowInfo window:windows)window.recycle();}
-            if(root==null)root=automation.getRootInActiveWindow();
-            if(root!=null){
-                try{
-                    if(root.getPackageName()!=null&&getTargetContext().getPackageName().contentEquals(root.getPackageName())){
-                        List<AccessibilityNodeInfo> nodes=root.findAccessibilityNodeInfosByText(label);
-                        try{
-                            for(AccessibilityNodeInfo node:nodes){
-                                CharSequence value=node.getText();
-                                if(value==null||!node.isVisibleToUser())continue;
-                                String text=value.toString();
-                                if(!(prefix?text.startsWith(label):text.equalsIgnoreCase(label)))continue;
-                                if(!click)return;
-                                AccessibilityNodeInfo parent=node;
-                                for(int i=0;i<4&&parent!=null;i++){
-                                    if(parent.isClickable()&&parent.isEnabled()&&parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)){
-                                        if(parent!=node)parent.recycle();
-                                        waitForIdleSync();return;
-                                    }
-                                    AccessibilityNodeInfo next=parent.getParent();
-                                    if(parent!=node)parent.recycle();
-                                    parent=next;
-                                }
-                                if(parent!=null&&parent!=node)parent.recycle();
-                            }
-                        }finally{for(AccessibilityNodeInfo node:nodes)node.recycle();}
+                ListView list=dialog.getListView();
+                if(list!=null&&list.isShown()){
+                    for(int i=0;i<list.getChildCount();i++){
+                        int position=list.getFirstVisiblePosition()+i;
+                        String text=String.valueOf(list.getItemAtPosition(position));
+                        if(!(prefix?text.startsWith(label):text.equals(label)))continue;
+                        View row=list.getChildAt(i);
+                        if(row.isShown()&&row.isEnabled()&&list.getAdapter().isEnabled(position)){
+                            matched.set(list.performItemClick(row,position,list.getItemIdAtPosition(position)));
+                        }
+                        return;
                     }
-                }finally{root.recycle();}
-            }
+                }
+                Button target=button(dialog.getWindow().getDecorView(),label);
+                if(target!=null&&target.isShown()&&target.isEnabled())matched.set(target.performClick());
+            });
+            if(matched.get())return;
             android.os.SystemClock.sleep(100);
         }
         throw new IOException("Expected dialog interaction unavailable");
@@ -321,16 +299,16 @@ public final class SmokeInstrumentation extends Instrumentation {
             stage="ui-mode-auto";
             verifyMode(a,false);
             press(a,modeLabel(a,false));
-            dialogNode(a.getString(R.string.guidance_auto),false,true);
+            dialogNode(a,a.getString(R.string.guidance_auto),false,true);
             verifyMode(a,true);
             stage="ui-unauthorized-start";
             press(a,a.getString(R.string.auto_start));
-            dialogNode(a.getString(R.string.corr_scope),false,false);
-            dialogNode(a.getString(android.R.string.ok),false,true);
+            dialogNode(a,a.getString(R.string.corr_scope),false,false);
+            dialogNode(a,a.getString(android.R.string.ok),false,true);
             require(vault.list().isEmpty(),"No unauthorized saved audit");
             stage="ui-mode-manual";
             press(a,modeLabel(a,true));
-            dialogNode(a.getString(R.string.guidance_manual),false,true);
+            dialogNode(a,a.getString(R.string.guidance_manual),false,true);
             verifyMode(a,false);
             stage="ui-synthetic-fields";
             final String company="CI synthetic interactive",scope="CI test scope",domain="example.invalid";
@@ -345,14 +323,14 @@ public final class SmokeInstrumentation extends Instrumentation {
             });
             stage="ui-reset-cancel";
             press(a,a.getString(R.string.audit_new));
-            dialogNode(a.getString(R.string.audit_new_confirm),false,false);
-            dialogNode(a.getString(android.R.string.cancel),false,true);
+            dialogNode(a,a.getString(R.string.audit_new_confirm),false,false);
+            dialogNode(a,a.getString(android.R.string.cancel),false,true);
             mainCheck(()->require(company.contentEquals(requiredField(a,R.string.company).getText()),"Cancel preserves worksheet"));
             stage="ui-save-new";
             press(a,a.getString(R.string.vault_save));
-            dialogNode(a.getString(R.string.audit_save_new),false,true);
-            dialogNode(a.getString(R.string.vault_done),true,false);
-            dialogNode(a.getString(android.R.string.ok),false,true);
+            dialogNode(a,a.getString(R.string.audit_save_new),false,true);
+            dialogNode(a,a.getString(R.string.vault_done),true,false);
+            dialogNode(a,a.getString(android.R.string.ok),false,true);
             List<AuditVault.Slot> saved=vault.list();
             require(saved.size()==1&&saved.get(0).readable,"One saved worksheet");
             JSONObject json=SourcePayload.parseObject(vault.read(saved.get(0)),AuditVault.MAX);
@@ -360,7 +338,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             require(!json.has("authorized")&&!json.has("scopeAuthorized"),"No saved consent flags");
             stage="ui-reset-confirm";
             press(a,a.getString(R.string.audit_new));
-            dialogNode(a.getString(R.string.audit_new),false,true);
+            dialogNode(a,a.getString(R.string.audit_new),false,true);
             mainCheck(()->{
                 require(requiredField(a,R.string.company).getText().length()==0,"Company reset");
                 require(requiredField(a,R.string.enterprise_scope).getText().length()==0,"Scope reset");
@@ -370,11 +348,11 @@ public final class SmokeInstrumentation extends Instrumentation {
             require(vault.list().size()==1,"Reset preserves saved audit");
             stage="ui-load-confirm";
             press(a,a.getString(R.string.vault_load));
-            dialogNode(company,true,true);
-            dialogNode(a.getString(R.string.vault_load_confirm),true,false);
-            dialogNode(a.getString(R.string.language_apply),false,true);
-            dialogNode(a.getString(R.string.vault_done),false,false);
-            dialogNode(a.getString(android.R.string.ok),false,true);
+            dialogNode(a,company,true,true);
+            dialogNode(a,a.getString(R.string.vault_load_confirm),true,false);
+            dialogNode(a,a.getString(R.string.language_apply),false,true);
+            dialogNode(a,a.getString(R.string.vault_done),false,false);
+            dialogNode(a,a.getString(android.R.string.ok),false,true);
             mainCheck(()->{
                 require(company.contentEquals(requiredField(a,R.string.company).getText()),"Restored company");
                 require(scope.contentEquals(requiredField(a,R.string.enterprise_scope).getText()),"Restored scope");

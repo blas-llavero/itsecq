@@ -482,6 +482,47 @@ def maven_rows(path, scope, include_purls):
                                    node.get("version"), mapped))
     return rows
 
+def sbt_rows(path, scope, include_purls):
+    """Read one project's resolved UpdateReport JSON, without invoking sbt."""
+    configurations = java_report(path).get("configurations")
+    if (not JAVA_SCOPE.fullmatch(scope) or not isinstance(configurations, list)
+            or not 1 <= len(configurations) <= 100):
+        raise ValueError("Invalid sbt configuration report")
+    seen, rows, count = set(), [], 0
+    for config in configurations:
+        if not isinstance(config, dict):
+            raise ValueError("Invalid sbt configuration")
+        name, modules = config.get("configuration"), config.get("modules")
+        if isinstance(name, dict):
+            name = name.get("name")
+        if (not isinstance(name, str) or not JAVA_SCOPE.fullmatch(name)
+                or name in seen or not isinstance(modules, list)):
+            raise ValueError("Invalid or duplicate sbt configuration")
+        seen.add(name)
+        count += len(modules)
+        if count > MAX_COMPONENTS:
+            raise ValueError("sbt module limit")
+        if name != scope:
+            continue
+        for entry in modules:
+            if not isinstance(entry, dict) or type(entry.get("evicted")) is not bool:
+                raise ValueError("Explicit sbt eviction status required")
+            if entry["evicted"]:
+                continue
+            module = entry.get("module")
+            if not isinstance(module, dict):
+                raise ValueError("Invalid sbt module")
+            revision = module.get("revision")
+            if isinstance(revision, str) and revision.lower().startswith("latest."):
+                rows.append(None)
+                continue
+            rows.append(java_component(module.get("organization"), module.get("name"),
+                                       revision, include_purls and not module.get("explicitArtifacts")
+                                       and not module.get("isChanging")))
+    if scope not in seen:
+        raise ValueError("Unknown sbt configuration")
+    return rows
+
 def gradle_rows(path, scope, include_purls):
     if not JAVA_SCOPE.fullmatch(scope):
         raise ValueError("Exact Gradle report scope required")
@@ -845,7 +886,7 @@ def bundler_rows(path, include_purls):
         count += 1
         if count > MAX_COMPONENTS:
             raise ValueError("Bundler package limit")
-        match = re.fullmatch(r"    ([A-Za-z0-9][A-Za-z0-9_.-]{0,80}) \(([0-9][A-Za-z0-9.-]{0,79})\)", line)
+        match = re.fullmatch(r"    ([A-Za-z0-9][A-Za-z0-9_.-]{0,80}) \(([0-9][A-Za-z0-9._-]{0,79})\)", line)
         if not match:
             rows.append(None)
             continue
@@ -900,6 +941,7 @@ def main(argv=None):
     parser.add_argument("--kubernetes-namespace", help="Exact authorized namespace for every pod in the snapshot")
     parser.add_argument("--maven-tree", help="Read an existing Maven dependency:tree JSON report")
     parser.add_argument("--gradle-inventory", help="Read an existing ITSECQ schema-1 resolved Gradle report")
+    parser.add_argument("--sbt-report", help="Read one authorized Scala/sbt UpdateReport JSON file")
     parser.add_argument("--java-scope", help="Exact reported dependency scope or configuration label")
     parser.add_argument("--java-purls", action="store_true", help="Include candidate Maven coordinates; review before disclosure")
     parser.add_argument("--pip-report", help="Read an existing authorized pip list JSON report")
@@ -938,8 +980,9 @@ def main(argv=None):
         parser.error("--kubernetes-pods and --kubernetes-namespace must be used together")
     if args.kubernetes_pods and (args.docker_local or args.npm_project or args.npm_purls or args.python_packages or args.python_purls):
         parser.error("Use a separate export for Kubernetes inventory")
-    java_source = bool(args.maven_tree or args.gradle_inventory)
-    if args.maven_tree and args.gradle_inventory:
+    reports = [r for r in (args.maven_tree, args.gradle_inventory, args.sbt_report) if r is not None]
+    java_source = bool(reports)
+    if len(reports) > 1 or (reports and not reports[0].strip()):
         parser.error("Choose only one Java report")
     if java_source != bool(args.java_scope) or (args.java_purls and not java_source):
         parser.error("Java report requires --java-scope; --java-purls requires a Java report")
@@ -1002,6 +1045,8 @@ def main(argv=None):
             rows, sources = pip_report_rows(args.pip_report, args.pip_report_purls), ["Local pip list report"]
         elif args.maven_tree:
             rows, sources = maven_rows(args.maven_tree, args.java_scope, args.java_purls), ["Maven dependency tree"]
+        elif args.sbt_report:
+            rows, sources = sbt_rows(args.sbt_report, args.java_scope, args.java_purls), ["Scala/sbt resolved modules"]
         elif args.gradle_inventory:
             rows, sources = gradle_rows(args.gradle_inventory, args.java_scope, args.java_purls), ["Gradle resolved module report"]
         elif args.kubernetes_pods:

@@ -268,6 +268,43 @@ class CollectorTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     c.gradle_rows(source,"runtime",True)
 
+    def test_sbt_resolved_modules(self):
+        def entry(version, evicted=False, **extra):
+            return {"module":{"organization":"org.example","name":"codec_2.13",
+                              "revision":version, **extra},"evicted":evicted}
+        modules = [entry("1.0",True), entry("2.0"), entry("1.+"), entry("3-SNAPSHOT"),
+                   entry("4", explicitArtifacts=[{"classifier":"sources"}]), entry("5", isChanging=True)]
+        root = {"configurations":[{"configuration":{"name":"compile"},"modules":modules},
+                                  {"configuration":"test","modules":[entry("9")]}]}
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d).resolve() / "update.json"
+            target = source.parent / "export.json"
+            source.write_text(json.dumps(root))
+            rows = c.sbt_rows(source,"compile",True)
+            self.assertEqual(len(rows),5)
+            self.assertEqual(rows[0]["purl"],"pkg:maven/org.example/codec_2.13@2.0")
+            self.assertIsNone(rows[1])
+            self.assertTrue(all("purl" not in row for row in rows[2:]))
+            args = ["--authorized","--sbt-report",str(source),"--java-scope","compile","--output",str(target)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(c.main(args),0)
+            exported = json.loads(target.read_text())["components"]
+            self.assertEqual({r["version"] for r in exported},{"2.0","3-SNAPSHOT","4","5"})
+            self.assertTrue(all("purl" not in r for r in exported))
+            with contextlib.redirect_stderr(io.StringIO()):
+                for flags in (["--gradle-inventory","x"],["--docker-local"],["--bundler-lock","x"]):
+                    with self.assertRaises(SystemExit):
+                        c.main(args+flags)
+            with self.assertRaises(ValueError):
+                c.sbt_rows(source,"missing",False)
+            with patch.object(c,"MAX_COMPONENTS",6), self.assertRaises(ValueError):
+                c.sbt_rows(source,"compile",False)
+            for bad in ({"module":{}},entry("2","false")):
+                modules[0]=bad
+                source.write_text(json.dumps(root))
+                with self.assertRaises(ValueError):
+                    c.sbt_rows(source,"compile",True)
+
     def test_java_option_validation(self):
         with contextlib.redirect_stderr(io.StringIO()):
             for args in (["--maven-tree","unused"],["--java-scope","test"],
@@ -514,6 +551,7 @@ class CollectorTests(unittest.TestCase):
             source.write_text("GEM\n  remote: https://rubygems.org/\n  specs:\n    example (1.2.3)\n      child (>= 1)\n    native (2.0-x86_64-linux)\n\nGIT\n  remote: https://private.invalid/repo\n  specs:\n    fork (1.0)\n\nDEPENDENCIES\n  example\n")
             rows = c.bundler_rows(source,True)
             self.assertEqual(rows[0]["purl"],"pkg:gem/example@1.2.3")
+            self.assertEqual(rows[1]["version"],"2.0-x86_64-linux")
             self.assertNotIn("purl",rows[1])
             self.assertEqual(rows[2]["name"],"Ruby other source: fork")
             self.assertNotIn("purl",rows[2])

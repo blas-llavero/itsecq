@@ -1,5 +1,7 @@
 # ITSECQ — IT Security Quality
 
+[Development status and next steps](docs/PROGRESS.md)
+
 ![ITSECQ logo](app/src/main/res/drawable-nodpi/itsecq_logo.webp)
 
 Open-source Android cybersecurity assessment tool for data engineering companies and authorized web domains. ITSECQ helps document data-security controls and observations; it does not certify security or automatically repair incidents.
@@ -312,3 +314,6 @@ Convert an authorized local renv lock snapshot to CycloneDX, with optional candi
 
 ## Offline Ruby Bundler inventory (v0.1.81-alpha)
 Convert an authorized local Gemfile.lock snapshot to CycloneDX with optional candidate RubyGems coordinates. See [local collectors](docs/LOCAL_COLLECTORS.md).
+
+## Offline Scala/sbt inventory (v0.1.82-alpha)
+Import resolved Scala modules from a local sbt report for a single configuration. See [supported JSON and usage](docs/LOCAL_COLLECTORS.md#scalasbt). Bundler now retains platform versions such as x86_64-linux.
