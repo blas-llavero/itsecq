@@ -2,6 +2,14 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-13 · v0.1.88-alpha · versionCode 89
+
+Offline feed handling, localized status, foreground retry and encrypted document verification added. Local Python tests, resource consistency and static checks passed. Check Android logs for the offline marker and inspect the new provider tests.
+
+### Verified 0.1.87 results
+
+Commit 2f60f36077fc93a6123f0179577bff30c35a091c passed [build](https://github.com/blas-llavero/itsecq/actions/runs/49144212963), [compatibility](https://github.com/blas-llavero/itsecq/actions/runs/49144217257) and [final evidence](https://github.com/blas-llavero/itsecq/actions/runs/49144876192). API 35 logged ITSECQ_REINSTALL_PASS. Debug SHA-256 91eacf08d72fd9eef7c12f39ac2b4bf20a927001290951c5fec609eaa65278c7. Gates 1 and 2 verified for 0.1.87. Gate 6 remains partial pending real providers and devices.
+
 ## 2026-12-13 · v0.1.87-alpha · versionCode 88
 
 Added root continuity files and an API 35 synthetic uninstall and reinstall check. Validate the new candidate in Actions before counting either automated release gate. The fixture checks the encrypted storage path. It does not exercise a real document provider or a production upgrade.

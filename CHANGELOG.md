@@ -1,5 +1,9 @@
 # ITSECQ changelog
 
+## 0.1.88-alpha
+- Pause public updates without a validated network. Keep the existing snapshot and retry deferred updates in the foreground. Display localized status in ten languages.
+- Verify encrypted exports in chunks. Reject provider errors, trailing bytes, short reads and missing progress. Add stream fixtures and resource parity checks.
+
 ## 0.1.87-alpha
 - Added a synthetic cross-installation recovery check on the disposable API 35 runner.
 - Added root planning, evidence, testing and handoff documents.

@@ -9,7 +9,7 @@ The release checklist in [RELEASE_RECORD](docs/RELEASE_RECORD.md) is authoritati
 | 3. Signed package | Release certificate fingerprint, APK inspection and SHA-256 | Prepare verification tooling, then check owner-signed candidate |
 | 4. Device rollout | Real clean install, upgrade, signature mismatch and recovery record | Physical phone and tablet coverage |
 | 5. Interaction | [Test plan](docs/TEST_PLAN.md) and [audit workflow](docs/AUDIT_WORKFLOW.md) | Offline and reconnect, scoped authorization, cancellation, lifecycle, guided and automatic flows, export, PDF, ten locales, RTL, TalkBack and large text |
-| 6. Recovery | [Vault](docs/AUDIT_VAULT.md), [portable](docs/PORTABLE_BACKUP.md) and [full backup](docs/FULL_BACKUP.md) evidence | Fresh install, actual process death, provider denial, truncation, lost keys, rollback and preference isolation |
+| 6. Recovery | [Vault](docs/AUDIT_VAULT.md), [portable](docs/PORTABLE_BACKUP.md) and [full backup](docs/FULL_BACKUP.md) evidence | API 35 reinstall and staged restart passed in 0.1.87. Check mid-write termination, real provider denial, truncation, key loss and preference isolation |
 | 7. Privacy and optional AI | Reviewed [notice](docs/PRIVACY_NOTICE.md) and verified owner contact | Consent boundaries, offline core, cancel and return from sign-in, sign-out, no paid fallback |
 | 8. Security | Independent review, dependency triage and blocking issue disposition | Repeat [review](docs/SECURITY_REVIEW.md), verify fixes and outstanding high-risk defects |
 | 9. Distribution rights | License, source, brand and approved media inventory | Owner review of brand, distribution scope and third-party notices |

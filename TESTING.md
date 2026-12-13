@@ -18,3 +18,9 @@ For API 35 verify the separate reinstall marker and the standard smoke pass. The
 Check [automated evidence](docs/BETA_EVIDENCE.md) after both runs. Inspect CANDIDATE_SHA in the successful job log. A workflow_run can be listed under a newer branch tip. Compare the downloaded debug APK hash with the accompanying checksum. Keep production signing separate. Never attach credentials, customer records or raw device logs.
 
 For device acceptance use [test plan](docs/TEST_PLAN.md), [release record](docs/RELEASE_RECORD.md) and [distribution procedure](docs/RELEASE_DISTRIBUTION.md). Record device, API, build, expected behavior, observed result and remaining limitations for each check.
+
+## Network and provider checks
+
+On a device with no default network, the activity test presses refresh and checks the localized offline text and absence of an active refresh indicator. Look for offline=no-default-network-pass. A network-present result is not offline evidence. No traffic capture is performed. Test captive portals, DNS failure, return to foreground and reconnect on real devices separately.
+
+VerifiedDocumentTest uses synthetic streams for short reads, extra bytes, differing content, null streams, zero progress, close failure, provider revocation and cancellation. The Android picker, remote provider behavior and system grant lifetime still require device verification.

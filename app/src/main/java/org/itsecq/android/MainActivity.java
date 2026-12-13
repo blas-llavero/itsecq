@@ -211,9 +211,56 @@ public final class MainActivity extends Activity {
             new AlertDialog.Builder(this).setTitle(VendorFeed.NAMES[i]).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
         }).setNegativeButton(android.R.string.cancel,null).show();
     }
+    private boolean feedOffline;
+    private android.net.ConnectivityManager.NetworkCallback feedCallback;
+
+    private boolean feedNetworkAvailable(){
+        try{
+            android.net.ConnectivityManager manager=getSystemService(android.net.ConnectivityManager.class);
+            if(manager==null)return false;
+            android.net.Network network=manager.getActiveNetwork();
+            if(network==null)return false;
+            android.net.NetworkCapabilities caps=manager.getNetworkCapabilities(network);
+            return caps!=null&&caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    &&caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        }catch(SecurityException unavailable){return false;}
+    }
+    private void observeFeedNetwork(){
+        android.net.ConnectivityManager manager=getSystemService(android.net.ConnectivityManager.class);
+        if(manager==null||feedCallback!=null)return;
+        android.net.ConnectivityManager.NetworkCallback callback=new android.net.ConnectivityManager.NetworkCallback(){
+            @Override public void onCapabilitiesChanged(android.net.Network network,android.net.NetworkCapabilities caps){
+                if(feedCallback!=this)return;
+                if(!feedNetworkAvailable()){
+                    feedOffline=true;
+                    updateFeedStatus();
+                }else if(feedOffline)refreshFeeds(false);
+            }
+            @Override public void onLost(android.net.Network network){
+                if(feedCallback==this&&!feedNetworkAvailable()){
+                    feedOffline=true;
+                    updateFeedStatus();
+                }
+            }
+        };
+        try{
+            manager.registerDefaultNetworkCallback(callback,new android.os.Handler(getMainLooper()));
+            feedCallback=callback;
+        }catch(RuntimeException unavailable){
+            // Manual refresh and the next foreground start still check connectivity.
+        }
+    }
+    private void stopObservingFeedNetwork(){
+        android.net.ConnectivityManager.NetworkCallback callback=feedCallback;
+        feedCallback=null;
+        if(callback!=null)try{
+            getSystemService(android.net.ConnectivityManager.class).unregisterNetworkCallback(callback);
+        }catch(RuntimeException ignored){}
+    }
     private String feedText(){
         StringBuilder s=new StringBuilder(t(R.string.feed_notice)).append("\n\n");
-        if(feedBusy)s.append(t(R.string.feed_running)).append("\n");
+        if(feedOffline)s.append(t(R.string.feed_offline)).append("\n");
+        else if(feedBusy)s.append(t(R.string.feed_running)).append("\n");
         if(!feedAttemptUtc.isEmpty())s.append(t(R.string.feed_attempt)).append(": ").append(feedAttemptUtc).append("\n");
         s.append("CISA KEV: ").append(autoState(startupKevState)).append("\n");
         if(startupKev!=null)s.append(startupKev.version).append(" | ").append(startupKev.released).append(" | UTC: ").append(startupKev.checked).append("\n");
@@ -228,7 +275,13 @@ public final class MainActivity extends Activity {
     private void refreshFeeds(boolean manual){
         if(feedBusy||autoAuditActive!=null)return;
         long now=android.os.SystemClock.elapsedRealtime();
-        if(!manual&&feedLastStart>=0&&now-feedLastStart<60000)return;
+        if(!feedNetworkAvailable()){
+            feedOffline=true;
+            updateFeedStatus();
+            return;
+        }
+        if(!manual&&!feedOffline&&feedLastStart>=0&&now-feedLastStart<60000)return;
+        feedOffline=false;
         feedLastStart=now;feedBusy=true;feedAttempted=true;feedAttemptUtc=java.time.Instant.now().toString();
         startupKev=null;startupEpss=null;startupKevState=0;startupEpssState=0;feedSuccessElapsed=-1;java.util.Arrays.fill(vendorFeeds,null);java.util.Arrays.fill(vendorStates,0);updateFeedStatus();
         feedExecutor.execute(()->{
@@ -246,7 +299,15 @@ public final class MainActivity extends Activity {
                 final int source=i;final VendorFeed.Feed snapshot=f;
                 runOnUiThread(()->{if(!alive())return;vendorFeeds[source]=snapshot;vendorStates[source]=snapshot==null?2:1;updateFeedStatus();});
             }
-            runOnUiThread(()->{if(alive()){feedBusy=false;updateFeedStatus();}});
+            runOnUiThread(()->{
+                if(!alive())return;
+                feedBusy=false;
+                boolean online=feedNetworkAvailable();
+                boolean retry=feedOffline&&feedCallback!=null&&online;
+                feedOffline=!online;
+                updateFeedStatus();
+                if(retry)refreshFeeds(true);
+            });
         });
     }
     private final ExecutorService autoAuditExecutor=Executors.newSingleThreadExecutor();
@@ -418,6 +479,7 @@ public final class MainActivity extends Activity {
                 runOnUiThread(()->{
                     if(!alive()||autoAuditActive!=r)return;
                     autoAuditActive=null;if(autoAuditDialog!=null){autoAuditDialog.dismiss();autoAuditDialog=null;}
+                    if(feedOffline&&feedCallback!=null)refreshFeeds(false);
                     if(!autoAuditCurrent(r))return;
                     autoAuditLast=r;
                     try{historicalRun=captureHistory(r);}catch(Exception e){historicalRun=null;if(guidanceForeground)Toast.makeText(this,R.string.history_error,Toast.LENGTH_LONG).show();}
@@ -2029,12 +2091,9 @@ public final class MainActivity extends Activity {
         vaultExecutor.execute(()->{
             boolean ok=false;
             try{
-                try(java.io.OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
-                    if(out==null)throw new java.io.IOException("Write");out.write(encrypted);out.flush();
-                }
-                try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
-                    ok=java.util.Arrays.equals(encrypted,bundle?BackupBundle.read(in):AuditArchiveFormat.read(in));
-                }
+                VerifiedDocument.write(encrypted,()->getContentResolver().openOutputStream(uri,"wt"),
+                        ()->getContentResolver().openInputStream(uri));
+                ok=true;
             }catch(Exception ignored){}
             final boolean saved=ok;
             runOnUiThread(()->{if(alive()){waiting.dismiss();vaultBusy=false;info(title,t(saved?R.string.portable_saved:R.string.portable_error));}});
@@ -3253,7 +3312,8 @@ public final class MainActivity extends Activity {
             final boolean saved=ok;runOnUiThread(()->{if(alive()){pdfBusy=false;info(R.string.pdf_title,t(saved?R.string.pdf_saved:R.string.pdf_error));}});
         });
     }
-    @Override protected void onStart(){super.onStart();refreshFeeds(false);}
+    @Override protected void onStart(){super.onStart();observeFeedNetwork();refreshFeeds(false);}
+    @Override protected void onStop(){stopObservingFeedNetwork();super.onStop();}
     @Override protected void onResume(){super.onResume();guidanceForeground=true;}
     @Override protected void onPause(){collectorForegroundRevision++;guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.requestStop();if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
     @Override protected void onDestroy(){feedExecutor.shutdownNow();if(autoAuditActive!=null)autoAuditActive.requestStop();autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;pendingPortable=null;super.onDestroy();}

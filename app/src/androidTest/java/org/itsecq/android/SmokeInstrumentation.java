@@ -30,7 +30,7 @@ import org.json.JSONObject;
 public final class SmokeInstrumentation extends Instrumentation {
     private static final String[] LANGUAGES={"en","ca","es","fr","de","pt","it","zh","hi","ar"};
     private String stage="initialization";
-    private boolean isolated;
+    private boolean isolated,offlineChecked;
     private String phase,portable,bound;
     @Override public void onCreate(Bundle args){
         super.onCreate(args);
@@ -88,6 +88,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(settings.edit().putString("language","en").putBoolean("automatic_mode",false).commit(),"Interactive preferences");
                 interactive(ctx,vault);
             }finally{settings.edit().remove("language").remove("automatic_mode").commit();}
+            result.putString("offline",offlineChecked?"no-default-network-pass":"network-present");
             result.putString("smoke","ITSECQ_SMOKE_PASS");
             result.putString("coverage","resources-10;activity-3;keystore;multi-slot;interrupted-restore;portable-recovery;portable;bundle;json;pdf;ui-mode;scope-guard;ui-save-load;ui-reset");
             finish(Activity.RESULT_OK,result);
@@ -155,7 +156,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             Context localized=ctx.createConfigurationContext(config);
             require(code.equals(localized.getResources().getConfiguration().getLocales().get(0).getLanguage()),"Locale");
             require(localized.getResources().getStringArray(R.array.field_help_texts).length>0,"Field help");
-            for(int key:new int[]{R.string.settings,R.string.audit_mode,R.string.vault_save,R.string.bundle_export,R.string.evolution_title})
+            for(int key:new int[]{R.string.settings,R.string.audit_mode,R.string.vault_save,R.string.bundle_export,R.string.feed_offline,R.string.evolution_title})
                 require(!localized.getString(key).trim().isEmpty(),"Resource");
             settingsLabels.add(localized.getString(R.string.settings));
         }
@@ -493,6 +494,14 @@ public final class SmokeInstrumentation extends Instrumentation {
         require(vault.list().isEmpty(),"Interactive cleanup");
     }
 
+    private static boolean containsText(View view,String text){
+        if(view instanceof android.widget.TextView&&((android.widget.TextView)view).getText().toString().contains(text))return true;
+        if(view instanceof ViewGroup){
+            ViewGroup group=(ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++)if(containsText(group.getChildAt(i),text))return true;
+        }
+        return false;
+    }
     private void launch(Context ctx,String code,boolean auto)throws Exception{
         Intent intent=new Intent(Intent.ACTION_MAIN).setClass(ctx,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Activity activity=startActivitySync(intent);
@@ -506,6 +515,14 @@ public final class SmokeInstrumentation extends Instrumentation {
                     View content=activity.findViewById(android.R.id.content);
                     for(int key:new int[]{R.string.settings,R.string.vault_save,R.string.recovery_title,R.string.bundle_export,R.string.bundle_import,R.string.evolution_title})
                         if(button(content,activity.getString(key))==null)throw new AssertionError("Missing action");
+                    android.net.ConnectivityManager manager=activity.getSystemService(android.net.ConnectivityManager.class);
+                    if(manager!=null&&manager.getActiveNetwork()==null){
+                        Button refresh=button(content,activity.getString(R.string.feed_refresh));
+                        if(refresh==null||!refresh.performClick())throw new AssertionError("Offline manual refresh");
+                        if(!containsText(content,activity.getString(R.string.feed_offline))
+                                ||containsText(content,activity.getString(R.string.feed_running)))throw new AssertionError("Offline status");
+                        offlineChecked=true;
+                    }
                     String mode=activity.getString(R.string.audit_mode)+": "+activity.getString(auto?R.string.guidance_auto:R.string.guidance_manual);
                     Button start=button(content,activity.getString(R.string.auto_start));
                     if(button(content,mode)==null||start==null||start.getVisibility()!=(auto?View.VISIBLE:View.GONE))throw new AssertionError("Audit mode");

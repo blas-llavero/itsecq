@@ -367,6 +367,7 @@
     <string name="kev_vendor_refs">مراجع إرشادات المورد المصنفة لدى NVD (تحقق من الانطباق)</string>
     <string name="feed_title">بيانات الأمان العامة</string>
     <string name="feed_notice">تحدث مصادر الأمان العامة عند فتح ITSECQ. تاريخ النشر مختلف عن تاريخ التنزيل.</string>
+    <string name="feed_offline">تعذر التحقق من الاتصال بالإنترنت. توقفت التحديثات العامة مؤقتًا. تظل عمليات التدقيق المحفوظة والأدوات المحلية متاحة. قد تكون البيانات السابقة قديمة.</string>
     <string name="feed_running">جار تحديث مصادر الأمان العامة…</string>
     <string name="feed_attempt">آخر محاولة تحديث (UTC)</string>
     <string name="feed_error">تعذر تحديث مصدر واحد أو أكثر. غياب البيانات لا يثبت الأمان.</string>

@@ -367,6 +367,7 @@
     <string name="kev_vendor_refs">NVD 标记的供应商公告引用（核实适用性）</string>
     <string name="feed_title">公开安全数据</string>
     <string name="feed_notice">打开 ITSECQ 时更新公开安全数据源。发布日期与下载日期不同。</string>
+    <string name="feed_offline">无法确认互联网连接。公共数据更新已暂停。仍可使用已保存的审计和本地工具。之前下载的数据可能已过时。</string>
     <string name="feed_running">正在更新公开安全数据源…</string>
     <string name="feed_attempt">上次更新尝试（UTC）</string>
     <string name="feed_error">一个或多个来源无法更新。数据缺失不代表安全。</string>

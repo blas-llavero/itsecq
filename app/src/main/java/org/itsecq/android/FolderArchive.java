@@ -45,17 +45,8 @@ final class FolderArchive {
         if(fresh==null)throw new IOException("Create");
         boolean committed=false;
         try{
-            try(OutputStream out=context.getContentResolver().openOutputStream(fresh,"w")){
-                if(out==null)throw new IOException("Write");out.write(bytes);out.flush();
-            }
-            try(InputStream in=context.getContentResolver().openInputStream(fresh)){
-                if(in==null)throw new IOException("Read");
-                int offset=0,n;byte[] b=new byte[4096];while((n=in.read(b))!=-1){
-                    if(offset+n>bytes.length)throw new IOException("Size");
-                    for(int i=0;i<n;i++)if(b[i]!=bytes[offset+i])throw new IOException("Verification");
-                    offset+=n;
-                }if(offset!=bytes.length)throw new IOException("Size");
-            }
+            VerifiedDocument.write(bytes,()->context.getContentResolver().openOutputStream(fresh,"w"),
+                    ()->context.getContentResolver().openInputStream(fresh));
             if(!prefs().edit().putString(ref,fresh.toString()).commit())throw new IOException("Index");
             committed=true;
             if(!old.isEmpty()&&!old.equals(fresh.toString())&&!DocumentsContract.deleteDocument(context.getContentResolver(),Uri.parse(old)))throw new IOException("Old copy retained");

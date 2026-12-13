@@ -28,7 +28,7 @@ final class AuditArchiveFormat {
         if(input==null)throw new IOException("Missing input");
         ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;
         while((n=input.read(b))!=-1){
-            if(Thread.currentThread().isInterrupted()||out.size()+n>MAX_BYTES)throw new IOException("Size or interrupted");
+            if(n==0||Thread.currentThread().isInterrupted()||out.size()+n>MAX_BYTES)throw new IOException("Size or interrupted");
             out.write(b,0,n);
         }
         return out.toByteArray();

@@ -7,7 +7,7 @@ Obtain written permission before checking any infrastructure. Record sites, syst
 Record asset types and counts and individual asset identifiers, categories, versions and roles. Enter dated, sanitized evidence or notes. Do not enter passwords, private keys, tokens, real customer records or confidential material unnecessary for the audit. Do not mark untested controls as passed. The HTTPS check is limited; no automatic internal scanning or version validation is implemented.
 
 ## Findings and remediation
-Import authorized sanitized JSON/SARIF, review source severity, assign priority, link assets and record remediation and retest evidence. Imported findings and reviewer states are not independent validation. Export before replacing or clearing a batch; all worksheet data is held in memory. Share only with authorized recipients.
+Import authorized sanitized JSON/SARIF, review source severity, assign priority, link assets and record remediation and retest evidence. Imported findings and reviewer states are not independent validation. Export before replacing or clearing a batch; unsaved worksheet changes are held in memory. Share only with authorized recipients.
 
 ## Language and AI
 Choose the language in Settings. The in-app manual is available in ten languages. Videos are not bundled. ChatGPT is optional and requires explicit account authorization. Optional self-hosted Ollama is now experimental. See LOCAL_AI.md for setup and model verification. No hosted AI provider is required.
@@ -68,3 +68,11 @@ Register exact installed versions and public OSV/NVD coordinates, authorize scop
 
 ## Exploited vulnerability review
 Automatic analysis now checks CISA KEV matches locally. Review matched candidates urgently, verify asset applicability, and consult the listed vendor advisory references before changes. See KEV_REVIEW.md.
+
+## Working offline
+
+When Android cannot verify an internet connection, ITSECQ pauses public updates. You can continue with local worksheets, the encrypted vault and local files. Previously retrieved information may be stale. After reconnecting, check the last refresh attempt and each source status. Use the refresh button if needed. A remote document provider may require a connection even when local storage is available.
+
+## Backup verification
+
+Keep the original until the new backup has been read back successfully. Incomplete writes, provider permission changes or verification errors can leave a partial encrypted file. Retry with a new destination. A portable backup and its password are required to transfer protected records across installations.

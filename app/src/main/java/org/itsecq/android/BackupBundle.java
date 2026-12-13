@@ -51,7 +51,7 @@ final class BackupBundle {
     static byte[] read(InputStream input)throws IOException{
         if(input==null)throw new IOException("Input");
         ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;
-        while((n=input.read(b))!=-1){if(Thread.currentThread().isInterrupted()||out.size()+n>PortableAudit.MAX_BUNDLE_BYTES)throw new IOException("Limit");out.write(b,0,n);}
+        while((n=input.read(b))!=-1){if(n==0||Thread.currentThread().isInterrupted()||out.size()+n>PortableAudit.MAX_BUNDLE_BYTES)throw new IOException("Limit");out.write(b,0,n);}
         return out.toByteArray();
     }
 }

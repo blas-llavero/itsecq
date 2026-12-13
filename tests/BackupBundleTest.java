@@ -8,6 +8,14 @@ public final class BackupBundleTest {
         try{BackupBundle.decode(data);throw new AssertionError("Invalid bundle");}catch(IOException expected){}
     }
     public static void main(String[] args)throws Exception{
+        InputStream stalled=new ByteArrayInputStream(new byte[]{1}){
+            private boolean first=true;
+            @Override public int read(byte[] b,int off,int len){
+                if(first){first=false;return 0;}
+                return super.read(b,off,len);
+            }
+        };
+        try{BackupBundle.read(stalled);throw new AssertionError("Zero progress");}catch(IOException expected){}
         List<String> audits=Arrays.asList("{\"a\":\"Català\"}","{\"b\":\"中文\"}");
         byte[] plain=BackupBundle.encode("{\"language\":\"ca\"}",audits);
         BackupBundle decoded=BackupBundle.decode(plain);check(decoded.audits.equals(audits)&&decoded.config.contains("ca"));

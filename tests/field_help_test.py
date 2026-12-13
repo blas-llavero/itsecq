@@ -1,12 +1,32 @@
 #!/usr/bin/env python3
 """Verify field-help resources for every supported locale and stable worksheet order."""
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 base = Path("app/src/main/res")
 locales = ["", "-ca", "-es", "-fr", "-de", "-pt", "-it", "-zh", "-hi", "-ar"]
+def resource_shapes(directory):
+    shapes = {}
+    for filename in ("strings.xml", "field_help.xml"):
+        for item in ET.parse(directory / filename).getroot():
+            if item.tag not in ("string", "string-array"):
+                continue
+            key = item.tag, item.attrib["name"]
+            assert key not in shapes, (directory, key, "duplicate key")
+            entries = [item] if item.tag == "string" else item.findall("item")
+            values = ["".join(entry.itertext()) for entry in entries]
+            assert values and all(value.strip() for value in values), (directory, key, "empty")
+            shapes[key] = [sorted(re.findall(r"%(?:[0-9]+\$)?[sdf]", value)) for value in values]
+    return shapes
+
+reference = resource_shapes(base / "values")
 for locale in locales:
     directory = base / ("values" + locale)
+    actual = resource_shapes(directory)
+    assert actual.keys() == reference.keys(), (locale, actual.keys() ^ reference.keys())
+    for key in reference:
+        assert actual[key] == reference[key], (locale, key, "array size or format arguments")
     root = ET.parse(directory / "field_help.xml").getroot()
     arrays = {a.attrib["name"]: [x.text or "" for x in a.findall("item")] for a in root.findall("string-array")}
     for name, count in (("field_help_texts", 36), ("field_help_control_examples", 30), ("field_help_asset_examples", 12), ("field_choice_alternatives", 32), ("field_choice_more", 96)):

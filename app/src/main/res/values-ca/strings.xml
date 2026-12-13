@@ -367,6 +367,7 @@
     <string name="kev_vendor_refs">Referències d’avisos dels fabricants etiquetades per NVD (verifica l’aplicabilitat)</string>
     <string name="feed_title">Dades públiques de seguretat</string>
     <string name="feed_notice">Les fonts públiques de seguretat s’actualitzen en obrir ITSECQ. La data de publicació i la de descàrrega són diferents.</string>
+    <string name="feed_offline">No s’ha pogut verificar la connexió a Internet. Les actualitzacions públiques estan en pausa. Pots continuar utilitzant les auditories desades i les eines locals. Les dades anteriors poden estar desactualitzades.</string>
     <string name="feed_running">Actualitzant les fonts públiques de seguretat…</string>
     <string name="feed_attempt">Darrer intent d’actualització (UTC)</string>
     <string name="feed_error">No s’han pogut actualitzar una o més fonts. Les dades absents són no concloents, no una prova de seguretat.</string>

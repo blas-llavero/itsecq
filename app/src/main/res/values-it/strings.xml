@@ -367,6 +367,7 @@
     <string name="kev_vendor_refs">Riferimenti ad avvisi dei produttori etichettati da NVD (verificare applicabilità)</string>
     <string name="feed_title">Dati pubblici di sicurezza</string>
     <string name="feed_notice">Le fonti pubbliche si aggiornano all’apertura di ITSECQ. Le date di pubblicazione e download sono distinte.</string>
+    <string name="feed_offline">Connessione Internet non verificata. Gli aggiornamenti pubblici sono sospesi. Le verifiche salvate e gli strumenti locali restano disponibili. I dati precedenti potrebbero essere obsoleti.</string>
     <string name="feed_running">Aggiornamento delle fonti pubbliche di sicurezza…</string>
     <string name="feed_attempt">Ultimo tentativo di aggiornamento (UTC)</string>
     <string name="feed_error">Impossibile aggiornare una o più fonti. Dati mancanti non provano sicurezza.</string>

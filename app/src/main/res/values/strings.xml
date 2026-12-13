@@ -367,6 +367,7 @@
     <string name="kev_vendor_refs">Vendor advisory references labelled by NVD (verify applicability)</string>
     <string name="feed_title">Public security data</string>
     <string name="feed_notice">Public security feeds refresh on opening ITSECQ. Publication and download dates are distinct.</string>
+    <string name="feed_offline">No verified internet connection. Public updates are paused. Saved audits and local tools remain available. Previously downloaded data may be out of date.</string>
     <string name="feed_running">Refreshing public security feeds…</string>
     <string name="feed_attempt">Last refresh attempt (UTC)</string>
     <string name="feed_error">One or more sources could not be updated. Missing data is inconclusive, not proof of security.</string>

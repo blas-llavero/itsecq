@@ -2,8 +2,8 @@
 
 | ID | Status | Impact and next check |
 |---|---|---|
-| REC-01 | Partial | Interrupted restore state fixtures passed on 0.1.86. Verify real app termination, reinstall, recovery after key loss and partial provider writes. Settings remain a separate commit. |
-| OFF-01 | Open | Feed refresh can occupy the worker offline. Show localized feedback without reporting success. Verify reconnect and continued local work. API 26 allows network access in CI. |
+| REC-01 | Partial | Interrupted restore state fixtures passed on 0.1.86. API 35 reinstall and restart with a staged batch passed on 0.1.87. Verify mid-write termination and real providers. Settings remain a separate commit. |
+| OFF-01 | Partial | 0.1.88 checks Android network validation before public refresh. Verify captive portals, reconnect, source failures and local work on devices. API 26 allows network access in CI. |
 | UI-01 | Partial | Automated dialog checks do not prove accessibility. Test TalkBack, large text, physical keyboards, rotation, Arabic layout and all translated screens. |
 | DATA-01 | Partial | Local parsers cover documented subsets. Text parsers can omit unsupported records. Worksheet limit is 100 assets. Validate representative redacted fixtures and provenance. |
 | SIGN-01 | Release blocker | Debug signing identities may differ. Back up before any migration. Device-bound copies cannot survive key deletion. Never uninstall a personal installation as a test. |

@@ -12,6 +12,14 @@ public final class AuditArchiveFormatTest {
         try{AuditArchiveFormat.slotId(bytes);throw new AssertionError("Invalid envelope accepted");}catch(IOException expected){}
     }
     public static void main(String[] args)throws Exception{
+        InputStream stalled=new ByteArrayInputStream(new byte[]{1}){
+            private boolean first=true;
+            @Override public int read(byte[] b,int off,int len){
+                if(first){first=false;return 0;}
+                return super.read(b,off,len);
+            }
+        };
+        try{AuditArchiveFormat.read(stalled);throw new AssertionError("Zero progress");}catch(IOException expected){}
         String id="00000000-0000-0000-0000-000000000123";
         byte[] valid=envelope("ITSECQ-AUDIT-2:"+id,28);
         if(!id.equals(AuditArchiveFormat.slotId(valid)))throw new AssertionError("UUID");

@@ -10,3 +10,7 @@ Test fresh/cold start, resume/coalescing, manual refresh, offline/failure, malfo
 
 ## Vendor bulletin summaries (v0.1.34)
 Startup refresh now also obtains Microsoft, Ubuntu and Debian public recent advisory summaries. See VENDOR_FEEDS.md for coverage and limits.
+
+## Offline behavior from v0.1.88-alpha
+
+Before starting a public feed refresh, ITSECQ checks whether Android has a validated default network with internet capability. If unavailable, it skips the request, displays a localized message and preserves the previous timestamps and data. A validated network cannot guarantee that every source will respond. A request already in flight may finish. Manual retry and a foreground start recheck connectivity. A default network callback is registered only while the activity is started and can retry a deferred public refresh. It never starts an audit or an AI request. A recent successful snapshot can still be reused under the existing age limit.
