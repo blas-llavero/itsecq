@@ -778,6 +778,53 @@ class CollectorTests(unittest.TestCase):
                         if unmapped:
                             self.assertNotIn("purl",next(row for row in rows if row["name"]==unmapped))
 
+    def test_representative_lock_and_go_exports(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            composer = root / "composer.lock"
+            composer.write_text(json.dumps({"packages":[
+                {"name":"example/lib","version":"1.2.3","source":{"url":"https://confidential.invalid/token"}},
+                {"name":"example/branch","version":"dev-main"}],
+                "packages-dev":[{"name":"example/excluded","version":"1.0"}]}),encoding="utf-8")
+            go = root / "go.json"
+            go.write_text("\n".join(json.dumps(item) for item in [
+                {"Path":"example.invalid/main","Main":True},
+                {"Path":"example.invalid/lib","Version":"v1.2.3","Dir":"/confidential/path"},
+                {"Path":"example.invalid/indirect","Version":"v2.0.0","Indirect":True},
+                {"Path":"example.invalid/excluded","Version":"v1.0.0","Replace":{"Path":"/confidential/fork"}}
+            ]),encoding="utf-8")
+            renv = root / "renv.lock"
+            renv.write_text(json.dumps({"Packages":{
+                "example":{"Package":"example","Version":"1.2-3","Source":"Repository","Repository":"CRAN"},
+                "fork":{"Package":"fork","Version":"2.0","Source":"GitHub","RemoteUrl":"https://confidential.invalid/token"}
+            }}),encoding="utf-8")
+            bundler = root / "Gemfile.lock"
+            bundler.write_text("GEM\n  remote: https://rubygems.org/\n  specs:\n    example (1.2.3)\n      excluded (>= 1)\n\nGIT\n  remote: https://confidential.invalid/token\n  specs:\n    fork (2.0)\n",encoding="utf-8")
+            cases = [
+                (["--composer-lock",str(composer),"--composer-scope","production"],"--composer-purls","Local Composer lock (production)","pkg:composer/example/lib@1.2.3","example/branch"),
+                (["--go-report",str(go)],"--go-purls","Local Go module report","pkg:golang/example.invalid/lib@v1.2.3",None),
+                (["--renv-lock",str(renv)],"--renv-purls","Local renv lock","pkg:cran/example@1.2-3","R other source: fork"),
+                (["--bundler-lock",str(bundler)],"--bundler-purls","Local Bundler lock","pkg:gem/example@1.2.3","Ruby other source: fork"),
+            ]
+            for index,(flags,opt,label,purl,unmapped) in enumerate(cases):
+                for enabled in (False,True):
+                    with self.subTest(source=label,purls=enabled):
+                        target = root / f"lock-{index}-{enabled}.json"
+                        with contextlib.redirect_stdout(io.StringIO()) as output:
+                            self.assertEqual(c.main(["--authorized","--output",str(target)]+flags+([opt] if enabled else [])),0)
+                        exported = target.read_text(encoding="utf-8")
+                        rows = json.loads(exported)["components"]
+                        self.assertEqual(len(rows),2)
+                        self.assertIn("Sources: "+label,output.getvalue())
+                        self.assertNotIn("confidential",exported+output.getvalue())
+                        self.assertNotIn("excluded",exported)
+                        if enabled:
+                            self.assertIn(purl,exported)
+                        else:
+                            self.assertTrue(all("purl" not in row for row in rows))
+                        if unmapped:
+                            self.assertNotIn("purl",next(row for row in rows if row["name"]==unmapped))
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"

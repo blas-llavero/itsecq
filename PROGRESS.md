@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.95-alpha · versionCode 96
+
+Added synthetic CLI acceptance cases for Composer, Go, renv and Bundler, covering source labels, private metadata exclusion, scope and replacement exclusion, opt-in and default opt-out of candidate PURLs. No Android runtime change beyond version metadata. New tests pending CI. Previous v0.1.94 build and compatibility workflows both succeeded (49265921350 and 49265921357); debug ZIP artifact 16741430055 available, archive digest dcac643ddd4b986d6136d024cae7459d1e6359addf4af71bc99f9dd592039bf8 (not APK digest). Final same-commit evidence and APK checksum not independently verified here. No release approval.
+
 ## 2026-12-14 · v0.1.94-alpha · versionCode 95
 
 Added synthetic CLI acceptance coverage for scoped Maven, sbt and NuGet reports, including default PURL opt-out, explicit opt-in, classified/changing module suppression, excluded configuration records and private metadata removal. No runtime change beyond version metadata. New tests pending CI. Previous v0.1.93 build and compatibility workflows both succeeded (49177125035 and 49177125053); final same-commit evidence and APK checksum not independently verified in this checkpoint. No release approval.
