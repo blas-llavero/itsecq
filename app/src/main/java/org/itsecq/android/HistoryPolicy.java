@@ -10,5 +10,7 @@ final class HistoryPolicy {
     static boolean cve(String id){return id.matches("CVE-[0-9]{4}-[0-9]{4,19}");}
     static boolean unit(double n){return Double.isFinite(n)&&n>=0&&n<=1;}
     static boolean state(int n){return n>=0&&n<=3;}
+    /** A zero is an observation only when a source returned a result. */
+    static String observedCount(int state,int count){return state==1||state==3?Integer.toString(count):"—";}
     static boolean timestamp(String s){try{Instant.parse(s);return s.length()<=64;}catch(Exception e){return false;}}
 }

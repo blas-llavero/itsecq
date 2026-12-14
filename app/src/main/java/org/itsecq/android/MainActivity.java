@@ -365,7 +365,6 @@ public final class MainActivity extends Activity {
         if(publicRefresh.busy()){info(R.string.feed_title,t(R.string.feed_running));return;}
         if(worksheetBusy()){info(R.string.auto_title,t(R.string.vault_busy));return;}
         if(!validScope()||!cleanScope()){info(R.string.auto_title,t(R.string.corr_scope));return;}
-        if(!feedNetworkAvailable()){info(R.string.auto_title,t(R.string.feed_offline));return;}
         if(autoAuditCurrent(autoAuditLast)){
             new AlertDialog.Builder(this).setTitle(R.string.auto_title)
                 .setItems(new String[]{t(R.string.auto_start),t(R.string.auto_results)},(d,i)->{if(i==0)selectAutoAudit();else showAutoResults(autoAuditLast);})
@@ -374,6 +373,7 @@ public final class MainActivity extends Activity {
     }
     private void selectAutoAudit(){
         if(worksheetBusy()||!validScope()||!cleanScope())return;
+        if(!feedNetworkAvailable()){info(R.string.auto_title,t(R.string.feed_offline));return;}
         java.util.List<Asset> all=scopedRecords();java.util.List<AutoAsset> choices=new java.util.ArrayList<>();
         for(Asset a:all){AutoAsset row=new AutoAsset(a);if(row.queries()>0)choices.add(row);}
         if(choices.isEmpty()){info(R.string.auto_title,t(R.string.auto_no_mapping));return;}
@@ -571,10 +571,22 @@ public final class MainActivity extends Activity {
         }
         return s.toString();
     }
+    private String sourceCoverage(AutoAuditRun r){
+        int[] counts=new int[4];
+        counts[r.kevState]++;counts[r.epssState]++;
+        for(AutoAsset asset:r.rows){
+            if(asset.osv)counts[asset.osvState]++;
+            if(asset.nvd)counts[asset.nvdState]++;
+            if(!asset.registry.isEmpty())counts[asset.registryState]++;
+        }
+        StringBuilder text=new StringBuilder();
+        for(int state:new int[]{1,3,2,0})text.append(autoState(state)).append(": ").append(counts[state]).append("\n");
+        return text.toString();
+    }
     private String autoSummary(AutoAuditRun r){
         return t(R.string.auto_notice)+"\n"+t(R.string.feed_epss_notice)+"\nFIRST EPSS: "+autoState(r.epssState)+(r.epssState==1?" | "+r.epssModel+" | "+r.epssDate+" | UTC: "+r.epssChecked:"")+"\n"+EpssFeed.SOURCE+"\n"+t(R.string.kev_notice)+"\nCISA KEV: "+autoState(r.kevState)+(r.kev==null?"":" | "+r.kev.version+" | "+r.kev.released+" | UTC: "+r.kev.checked)+"\n"+KevClient.SOURCE+"\nUTC: "+r.started+" — "+r.finished+"\n"+
             getString(R.string.auto_coverage,r.total,r.eligible,r.rows.size())+"\n"+getString(R.string.auto_progress,r.done,r.queries)+"\n"+
-            (r.stop?t(R.string.auto_stopped)+"\n":"")+"\n"+r.vendorSnapshot;
+            (r.stop?t(R.string.auto_stopped)+"\n":"")+sourceCoverage(r)+"\n"+r.vendorSnapshot;
     }
     private void showAutoResults(AutoAuditRun r){
         if(!autoAuditCurrent(r))return;
@@ -687,8 +699,8 @@ public final class MainActivity extends Activity {
         for(int i=0;i<rows.length();i++){
             org.json.JSONObject row=rows.getJSONObject(i);
             out.append("\n").append(row.getString("name")).append(" | ").append(row.getString("product")).append(" | ").append(row.getString("version")).append("\n")
-                .append("OSV: ").append(autoState(row.getInt("osvState"))).append(" | ").append(row.getInt("osvCount")).append(" | UTC: ").append(row.getString("osvChecked")).append("\n")
-                .append("NVD: ").append(autoState(row.getInt("nvdState"))).append(" | ").append(row.getInt("nvdCount")).append(" | UTC: ").append(row.getString("nvdChecked")).append("\n");
+                .append("OSV: ").append(autoState(row.getInt("osvState"))).append(" | ").append(HistoryPolicy.observedCount(row.getInt("osvState"),row.getInt("osvCount"))).append(" | UTC: ").append(row.getString("osvChecked")).append("\n")
+                .append("NVD: ").append(autoState(row.getInt("nvdState"))).append(" | ").append(HistoryPolicy.observedCount(row.getInt("nvdState"),row.getInt("nvdCount"))).append(" | UTC: ").append(row.getString("nvdChecked")).append("\n");
             if(!row.getString("registry").isEmpty())out.append(row.getString("registry")).append(": ").append(autoState(row.getInt("registryState"))).append(" | ").append(row.getString("publishedVersion")).append(" | UTC: ").append(row.getString("publishedChecked")).append("\n");
             org.json.JSONArray adv=row.getJSONArray("advisories"),scores=row.getJSONArray("scores");
             for(int j=0;j<adv.length();j++){org.json.JSONObject entry=adv.getJSONObject(j);out.append(entry.getString("source")).append(" | ").append(entry.getString("id")).append(" | ").append(entry.getString("aliases")).append(" | ").append(entry.getString("cvss")).append(" | ").append(entry.getString("modified")).append(" | ").append(entry.getString("fixed")).append("\n");}
