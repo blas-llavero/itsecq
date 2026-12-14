@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.126-alpha · versionCode 127
+
+Reviewed all generic AI prompt paths. Added defense-in-depth guard against restored or changed control titles and language in sequential guidance, and rechecked local endpoint attestation and language immediately before dispatch after consent. No real provider requests made; targeted regression tests pending. Prior v0.1.125 build and compatibility passed. New CI pending.
+
 ## 2026-12-14 · v0.1.125-alpha · versionCode 126
 
 Added injected local sign-out storage failure fixture verifying independent cleanup attempts, preserved failure and no cleanup on successful write. Snapshot volatile session in status readers to avoid null races. Fixture starts signed out and uses synthetic callbacks, not actual Keystore faults or remote revocation. Prior v0.1.123 build and compatibility passed. New CI pending.

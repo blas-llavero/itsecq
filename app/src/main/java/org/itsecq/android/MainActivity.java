@@ -1761,6 +1761,10 @@ public final class MainActivity extends Activity {
         if(r.chat&&!ai.permitted()||!r.chat&&(!localAiPrefs().getBoolean("attested",false)||!localEndpoint().equals(r.endpoint))){
             r.failed=true;r.paused=true;renderGuidance();return;
         }
+        // Restored titles are untrusted report data, never prompt inputs.
+        if(r.restored||!java.util.Arrays.equals(r.titles,controls)||!effectiveLanguage.equals(r.language)){
+            r.paused=true;renderGuidance();return;
+        }
         final int index=r.next, expectedScope=scopeRevision;
         final String chosenId=r.chatModelId,chosenName=r.chatModelName;
         r.requesting=true;if(r.chat)aiBusy=true;else localAiBusy=true;renderGuidance();
@@ -1809,7 +1813,8 @@ public final class MainActivity extends Activity {
             final String control=controls[index],language=effectiveLanguage;
             new AlertDialog.Builder(this).setTitle(model.name).setMessage(t(R.string.local_ai_consent)+"\n\n"+control)
                 .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(x,y)->{
-                    if(localAiBusy)return;localAiBusy=true;
+                    if(localAiBusy||!localAiPrefs().getBoolean("attested",false)||!catalogEndpoint.equals(base)||!localEndpoint().equals(base)||!effectiveLanguage.equals(language))return;
+                    localAiBusy=true;
                     Toast.makeText(this,R.string.local_ai_busy,Toast.LENGTH_SHORT).show();
                     localAiExecutor.execute(()->{
                         try{
