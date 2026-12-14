@@ -1,7 +1,7 @@
 name: Android PDF round trip
 on:
   push:
-    branches: ['dot/itsecq-pdf-smoke-4af889a']
+    branches: ['dot/itsecq-pdf-instrumented-4af889a']
     paths: ['.github/workflows/pdf-smoke.yml']
 permissions:
   contents: read
@@ -44,6 +44,21 @@ jobs:
           mkdir "$RUNNER_TEMP/classes"
           javac --release 8 -encoding UTF-8 -proc:none -cp "$android" -d "$RUNNER_TEMP/classes" app/src/main/java/org/itsecq/android/AuditPdf.java tests/android/PdfSmoke.java
           "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 34 --lib "$android" --output "$RUNNER_TEMP/pdf.jar" "$RUNNER_TEMP/classes"/org/itsecq/android/*.class
+          cd "$RUNNER_TEMP"
+          cat > AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.itsecq.pdfcheck">
+            <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"/>
+            <application android:hasCode="true"/>
+            <instrumentation android:name="org.itsecq.android.PdfSmoke" android:targetPackage="org.itsecq.pdfcheck"/>
+          </manifest>
+          EOF
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/aapt2" link -I "$android" --manifest AndroidManifest.xml -o unsigned.apk
+          unzip -q pdf.jar classes.dex
+          zip -q unsigned.apk classes.dex
+          "$bt/zipalign" 4 unsigned.apk aligned.apk
+          keytool -genkeypair -alias disposable -keystore temp.p12 -storepass disposable -keyalg RSA -validity 1 -dname CN=Disposable
+          "$bt/apksigner" sign --ks temp.p12 --ks-pass pass:disposable --out smoke.apk aligned.apk
       - name: Install Android 34 AOSP emulator
         timeout-minutes: 4
         run: |
@@ -101,12 +116,10 @@ jobs:
           adb unroot
           timeout 25 adb wait-for-device
           test "$(adb shell id -u | tr -d '\r')" = 2000
-          adb push "$RUNNER_TEMP/pdf.jar" /data/local/tmp/pdf.jar
-          adb shell chmod 444 /data/local/tmp/pdf.jar
-          trap 'adb logcat -d -t 100 AndroidRuntime:E libc:F "*:S" || true' ERR
-          timeout 45 adb shell 'CLASSPATH=/data/local/tmp/pdf.jar app_process /system/bin org.itsecq.android.PdfSmoke' | tr -d '\r' | tee "$RUNNER_TEMP/results"
-          trap - ERR
-          grep -Fx PDF_SMOKE_OK "$RUNNER_TEMP/results"
+          adb install "$RUNNER_TEMP/smoke.apk"
+          timeout 60 adb shell am instrument -w org.itsecq.pdfcheck/org.itsecq.android.PdfSmoke | tr -d '\r' | tee "$RUNNER_TEMP/results"
+          grep -F 'result=PDF_SMOKE_OK' "$RUNNER_TEMP/results"
+          grep -F 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/results"
           adb root
           timeout 25 adb wait-for-device
           assert_offline
