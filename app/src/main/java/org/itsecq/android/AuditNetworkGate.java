@@ -15,11 +15,16 @@ final class AuditNetworkGate {
         if(!await(online))throw new java.io.InterruptedIOException();
         try{return request.run();}
         catch(java.io.IOException failure){
-            if(Thread.currentThread().isInterrupted()||online.getAsBoolean())throw failure;
+            if(cancelled())throw new java.io.InterruptedIOException();
+            if(online.getAsBoolean()){
+                if(cancelled())throw new java.io.InterruptedIOException();
+                throw failure;
+            }
             if(!await(online))throw new java.io.InterruptedIOException();
             return request.run();
         }
     }
+    private synchronized boolean cancelled(){return stopped||Thread.currentThread().isInterrupted();}
     synchronized boolean await(BooleanSupplier online){
         while(!stopped&&!Thread.currentThread().isInterrupted()){
             if(!paused&&online.getAsBoolean())return true;

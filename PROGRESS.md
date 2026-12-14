@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.115-alpha · versionCode 116
+
+Fix cancellation race in offline retry exception handling: stop may coincide with reconnect before the worker evaluates connectivity. Check cancellation before classifying a transport failure and again on the online failure path. The v0.1.114 alpha workflow failed in stopDuringRetryWaitPreventsReplay (49392197961). New CI pending. APK checksum CI integration remains open.
+
 ## 2026-12-14 · v0.1.114-alpha · versionCode 115
 
 Added standalone offline Python regression tests for expected APK checksum matching, malformed checksums, modified bytes and no success output on CLI mismatch. Refactored checksum validation into a testable helper. Run `python3 -B tools/test_verify_apk_checksum.py`. Reviewed source manifest (INTERNET and ACCESS_NETWORK_STATE only; backups and cleartext disabled) and existing CI dependency and merged manifest steps. No fresh advisory or signed-release verification claimed. New tests not yet executed in this session; CI integration remains open.
