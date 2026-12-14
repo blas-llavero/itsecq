@@ -7,8 +7,8 @@ android {
         minSdk 26
         targetSdk 35
         testInstrumentationRunner 'org.itsecq.android.SmokeInstrumentation'
-        versionCode 94
-        versionName '0.1.93-alpha'
+        versionCode 95
+        versionName '0.1.94-alpha'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

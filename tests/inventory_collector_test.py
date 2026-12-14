@@ -729,6 +729,55 @@ class CollectorTests(unittest.TestCase):
                     else:
                         self.assertEqual(len(rows),1)
 
+    def test_representative_scoped_jvm_and_dotnet_exports(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            maven = root / "maven.json"
+            maven.write_text(json.dumps({
+                "groupId":"org.example","artifactId":"root","version":"1.0","type":"jar",
+                "children":[
+                    {"groupId":"org.example","artifactId":"lib","version":"2.0","type":"jar","scope":"runtime","children":[],"repository":"https://confidential.invalid/token"},
+                    {"groupId":"org.example","artifactId":"classified","version":"2.0","type":"jar","classifier":"tests","scope":"runtime"},
+                    {"groupId":"org.example","artifactId":"excluded","version":"1.0","type":"jar","scope":"test"}
+                ]}), encoding="utf-8")
+            sbt = root / "sbt.json"
+            sbt.write_text(json.dumps({"configurations":[
+                {"configuration":{"name":"compile"},"modules":[
+                    {"evicted":False,"module":{"organization":"org.example","name":"lib_2.13","revision":"2.0"},"artifacts":[["jar","/confidential/path"]]},
+                    {"evicted":True,"module":{"organization":"org.example","name":"excluded","revision":"1.0"}},
+                    {"evicted":False,"module":{"organization":"org.example","name":"changing","revision":"2.0","isChanging":True}}
+                ]},
+                {"configuration":"test","modules":[{"evicted":False,"module":{"organization":"org.example","name":"excluded","revision":"3.0"}}]}
+            ]}), encoding="utf-8")
+            nuget = root / "nuget.json"
+            nuget.write_text(json.dumps({"version":1,"projects":[{"path":"/confidential/project.csproj","frameworks":[
+                {"framework":"net8.0","topLevelPackages":[{"id":"Example.Lib","resolvedVersion":"1.2.3"}],"transitivePackages":[{"id":"Example.Other","resolvedVersion":"2.0.0"}]},
+                {"framework":"net9.0","topLevelPackages":[{"id":"excluded","resolvedVersion":"3.0.0"}]}
+            ]}]}), encoding="utf-8")
+            cases = [
+                (["--maven-tree",str(maven),"--java-scope","runtime"],"--java-purls","Maven dependency tree","pkg:maven/org.example/lib@2.0","org.example:classified"),
+                (["--sbt-report",str(sbt),"--java-scope","compile"],"--java-purls","Scala/sbt resolved modules","pkg:maven/org.example/lib_2.13@2.0","org.example:changing"),
+                (["--nuget-report",str(nuget),"--nuget-framework","net8.0"],"--nuget-purls","Local NuGet package report","pkg:nuget/Example.Lib@1.2.3",None),
+            ]
+            for index,(flags,opt,label,purl,unmapped) in enumerate(cases):
+                for enabled in (False,True):
+                    with self.subTest(source=label,purls=enabled):
+                        target = root / f"export-{index}-{enabled}.json"
+                        with contextlib.redirect_stdout(io.StringIO()) as output:
+                            self.assertEqual(c.main(["--authorized","--output",str(target)]+flags+([opt] if enabled else [])),0)
+                        exported = target.read_text(encoding="utf-8")
+                        rows = json.loads(exported)["components"]
+                        self.assertEqual(len(rows),2)
+                        self.assertIn("Sources: "+label,output.getvalue())
+                        self.assertNotIn("confidential",exported+output.getvalue())
+                        self.assertNotIn("excluded",exported)
+                        if enabled:
+                            self.assertIn(purl,exported)
+                        else:
+                            self.assertTrue(all("purl" not in row for row in rows))
+                        if unmapped:
+                            self.assertNotIn("purl",next(row for row in rows if row["name"]==unmapped))
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"
