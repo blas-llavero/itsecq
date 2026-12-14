@@ -233,9 +233,9 @@ public final class MainActivity extends Activity {
                 if(!feedNetworkAvailable()){
                     publicRefresh.disconnected();
                     updateFeedStatus();
-                    if(autoAuditActive!=null)renderAutoProgress(autoAuditActive);
+                    if(autoAuditActive!=null){autoAuditActive.networkGate.changed();renderAutoProgress(autoAuditActive);}
                 }else{
-                    if(autoAuditActive!=null)renderAutoProgress(autoAuditActive);
+                    if(autoAuditActive!=null){autoAuditActive.networkGate.changed();renderAutoProgress(autoAuditActive);}
                     if(publicRefresh.offline())refreshFeeds(false);
                 }
             }
@@ -243,7 +243,7 @@ public final class MainActivity extends Activity {
                 if(feedCallback==this&&!feedNetworkAvailable()){
                     publicRefresh.disconnected();
                     updateFeedStatus();
-                    if(autoAuditActive!=null)renderAutoProgress(autoAuditActive);
+                    if(autoAuditActive!=null){autoAuditActive.networkGate.changed();renderAutoProgress(autoAuditActive);}
                 }
             }
         };
@@ -334,11 +334,13 @@ public final class MainActivity extends Activity {
         final String started=java.time.Instant.now().toString();
         String finished="";
         volatile boolean stop=false,paused=false;
-        synchronized void setPaused(boolean value){paused=value;notifyAll();}
-        synchronized void requestStop(){stop=true;notifyAll();}
-        synchronized boolean awaitNext(){
-            while(paused&&!stop){try{wait();}catch(InterruptedException e){Thread.currentThread().interrupt();stop=true;}}
-            return !stop&&!Thread.currentThread().isInterrupted();
+        final AuditNetworkGate networkGate=new AuditNetworkGate();
+        void setPaused(boolean value){paused=value;networkGate.setPaused(value);}
+        void requestStop(){stop=true;networkGate.stop();}
+        boolean awaitNext(java.util.function.BooleanSupplier online){
+            boolean ready=networkGate.await(online);
+            if(!ready)requestStop();
+            return ready;
         }
         volatile int done=0;
         int kevState=0,epssState=0;
@@ -433,19 +435,19 @@ public final class MainActivity extends Activity {
             BatchLookupMemo<NvdClient.Result> nvdMemo=new BatchLookupMemo<>(100);
             BatchLookupMemo<String[]> registryMemo=new BatchLookupMemo<>(100);
             try{
-                if(r.awaitNext()){try{r.kev=currentKev!=null?currentKev:KevClient.query();r.kevState=1;}catch(Exception e){r.kevState=2;}autoTick(r);}
+                if(r.awaitNext(this::feedNetworkAvailable)){try{r.kev=currentKev!=null?currentKev:KevClient.query();r.kevState=1;}catch(Exception e){r.kevState=2;}autoTick(r);}
                 for(AutoAsset a:r.rows){
-                    if(!r.awaitNext())break;
+                    if(!r.awaitNext(this::feedNetworkAvailable))break;
                     if(a.osv){
                         try{a.osvResult=osvMemo.get(()->OsvClient.query(a.eco,a.pkg,a.version),a.eco,a.pkg,a.version);a.osvState=a.osvResult.partial?3:1;}catch(Exception e){a.osvState=2;}
                         autoTick(r);
                     }
-                    if(!r.awaitNext())break;
+                    if(!r.awaitNext(this::feedNetworkAvailable))break;
                     if(a.nvd){
                         try{
                             a.nvdResult=nvdMemo.get(()->{
                                 Thread.sleep(6100);
-                                if(!r.awaitNext())throw new java.io.InterruptedIOException();
+                                if(!r.awaitNext(this::feedNetworkAvailable))throw new java.io.InterruptedIOException();
                                 return NvdClient.query(a.cpe,a.version);
                             },a.cpe,a.version);
                             a.nvdState=a.nvdResult.partial?3:1;
@@ -453,7 +455,7 @@ public final class MainActivity extends Activity {
                         catch(Exception e){if(r.stop||Thread.currentThread().isInterrupted())break;a.nvdState=2;}
                         autoTick(r);
                     }
-                    if(!r.awaitNext())break;
+                    if(!r.awaitNext(this::feedNetworkAvailable))break;
                     if(!a.registry.isEmpty()){
                         try{
                             String[] observed=registryMemo.get(()->new String[]{RegistryClient.query(a.eco,a.pkg),java.time.Instant.now().toString()},a.eco,a.pkg);
@@ -462,7 +464,7 @@ public final class MainActivity extends Activity {
                         autoTick(r);
                     }
                 }
-                if(r.awaitNext()){
+                if(r.awaitNext(this::feedNetworkAvailable)){
                     try{
                         EpssFeed.Feed feed=currentEpss!=null?currentEpss:EpssFeed.query();
                         java.util.Set<String> ids=new java.util.HashSet<>();

@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.103-alpha · versionCode 104
+
+Added a foreground network gate before automatic audit requests. Waits while offline or manually paused, wakes on network change or bounded polling, and exits on stop/interruption. Completed requests are not replayed. In-flight failures remain recorded as failures; no automatic retry of those requests in this revision. Added host tests for reconnect, manual pause and stop. Previous v0.1.102 alpha build succeeded; compatibility still running at preparation. New CI pending.
+
 ## 2026-12-14 · v0.1.102-alpha · versionCode 103
 
 Added validated-network checks before opening or starting a remote automatic audit, and localized offline notice in active progress on network changes. Scope authorization remains checked first. Added conditional no-default-network smoke check after local SBOM import. This does not resume interrupted requests or guarantee transport availability; existing per-source failure handling remains. Previous v0.1.101 workflows pending at preparation. New CI pending.
