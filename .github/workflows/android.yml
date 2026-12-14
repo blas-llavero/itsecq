@@ -20,6 +20,7 @@ jobs:
         run: |
           python3 tests/security_checks_test.py
           python3 tests/beta_evidence_test.py
+          python3 -B tools/test_verify_apk_checksum.py
       - name: Repository security policy
         run: python3 tools/security_checks.py static --report build/reports/security/static.json
       - name: Reject unapproved media
