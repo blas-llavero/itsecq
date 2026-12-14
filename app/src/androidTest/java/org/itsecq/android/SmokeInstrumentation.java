@@ -335,6 +335,12 @@ public final class SmokeInstrumentation extends Instrumentation {
             recovered=PortableAudit.decryptPayload(portable,password,true);
             fresh.saveMany(BackupBundle.decode(recovered).audits);
             require(fresh.list().size()==2&&fresh.exportAll().containsAll(Arrays.asList(a,b)),"Portable restore after key deletion");
+            String baseline=fixture("CI existing before second restore");
+            String baselineId=fresh.saveNew(baseline);
+            byte[] damaged=portable.clone();damaged[damaged.length-1]^=1;
+            rejected(()->PortableAudit.decryptPayload(damaged,password,true));
+            require(fresh.list().size()==3&&baseline.equals(fresh.read(slot(fresh,baselineId))),"Failed portable recovery preserves existing audits");
+            require(fresh.exportAll().containsAll(Arrays.asList(a,b,baseline)),"Recovered data remains intact");
             rejected(()->fresh.recoverArchive(bound));
         }finally{
             Arrays.fill(password,Character.MIN_VALUE);
@@ -358,6 +364,12 @@ public final class SmokeInstrumentation extends Instrumentation {
             byte[] bundle=PortableAudit.encryptPayload(plain,pass,true);
             recovered=PortableAudit.decryptPayload(bundle,pass,true);
             require(BackupBundle.decode(recovered).audits.size()==2,"Bundle round trip");
+            rejected(()->PortableAudit.decryptPayload(bundle,wrong,true));
+            byte[] corruptedBundle=bundle.clone();corruptedBundle[corruptedBundle.length-1]^=1;
+            rejected(()->PortableAudit.decryptPayload(corruptedBundle,pass,true));
+            byte[] truncatedBundle=Arrays.copyOf(bundle,bundle.length-1);
+            rejected(()->PortableAudit.decryptPayload(truncatedBundle,pass,true));
+            require(BackupBundle.decode(recovered).audits.contains(json),"Original decrypted data unchanged");
             rejected(()->PortableAudit.decrypt(bundle,pass));
         }finally{
             Arrays.fill(pass,'\0');Arrays.fill(wrong,'\0');
