@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.122-alpha · versionCode 123
+
+Added isolated Android smoke regression for transient UI return permission: denied without grant, single use, explicit revocation, and fresh grant after revocation. Package-private test access only; no external provider or credentials. Actual OAuth cancellation flows and expiry remain unverified. New CI pending.
+
 ## 2026-12-14 · v0.1.121-alpha · versionCode 122
 
 Clear transient browser return permission when optional ChatGPT sign-in is restarted, cancelled or signed out, including cancellation immediately after arming the callback. Document retained registration metadata and remote revocation limitations. Return link never grants authentication. Actual provider flows and new CI remain unverified; no legal compliance claim.

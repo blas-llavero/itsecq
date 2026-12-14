@@ -70,6 +70,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             }
             require(vault.list().isEmpty(),"Empty fixture vault required");
             stage="localized-resources";resources(ctx);
+            stage="auth-return";authReturn();
             stage="keystore-vault";storage(vault);
             stage="multi-slot-recovery";multiSlot(vault);
             stage="interrupted-restore";interruptedRestore(ctx,vault);
@@ -152,6 +153,24 @@ public final class SmokeInstrumentation extends Instrumentation {
             Arrays.fill(pass,Character.MIN_VALUE);
             if(plain!=null)Arrays.fill(plain,(byte)0);
         }
+    }
+
+    private static void authReturn()throws Exception{
+        AuthReturnActivity.revokeReturn();
+        try{
+            require(!AuthReturnActivity.takeReturn(),"Return denied without permission");
+            AuthReturnActivity.allowReturn();
+            require(AuthReturnActivity.takeReturn(),"Authorized UI return");
+            require(!AuthReturnActivity.takeReturn(),"Return permission single use");
+            AuthReturnActivity.allowReturn();
+            AuthReturnActivity.revokeReturn();
+            require(!AuthReturnActivity.takeReturn(),"Revoked return denied");
+            AuthReturnActivity.allowReturn();
+            AuthReturnActivity.revokeReturn();
+            AuthReturnActivity.allowReturn();
+            require(AuthReturnActivity.takeReturn(),"New return after revocation");
+            require(!AuthReturnActivity.takeReturn(),"New permission single use");
+        }finally{AuthReturnActivity.revokeReturn();}
     }
 
     private static void resources(Context ctx)throws Exception{
