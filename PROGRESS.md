@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.97-alpha · versionCode 98
+
+Added synthetic CLI acceptance tests for Conan, vcpkg, Conda, Kubernetes and Docker. Check exact deduplication, source labels, private metadata removal and scope selection; Docker uses an injected fixture and verifies only the two existing read-only endpoints. No runtime change beyond version metadata. New tests pending CI. Previous v0.1.96 workflows were still pending at preparation. No release approval.
+
 ## 2026-12-14 · v0.1.96-alpha · versionCode 97
 
 Added synthetic end-to-end CLI acceptance fixtures for Swift, Pub, Cabal, Carton, Hex, rebar, Stack, LuaRocks and Julia (Python 3.11+). Verify automatic filename selection and explicit format selection, exact deduplication, source labels, omission of unused private metadata and no PURL mapping. No runtime change beyond version metadata. New tests pending CI. Previous v0.1.95 alpha build passed (49267999799), compatibility was still running (49268000025); debug ZIP artifact 16742100518 available, archive digest cd2b001cf0f9ccb88b789384528e947010ae141d3eced2de8c0cd3c25d2e2ab1, not the APK digest. Final evidence and APK checksum not independently verified. No release approval.

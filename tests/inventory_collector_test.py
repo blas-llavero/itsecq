@@ -865,6 +865,60 @@ class CollectorTests(unittest.TestCase):
                         self.assertNotIn("excluded",exported)
                         self.assertNotIn('"purl"',exported)
 
+    def test_representative_infrastructure_exports(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            conan = root / "graph.json"
+            conan.write_text(json.dumps({"graph":{"nodes":{
+                "0":{"recipe":"Consumer","context":"host","ref":"excluded/1"},
+                "1":{"context":"host","ref":"sample/1.2.3#abcdef","package_folder":"/confidential/path"},
+                "2":{"context":"host","ref":"sample/1.2.3#123abc"},
+                "3":{"context":"build","ref":"excluded/1"}
+            }}}),encoding="utf-8")
+            status = root / "status"
+            record = "Package: sample\nVersion: 1.2.3\nPort-Version: 2\nArchitecture: x64-linux\nStatus: install ok installed\nDescription: confidential\n\n"
+            status.write_text(record+record+"Package: excluded\nVersion: 1\nArchitecture: arm64-linux\nStatus: install ok installed\n",encoding="utf-8")
+            conda = root / "conda.json"
+            conda.write_text(json.dumps([{"name":"sample","version":"1.2.3","channel":"https://confidential.invalid/token"},{"name":"sample","version":"1.2.3"}]),encoding="utf-8")
+            pods = root / "pods.json"
+            pod = {"apiVersion":"v1","kind":"Pod","metadata":{"namespace":"fixture","name":"confidential"},"spec":{"containers":[{"name":"app","image":"sample:1","env":[{"name":"TOKEN","value":"confidential"}]}]}}
+            pods.write_text(json.dumps({"apiVersion":"v1","kind":"PodList","metadata":{},"items":[pod,pod]}),encoding="utf-8")
+            cases = [
+                (["--conan-report",str(conan),"--conan-context","host"],"Local Conan graph",c.component("Conan: sample","1.2.3","library")),
+                (["--vcpkg-status",str(status),"--vcpkg-triplet","x64-linux"],"Local vcpkg installed status",c.component("vcpkg: sample","1.2.3#2","library")),
+                (["--conda-report",str(conda)],"Local conda list report",c.component("Conda: sample","1.2.3","library")),
+                (["--kubernetes-pods",str(pods),"--kubernetes-namespace","fixture"],"Local Kubernetes pod snapshot",{"type":"container","name":"K8s declared: sample:1"}),
+            ]
+            for index,(flags,label,expected) in enumerate(cases):
+                with self.subTest(source=label), patch.object(c,"command",side_effect=AssertionError):
+                    target = root / f"infra-{index}.json"
+                    with contextlib.redirect_stdout(io.StringIO()) as output:
+                        self.assertEqual(c.main(["--authorized","--output",str(target)]+flags),0)
+                    exported = target.read_text(encoding="utf-8")
+                    self.assertEqual(json.loads(exported)["components"],[expected])
+                    self.assertIn("Sources: "+label,output.getvalue())
+                    self.assertNotIn("confidential",exported+output.getvalue())
+                    self.assertNotIn("excluded",exported)
+                    self.assertNotIn('"purl"',exported)
+            digest = "sha256:"+"a"*64
+            seen = []
+            def fetch(path):
+                seen.append(path)
+                if path == c.DOCKER_PATHS[0]:
+                    return [{"Id":digest,"RepoTags":["sample:1","sample:1"],"Labels":{"private":"confidential"}}]
+                if path == c.DOCKER_PATHS[1]:
+                    return []
+                raise AssertionError("Unexpected Docker endpoint")
+            actual = c.docker_rows
+            target = root / "docker.json"
+            with patch.object(c,"docker_rows",side_effect=lambda:actual(fetch)), contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(c.main(["--authorized","--docker-local","--output",str(target)]),0)
+            self.assertEqual(seen,list(c.DOCKER_PATHS))
+            exported = target.read_text(encoding="utf-8")
+            self.assertEqual(json.loads(exported)["components"],[{"type":"container","name":"Image: sample:1","version":digest}])
+            self.assertIn("Sources: Local Docker Engine",output.getvalue())
+            self.assertNotIn("confidential",exported+output.getvalue())
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"
