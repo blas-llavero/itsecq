@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.118-alpha · versionCode 119
+
+Require same-commit debug APK verification report in automated beta evidence, checking package, debug mode, checksum match, version fields and digest syntax. Added negative fixtures for missing, mismatched and malformed evidence. This does not independently verify artifact bytes or owner signature. Prior v0.1.117 CI pending at preparation; new CI pending.
+
 ## 2026-12-14 · v0.1.117-alpha · versionCode 118
 
 Added pre-upload verification of actual debug APK using Android SDK signature, alignment, package/version/SDK and build-type checks plus generated checksum comparison. JSON evidence included in security reports. This validates debug artifacts only, not owner identity or independent checksum provenance. Previous v0.1.116 build and compatibility passed (49395015220 and 49395015327). New CI pending.

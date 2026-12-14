@@ -49,6 +49,15 @@ def security_blockers(reports, sha):
                 blockers.append("security-osv-inconsistent")
         elif report.get("issues") != []:
             blockers.append("security-" + name + "-inconsistent")
+    apk = reports.get("debug-apk", {})
+    if not (apk.get("schema") == 1 and apk.get("commit") == sha
+            and apk.get("check") == "debug-fixture" and apk.get("package") == "org.itsecq.android"
+            and apk.get("expectedChecksumMatch") is True
+            and type(apk.get("versionCode")) is int and apk["versionCode"] > 0
+            and isinstance(apk.get("version"), str) and apk["version"]
+            and all(isinstance(apk.get(key), str) and re.fullmatch(r"[a-f0-9]{64}", apk[key])
+                    for key in ("apkSha256", "certificateSha256"))):
+        blockers.append("security-debug-apk-not-passed")
     return blockers
 
 def select_artifact(payload, name, sha, run_id):
@@ -102,11 +111,12 @@ def check(repo, sha):
                 subprocess.run(["gh", "run", "download", str(run_id), "--repo", repo, "--name", artifact_name,
                                 "--dir", directory], check=True, timeout=90, stdout=subprocess.DEVNULL)
                 reports = {}
-                for name in ("static", "manifest", "osv"):
+                for name in ("static", "manifest", "osv", "debug-apk"):
                     path = pathlib.Path(directory) / (name + ".json")
                     if path.is_file() and not path.is_symlink() and path.stat().st_size <= 2 * 1024 * 1024:
                         reports[name] = json.loads(path.read_text(encoding="utf-8"))
                 blockers.extend(security_blockers(reports, sha))
+                result["debugApk"] = reports.get("debug-apk", {})
                 osv = reports.get("osv", {})
                 matches = osv.get("matches")
                 if isinstance(matches, list):

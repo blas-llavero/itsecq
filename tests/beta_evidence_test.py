@@ -55,7 +55,19 @@ class BetaEvidenceTest(unittest.TestCase):
         reports = {name: {"schema": 1, "commit": SHA, "status": "pass", "issues": []}
                    for name in ("static", "manifest")}
         reports["osv"] = {"schema": 1, "commit": SHA, "status": "pass", "matches": [], "packagesChecked": 100}
+        reports["debug-apk"] = {"schema": 1, "commit": SHA, "check": "debug-fixture",
+                                "package": "org.itsecq.android", "version": "fixture",
+                                "versionCode": 1, "expectedChecksumMatch": True,
+                                "apkSha256": "c"*64, "certificateSha256": "d"*64}
         self.assertEqual(gate.security_blockers(reports, SHA), [])
+        original = reports["debug-apk"].copy()
+        for change in ({"commit": OTHER}, {"expectedChecksumMatch": False},
+                       {"apkSha256": "invalid"}, {"check": "owner-certificate-match"}):
+            reports["debug-apk"] = dict(original, **change)
+            self.assertIn("security-debug-apk-not-passed", gate.security_blockers(reports, SHA))
+        del reports["debug-apk"]
+        self.assertIn("security-debug-apk-not-passed", gate.security_blockers(reports, SHA))
+        reports["debug-apk"] = original
         reports["osv"]["status"] = "review-required"
         self.assertIn("security-osv-not-passed", gate.security_blockers(reports, SHA))
         reports["osv"]["status"] = "pass"
