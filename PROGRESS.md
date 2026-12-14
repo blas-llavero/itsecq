@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.127-alpha · versionCode 128
+
+Extracted sequential AI guidance privacy guard and added host regression fixtures rejecting restored labels, synthetic confidential data, reordered or incomplete labels, missing context and language mismatch. No network request or real customer data. New CI pending; actual provider traffic review remains open.
+
 ## 2026-12-14 · v0.1.126-alpha · versionCode 127
 
 Reviewed all generic AI prompt paths. Added defense-in-depth guard against restored or changed control titles and language in sequential guidance, and rechecked local endpoint attestation and language immediately before dispatch after consent. No real provider requests made; targeted regression tests pending. Prior v0.1.125 build and compatibility passed. New CI pending.

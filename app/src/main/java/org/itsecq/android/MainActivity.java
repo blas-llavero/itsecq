@@ -1762,7 +1762,7 @@ public final class MainActivity extends Activity {
             r.failed=true;r.paused=true;renderGuidance();return;
         }
         // Restored titles are untrusted report data, never prompt inputs.
-        if(r.restored||!java.util.Arrays.equals(r.titles,controls)||!effectiveLanguage.equals(r.language)){
+        if(!GuidancePrivacy.permits(r.restored,r.titles,controls,r.language,effectiveLanguage)){
             r.paused=true;renderGuidance();return;
         }
         final int index=r.next, expectedScope=scopeRevision;
