@@ -82,7 +82,7 @@ final class AuditPdf {
         c.save();c.translate(M+96,34);layout.draw(c);c.restore();
         p.setColor(BLUE);c.drawRect(M,96,W-M,98,p);
         p.setColor(Color.rgb(110,125,140));p.setStrokeWidth(0.5f);c.drawLine(M,804,W-M,804,p);
-        p.setTextSize(9);p.setTextAlign(Paint.Align.LEFT);c.drawText("ITSECQ",M,819,p);
+        p.setColor(INK);p.setTextSize(10);p.setTextAlign(Paint.Align.LEFT);c.drawText("ITSECQ",M,819,p);
         p.setTextAlign(Paint.Align.RIGHT);c.drawText(Integer.toString(page),W-M,819,p);p.setTextAlign(Paint.Align.LEFT);
     }
 }

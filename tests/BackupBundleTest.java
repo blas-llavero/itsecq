@@ -27,6 +27,20 @@ public final class BackupBundleTest {
         char[] pass="test-fixture-bundle-password".toCharArray();
         byte[] encrypted=PortableAudit.encryptPayload(plain,pass,true);
         check(Arrays.equals(plain,PortableAudit.decryptPayload(encrypted,pass,true)));
+        // Exercise the same provider read -> decrypt -> decode path as full restore.
+        // Early EOF can look like a successful read. Never accept a partial bundle.
+        InputStream truncated=new ByteArrayInputStream(encrypted,0,encrypted.length-1);
+        try{
+            BackupBundle.decode(PortableAudit.decryptPayload(BackupBundle.read(truncated),pass,true));
+            throw new AssertionError("Truncated backup accepted");
+        }catch(javax.crypto.AEADBadTagException expected){}
+        InputStream retry=new ByteArrayInputStream(encrypted){
+            @Override public int read(byte[] b,int off,int len){
+                return super.read(b,off,Math.min(3,len));
+            }
+        };
+        BackupBundle recovered=BackupBundle.decode(PortableAudit.decryptPayload(BackupBundle.read(retry),pass,true));
+        check(recovered.audits.equals(audits)&&recovered.config.equals(decoded.config));
         try{PortableAudit.decrypt(encrypted,pass);throw new AssertionError();}catch(IOException expected){}
         try{PortableAudit.decryptPayload(PortableAudit.encrypt("{}",pass),pass,true);throw new AssertionError();}catch(IOException expected){}
         encrypted[encrypted.length-1]^=1;
