@@ -53,7 +53,8 @@ final class AuditPdf {
                 y+=20;
             }
             // Break into paragraphs to bound layout memory; retain internal blank lines but avoid a trailing empty page.
-            for(String paragraph:report.split("\n")){
+            // Treat pasted CRLF as one break and standalone CR as a break, just like LF.
+            for(String paragraph:report.split("\\r\\n|[\\r\\n]")){
                 if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
                 String value=paragraph.isEmpty()?" ":paragraph;
                 StaticLayout layout=StaticLayout.Builder.obtain(value,0,value.length(),body,W-2*M)
