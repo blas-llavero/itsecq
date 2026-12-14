@@ -668,7 +668,7 @@ public final class MainActivity extends Activity {
             for(String key:new String[]{"name","product","version","eco","package","cpe","registry","publishedVersion"})historyField(row,key,1024);
             for(String key:new String[]{"osvChecked","nvdChecked","publishedChecked"}){String time=historyField(row,key,64);if(!time.isEmpty()&&!HistoryPolicy.timestamp(time))throw new java.io.IOException("History time");}
             for(String key:new String[]{"osvState","nvdState","registryState"})if(!HistoryPolicy.state(row.getInt(key)))throw new java.io.IOException("History state");
-            int osv=row.getInt("osvCount"),nvd=row.getInt("nvdCount");if(osv<0||osv>100||nvd<0||nvd>100)throw new java.io.IOException("History count");
+            int osv=row.getInt("osvCount"),nvd=row.getInt("nvdCount");if(!HistoryPolicy.consistentCount(row.getInt("osvState"),osv)||!HistoryPolicy.consistentCount(row.getInt("nvdState"),nvd))throw new java.io.IOException("History count");
             org.json.JSONArray adv=row.getJSONArray("advisories"),scores=row.getJSONArray("scores");count+=adv.length()+scores.length();
             if(count>HistoryPolicy.MAX_ENTRIES||adv.length()>osv+nvd||(!truncated&&adv.length()!=osv+nvd))throw new java.io.IOException("History limit");
             for(int j=0;j<adv.length();j++){

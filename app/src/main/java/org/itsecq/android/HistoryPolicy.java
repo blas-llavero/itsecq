@@ -12,5 +12,10 @@ final class HistoryPolicy {
     static boolean state(int n){return n>=0&&n<=3;}
     /** A zero is an observation only when a source returned a result. */
     static String observedCount(int state,int count){return state==1||state==3?Integer.toString(count):"—";}
+    /** Failed or unattempted sources cannot carry observed advisory counts. */
+    static boolean consistentCount(int state,int count){
+        return state(state)&&count>=0&&count<=100&&((state==1||state==3)||count==0);
+    }
+
     static boolean timestamp(String s){try{Instant.parse(s);return s.length()<=64;}catch(Exception e){return false;}}
 }

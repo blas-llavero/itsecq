@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.107-alpha · versionCode 108
+
+Added persisted OSV/NVD count consistency validation: pending and failed sources must have zero stored observations, while complete and partial sources retain bounded counts. Existing report rendering distinguishes unavailable counts. Added host regression tests. Previous v0.1.106 workflows pending at preparation. PDF visual verification and physical acceptance remain open. No stable approval.
+
 ## 2026-12-14 · v0.1.106-alpha · versionCode 107
 
 Historical OSV/NVD counts now display a dash for failed or unattempted sources, retaining zero for returned observations with explicit source status. Live automatic report summary lists completed, partial, failed and pending source checks using existing localized labels. Previous same-scope live results can be opened offline; new remote runs remain guarded. Added host regression for unavailable counts. Previous v0.1.105 build and compatibility both passed (49277587439 and 49277587446). New CI pending; report rendering and physical network transitions still require verification. No stable approval.

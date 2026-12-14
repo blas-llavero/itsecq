@@ -11,4 +11,15 @@ public class HistoryObservationTest {
         assertEquals("7",HistoryPolicy.observedCount(3,7));
         assertEquals("—",HistoryPolicy.observedCount(2,7));
     }
+    @Test public void persistedCountsMustMatchSourceState(){
+        assertTrue(HistoryPolicy.consistentCount(0,0));
+        assertTrue(HistoryPolicy.consistentCount(2,0));
+        assertTrue(HistoryPolicy.consistentCount(1,0));
+        assertTrue(HistoryPolicy.consistentCount(3,7));
+        assertFalse(HistoryPolicy.consistentCount(0,7));
+        assertFalse(HistoryPolicy.consistentCount(2,7));
+        assertFalse(HistoryPolicy.consistentCount(3,101));
+        assertFalse(HistoryPolicy.consistentCount(1,-1));
+        assertFalse(HistoryPolicy.consistentCount(4,0));
+    }
 }
