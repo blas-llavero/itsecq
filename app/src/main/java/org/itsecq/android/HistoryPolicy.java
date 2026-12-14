@@ -18,4 +18,14 @@ final class HistoryPolicy {
     }
 
     static boolean timestamp(String s){try{Instant.parse(s);return s.length()<=64;}catch(Exception e){return false;}}
+    /** Cached feed observations may predate the run, but never postdate its end. */
+    static boolean chronological(String start,String finish){
+        return timestamp(start)&&timestamp(finish)&&!Instant.parse(finish).isBefore(Instant.parse(start));
+    }
+    static boolean observationTime(int state,String checked,String finish){
+        if(!state(state)||!timestamp(finish))return false;
+        if(state==0||state==2)return checked.isEmpty();
+        return timestamp(checked)&&!Instant.parse(checked).isAfter(Instant.parse(finish));
+    }
+
 }

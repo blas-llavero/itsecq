@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.108-alpha · versionCode 109
+
+Added chronological validation of historical runs and source observation timestamps for OSV, NVD, registry, KEV and EPSS. Cached observations before run start remain accepted; missing or post-end timestamps for successful/partial sources and timestamps on failed/pending sources are rejected. Added host regression coverage. Previous workflows pending at preparation. Clock changes and legacy history compatibility require verification; no stable approval.
+
 ## 2026-12-14 · v0.1.107-alpha · versionCode 108
 
 Added persisted OSV/NVD count consistency validation: pending and failed sources must have zero stored observations, while complete and partial sources retain bounded counts. Existing report rendering distinguishes unavailable counts. Added host regression tests. Previous v0.1.106 workflows pending at preparation. PDF visual verification and physical acceptance remain open. No stable approval.

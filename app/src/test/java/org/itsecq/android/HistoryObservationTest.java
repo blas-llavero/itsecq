@@ -22,4 +22,18 @@ public class HistoryObservationTest {
         assertFalse(HistoryPolicy.consistentCount(1,-1));
         assertFalse(HistoryPolicy.consistentCount(4,0));
     }
+    @Test public void observationDatesRespectRunAndState(){
+        String start="2026-12-14T10:00:00Z",end="2026-12-14T10:10:00Z";
+        assertTrue(HistoryPolicy.chronological(start,end));
+        assertFalse(HistoryPolicy.chronological(end,start));
+        assertFalse(HistoryPolicy.chronological("invalid",end));
+        assertTrue(HistoryPolicy.observationTime(1,"2026-12-14T09:55:00Z",end));
+        assertTrue(HistoryPolicy.observationTime(3,end,end));
+        assertFalse(HistoryPolicy.observationTime(1,"2026-12-14T10:11:00Z",end));
+        assertFalse(HistoryPolicy.observationTime(1,"",end));
+        assertTrue(HistoryPolicy.observationTime(2,"",end));
+        assertFalse(HistoryPolicy.observationTime(2,start,end));
+        assertTrue(HistoryPolicy.observationTime(0,"",end));
+        assertFalse(HistoryPolicy.observationTime(0,start,end));
+    }
 }
