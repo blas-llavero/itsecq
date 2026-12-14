@@ -589,6 +589,25 @@ public final class SmokeInstrumentation extends Instrumentation {
             require("CI public".equals(pub.getString("product"))&&"sample".equals(pub.getString("osvPackage")),"Mapped asset");
             require("CI private".equals(priv.getString("product"))&&priv.getString("osvPackage").isEmpty(),"Unmapped asset");
             require(pub.getInt("sbomIndex")==0&&priv.getInt("sbomIndex")==1&&pub.getString("sbomHash").matches("[a-f0-9]{64}")&&pub.getString("sbomHash").equals(priv.getString("sbomHash")),"Persisted import provenance");
+            stage="ui-legacy-history-fixture";
+            // Schema-1 history without the later quality marker, using a synthetic
+            // backwards device-clock adjustment. No source requests are performed.
+            JSONObject history=new JSONObject().put("schema",1).put("company",company).put("scope",scope).put("domain",domain)
+                .put("started","2026-01-01T10:00:00Z").put("finished","2026-01-01T09:59:00Z")
+                .put("stopped",true).put("truncated",false).put("total",2).put("eligible",1).put("selected",1)
+                .put("done",1).put("queries",4).put("kevState",0).put("epssState",0)
+                .put("kevVersion","").put("kevChecked","").put("epssModel","").put("epssDate","").put("epssChecked","");
+            JSONObject historicalRow=new JSONObject().put("id",pub.getString("id")).put("name",pub.getString("name"))
+                .put("product","CI public").put("version","1.2.3").put("eco","npm").put("package","sample").put("cpe","")
+                .put("osvState",3).put("nvdState",0).put("registryState",0).put("osvCount",1).put("nvdCount",0)
+                .put("osvChecked","2026-01-01T10:01:00Z").put("nvdChecked","").put("registry","npm")
+                .put("publishedVersion","").put("publishedChecked","")
+                .put("advisories",new org.json.JSONArray().put(new JSONObject().put("source","OSV").put("id","CI-ADVISORY")
+                    .put("aliases","").put("modified","").put("fixed","").put("cvss","")))
+                .put("scores",new org.json.JSONArray());
+            history.put("rows",new org.json.JSONArray().put(historicalRow));
+            json.put("historicalRun",history);
+            vault.replace(saved.get(0),json.toString());
             stage="ui-reset-confirm";
             press(a,a.getString(R.string.audit_new));
             dialogNode(a,a.getString(R.string.audit_new),false,true);
@@ -613,6 +632,22 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(!requiredCheck(a,R.string.enterprise_authorization).isChecked(),"Scope requires renewed consent");
                 require(!requiredCheck(a,R.string.permission).isChecked(),"Domain requires renewed consent");
             });
+            stage="ui-legacy-history-resave";
+            press(a,a.getString(R.string.vault_save));
+            dialogNode(a,a.getString(R.string.audit_save_new),false,true);
+            dialogNode(a,a.getString(R.string.vault_done),true,false);
+            dialogNode(a,a.getString(android.R.string.ok),false,true);
+            require(vault.list().size()==2,"Original and restored copy");
+            for(AuditVault.Slot copy:vault.list()){
+                JSONObject restored=SourcePayload.parseObject(vault.read(copy),AuditVault.MAX);
+                JSONObject preserved=restored.getJSONObject("historicalRun");
+                require(!preserved.has("qualityVersion"),"Legacy quality remains unverified");
+                require(history.getString("finished").equals(preserved.getString("finished")),"Original clock retained");
+                require(preserved.getJSONArray("rows").getJSONObject(0).getInt("osvState")==3,"Partial source state retained");
+                require(preserved.getJSONArray("rows").getJSONObject(0).getJSONArray("advisories").getJSONObject(0).getString("id").equals("CI-ADVISORY"),"Legacy advisory retained");
+                require(restored.getJSONArray("records").length()==2,"Inventory retained");
+            }
+
         }finally{
             runOnMainSync(a::finish);waitForIdleSync();
             for(AuditVault.Slot row:vault.list())vault.remove(row);

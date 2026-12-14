@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.111-alpha · versionCode 112
+
+Added synthetic schema-1 legacy history fixture without quality marker and with backward clock adjustment to Android encrypted save/load/resave smoke. Checks preservation of partial advisory, inventory, original clock and unverified legacy quality; no remote requests. This is not a binary upgrade test from an actual old APK. Previous workflows pending at preparation; new CI pending.
+
 ## 2026-12-14 · v0.1.110-alpha · versionCode 111
 
 Preserve otherwise valid historical worksheets when wall-clock order is inconsistent, while retaining strict timestamp syntax and state requirements. Show localized clock warning in historical output and mark affected source observations unsuitable for full comparison. Added host regression and ten language strings. Prior workflows pending; new CI pending. No stable approval.
