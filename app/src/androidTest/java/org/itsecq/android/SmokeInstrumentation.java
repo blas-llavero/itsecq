@@ -561,6 +561,13 @@ public final class SmokeInstrumentation extends Instrumentation {
                 });
                 dialogNode(a,a.getString(android.R.string.cancel),false,true);
             }finally{sbom.delete();}
+            stage="ui-auto-offline-guard";
+            android.net.ConnectivityManager cm=a.getSystemService(android.net.ConnectivityManager.class);
+            if(cm!=null&&cm.getActiveNetwork()==null){
+                press(a,a.getString(R.string.auto_title));
+                dialogNode(a,a.getString(R.string.feed_offline),false,false);
+                dialogNode(a,a.getString(android.R.string.ok),false,true);
+            }
             stage="ui-reset-cancel";
             press(a,a.getString(R.string.audit_new));
             dialogNode(a,a.getString(R.string.audit_new_confirm),false,false);

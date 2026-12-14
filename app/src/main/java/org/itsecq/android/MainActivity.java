@@ -233,12 +233,17 @@ public final class MainActivity extends Activity {
                 if(!feedNetworkAvailable()){
                     publicRefresh.disconnected();
                     updateFeedStatus();
-                }else if(publicRefresh.offline())refreshFeeds(false);
+                    if(autoAuditActive!=null)renderAutoProgress(autoAuditActive);
+                }else{
+                    if(autoAuditActive!=null)renderAutoProgress(autoAuditActive);
+                    if(publicRefresh.offline())refreshFeeds(false);
+                }
             }
             @Override public void onLost(android.net.Network network){
                 if(feedCallback==this&&!feedNetworkAvailable()){
                     publicRefresh.disconnected();
                     updateFeedStatus();
+                    if(autoAuditActive!=null)renderAutoProgress(autoAuditActive);
                 }
             }
         };
@@ -358,6 +363,7 @@ public final class MainActivity extends Activity {
         if(publicRefresh.busy()){info(R.string.feed_title,t(R.string.feed_running));return;}
         if(worksheetBusy()){info(R.string.auto_title,t(R.string.vault_busy));return;}
         if(!validScope()||!cleanScope()){info(R.string.auto_title,t(R.string.corr_scope));return;}
+        if(!feedNetworkAvailable()){info(R.string.auto_title,t(R.string.feed_offline));return;}
         if(autoAuditCurrent(autoAuditLast)){
             new AlertDialog.Builder(this).setTitle(R.string.auto_title)
                 .setItems(new String[]{t(R.string.auto_start),t(R.string.auto_results)},(d,i)->{if(i==0)selectAutoAudit();else showAutoResults(autoAuditLast);})
@@ -400,6 +406,7 @@ public final class MainActivity extends Activity {
     private AlertDialog autoAuditDialog;
     private TextView autoAuditProgress;
     private void startAutoAudit(AutoAuditRun r){
+        if(!feedNetworkAvailable()){info(R.string.auto_title,t(R.string.feed_offline));return;}
         autoAuditActive=r;autoAuditLast=null;
         StringBuilder vendor=new StringBuilder(t(R.string.vendor_notice)).append("\n");
         for(int i=0;i<vendorStates.length;i++)vendor.append(vendorSummary(i)).append("\n").append(VendorFeed.PAGES[i]).append("\n");
@@ -484,7 +491,7 @@ public final class MainActivity extends Activity {
     }
     private void renderAutoProgress(AutoAuditRun r){
         if(alive()&&autoAuditActive==r&&autoAuditProgress!=null&&!r.stop)
-            autoAuditProgress.setText((r.paused?t(R.string.guidance_paused)+"\n":"")+getString(R.string.auto_progress,r.done,r.queries));
+            autoAuditProgress.setText((!feedNetworkAvailable()?t(R.string.feed_offline)+"\n":"")+(r.paused?t(R.string.guidance_paused)+"\n":"")+getString(R.string.auto_progress,r.done,r.queries));
     }
     private String autoState(int state){
         return t(state==1?R.string.auto_ok:state==2?R.string.auto_error:state==3?R.string.osv_partial:R.string.auto_pending);

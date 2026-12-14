@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.102-alpha · versionCode 103
+
+Added validated-network checks before opening or starting a remote automatic audit, and localized offline notice in active progress on network changes. Scope authorization remains checked first. Added conditional no-default-network smoke check after local SBOM import. This does not resume interrupted requests or guarantee transport availability; existing per-source failure handling remains. Previous v0.1.101 workflows pending at preparation. New CI pending.
+
 ## 2026-12-14 · v0.1.101-alpha · versionCode 102
 
 Added synthetic SBOM size, component count, malformed UTF-8, nesting, interrupted and partial-read failure checks. Check interruption before reading. Added invalid-file UI regression; existing encrypted save assertions verify the original two records remain unchanged. Previous v0.1.100 alpha build passed (49273598251); compatibility still running at preparation. New CI pending; no stable approval.
