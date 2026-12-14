@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.101-alpha · versionCode 102
+
+Added synthetic SBOM size, component count, malformed UTF-8, nesting, interrupted and partial-read failure checks. Check interruption before reading. Added invalid-file UI regression; existing encrypted save assertions verify the original two records remain unchanged. Previous v0.1.100 alpha build passed (49273598251); compatibility still running at preparation. New CI pending; no stable approval.
+
 ## 2026-12-14 · v0.1.100-alpha · versionCode 101
 
 Hardened local SBOM JSON parsing with strict grammar, decoded duplicate-key rejection, bounded nesting and numeric tokens, and zero-progress stream rejection. Added Android positive and negative synthetic fixtures. Previous v0.1.99 workflows still pending at preparation. New CI pending; no stable approval.

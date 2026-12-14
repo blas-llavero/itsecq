@@ -197,6 +197,33 @@ public final class SmokeInstrumentation extends Instrumentation {
             @Override public int read(){return 0;}
             @Override public int read(byte[] b,int off,int len){return 0;}
         }));
+        byte[] oversized=new byte[SbomImport.MAX_BYTES+1];
+        rejected(()->SbomImport.parse(new ByteArrayInputStream(oversized)));
+        rejected(()->SbomImport.parse(new ByteArrayInputStream(new byte[]{(byte)0xc3,0x28})));
+        org.json.JSONArray tooMany=new org.json.JSONArray();
+        for(int i=0;i<=SbomImport.MAX_COMPONENTS;i++)tooMany.put(new JSONObject().put("type","library").put("name","sample"));
+        String excess=new JSONObject().put("bomFormat","CycloneDX").put("specVersion","1.6").put("components",tooMany).toString();
+        rejected(()->SbomImport.parse(new ByteArrayInputStream(excess.getBytes(StandardCharsets.UTF_8))));
+        String deep="{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"components\":[],\"nested\":";
+        StringBuilder nested=new StringBuilder(deep);
+        for(int i=0;i<42;i++)nested.append('[');
+        nested.append('0');
+        for(int i=0;i<42;i++)nested.append(']');
+        nested.append('}');
+        rejected(()->SbomImport.parse(new ByteArrayInputStream(nested.toString().getBytes(StandardCharsets.UTF_8))));
+        try{
+            Thread.currentThread().interrupt();
+            rejected(()->SbomImport.parse(new ByteArrayInputStream(bytes)));
+        }finally{Thread.interrupted();}
+        rejected(()->SbomImport.parse(new InputStream(){
+            int reads;
+            @Override public int read()throws IOException{throw new IOException("Synthetic read failure");}
+            @Override public int read(byte[] b,int off,int len)throws IOException{
+                if(reads++>0)throw new IOException("Synthetic read failure");
+                int size=Math.min(len,bytes.length/2);
+                System.arraycopy(bytes,0,b,off,size);return size;
+            }
+        }));
         result.putString("sbom","hash-index-private-pass");
     }
     private static String fixture(String name)throws Exception{
@@ -514,6 +541,11 @@ public final class SmokeInstrumentation extends Instrumentation {
                 dialogNode(a,a.getString(android.R.string.ok),false,true);
                 dialogNode(a,a.getString(R.string.net_import),false,true);
                 dialogNode(a,a.getString(android.R.string.cancel),false,true);
+                stage="ui-sbom-invalid-preserves-worksheet";
+                try(FileOutputStream stream=new FileOutputStream(sbom)){stream.write("{\"broken\":".getBytes(StandardCharsets.UTF_8));}
+                mainCheck(()->((MainActivity)a).onActivityResult(412,Activity.RESULT_OK,selected));
+                dialogNode(a,a.getString(R.string.sbom_error),false,false);
+                dialogNode(a,a.getString(android.R.string.ok),false,true);
                 stage="ui-sbom-capacity";
                 org.json.JSONArray many=new org.json.JSONArray();
                 for(int i=0;i<99;i++)many.put(new JSONObject().put("type","library").put("name","CI capacity "+i).put("version","1.0"));

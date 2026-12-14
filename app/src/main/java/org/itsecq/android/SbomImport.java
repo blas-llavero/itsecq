@@ -115,7 +115,10 @@ final class SbomImport {
     static Batch parse(InputStream input)throws Exception{
         ByteArrayOutputStream out=new ByteArrayOutputStream();
         byte[] buffer=new byte[8192];int n;
-        while((n=input.read(buffer))!=-1){
+        while(true){
+            if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+            n=input.read(buffer);
+            if(n==-1)break;
             if(Thread.currentThread().isInterrupted()||n==0||out.size()+n>MAX_BYTES)throw new IOException("Size");
             out.write(buffer,0,n);
         }
