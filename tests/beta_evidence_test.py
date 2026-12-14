@@ -53,6 +53,12 @@ class BetaEvidenceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             gate.select_artifact(payload, name, SHA, 2)
 
+    def test_debug_attempt_identity(self):
+        self.assertEqual("itsecq-debug-attempt-2", gate.debug_artifact_name(2))
+        for value in (0, -1, True, "2"):
+            with self.assertRaises(ValueError):
+                gate.debug_artifact_name(value)
+
     def test_downloaded_apk_digest(self):
         with tempfile.TemporaryDirectory() as directory:
             apk = pathlib.Path(directory) / "app-debug.apk"

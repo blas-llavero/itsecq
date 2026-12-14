@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.120-alpha · versionCode 121
+
+Bind downloadable debug APK artifact names to the workflow run attempt, matching the existing attempt-specific security reports. Beta evidence selects only the matching attempt; added validation and tests. v0.1.119 main build passed (49398068561), API 26 and 29 passed; API 30 was running. New CI pending. Debug artifact names now include the attempt suffix.
+
 ## 2026-12-14 · v0.1.119-alpha · versionCode 120
 
 Beta evidence now selects the debug artifact from the same run and commit and downloads it to compare actual APK bytes with the verified security report SHA-256. Enforces a 64 MiB limit and rejects missing, malformed or changed data; added offline test fixtures. Previous CI pending; new CI pending. No owner signature or independent source attestation claimed.

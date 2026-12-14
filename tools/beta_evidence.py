@@ -74,6 +74,11 @@ def select_artifact(payload, name, sha, run_id, max_bytes=8 * 1024 * 1024):
         raise ValueError("Invalid attempt artifact")
     return artifact
 
+def debug_artifact_name(attempt):
+    if type(attempt) is not int or attempt < 1:
+        raise ValueError("Invalid run attempt")
+    return f"itsecq-debug-attempt-{attempt}"
+
 def verify_downloaded_apk(directory, expected):
     apk = pathlib.Path(directory) / "app-debug.apk"
     if not apk.is_file() or apk.is_symlink() or not 0 < apk.stat().st_size <= 64 * 1024 * 1024:
@@ -139,7 +144,7 @@ def check(repo, sha):
                 result["packagesChecked"] = osv.get("packagesChecked")
                 result["securityStatus"] = osv.get("status")
             if not blockers:
-                name = "itsecq-debug"
+                name = debug_artifact_name(attempt)
                 listing = gh_json(f"repos/{repo}/actions/runs/{run_id}/artifacts?name={name}&per_page=100")
                 artifact = select_artifact(listing, name, sha, run_id, max_bytes=64 * 1024 * 1024)
                 with tempfile.TemporaryDirectory() as directory:
