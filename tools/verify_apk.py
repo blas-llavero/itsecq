@@ -65,6 +65,13 @@ def verify(apk, build_tools, trusted, debug):
     result["apkSha256"] = before
     return result
 
+def check_expected_checksum(result, expected):
+    if expected is not None:
+        if not re.fullmatch(r"[a-fA-F0-9]{64}", expected) or result["apkSha256"] != expected.lower():
+            raise ValueError("APK checksum mismatch")
+        result["expectedChecksumMatch"] = True
+    return result
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
@@ -77,11 +84,7 @@ def main():
     try:
         result = verify(args.apk.resolve(), args.build_tools.resolve(),
                         args.certificate_sha256, args.debug_fixture)
-        if args.expected_apk_sha256 is not None:
-            expected = args.expected_apk_sha256
-            if not re.fullmatch(r"[a-fA-F0-9]{64}", expected) or result["apkSha256"] != expected.lower():
-                raise ValueError("APK checksum mismatch")
-            result["expectedChecksumMatch"] = True
+        check_expected_checksum(result, args.expected_apk_sha256)
         print(json.dumps(result, sort_keys=True))
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         print("APK verification failed", type(error).__name__, file=sys.stderr)

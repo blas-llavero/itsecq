@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.114-alpha · versionCode 115
+
+Added standalone offline Python regression tests for expected APK checksum matching, malformed checksums, modified bytes and no success output on CLI mismatch. Refactored checksum validation into a testable helper. Run `python3 -B tools/test_verify_apk_checksum.py`. Reviewed source manifest (INTERNET and ACCESS_NETWORK_STATE only; backups and cleartext disabled) and existing CI dependency and merged manifest steps. No fresh advisory or signed-release verification claimed. New tests not yet executed in this session; CI integration remains open.
+
 ## 2026-12-14 · v0.1.113-alpha · versionCode 114
 
 Added optional independently recorded APK SHA-256 enforcement to the offline release verifier, rejecting malformed or mismatched digests before success output. Updated distribution procedure; no signing or publication performed. Previous workflows pending. New CI pending; owner signature, physical devices, privacy, independent review and approval gates remain open.
