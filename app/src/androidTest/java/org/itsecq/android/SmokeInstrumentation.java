@@ -488,6 +488,32 @@ public final class SmokeInstrumentation extends Instrumentation {
                 dialogNode(a,a.getString(R.string.net_import),false,true);
                 dialogNode(a,a.getString(R.string.sbom_added,2),false,false);
                 dialogNode(a,a.getString(android.R.string.ok),false,true);
+                stage="ui-sbom-duplicate";
+                mainCheck(()->((MainActivity)a).onActivityResult(412,Activity.RESULT_OK,selected));
+                dialogNode(a,a.getString(R.string.sbom_summary,2,0,0,1,2,98),true,false);
+                dialogNode(a,a.getString(android.R.string.ok),false,true);
+                stage="ui-sbom-cancel-confirmation";
+                String other="{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"version\":1,\"components\":[{\"type\":\"library\",\"name\":\"CI cancelled\",\"version\":\"1.0\"}]}";
+                try(FileOutputStream stream=new FileOutputStream(sbom)){stream.write(other.getBytes(StandardCharsets.UTF_8));}
+                mainCheck(()->((MainActivity)a).onActivityResult(412,Activity.RESULT_OK,selected));
+                dialogNode(a,a.getString(R.string.sbom_summary,1,1,0,1,0,98),true,false);
+                dialogNode(a,a.getString(android.R.string.ok),false,true);
+                dialogNode(a,a.getString(R.string.net_import),false,true);
+                dialogNode(a,a.getString(android.R.string.cancel),false,true);
+                stage="ui-sbom-capacity";
+                org.json.JSONArray many=new org.json.JSONArray();
+                for(int i=0;i<99;i++)many.put(new JSONObject().put("type","library").put("name","CI capacity "+i).put("version","1.0"));
+                String overflow=new JSONObject().put("bomFormat","CycloneDX").put("specVersion","1.6").put("version",1).put("components",many).toString();
+                try(FileOutputStream stream=new FileOutputStream(sbom)){stream.write(overflow.getBytes(StandardCharsets.UTF_8));}
+                mainCheck(()->((MainActivity)a).onActivityResult(412,Activity.RESULT_OK,selected));
+                dialogNode(a,a.getString(R.string.sbom_summary,99,99,0,99,0,98),true,false);
+                dialogNode(a,a.getString(android.R.string.ok),false,true);
+                mainCheck(()->{
+                    AlertDialog picker=((MainActivity)a).currentWorksheetDialog();
+                    require(picker!=null&&picker.isShowing()&&picker.getListView()!=null,"Capacity picker");
+                    require(picker.getListView().getCheckedItemCount()==0,"Overflow must not preselect components");
+                });
+                dialogNode(a,a.getString(android.R.string.cancel),false,true);
             }finally{sbom.delete();}
             stage="ui-reset-cancel";
             press(a,a.getString(R.string.audit_new));

@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.99-alpha · versionCode 100
+
+Added Android synthetic SBOM regressions for reimport of identical bytes, cancellation at final confirmation, and overflow selection defaults. Existing encrypted save assertions verify that only the original two records persist. No runtime change beyond version metadata. New tests pending CI. Previous v0.1.98 build and compatibility succeeded (49269558867 and 49269558876); debug ZIP artifact 16741989335 available. APK checksum and final evidence not independently verified here. No stable approval.
+
 ## 2026-12-14 · v0.1.98-alpha · versionCode 99
 
 Added synthetic in-process Android picker-result integration test using a cache file, actual preview and confirmation dialogs, and encrypted worksheet save assertions for mapping and provenance. Existing weak dialog tracking now covers SBOM preview, overview, confirmation and completion. No external provider grants or actual system picker interaction tested; no network audit started. Previous workflows pending. New CI pending; no release approval.
