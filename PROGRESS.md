@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.105-alpha · versionCode 106
+
+Added host regression tests for consecutive offline failures, cancellation while waiting to retry and preservation of successful partial observations in the per-run memo. No runtime change beyond version metadata. Previous v0.1.104 alpha workflow passed (49276609881); compatibility still running at preparation. New CI pending. Report-level consistency and real network transitions remain to be verified.
+
 ## 2026-12-14 · v0.1.104-alpha · versionCode 105
 
 Added one retry for IOException when validated connectivity is absent at failure, waiting for reconnect and respecting pause/stop. Integrated KEV, OSV, NVD, registry and EPSS fetches; NVD retains delay for each attempt. Successful and partial observations are not replayed. Online failures and second failures propagate. Added synthetic host test. Prior CI pending at preparation; new CI pending. No stable approval.
