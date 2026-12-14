@@ -28,4 +28,23 @@ public class AuditNetworkGateTest {
             assertFalse(gate.await(()->true));
         }finally{worker.shutdownNow();}
     }
+    @Test public void retriesOnlyOnceAfterOfflineFailure()throws Exception{
+        AuditNetworkGate gate=new AuditNetworkGate();
+        AtomicBoolean online=new AtomicBoolean(true);
+        java.util.concurrent.atomic.AtomicInteger calls=new java.util.concurrent.atomic.AtomicInteger();
+        CountDownLatch failed=new CountDownLatch(1);
+        ExecutorService worker=Executors.newSingleThreadExecutor();
+        try{
+            Future<String> result=worker.submit(()->gate.query(online::get,()->{
+                if(calls.incrementAndGet()==1){online.set(false);failed.countDown();throw new java.io.IOException();}
+                return "ok";
+            }));
+            assertTrue(failed.await(2,TimeUnit.SECONDS));
+            try{result.get(100,TimeUnit.MILLISECONDS);fail("Offline retry released");}catch(TimeoutException expected){}
+            online.set(true);gate.changed();
+            assertEquals("ok",result.get(2,TimeUnit.SECONDS));assertEquals(2,calls.get());
+            try{gate.query(()->true,()->{calls.incrementAndGet();throw new java.io.IOException();});fail("Expected failure");}catch(java.io.IOException expected){}
+            assertEquals(3,calls.get());
+        }finally{gate.stop();worker.shutdownNow();}
+    }
 }

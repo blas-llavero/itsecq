@@ -435,21 +435,21 @@ public final class MainActivity extends Activity {
             BatchLookupMemo<NvdClient.Result> nvdMemo=new BatchLookupMemo<>(100);
             BatchLookupMemo<String[]> registryMemo=new BatchLookupMemo<>(100);
             try{
-                if(r.awaitNext(this::feedNetworkAvailable)){try{r.kev=currentKev!=null?currentKev:KevClient.query();r.kevState=1;}catch(Exception e){r.kevState=2;}autoTick(r);}
+                if(r.awaitNext(this::feedNetworkAvailable)){try{r.kev=currentKev!=null?currentKev:r.networkGate.query(this::feedNetworkAvailable,KevClient::query);r.kevState=1;}catch(Exception e){r.kevState=2;}autoTick(r);}
                 for(AutoAsset a:r.rows){
                     if(!r.awaitNext(this::feedNetworkAvailable))break;
                     if(a.osv){
-                        try{a.osvResult=osvMemo.get(()->OsvClient.query(a.eco,a.pkg,a.version),a.eco,a.pkg,a.version);a.osvState=a.osvResult.partial?3:1;}catch(Exception e){a.osvState=2;}
+                        try{a.osvResult=osvMemo.get(()->r.networkGate.query(this::feedNetworkAvailable,()->OsvClient.query(a.eco,a.pkg,a.version)),a.eco,a.pkg,a.version);a.osvState=a.osvResult.partial?3:1;}catch(Exception e){a.osvState=2;}
                         autoTick(r);
                     }
                     if(!r.awaitNext(this::feedNetworkAvailable))break;
                     if(a.nvd){
                         try{
-                            a.nvdResult=nvdMemo.get(()->{
+                            a.nvdResult=nvdMemo.get(()->r.networkGate.query(this::feedNetworkAvailable,()->{
                                 Thread.sleep(6100);
                                 if(!r.awaitNext(this::feedNetworkAvailable))throw new java.io.InterruptedIOException();
                                 return NvdClient.query(a.cpe,a.version);
-                            },a.cpe,a.version);
+                            }),a.cpe,a.version);
                             a.nvdState=a.nvdResult.partial?3:1;
                         }catch(InterruptedException e){Thread.currentThread().interrupt();r.requestStop();break;}
                         catch(Exception e){if(r.stop||Thread.currentThread().isInterrupted())break;a.nvdState=2;}
@@ -458,7 +458,7 @@ public final class MainActivity extends Activity {
                     if(!r.awaitNext(this::feedNetworkAvailable))break;
                     if(!a.registry.isEmpty()){
                         try{
-                            String[] observed=registryMemo.get(()->new String[]{RegistryClient.query(a.eco,a.pkg),java.time.Instant.now().toString()},a.eco,a.pkg);
+                            String[] observed=registryMemo.get(()->r.networkGate.query(this::feedNetworkAvailable,()->new String[]{RegistryClient.query(a.eco,a.pkg),java.time.Instant.now().toString()}),a.eco,a.pkg);
                             a.publishedVersion=observed[0];a.publishedChecked=observed[1];a.registryState=1;
                         }catch(Exception e){a.registryState=2;}
                         autoTick(r);
@@ -466,7 +466,7 @@ public final class MainActivity extends Activity {
                 }
                 if(r.awaitNext(this::feedNetworkAvailable)){
                     try{
-                        EpssFeed.Feed feed=currentEpss!=null?currentEpss:EpssFeed.query();
+                        EpssFeed.Feed feed=currentEpss!=null?currentEpss:r.networkGate.query(this::feedNetworkAvailable,EpssFeed::query);
                         java.util.Set<String> ids=new java.util.HashSet<>();
                         for(AutoAsset a:r.rows)ids.addAll(candidateIds(a));
                         r.epssScores=feed.lookup(ids);r.epssModel=feed.model;r.epssDate=feed.date;r.epssChecked=feed.checked;r.epssState=1;

@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.104-alpha · versionCode 105
+
+Added one retry for IOException when validated connectivity is absent at failure, waiting for reconnect and respecting pause/stop. Integrated KEV, OSV, NVD, registry and EPSS fetches; NVD retains delay for each attempt. Successful and partial observations are not replayed. Online failures and second failures propagate. Added synthetic host test. Prior CI pending at preparation; new CI pending. No stable approval.
+
 ## 2026-12-14 · v0.1.103-alpha · versionCode 104
 
 Added a foreground network gate before automatic audit requests. Waits while offline or manually paused, wakes on network change or bounded polling, and exits on stop/interruption. Completed requests are not replayed. In-flight failures remain recorded as failures; no automatic retry of those requests in this revision. Added host tests for reconnect, manual pause and stop. Previous v0.1.102 alpha build succeeded; compatibility still running at preparation. New CI pending.

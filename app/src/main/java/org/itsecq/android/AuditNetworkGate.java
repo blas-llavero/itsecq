@@ -9,6 +9,17 @@ final class AuditNetworkGate {
     synchronized void setPaused(boolean value){paused=value;notifyAll();}
     synchronized void stop(){stopped=true;notifyAll();}
     synchronized void changed(){notifyAll();}
+    interface Request<T>{T run()throws Exception;}
+    /** Retry once only after an observed offline transport failure. */
+    <T> T query(BooleanSupplier online,Request<T> request)throws Exception{
+        if(!await(online))throw new java.io.InterruptedIOException();
+        try{return request.run();}
+        catch(java.io.IOException failure){
+            if(Thread.currentThread().isInterrupted()||online.getAsBoolean())throw failure;
+            if(!await(online))throw new java.io.InterruptedIOException();
+            return request.run();
+        }
+    }
     synchronized boolean await(BooleanSupplier online){
         while(!stopped&&!Thread.currentThread().isInterrupted()){
             if(!paused&&online.getAsBoolean())return true;
