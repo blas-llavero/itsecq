@@ -35,7 +35,7 @@ final class ChatGptClient {
     private volatile boolean cancelled;
     private volatile String stage="idle";
     private String pendingClient="";
-    void prepareSignIn(){cancelled=false;}
+    void prepareSignIn(){AuthReturnActivity.revokeReturn();cancelled=false;}
     boolean wasCancelled(){return cancelled;}
     static String diagnostic(Exception e){if(e instanceof AuthFailure)return ((AuthFailure)e).code;if(e instanceof java.net.SocketTimeoutException)return "TIMEOUT";if(e instanceof SecurityException)return "VALIDATION";return "CONNECTION";}
     private static final class AuthFailure extends IOException {final String code;AuthFailure(String c){super(c);code=c;}}
@@ -102,7 +102,7 @@ final class ChatGptClient {
     private String hostId(){
         String id=prefs.getString("host",null);if(id==null){id="urn:uuid:"+UUID.randomUUID();prefs.edit().putString("host",id).apply();}return id;
     }
-    void cancelSignIn(){cancelled=true;try{if(listener!=null)listener.close();}catch(IOException ignored){}try{if(accepted!=null)accepted.close();}catch(IOException ignored){}}
+    void cancelSignIn(){cancelled=true;AuthReturnActivity.revokeReturn();try{if(listener!=null)listener.close();}catch(IOException ignored){}try{if(accepted!=null)accepted.close();}catch(IOException ignored){}}
     private static String line(InputStream in,int limit)throws IOException{
         ByteArrayOutputStream b=new ByteArrayOutputStream();
         while(b.size()<limit){int c=in.read();if(c<0){if(b.size()==0)throw new EOFException("Stream ended");return b.toString("UTF-8").trim();}if(c=='\n')return b.toString("UTF-8").trim();b.write(c);}
@@ -181,7 +181,7 @@ final class ChatGptClient {
                     if(candidate.getQueryParameters("code").size()!=1||candidate.getQueryParameter("code").isEmpty()){
                         try{reply(socket,false);}catch(IOException ignored){}throw new AuthFailure("CALLBACK_INVALID");
                     }
-                    callback=candidate;AuthReturnActivity.allowReturn();try{reply(socket,true);}catch(IOException ignored){}
+                    callback=candidate;AuthReturnActivity.allowReturn();if(cancelled){AuthReturnActivity.revokeReturn();throw new AuthFailure("CANCELLED");}try{reply(socket,true);}catch(IOException ignored){}
                 }catch(AuthFailure e){throw e;}catch(java.net.SocketTimeoutException e){
                     if(android.os.SystemClock.elapsedRealtime()>=deadline)throw new AuthFailure("CALLBACK_TIMEOUT");
                 }catch(IOException e){if(cancelled)throw e;}finally{accepted=null;}
@@ -263,6 +263,7 @@ final class ChatGptClient {
         }finally{c.disconnect();}
     }
     synchronized boolean signOut()throws Exception{
+        AuthReturnActivity.revokeReturn();
         boolean revoked=true;
         if(session!=null&&!session.optString("refresh_token").isEmpty()){
             try{

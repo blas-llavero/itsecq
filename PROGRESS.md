@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.121-alpha · versionCode 122
+
+Clear transient browser return permission when optional ChatGPT sign-in is restarted, cancelled or signed out, including cancellation immediately after arming the callback. Document retained registration metadata and remote revocation limitations. Return link never grants authentication. Actual provider flows and new CI remain unverified; no legal compliance claim.
+
 ## 2026-12-14 · v0.1.120-alpha · versionCode 121
 
 Bind downloadable debug APK artifact names to the workflow run attempt, matching the existing attempt-specific security reports. Beta evidence selects only the matching attempt; added validation and tests. v0.1.119 main build passed (49398068561), API 26 and 29 passed; API 30 was running. New CI pending. Debug artifact names now include the attempt suffix.

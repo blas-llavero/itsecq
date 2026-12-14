@@ -11,6 +11,7 @@ import android.os.SystemClock;
 public final class AuthReturnActivity extends Activity {
     private static long expires;
     static synchronized void allowReturn(){expires=SystemClock.elapsedRealtime()+180000L;}
+    static synchronized void revokeReturn(){expires=0;}
     private static synchronized boolean takeReturn(){
         if(expires==0||SystemClock.elapsedRealtime()>=expires)return false;
         expires=0;return true;
