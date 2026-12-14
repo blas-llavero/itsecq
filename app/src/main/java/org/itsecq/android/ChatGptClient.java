@@ -49,9 +49,9 @@ final class ChatGptClient {
         prefs=c.getApplicationContext().getSharedPreferences("chatgpt_private",Context.MODE_PRIVATE);
         try{session=load();}catch(Exception e){session=null;}
     }
-    boolean signedIn(){return session!=null && !session.optString("access_token").isEmpty();}
-    boolean permitted(){return signedIn() && hasScope(session.optString("scope"));}
-    String account(){return session==null?"":session.optString("email",session.optString("subject"));}
+    boolean signedIn(){JSONObject current=session;return current!=null&&!current.optString("access_token").isEmpty();}
+    boolean permitted(){JSONObject current=session;return current!=null&&!current.optString("access_token").isEmpty()&&hasScope(current.optString("scope"));}
+    String account(){JSONObject current=session;return current==null?"":current.optString("email",current.optString("subject"));}
     private static boolean hasScope(String scope){return Arrays.asList(scope.split("\\s+")).contains(SCOPE);}
     private static String b64(byte[] b){return Base64.encodeToString(b,Base64.URL_SAFE|Base64.NO_WRAP|Base64.NO_PADDING);}
     private static byte[] un64(String s){return Base64.decode(s,Base64.URL_SAFE|Base64.NO_WRAP|Base64.NO_PADDING);}
@@ -262,6 +262,18 @@ final class ChatGptClient {
             if(!completed||output.length()==0)throw new IOException("Incomplete inference");return output.toString();
         }finally{c.disconnect();}
     }
+    interface RegistrationWriter {void write(JSONObject value)throws Exception;}
+    interface Cleanup {void run()throws Exception;}
+    void clearLocalSession(JSONObject registration,RegistrationWriter writer,Cleanup remove,Cleanup destroy)throws Exception{
+        session=null;
+        try{writer.write(registration);}
+        catch(Exception failure){
+            // Cleanup operations are independent; persistent deletion is best effort.
+            try{remove.run();}catch(Exception ignored){}
+            try{destroy.run();}catch(Exception ignored){}
+            throw failure;
+        }
+    }
     synchronized boolean signOut()throws Exception{
         AuthReturnActivity.revokeReturn();
         boolean revoked=true;
@@ -279,15 +291,9 @@ final class ChatGptClient {
         if(session!=null){
             JSONObject registration=new JSONObject().put("client_id",session.getString("client_id")).put("subject",session.getString("subject")).put("email",session.optString("email"));
             // Disable local authenticated use even if writing the reduced record fails.
-            session=null;
-            try{save(registration);}
-            catch(Exception failure){
-                // Best effort removal and key destruction independently; neither is
-                // a guarantee if the device storage or Keystore is failing.
-                try{prefs.edit().remove("session").commit();}catch(Exception ignored){}
-                try{KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry(KEY);}catch(Exception ignored){}
-                throw failure;
-            }
+            clearLocalSession(registration,this::save,()->prefs.edit().remove("session").commit(),()->{
+                KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry(KEY);
+            });
         }
         return revoked;
     }
