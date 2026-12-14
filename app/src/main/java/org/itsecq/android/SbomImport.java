@@ -32,29 +32,96 @@ final class SbomImport {
         String s=((String)o).trim();
         return s.length()>max||s.matches("(?s).*[\\p{Cc}\\p{Cf}].*")?"":s;
     }
-    private static void depth(String s)throws IOException{
-        int d=0;boolean quoted=false,escape=false;
-        for(int i=0;i<s.length();i++){
-            char c=s.charAt(i);
-            if(quoted){if(escape)escape=false;else if(c=='\\')escape=true;else if(c=='"')quoted=false;continue;}
-            if(c=='"'){quoted=true;continue;}
-            // Reject permissive non-JSON comments and single-quoted strings outside strings.
-            if(c=='\''||c=='/'||c=='#')throw new IOException("JSON");
-            if(c=='{'||c=='['){if(++d>40)throw new IOException("Depth");}
-            else if(c=='}'||c==']'){if(--d<0)throw new IOException("Depth");}
+    /** Validate strict JSON grammar and duplicate keys before platform parsing. */
+    private static final class StrictJson {
+        final String text;
+        int pos;
+        StrictJson(String text){this.text=text;}
+        IOException invalid(){return new IOException("Invalid SBOM JSON");}
+        void whitespace(){
+            while(pos<text.length()&&" \t\r\n".indexOf(text.charAt(pos))>=0)pos++;
         }
-        if(d!=0||quoted)throw new IOException("JSON");
+        boolean take(char ch){whitespace();if(pos<text.length()&&text.charAt(pos)==ch){pos++;return true;}return false;}
+        void expect(char ch)throws IOException{if(!take(ch))throw invalid();}
+        String string()throws IOException{
+            expect('"');StringBuilder out=new StringBuilder();
+            while(pos<text.length()){
+                char ch=text.charAt(pos++);
+                if(ch=='"')return out.toString();
+                if(ch<32)throw invalid();
+                if(ch=='\\'){
+                    if(pos>=text.length())throw invalid();
+                    ch=text.charAt(pos++);
+                    switch(ch){
+                        case '"':case '\\':case '/':break;
+                        case 'b':ch='\b';break;
+                        case 'f':ch='\f';break;
+                        case 'n':ch='\n';break;
+                        case 'r':ch='\r';break;
+                        case 't':ch='\t';break;
+                        case 'u':
+                            int code=0;
+                            for(int i=0;i<4;i++){
+                                if(pos>=text.length())throw invalid();
+                                char hex=text.charAt(pos++);
+                                int digit="0123456789abcdef".indexOf(Character.toLowerCase(hex));
+                                if(hex>127||digit<0)throw invalid();
+                                code=code*16+digit;
+                            }
+                            ch=(char)code;break;
+                        default:throw invalid();
+                    }
+                }
+                out.append(ch);
+            }
+            throw invalid();
+        }
+        boolean digit(){return pos<text.length()&&text.charAt(pos)>='0'&&text.charAt(pos)<='9';}
+        void number()throws IOException{
+            int start=pos;
+            if(pos<text.length()&&text.charAt(pos)=='-')pos++;
+            if(!digit())throw invalid();
+            if(text.charAt(pos)=='0')pos++;else while(digit())pos++;
+            if(pos<text.length()&&text.charAt(pos)=='.'){
+                pos++;if(!digit())throw invalid();while(digit())pos++;
+            }
+            if(pos<text.length()&&(text.charAt(pos)=='e'||text.charAt(pos)=='E')){
+                pos++;if(pos<text.length()&&(text.charAt(pos)=='+'||text.charAt(pos)=='-'))pos++;
+                if(!digit())throw invalid();while(digit())pos++;
+            }
+            if(pos-start>1000)throw invalid();
+        }
+        void value(int depth)throws IOException{
+            if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+            whitespace();if(pos>=text.length()||depth>40)throw invalid();
+            char ch=text.charAt(pos);
+            if(ch=='{'){
+                pos++;Set<String> keys=new HashSet<>();
+                if(take('}'))return;
+                do{if(!keys.add(string()))throw invalid();expect(':');value(depth+1);}while(take(','));
+                expect('}');
+            }else if(ch=='['){
+                pos++;if(take(']'))return;
+                do{value(depth+1);}while(take(','));
+                expect(']');
+            }else if(ch=='"')string();
+            else if(ch=='t'||ch=='f'||ch=='n'){
+                String literal=ch=='t'?"true":ch=='f'?"false":"null";
+                if(!text.startsWith(literal,pos))throw invalid();pos+=literal.length();
+            }else number();
+        }
+        void validate()throws IOException{value(0);whitespace();if(pos!=text.length())throw invalid();}
     }
     static Batch parse(InputStream input)throws Exception{
         ByteArrayOutputStream out=new ByteArrayOutputStream();
         byte[] buffer=new byte[8192];int n;
         while((n=input.read(buffer))!=-1){
-            if(Thread.currentThread().isInterrupted()||out.size()+n>MAX_BYTES)throw new IOException("Size");
+            if(Thread.currentThread().isInterrupted()||n==0||out.size()+n>MAX_BYTES)throw new IOException("Size");
             out.write(buffer,0,n);
         }
         byte[] bytes=out.toByteArray();
         String json=StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString();
-        depth(json);
+        new StrictJson(json).validate();
         JSONTokener tok=new JSONTokener(json);
         Object value=tok.nextValue();if(!(value instanceof JSONObject)||tok.nextClean()!=0)throw new IOException("JSON");
         JSONObject root=(JSONObject)value;

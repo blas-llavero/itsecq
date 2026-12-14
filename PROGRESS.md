@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.100-alpha · versionCode 101
+
+Hardened local SBOM JSON parsing with strict grammar, decoded duplicate-key rejection, bounded nesting and numeric tokens, and zero-progress stream rejection. Added Android positive and negative synthetic fixtures. Previous v0.1.99 workflows still pending at preparation. New CI pending; no stable approval.
+
 ## 2026-12-14 · v0.1.99-alpha · versionCode 100
 
 Added Android synthetic SBOM regressions for reimport of identical bytes, cancellation at final confirmation, and overflow selection defaults. Existing encrypted save assertions verify that only the original two records persist. No runtime change beyond version metadata. New tests pending CI. Previous v0.1.98 build and compatibility succeeded (49269558867 and 49269558876); debug ZIP artifact 16741989335 available. APK checksum and final evidence not independently verified here. No stable approval.

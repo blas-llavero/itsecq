@@ -183,6 +183,20 @@ public final class SmokeInstrumentation extends Instrumentation {
         StringBuilder hash=new StringBuilder();
         for(byte b:MessageDigest.getInstance("SHA-256").digest(bytes))hash.append(String.format(Locale.ROOT,"%02x",b&255));
         require(hash.toString().equals(batch.hash),"SBOM hash provenance");
+        for(String invalid:new String[]{
+            "{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"components\":[],\"components\":[]}",
+            "{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"components\":[],\"meta\":{\"x\":1,\"\\u0078\":2}}",
+            "{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"components\":[],}",
+            "{bomFormat:\"CycloneDX\",\"specVersion\":\"1.6\",\"components\":[]}",
+            "{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"components\":[],\"n\":01}",
+            "{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"components\":[],\"n\":NaN}"
+        })rejected(()->SbomImport.parse(new ByteArrayInputStream(invalid.getBytes(StandardCharsets.UTF_8))));
+        String valid="{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"components\":[],\"meta\":{\"n\":-1.25e+2,\"ok\":true,\"none\":null,\"escaped\":\"a\\\"b\"}}";
+        require(SbomImport.parse(new ByteArrayInputStream(valid.getBytes(StandardCharsets.UTF_8))).total==0,"Strict valid JSON");
+        rejected(()->SbomImport.parse(new InputStream(){
+            @Override public int read(){return 0;}
+            @Override public int read(byte[] b,int off,int len){return 0;}
+        }));
         result.putString("sbom","hash-index-private-pass");
     }
     private static String fixture(String name)throws Exception{
