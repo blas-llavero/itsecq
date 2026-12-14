@@ -3,6 +3,7 @@
 """Read-only same-commit evidence check; never publishes a release."""
 import argparse
 import datetime
+import hashlib
 import json
 import pathlib
 import re
@@ -60,7 +61,7 @@ def security_blockers(reports, sha):
         blockers.append("security-debug-apk-not-passed")
     return blockers
 
-def select_artifact(payload, name, sha, run_id):
+def select_artifact(payload, name, sha, run_id, max_bytes=8 * 1024 * 1024):
     artifacts = payload.get("artifacts", [])
     matches = [a for a in artifacts if a.get("name") == name]
     if payload.get("total_count") != 1 or len(matches) != 1:
@@ -69,9 +70,23 @@ def select_artifact(payload, name, sha, run_id):
     run = artifact.get("workflow_run") or {}
     if (artifact.get("expired") is not False or run.get("head_sha") != sha
             or run.get("id") != run_id or type(artifact.get("id")) is not int
-            or not 0 < artifact.get("size_in_bytes", 0) <= 8 * 1024 * 1024):
+            or not 0 < artifact.get("size_in_bytes", 0) <= max_bytes):
         raise ValueError("Invalid attempt artifact")
     return artifact
+
+def verify_downloaded_apk(directory, expected):
+    apk = pathlib.Path(directory) / "app-debug.apk"
+    if not apk.is_file() or apk.is_symlink() or not 0 < apk.stat().st_size <= 64 * 1024 * 1024:
+        raise ValueError("Invalid downloaded APK")
+    if not isinstance(expected, str) or not re.fullmatch(r"[a-f0-9]{64}", expected):
+        raise ValueError("Invalid expected APK digest")
+    digest = hashlib.sha256()
+    with apk.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != expected:
+        raise ValueError("Downloaded APK checksum mismatch")
+    return digest.hexdigest()
 
 def gh_json(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", endpoint], text=True, timeout=60))
@@ -123,6 +138,16 @@ def check(repo, sha):
                     result["advisoryMatches"] = len(matches)
                 result["packagesChecked"] = osv.get("packagesChecked")
                 result["securityStatus"] = osv.get("status")
+            if not blockers:
+                name = "itsecq-debug"
+                listing = gh_json(f"repos/{repo}/actions/runs/{run_id}/artifacts?name={name}&per_page=100")
+                artifact = select_artifact(listing, name, sha, run_id, max_bytes=64 * 1024 * 1024)
+                with tempfile.TemporaryDirectory() as directory:
+                    subprocess.run(["gh", "run", "download", str(run_id), "--repo", repo, "--name", name,
+                                    "--dir", directory], check=True, timeout=90, stdout=subprocess.DEVNULL)
+                    digest = verify_downloaded_apk(directory, result["debugApk"]["apkSha256"])
+                result["downloadedApk"] = {"id": artifact["id"], "apkSha256": digest}
+
         except Exception as error:
             blockers.append("security-report-unavailable")
             result["securityErrorType"] = type(error).__name__

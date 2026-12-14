@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.119-alpha · versionCode 120
+
+Beta evidence now selects the debug artifact from the same run and commit and downloads it to compare actual APK bytes with the verified security report SHA-256. Enforces a 64 MiB limit and rejects missing, malformed or changed data; added offline test fixtures. Previous CI pending; new CI pending. No owner signature or independent source attestation claimed.
+
 ## 2026-12-14 · v0.1.118-alpha · versionCode 119
 
 Require same-commit debug APK verification report in automated beta evidence, checking package, debug mode, checksum match, version fields and digest syntax. Added negative fixtures for missing, mismatched and malformed evidence. This does not independently verify artifact bytes or owner signature. Prior v0.1.117 CI pending at preparation; new CI pending.

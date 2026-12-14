@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import pathlib
+import tempfile
+import hashlib
 import sys
 import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
@@ -50,6 +52,20 @@ class BetaEvidenceTest(unittest.TestCase):
             gate.select_artifact(payload, name, OTHER, 1)
         with self.assertRaises(ValueError):
             gate.select_artifact(payload, name, SHA, 2)
+
+    def test_downloaded_apk_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            apk = pathlib.Path(directory) / "app-debug.apk"
+            expected = hashlib.sha256(b"synthetic APK bytes").hexdigest()
+            with self.assertRaises(ValueError):
+                gate.verify_downloaded_apk(directory, expected)
+            apk.write_bytes(b"synthetic APK bytes")
+            self.assertEqual(expected, gate.verify_downloaded_apk(directory, expected))
+            with self.assertRaises(ValueError):
+                gate.verify_downloaded_apk(directory, "invalid")
+            apk.write_bytes(b"changed APK bytes")
+            with self.assertRaises(ValueError):
+                gate.verify_downloaded_apk(directory, expected)
 
     def test_security(self):
         reports = {name: {"schema": 1, "commit": SHA, "status": "pass", "issues": []}
