@@ -471,6 +471,24 @@ public final class SmokeInstrumentation extends Instrumentation {
                 requiredCheck(a,R.string.enterprise_authorization).setChecked(true);
                 requiredCheck(a,R.string.permission).setChecked(true);
             });
+            stage="ui-sbom-import";
+            File sbom=new File(ctx.getCacheDir(),"ci-inventory.json");
+            String inventory="{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"version\":1,\"components\":["
+                +"{\"type\":\"library\",\"name\":\"CI public\",\"version\":\"1.2.3\",\"purl\":\"pkg:npm/sample@1.2.3\"},"
+                +"{\"type\":\"library\",\"name\":\"CI private\",\"version\":\"2.0\"}]}";
+            try{
+                try(FileOutputStream stream=new FileOutputStream(sbom)){stream.write(inventory.getBytes(StandardCharsets.UTF_8));}
+                Intent selected=new Intent().setData(android.net.Uri.fromFile(sbom));
+                // Deliver a synthetic local picker result in-process; no external provider or grant.
+                mainCheck(()->((MainActivity)a).onActivityResult(412,Activity.RESULT_CANCELED,selected));
+                mainCheck(()->((MainActivity)a).onActivityResult(412,Activity.RESULT_OK,selected));
+                dialogNode(a,a.getString(R.string.sbom_summary,2,2,0,1,0,100),true,false);
+                dialogNode(a,a.getString(android.R.string.ok),false,true);
+                dialogNode(a,a.getString(R.string.net_import),false,true);
+                dialogNode(a,a.getString(R.string.net_import),false,true);
+                dialogNode(a,a.getString(R.string.sbom_added,2),false,false);
+                dialogNode(a,a.getString(android.R.string.ok),false,true);
+            }finally{sbom.delete();}
             stage="ui-reset-cancel";
             press(a,a.getString(R.string.audit_new));
             dialogNode(a,a.getString(R.string.audit_new_confirm),false,false);
@@ -486,6 +504,12 @@ public final class SmokeInstrumentation extends Instrumentation {
             JSONObject json=SourcePayload.parseObject(vault.read(saved.get(0)),AuditVault.MAX);
             require(company.equals(json.getString("company"))&&scope.equals(json.getString("scope"))&&domain.equals(json.getString("domain")),"Saved worksheet");
             require(!json.has("authorized")&&!json.has("scopeAuthorized"),"No saved consent flags");
+            org.json.JSONArray imported=json.getJSONArray("records");
+            require(imported.length()==2,"Two imported assets persisted");
+            JSONObject pub=imported.getJSONObject(0),priv=imported.getJSONObject(1);
+            require("CI public".equals(pub.getString("product"))&&"sample".equals(pub.getString("osvPackage")),"Mapped asset");
+            require("CI private".equals(priv.getString("product"))&&priv.getString("osvPackage").isEmpty(),"Unmapped asset");
+            require(pub.getInt("sbomIndex")==0&&priv.getInt("sbomIndex")==1&&pub.getString("sbomHash").matches("[a-f0-9]{64}")&&pub.getString("sbomHash").equals(priv.getString("sbomHash")),"Persisted import provenance");
             stage="ui-reset-confirm";
             press(a,a.getString(R.string.audit_new));
             dialogNode(a,a.getString(R.string.audit_new),false,true);

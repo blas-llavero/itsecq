@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.98-alpha · versionCode 99
+
+Added synthetic in-process Android picker-result integration test using a cache file, actual preview and confirmation dialogs, and encrypted worksheet save assertions for mapping and provenance. Existing weak dialog tracking now covers SBOM preview, overview, confirmation and completion. No external provider grants or actual system picker interaction tested; no network audit started. Previous workflows pending. New CI pending; no release approval.
+
 ## 2026-12-14 · v0.1.97-alpha · versionCode 98
 
 Added synthetic CLI acceptance tests for Conan, vcpkg, Conda, Kubernetes and Docker. Check exact deduplication, source labels, private metadata removal and scope selection; Docker uses an injected fixture and verifies only the two existing read-only endpoints. No runtime change beyond version metadata. New tests pending CI. Previous v0.1.96 workflows were still pending at preparation. No release approval.

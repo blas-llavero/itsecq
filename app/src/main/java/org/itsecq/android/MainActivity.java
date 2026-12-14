@@ -1346,7 +1346,7 @@ public final class MainActivity extends Activity {
         AlertDialog picker=new AlertDialog.Builder(this).setTitle(R.string.sbom_title)
             .setMultiChoiceItems(labels,selected,(d,i,on)->selected[i]=on)
             .setNegativeButton(android.R.string.cancel,null).setNeutralButton(R.string.auto_summary,null)
-            .setPositiveButton(R.string.net_import,null).create();picker.show();
+            .setPositiveButton(R.string.net_import,null).create();showWorksheetDialog(picker);
         picker.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->info(R.string.sbom_title,summary));
         picker.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             if(rev!=scopeRevision||!sameScope(c,s)||!cleanScope()||worksheetBusy()){picker.dismiss();return;}
@@ -1354,7 +1354,7 @@ public final class MainActivity extends Activity {
             for(int i=0;i<selected.length;i++)if(selected[i]&&!alreadyImported(batch.hash,rows.get(i).index))chosen.add(rows.get(i));
             if(chosen.isEmpty()||records.size()+chosen.size()>100){info(R.string.sbom_title,t(R.string.record_limit));return;}
             picker.dismiss();
-            new AlertDialog.Builder(this).setTitle(R.string.sbom_title).setMessage(summary+"\n\n"+getString(R.string.sbom_confirm,chosen.size()))
+            showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.sbom_title).setMessage(summary+"\n\n"+getString(R.string.sbom_confirm,chosen.size()))
                 .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.net_import,(d,w)->{
                     if(rev!=scopeRevision||!sameScope(c,s)||!cleanScope()||worksheetBusy()||records.size()+chosen.size()>100)return;
                     for(SbomImport.Row r:chosen)if(alreadyImported(batch.hash,r.index))return;
@@ -1373,11 +1373,13 @@ public final class MainActivity extends Activity {
                         records.add(a);
                     }
                     autoAuditLast=null;updateRecords();
-                    new AlertDialog.Builder(this).setTitle(R.string.sbom_title).setMessage(getString(R.string.sbom_added,chosen.size()))
-                        .setNegativeButton(android.R.string.ok,null).setPositiveButton(R.string.auto_title,(x,y)->automaticAudit()).show();
-                }).show();
+                    showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.sbom_title).setMessage(getString(R.string.sbom_added,chosen.size()))
+                        .setNegativeButton(android.R.string.ok,null).setPositiveButton(R.string.auto_title,(x,y)->automaticAudit()).create());
+                }).create());
         });
-        info(R.string.sbom_title,summary);
+        AlertDialog overview=new AlertDialog.Builder(this).setTitle(R.string.sbom_title).setMessage(summary).setPositiveButton(android.R.string.ok,null).create();
+        overview.setOnDismissListener(d->{if(picker.isShowing())worksheetDialog=new java.lang.ref.WeakReference<>(picker);});
+        showWorksheetDialog(overview);
     }
     private String sbomDetails(Asset a){
         return a.sbomHash.isEmpty()?"":t(R.string.sbom_origin)+"\nSHA-256: "+a.sbomHash+" | #"+(a.sbomIndex+1)+" | UTC: "+a.sbomImported;
