@@ -170,6 +170,11 @@ public final class SmokeInstrumentation extends Instrumentation {
             AuthReturnActivity.allowReturn();
             require(AuthReturnActivity.takeReturn(),"New return after revocation");
             require(!AuthReturnActivity.takeReturn(),"New permission single use");
+            AuthReturnActivity.allowReturn();
+            require(!AuthReturnActivity.takeReturnAt(Long.MAX_VALUE),"Expired return denied");
+            require(!AuthReturnActivity.takeReturn(),"Expired grant cannot be reused");
+            AuthReturnActivity.allowReturn();
+            require(AuthReturnActivity.takeReturn(),"Fresh grant after expiry");
         }finally{AuthReturnActivity.revokeReturn();}
     }
 

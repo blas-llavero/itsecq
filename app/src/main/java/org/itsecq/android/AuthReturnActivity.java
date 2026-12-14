@@ -12,8 +12,9 @@ public final class AuthReturnActivity extends Activity {
     private static long expires;
     static synchronized void allowReturn(){expires=SystemClock.elapsedRealtime()+180000L;}
     static synchronized void revokeReturn(){expires=0;}
-    static synchronized boolean takeReturn(){
-        if(expires==0||SystemClock.elapsedRealtime()>=expires)return false;
+    static synchronized boolean takeReturn(){return takeReturnAt(SystemClock.elapsedRealtime());}
+    static synchronized boolean takeReturnAt(long now){
+        if(expires==0||now>=expires){expires=0;return false;}
         expires=0;return true;
     }
     @Override public void onCreate(Bundle state){

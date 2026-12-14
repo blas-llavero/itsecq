@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.123-alpha · versionCode 124
+
+Added deterministic expiry regression for transient browser return permission using an injected elapsed time in the package-private helper. Expired permission is cleared, cannot be reused and permits a fresh grant. No actual provider login or credential use. New CI pending.
+
 ## 2026-12-14 · v0.1.122-alpha · versionCode 123
 
 Added isolated Android smoke regression for transient UI return permission: denied without grant, single use, explicit revocation, and fresh grant after revocation. Package-private test access only; no external provider or credentials. Actual OAuth cancellation flows and expiry remain unverified. New CI pending.
