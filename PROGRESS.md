@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.124-alpha · versionCode 125
+
+Harden local ChatGPT sign-out when reduced registration persistence fails: invalidate in-memory session before saving, attempt independent encrypted preference removal and Keystore alias deletion on failure, and propagate the failure to the existing warning. No guaranteed deletion during storage/Keystore failure; actual provider revocation and fault injection remain open. Prior v0.1.121 build and compatibility passed. New CI pending.
+
 ## 2026-12-14 · v0.1.123-alpha · versionCode 124
 
 Added deterministic expiry regression for transient browser return permission using an injected elapsed time in the package-private helper. Expired permission is cleared, cannot be reused and permits a fresh grant. No actual provider login or credential use. New CI pending.

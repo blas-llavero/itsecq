@@ -276,7 +276,19 @@ final class ChatGptClient {
                 }finally{c.disconnect();}
             }catch(Exception e){revoked=false;}
         }
-        if(session!=null){JSONObject registration=new JSONObject().put("client_id",session.getString("client_id")).put("subject",session.getString("subject")).put("email",session.optString("email"));save(registration);}
+        if(session!=null){
+            JSONObject registration=new JSONObject().put("client_id",session.getString("client_id")).put("subject",session.getString("subject")).put("email",session.optString("email"));
+            // Disable local authenticated use even if writing the reduced record fails.
+            session=null;
+            try{save(registration);}
+            catch(Exception failure){
+                // Best effort removal and key destruction independently; neither is
+                // a guarantee if the device storage or Keystore is failing.
+                try{prefs.edit().remove("session").commit();}catch(Exception ignored){}
+                try{KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry(KEY);}catch(Exception ignored){}
+                throw failure;
+            }
+        }
         return revoked;
     }
 }
