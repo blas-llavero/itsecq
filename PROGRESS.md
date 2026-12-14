@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.113-alpha · versionCode 114
+
+Added optional independently recorded APK SHA-256 enforcement to the offline release verifier, rejecting malformed or mismatched digests before success output. Updated distribution procedure; no signing or publication performed. Previous workflows pending. New CI pending; owner signature, physical devices, privacy, independent review and approval gates remain open.
+
 ## 2026-12-14 · v0.1.112-alpha · versionCode 113
 
 Expanded Android portable backup tests for wrong password, corrupted authentication tag and truncated envelope, plus preservation of restored and existing encrypted records after failed decryption. Synthetic fixtures only; no runtime change beyond version metadata. Previous workflows pending; new CI pending. Actual provider and physical storage tests remain open.

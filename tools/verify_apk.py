@@ -72,10 +72,17 @@ def main():
     identity = parser.add_mutually_exclusive_group(required=True)
     identity.add_argument("--certificate-sha256", help="Independently trusted public release certificate digest")
     identity.add_argument("--debug-fixture", action="store_true", help="Debug checks only, no publisher identity assurance")
+    parser.add_argument("--expected-apk-sha256", help="Independently recorded SHA-256 of the APK bytes")
     args = parser.parse_args()
     try:
-        print(json.dumps(verify(args.apk.resolve(), args.build_tools.resolve(),
-                                args.certificate_sha256, args.debug_fixture), sort_keys=True))
+        result = verify(args.apk.resolve(), args.build_tools.resolve(),
+                        args.certificate_sha256, args.debug_fixture)
+        if args.expected_apk_sha256 is not None:
+            expected = args.expected_apk_sha256
+            if not re.fullmatch(r"[a-fA-F0-9]{64}", expected) or result["apkSha256"] != expected.lower():
+                raise ValueError("APK checksum mismatch")
+            result["expectedChecksumMatch"] = True
+        print(json.dumps(result, sort_keys=True))
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         print("APK verification failed", type(error).__name__, file=sys.stderr)
         return 1
