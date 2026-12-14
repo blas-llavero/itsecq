@@ -29,6 +29,10 @@ final class HistoryPolicy {
     static boolean chronological(String start,String finish){
         return timestamp(start)&&timestamp(finish)&&!Instant.parse(finish).isBefore(Instant.parse(start));
     }
+    static boolean observationTimestamp(int state,String checked){
+        if(!state(state))return false;
+        return state==0||state==2?checked.isEmpty():timestamp(checked);
+    }
     static boolean observationTime(int state,String checked,String finish){
         if(!state(state)||!timestamp(finish))return false;
         if(state==0||state==2)return checked.isEmpty();

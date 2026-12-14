@@ -475,4 +475,5 @@
     <string name="evolution_closed">Tancades amb nota de reverificació</string>
     <string name="evolution_unverified">Tancades sense nota de reverificació</string>
     <string name="quality_legacy">L’historial antic no incorpora les noves comprovacions de les fonts. Les diferències exclusives d’una auditoria són inconclusives.</string>
+    <string name="history_clock_warning">L’ordre temporal és incoherent. És possible que hagi canviat el rellotge del dispositiu; aquestes observacions no són adequades per fer comparacions.</string>
 </resources>

@@ -652,7 +652,7 @@ public final class MainActivity extends Activity {
     }
     private org.json.JSONObject validateHistory(org.json.JSONObject h,String c,String sc,String dom)throws Exception{
         if(!HistoryPolicy.fits(h.toString())||h.getInt("schema")!=1||!historyMatches(h,c,sc,dom)
-            ||!HistoryPolicy.chronological(h.getString("started"),h.getString("finished")))throw new java.io.IOException("History scope or format");
+            ||!HistoryPolicy.timestamp(h.getString("started"))||!HistoryPolicy.timestamp(h.getString("finished")))throw new java.io.IOException("History scope or format");
         if(h.has("qualityVersion")&&SourceQuality.integer(h.get("qualityVersion"))!=SourceQuality.VERSION)throw new java.io.IOException("History quality");
         h.getBoolean("stopped");boolean truncated=h.getBoolean("truncated");
         int total=h.getInt("total"),eligible=h.getInt("eligible"),selected=h.getInt("selected"),done=h.getInt("done"),queries=h.getInt("queries");
@@ -660,7 +660,7 @@ public final class MainActivity extends Activity {
         if(!HistoryPolicy.state(h.getInt("kevState"))||!HistoryPolicy.state(h.getInt("epssState")))throw new java.io.IOException("History state");
         for(String key:new String[]{"epssModel","epssDate","epssChecked","kevVersion","kevChecked"})historyField(h,key,120);
         for(String source:new String[]{"kev","epss"})
-            if(!HistoryPolicy.observationTime(h.getInt(source+"State"),h.getString(source+"Checked"),h.getString("finished")))throw new java.io.IOException("History feed provenance");
+            if(!HistoryPolicy.observationTimestamp(h.getInt(source+"State"),h.getString(source+"Checked")))throw new java.io.IOException("History feed provenance");
         org.json.JSONArray rows=h.getJSONArray("rows");
         if(rows.length()>selected||(!truncated&&rows.length()!=selected))throw new java.io.IOException("History rows");
         java.util.Set<String> ids=new java.util.HashSet<>();int count=0;
@@ -671,8 +671,8 @@ public final class MainActivity extends Activity {
             for(String key:new String[]{"osvChecked","nvdChecked","publishedChecked"}){String time=historyField(row,key,64);if(!time.isEmpty()&&!HistoryPolicy.timestamp(time))throw new java.io.IOException("History time");}
             for(String key:new String[]{"osvState","nvdState","registryState"})if(!HistoryPolicy.state(row.getInt(key)))throw new java.io.IOException("History state");
             for(String source:new String[]{"osv","nvd"})
-                if(!HistoryPolicy.observationTime(row.getInt(source+"State"),row.getString(source+"Checked"),h.getString("finished")))throw new java.io.IOException("History observation provenance");
-            if(!HistoryPolicy.observationTime(row.getInt("registryState"),row.getString("publishedChecked"),h.getString("finished")))throw new java.io.IOException("History registry provenance");
+                if(!HistoryPolicy.observationTimestamp(row.getInt(source+"State"),row.getString(source+"Checked")))throw new java.io.IOException("History observation provenance");
+            if(!HistoryPolicy.observationTimestamp(row.getInt("registryState"),row.getString("publishedChecked")))throw new java.io.IOException("History registry provenance");
             int osv=row.getInt("osvCount"),nvd=row.getInt("nvdCount");if(!HistoryPolicy.consistentCount(row.getInt("osvState"),osv)||!HistoryPolicy.consistentCount(row.getInt("nvdState"),nvd))throw new java.io.IOException("History count");
             org.json.JSONArray adv=row.getJSONArray("advisories"),scores=row.getJSONArray("scores");count+=adv.length()+scores.length();
             if(count>HistoryPolicy.MAX_ENTRIES||adv.length()>osv+nvd||(!truncated&&adv.length()!=osv+nvd))throw new java.io.IOException("History limit");
@@ -695,11 +695,28 @@ public final class MainActivity extends Activity {
         }
         return h;
     }
+    private boolean historyClockConsistent(org.json.JSONObject h){
+        try{
+            String finish=h.getString("finished");
+            if(!HistoryPolicy.chronological(h.getString("started"),finish))return false;
+            for(String source:new String[]{"kev","epss"})
+                if(!HistoryPolicy.observationTime(h.getInt(source+"State"),h.getString(source+"Checked"),finish))return false;
+            org.json.JSONArray rows=h.getJSONArray("rows");
+            for(int i=0;i<rows.length();i++){
+                org.json.JSONObject row=rows.getJSONObject(i);
+                for(String source:new String[]{"osv","nvd"})
+                    if(!HistoryPolicy.observationTime(row.getInt(source+"State"),row.getString(source+"Checked"),finish))return false;
+                if(!HistoryPolicy.observationTime(row.getInt("registryState"),row.getString("publishedChecked"),finish))return false;
+            }
+            return true;
+        }catch(Exception e){return false;}
+    }
     private String historicalText()throws Exception{
         org.json.JSONObject h=historicalRun;
         StringBuilder out=new StringBuilder(t(R.string.history_notice)).append("\n\nUTC: ").append(h.getString("started")).append(" — ").append(h.getString("finished")).append("\n")
             .append(getString(R.string.auto_coverage,h.getInt("total"),h.getInt("eligible"),h.getInt("selected"))).append("\n")
             .append(getString(R.string.auto_progress,h.getInt("done"),h.getInt("queries"))).append("\n");
+        if(!historyClockConsistent(h))out.append(t(R.string.history_clock_warning)).append("\n");
         if(h.getBoolean("stopped"))out.append(t(R.string.auto_stopped)).append("\n");
         if(h.getBoolean("truncated"))out.append(t(R.string.history_truncated)).append("\n");
         out.append("CISA KEV: ").append(autoState(h.getInt("kevState"))).append(" | ").append(h.getString("kevVersion")).append(" | UTC: ").append(h.getString("kevChecked")).append("\n")
@@ -2360,7 +2377,7 @@ public final class MainActivity extends Activity {
                     org.json.JSONObject entry=adv.getJSONObject(j);
                     if(source.equals(entry.getString("source"))&&entries.put(entry.getString("id"),entry.getString("cvss"))!=null)throw new java.io.IOException("Duplicate advisory");
                 }
-                boolean full=SourceQuality.comparable(history.optInt("qualityVersion",0),history.getBoolean("stopped"),history.getBoolean("truncated"),
+                boolean full=historyClockConsistent(history)&&SourceQuality.comparable(history.optInt("qualityVersion",0),history.getBoolean("stopped"),history.getBoolean("truncated"),
                     row.getInt(osv?"osvState":"nvdState"),row.getInt(osv?"osvCount":"nvdCount"),entries.size(),
                     HistoryPolicy.timestamp(row.getString(osv?"osvChecked":"nvdChecked")));
                 out.add(new AdvisoryDelta.Group(row.getString("id"),row.getString("name"),row.getString("product"),version,source,identity,full,entries));

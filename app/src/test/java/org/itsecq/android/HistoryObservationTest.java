@@ -50,4 +50,11 @@ public class HistoryObservationTest {
         assertFalse(HistoryPolicy.scoreSource(false,true,1,0));
         assertFalse(HistoryPolicy.scoreSource(false,false,1,1));
     }
+    @Test public void validTimestampCanBeRetainedWithoutTrustingClockOrder(){
+        String end="2026-12-14T10:00:00Z",later="2026-12-14T10:10:00Z";
+        assertTrue(HistoryPolicy.observationTimestamp(1,later));
+        assertFalse(HistoryPolicy.observationTime(1,later,end));
+        assertFalse(HistoryPolicy.observationTimestamp(1,""));
+        assertFalse(HistoryPolicy.observationTimestamp(2,later));
+    }
 }

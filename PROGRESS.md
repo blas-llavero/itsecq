@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.110-alpha · versionCode 111
+
+Preserve otherwise valid historical worksheets when wall-clock order is inconsistent, while retaining strict timestamp syntax and state requirements. Show localized clock warning in historical output and mark affected source observations unsuitable for full comparison. Added host regression and ten language strings. Prior workflows pending; new CI pending. No stable approval.
+
 ## 2026-12-14 · v0.1.109-alpha · versionCode 110
 
 Validate historical advisory counts separately per OSV and NVD, including truncated history, require completed KEV/EPSS sources for stored scores, reject duplicate scored CVE IDs. Added host regression tests. Previous v0.1.108 workflows pending at preparation. Legacy compatibility and device clock changes remain open. No stable approval.
