@@ -36,4 +36,18 @@ public class HistoryObservationTest {
         assertTrue(HistoryPolicy.observationTime(0,"",end));
         assertFalse(HistoryPolicy.observationTime(0,start,end));
     }
+    @Test public void advisoryCountsCannotBeTransferredBetweenSources(){
+        assertTrue(HistoryPolicy.sourceCounts(2,1,2,1,false));
+        assertFalse(HistoryPolicy.sourceCounts(2,1,1,2,false));
+        assertTrue(HistoryPolicy.sourceCounts(2,1,1,0,true));
+        assertFalse(HistoryPolicy.sourceCounts(2,1,0,2,true));
+        assertFalse(HistoryPolicy.sourceCounts(2,1,1,0,false));
+    }
+    @Test public void scoresRequireCompletedSources(){
+        assertTrue(HistoryPolicy.scoreSource(true,true,1,1));
+        assertTrue(HistoryPolicy.scoreSource(true,false,1,2));
+        assertFalse(HistoryPolicy.scoreSource(true,false,2,1));
+        assertFalse(HistoryPolicy.scoreSource(false,true,1,0));
+        assertFalse(HistoryPolicy.scoreSource(false,false,1,1));
+    }
 }

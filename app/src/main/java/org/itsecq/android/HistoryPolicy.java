@@ -17,6 +17,13 @@ final class HistoryPolicy {
         return state(state)&&count>=0&&count<=100&&((state==1||state==3)||count==0);
     }
 
+    static boolean sourceCounts(int declaredOsv,int declaredNvd,int storedOsv,int storedNvd,boolean truncated){
+        return storedOsv>=0&&storedNvd>=0&&storedOsv<=declaredOsv&&storedNvd<=declaredNvd
+            &&(truncated||(storedOsv==declaredOsv&&storedNvd==declaredNvd));
+    }
+    static boolean scoreSource(boolean hasKev,boolean hasEpss,int kevState,int epssState){
+        return (hasKev||hasEpss)&&(!hasKev||kevState==1)&&(!hasEpss||epssState==1);
+    }
     static boolean timestamp(String s){try{Instant.parse(s);return s.length()<=64;}catch(Exception e){return false;}}
     /** Cached feed observations may predate the run, but never postdate its end. */
     static boolean chronological(String start,String finish){

@@ -676,14 +676,19 @@ public final class MainActivity extends Activity {
             int osv=row.getInt("osvCount"),nvd=row.getInt("nvdCount");if(!HistoryPolicy.consistentCount(row.getInt("osvState"),osv)||!HistoryPolicy.consistentCount(row.getInt("nvdState"),nvd))throw new java.io.IOException("History count");
             org.json.JSONArray adv=row.getJSONArray("advisories"),scores=row.getJSONArray("scores");count+=adv.length()+scores.length();
             if(count>HistoryPolicy.MAX_ENTRIES||adv.length()>osv+nvd||(!truncated&&adv.length()!=osv+nvd))throw new java.io.IOException("History limit");
+            int storedOsv=0,storedNvd=0;
             for(int j=0;j<adv.length();j++){
                 org.json.JSONObject entry=adv.getJSONObject(j);String source=entry.getString("source"),aid=entry.getString("id");
                 if(!("OSV".equals(source)&&HistoryPolicy.advisory(aid)||"NVD".equals(source)&&HistoryPolicy.cve(aid)))throw new java.io.IOException("Advisory");
+                if("OSV".equals(source))storedOsv++;else storedNvd++;
                 for(String key:new String[]{"aliases","modified","fixed","cvss"})historyField(entry,key,1024);
             }
+            if(!HistoryPolicy.sourceCounts(osv,nvd,storedOsv,storedNvd,truncated))throw new java.io.IOException("History source counts");
+            java.util.Set<String> scoreIds=new java.util.HashSet<>();
             for(int j=0;j<scores.length();j++){
                 org.json.JSONObject entry=scores.getJSONObject(j);
-                if(!HistoryPolicy.cve(entry.getString("id")))throw new java.io.IOException("CVE");
+                if(!HistoryPolicy.cve(entry.getString("id"))||!scoreIds.add(entry.getString("id")))throw new java.io.IOException("CVE");
+                if(!HistoryPolicy.scoreSource(entry.has("kev"),entry.has("epss"),h.getInt("kevState"),h.getInt("epssState")))throw new java.io.IOException("History score source");
                 if(entry.has("kev"))entry.getBoolean("kev");
                 if(entry.has("epss")!=entry.has("percentile")||entry.has("epss")&&(!HistoryPolicy.unit(entry.getDouble("epss"))||!HistoryPolicy.unit(entry.getDouble("percentile"))))throw new java.io.IOException("EPSS");
             }
