@@ -52,8 +52,8 @@ final class AuditPdf {
                 paint.setTextAlign(Paint.Align.LEFT);
                 y+=20;
             }
-            // Break into paragraphs to bound layout memory; retain explicit empty lines.
-            for(String paragraph:report.split("\n",-1)){
+            // Break into paragraphs to bound layout memory; retain internal blank lines but avoid a trailing empty page.
+            for(String paragraph:report.split("\n")){
                 if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
                 String value=paragraph.isEmpty()?" ":paragraph;
                 StaticLayout layout=StaticLayout.Builder.obtain(value,0,value.length(),body,W-2*M)
