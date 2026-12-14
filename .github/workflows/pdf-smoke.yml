@@ -35,6 +35,7 @@ jobs:
       - name: Compile only the renderer and synthetic fixture
         run: |
           set -euo pipefail
+          test "$(git hash-object app/src/main/java/org/itsecq/android/AuditPdf.java)" = 6b426580075be3d2ac533c9da7b108c675b3bd1f
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
