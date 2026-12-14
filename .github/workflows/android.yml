@@ -162,6 +162,15 @@ jobs:
         run: bash tools/android_smoke_ci.sh 35
       - name: Checksum
         run: sha256sum app/build/outputs/apk/debug/app-debug.apk > app/build/outputs/apk/debug/app-debug.apk.sha256
+      - name: Verify compiled debug APK
+        shell: bash
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          sha256sum -c "$apk.sha256"
+          expected="$(cut -d ' ' -f 1 "$apk.sha256")"
+          mkdir -p build/reports/security
+          python3 -B tools/verify_apk.py "$apk" --build-tools "$ANDROID_HOME/build-tools/35.0.0" --debug-fixture --expected-apk-sha256 "$expected" > build/reports/security/debug-apk.json
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: itsecq-debug

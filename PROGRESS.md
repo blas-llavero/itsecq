@@ -2,6 +2,10 @@
 
 [Earlier checkpoints](docs/PROGRESS.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md)
 
+## 2026-12-14 · v0.1.117-alpha · versionCode 118
+
+Added pre-upload verification of actual debug APK using Android SDK signature, alignment, package/version/SDK and build-type checks plus generated checksum comparison. JSON evidence included in security reports. This validates debug artifacts only, not owner identity or independent checksum provenance. Previous v0.1.116 build and compatibility passed (49395015220 and 49395015327). New CI pending.
+
 ## 2026-12-14 · v0.1.116-alpha · versionCode 117
 
 Integrated standalone APK checksum regression tests into the existing repository security checks step, before Android build. Previous v0.1.115 alpha and compatibility workflows both passed (49393253141 and 49393253118). New CI pending; no claim of release signature verification.
