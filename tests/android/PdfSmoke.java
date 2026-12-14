@@ -54,7 +54,17 @@ public final class PdfSmoke {
         } finally { file.delete(); }
     }
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
+        try {
+            runChecks();
+        } catch (Throwable failure) {
+            failure.printStackTrace(System.out);
+            System.out.flush();
+            System.exit(1);
+        }
+    }
+
+    private static void runChecks() throws Exception {
         for (boolean rtl : new boolean[]{false,true}) {
             StringBuilder sample = new StringBuilder();
             for (int i=0;i<101;i++) sample.append(rtl?"مثال":"Sample").append(i).append('\n');

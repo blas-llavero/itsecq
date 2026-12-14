@@ -103,7 +103,9 @@ jobs:
           test "$(adb shell id -u | tr -d '\r')" = 2000
           adb push "$RUNNER_TEMP/pdf.jar" /data/local/tmp/pdf.jar
           adb shell chmod 444 /data/local/tmp/pdf.jar
+          trap 'adb logcat -d -t 100 AndroidRuntime:E libc:F "*:S" || true' ERR
           timeout 45 adb shell 'CLASSPATH=/data/local/tmp/pdf.jar app_process /system/bin org.itsecq.android.PdfSmoke' | tr -d '\r' | tee "$RUNNER_TEMP/results"
+          trap - ERR
           grep -Fx PDF_SMOKE_OK "$RUNNER_TEMP/results"
           adb root
           timeout 25 adb wait-for-device
