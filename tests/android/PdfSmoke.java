@@ -8,23 +8,23 @@ import android.os.ParcelFileDescriptor;
 import java.io.File;
 import java.io.FileOutputStream;
 
-/** Android-only round trip. No application, resources, permissions or accounts. */
-public final class PdfSmoke {
-    private static void check(boolean ok, String what) {
+/** Android-only round trip. No production application, resources, permissions or accounts. */
+public final class PdfSmoke extends android.app.Instrumentation {
+    private void check(boolean ok, String what) {
         if (!ok) throw new AssertionError(what);
     }
 
-    private static boolean ink(Bitmap image, int x0, int y0, int x1, int y1) {
+    private boolean ink(Bitmap image, int x0, int y0, int x1, int y1) {
         for (int y=y0; y<y1; y++)
             for (int x=x0; x<x1; x++)
                 if (Color.red(image.getPixel(x,y)) < 100) return true;
         return false;
     }
 
-    private static int verify(String body, boolean rtl) throws Exception {
+    private int verify(String body, boolean rtl) throws Exception {
         byte[] pdf = AuditPdf.render(null, "Sample", "Chart", body,
                 new String[]{"A","B"}, new int[]{1,2}, rtl);
-        File file = new File("/data/local/tmp/test-report.pdf");
+        File file = new File(getTargetContext().getCacheDir(), "test-report.pdf");
         try (FileOutputStream stream = new FileOutputStream(file)) { stream.write(pdf); }
         try (PdfRenderer reader = new PdfRenderer(ParcelFileDescriptor.open(
                 file, ParcelFileDescriptor.MODE_READ_ONLY))) {
@@ -54,17 +54,24 @@ public final class PdfSmoke {
         } finally { file.delete(); }
     }
 
-    public static void main(String[] args) {
+    @Override public void onCreate(android.os.Bundle args) {
+        super.onCreate(args);
+        start();
+    }
+
+    @Override public void onStart() {
+        android.os.Bundle result = new android.os.Bundle();
         try {
             runChecks();
+            result.putString("result", "PDF_SMOKE_OK");
+            finish(-1, result);
         } catch (Throwable failure) {
-            failure.printStackTrace(System.out);
-            System.out.flush();
-            System.exit(1);
+            result.putString("failure", android.util.Log.getStackTraceString(failure));
+            finish(0, result);
         }
     }
 
-    private static void runChecks() throws Exception {
+    private void runChecks() throws Exception {
         for (boolean rtl : new boolean[]{false,true}) {
             StringBuilder sample = new StringBuilder();
             for (int i=0;i<101;i++) sample.append(rtl?"مثال":"Sample").append(i).append('\n');
@@ -72,8 +79,12 @@ public final class PdfSmoke {
             int pages = verify(body,rtl);
             check(pages==verify(body.replace("\n","\r\n"),rtl), "CRLF");
             check(pages==verify(body.replace('\n','\r'),rtl), "CR");
-            System.out.println("rtl="+rtl+" pages="+pages);
+            check(pages==verify(body.trim(),rtl), "no final newline");
+            check(pages==verify(body+new String(new char[100]).replace('\0','\n'),rtl), "blank tail");
+            android.os.Bundle progress = new android.os.Bundle();
+            progress.putString("verified", "rtl="+rtl+" pages="+pages+" variants=5");
+            sendStatus(1, progress);
         }
-        System.out.println("PDF_SMOKE_OK");
+
     }
 }
