@@ -825,6 +825,46 @@ class CollectorTests(unittest.TestCase):
                         if unmapped:
                             self.assertNotIn("purl",next(row for row in rows if row["name"]==unmapped))
 
+    def test_representative_auto_report_privacy_and_dedup(self):
+        cases = [
+            ("Package.resolved","swift",json.dumps({"version":3,"pins":[
+                {"identity":"sample","location":"https://confidential.invalid/token","state":{"version":"1.2.3","revision":"abcdef"}},
+                {"identity":"sample","state":{"version":"1.2.3"}},
+                {"identity":"excluded","state":{"branch":"main"}}]})),
+            ("pub-deps.json","pub",json.dumps({"root":"excluded","packages":[
+                {"name":"excluded","version":"1.0","kind":"root"},
+                {"name":"sample","version":"1.2.3","source":"hosted","description":"https://confidential.invalid/token"},
+                {"name":"sample","version":"1.2.3"}]})),
+            ("plan.json","cabal",json.dumps({"install-plan":[
+                {"type":"configured","style":"local","pkg-name":"excluded","pkg-version":"1.0"},
+                {"type":"configured","style":"global","pkg-name":"sample","pkg-version":"1.2.3","pkg-src":{"path":"/confidential/path"}},
+                {"type":"pre-existing","pkg-name":"sample","pkg-version":"1.2.3"}]})),
+            ("cpanfile.snapshot","cpan","# carton snapshot format: version 1.0\nDISTRIBUTIONS\n  sample-1.2.3\n    pathname: confidential/path\n  sample-1.2.3\n"),
+            ("mix.lock","hex",'%{\n  "sample": {:hex, :sample, "1.2.3", "confidential", [:mix], [], "hexpm"},\n  "alias": {:hex, :sample, "1.2.3", "hash", [:mix], [], "hexpm"},\n  "excluded": {:git, "https://confidential.invalid/token", "abcdef"},\n}\n'),
+            ("rebar.lock","rebar",'{"1.2", [{<<"sample">>,{pkg,<<"sample">>,<<"1.2.3">>},0},{<<"alias">>,{pkg,<<"sample">>,<<"1.2.3">>},0},{<<"excluded">>,{git,"https://confidential.invalid/token"},0}]}.'),
+            ("stack-deps.txt","stack","sample 1.2.3\nsample 1.2.3\n"),
+            ("luarocks.tsv","luarocks","sample\t1.2.3\tinstalled\t/confidential/path\nsample\t1.2.3\tinstalled\t/another/path\nexcluded\t1.0\tavailable\t/confidential/path\n"),
+        ]
+        if c.sys.version_info >= (3,11):
+            cases.append(("Manifest.toml","julia",'manifest_format = "2.0"\n[[deps.sample]]\nversion = "1.2.3"\npath = "/confidential/path"\n[[deps.sample]]\nversion = "1.2.3"\n'))
+        with tempfile.TemporaryDirectory() as d, patch.object(c,"command",side_effect=AssertionError):
+            root = Path(d).resolve()
+            for filename,kind,content in cases:
+                source = root / filename
+                source.write_text(content,encoding="utf-8")
+                for mode in ("auto","explicit"):
+                    with self.subTest(format=kind,mode=mode):
+                        target = root / (kind+"-"+mode+".json")
+                        flags = ["--format",kind] if mode=="explicit" else []
+                        with contextlib.redirect_stdout(io.StringIO()) as output:
+                            self.assertEqual(c.main(["--authorized","--local-report",str(source),"--output",str(target)]+flags),0)
+                        exported = target.read_text(encoding="utf-8")
+                        self.assertEqual(json.loads(exported)["components"],[c.component("sample","1.2.3","library")])
+                        self.assertIn("Sources: Local report ("+kind+")",output.getvalue())
+                        self.assertNotIn("confidential",exported+output.getvalue())
+                        self.assertNotIn("excluded",exported)
+                        self.assertNotIn('"purl"',exported)
+
     def test_authorization_and_main(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             target = Path(d) / "inventory.json"
