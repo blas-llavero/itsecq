@@ -267,11 +267,13 @@ final class ChatGptClient {
         }finally{c.disconnect();}
     }
     // Strict UTF-8 and terminated lines; count actual wire bytes, including whitespace.
-    private static String guidanceLine(InputStream in,long[] received,long byteLimit)throws IOException{
+    private static String guidanceLine(InputStream in,long[] received,long byteLimit,StreamDeadline deadline)throws IOException{
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();
         while(bytes.size()<262144){
             if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+            checkDeadline(deadline);
             int value=in.read();
+            checkDeadline(deadline);
             if(value<0)throw new EOFException("Incomplete event stream");
             if(++received[0]>byteLimit)throw new IOException("Stream limit");
             if(value==10)return StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes.toByteArray())).toString().trim();
@@ -283,11 +285,19 @@ final class ChatGptClient {
         return readGuidance(new BufferedInputStream(in),8L*1024*1024);
     }
     static String readGuidance(InputStream in,long byteLimit)throws Exception{
+        long start=android.os.SystemClock.elapsedRealtime();
+        return readGuidance(in,byteLimit,()->android.os.SystemClock.elapsedRealtime()-start>=180000L);
+    }
+    interface StreamDeadline {boolean expired();}
+    private static void checkDeadline(StreamDeadline deadline)throws IOException{
+        if(deadline.expired())throw new SocketTimeoutException("Guidance stream deadline");
+    }
+    static String readGuidance(InputStream in,long byteLimit,StreamDeadline deadline)throws Exception{
         StringBuilder output=new StringBuilder();
         int events=0;long[] received={0};
         while(events++<50000){
             if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
-            String row=guidanceLine(in,received,byteLimit);
+            String row=guidanceLine(in,received,byteLimit,deadline);
             if(!row.startsWith("data:"))continue;
             String data=row.substring(5).trim();
             if("[DONE]".equals(data))break;

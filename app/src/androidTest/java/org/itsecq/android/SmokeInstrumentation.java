@@ -208,6 +208,11 @@ public final class SmokeInstrumentation extends Instrumentation {
         String done="data: {\"type\":\"response.completed\",\"response\":{\"status\":\"completed\"}}\n\n";
         require("Generic guidance".equals(chatStream(delta+done)),"Completed ChatGPT stream");
         byte[] wire=("   \n"+delta+done).getBytes(StandardCharsets.UTF_8);
+        int[] checks={0};
+        try{
+            ChatGptClient.readGuidance(new ByteArrayInputStream(wire),wire.length,()->++checks[0]>12);
+            throw new AssertionError("Expected stream deadline");
+        }catch(java.net.SocketTimeoutException expected){require(checks[0]==13,"Deadline checked during reading");}
         int consumed=wire.length-1; // terminal data line ends before the final blank line
         require("Generic guidance".equals(ChatGptClient.readGuidance(new ByteArrayInputStream(wire),consumed)),"Exact stream byte limit");
         rejected(()->ChatGptClient.readGuidance(new ByteArrayInputStream(wire),consumed-1));

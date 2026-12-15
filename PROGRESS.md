@@ -1,3 +1,7 @@
+## 2026-12-15 · v0.1.134-alpha · versionCode 135
+
+Added monotonic 180-second guidance stream deadline checked before and after each byte read, independent of idle socket timeout. Added synthetic deadline fixture. A blocked underlying read can still last until its socket timeout; this is not a hard end-to-end request deadline. v0.1.131 main build passed; newer CI pending.
+
 ## 2026-12-15 · v0.1.133-alpha · versionCode 134
 
 Deterministic automatic GPT selection by numeric version and recognized variant, preferring pro/general/mini/nano within one version; unknown suffixes excluded from automatic selection only. Added synthetic ordering and exclusion fixtures. This heuristic does not establish capability or availability. v0.1.130 build and compatibility passed; newer CI pending.
