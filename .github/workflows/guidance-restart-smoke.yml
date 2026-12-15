@@ -27,6 +27,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /app/src/main/java/org/itsecq/android/AuditVault.java
+            /app/src/main/java/org/itsecq/android/AuditArchiveFormat.java
             /app/src/main/java/org/itsecq/android/SourcePayload.java
             /app/src/main/java/org/itsecq/android/PortableAudit.java
             /app/src/main/java/org/itsecq/android/BackupBundle.java
@@ -97,7 +98,7 @@ jobs:
           sdkmanager 'platforms;android-34' 'build-tools;35.0.0'
           android="$ANDROID_HOME/platforms/android-34/android.jar"
           mkdir "$RUNNER_TEMP/classes"
-          javac --release 8 -encoding UTF-8 -proc:none -cp "$android" -d "$RUNNER_TEMP/classes" "$src/AuditVault.java" "$src/SourcePayload.java" "$src/PortableAudit.java" "$src/BackupBundle.java" "$RUNNER_TEMP/GuidanceSmoke.java"
+          javac --release 8 -encoding UTF-8 -proc:none -cp "$android" -d "$RUNNER_TEMP/classes" "$src/AuditVault.java" "$src/AuditArchiveFormat.java" "$src/SourcePayload.java" "$src/PortableAudit.java" "$src/BackupBundle.java" "$RUNNER_TEMP/GuidanceSmoke.java"
           "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 34 --lib "$android" --output "$RUNNER_TEMP/pdf.jar" "$RUNNER_TEMP/classes"/org/itsecq/android/*.class
           cd "$RUNNER_TEMP"
           cat > AndroidManifest.xml <<'EOF'
@@ -174,7 +175,7 @@ jobs:
           timeout 25 adb wait-for-device
           test "$(adb shell id -u | tr -d '\r')" = 2000
           adb install "$RUNNER_TEMP/smoke.apk"
-          adb shell am start -W -n 'org.itsecq.guidancecheck/org.itsecq.android.GuidanceSmoke$Seed'
+          adb shell 'am start -W -n "org.itsecq.guidancecheck/org.itsecq.android.GuidanceSmoke\$Seed"'
           seed=""
           for i in {1..20}; do
             seed="$(adb shell pidof org.itsecq.guidancecheck | tr -d '\r' || true)"
