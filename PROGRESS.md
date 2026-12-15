@@ -1,3 +1,7 @@
+## 2026-12-15 · v0.1.131-alpha · versionCode 132
+
+Added exact wire-byte boundary and interruption regression fixtures using a reduced injectable byte limit, retaining the production 8 MiB limit. Buffered production input to avoid per-byte underlying network reads. v0.1.129 build and compatibility passed; v0.1.130 and new CI pending. No real network cancellation tested.
+
 ## 2026-12-15 · v0.1.130-alpha · versionCode 131
 
 ChatGPT stream reader now counts actual wire bytes including whitespace, rejects malformed UTF-8 and unterminated lines, and checks interruption during line reads. Added synthetic regression fixtures. v0.1.128 build and compatibility passed; v0.1.129 and new CI pending. Actual network timeouts and provider behavior remain unverified.

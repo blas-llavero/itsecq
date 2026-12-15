@@ -183,6 +183,16 @@ public final class SmokeInstrumentation extends Instrumentation {
         String delta="data: {\"type\":\"response.output_text.delta\",\"delta\":\"Generic guidance\"}\n\n";
         String done="data: {\"type\":\"response.completed\",\"response\":{\"status\":\"completed\"}}\n\n";
         require("Generic guidance".equals(chatStream(delta+done)),"Completed ChatGPT stream");
+        byte[] wire=("   \n"+delta+done).getBytes(StandardCharsets.UTF_8);
+        int consumed=wire.length-1; // terminal data line ends before the final blank line
+        require("Generic guidance".equals(ChatGptClient.readGuidance(new ByteArrayInputStream(wire),consumed)),"Exact stream byte limit");
+        rejected(()->ChatGptClient.readGuidance(new ByteArrayInputStream(wire),consumed-1));
+        Thread.currentThread().interrupt();
+        try{
+            try{chatStream(delta+done);throw new AssertionError("Expected interruption");}
+            catch(InterruptedIOException expected){require(Thread.currentThread().isInterrupted(),"Interrupt preserved");}
+        }finally{Thread.interrupted();}
+
         rejected(()->chatStream(delta));
         rejected(()->chatStream(delta+done.trim()));
         byte[] malformed={(byte)0xc3,(byte)0x28,10};
