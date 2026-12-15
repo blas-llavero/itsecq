@@ -476,4 +476,9 @@
     <string name="evolution_unverified">Cerrados sin nota de reverificación</string>
     <string name="quality_legacy">El historial antiguo no incluye las nuevas comprobaciones de fuentes. Las diferencias exclusivas de una auditoría son inconcluyentes.</string>
     <string name="history_clock_warning">El orden temporal es incoherente. Puede haber cambiado el reloj del dispositivo; estas observaciones no son adecuadas para comparaciones.</string>
+    <string name="guidance_copy">Guardar una copia local cifrada después de cada respuesta. Sustituye la copia anterior y se conserva hasta que la elimines o la sustituyas.</string>
+    <string name="guidance_recovery">Recuperación</string>
+    <string name="guidance_delete_copy">Eliminar la copia de recuperación</string>
+    <string name="guidance_no_copy">No hay ninguna copia de recuperación.</string>
+    <string name="guidance_saving">Guardando la copia…</string>
 </resources>

@@ -29,6 +29,25 @@ final class AuditVault {
         aad=(legacy?"ITSECQ-AUDIT-1":"ITSECQ-AUDIT-2:"+id).getBytes(StandardCharsets.US_ASCII);
         file=new AtomicFile(new File(directory,legacy?"audit-v1.enc":"audit-v2-"+id+".enc"));
     }
+    // Dedicated key and file outside the audit slot and archive namespaces.
+    private AuditVault(File directory){
+        this.directory=directory;id="guidance";
+        alias="itsecq_guidance_v1";
+        aad="ITSECQ-GUIDANCE-1".getBytes(StandardCharsets.US_ASCII);
+        file=new AtomicFile(new File(directory,"guidance-v1.enc"));
+    }
+    void saveGuidance(String json)throws Exception{
+        synchronized(LOCK){new AuditVault(directory).saveInternal(json);}
+    }
+    String readGuidance()throws Exception{
+        synchronized(LOCK){
+            AuditVault draft=new AuditVault(directory);
+            return draft.exists()?draft.loadInternal():null;
+        }
+    }
+    void removeGuidance()throws Exception{
+        synchronized(LOCK){new AuditVault(directory).deleteInternal();}
+    }
     static final class Slot {
         final String id,company,scope,domain,date,name;final boolean readable;
         Slot(String id,String company,String scope,String domain,String date,String name,boolean readable){this.id=id;this.company=company;this.scope=scope;this.domain=domain;this.date=date;this.name=name;this.readable=readable;}

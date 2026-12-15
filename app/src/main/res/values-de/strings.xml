@@ -476,4 +476,9 @@
     <string name="evolution_unverified">Geschlossen ohne Nachprüfungsnotiz</string>
     <string name="quality_legacy">Ältere Historie enthält die neuen Quellenprüfungen nicht. Nur in einem Audit vorhandene Unterschiede sind unklar.</string>
     <string name="history_clock_warning">Die Zeitreihenfolge ist widersprüchlich. Möglicherweise wurde die Geräteuhr geändert; diese Beobachtungen eignen sich nicht für Vergleiche.</string>
+    <string name="guidance_copy">Nach jeder Antwort eine verschlüsselte lokale Kopie speichern. Sie ersetzt die vorherige Kopie und bleibt bis zum Löschen oder Ersetzen erhalten.</string>
+    <string name="guidance_recovery">Wiederherstellung</string>
+    <string name="guidance_delete_copy">Wiederherstellungskopie löschen</string>
+    <string name="guidance_no_copy">Keine Wiederherstellungskopie vorhanden.</string>
+    <string name="guidance_saving">Kopie wird gespeichert…</string>
 </resources>

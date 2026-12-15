@@ -476,4 +476,9 @@
     <string name="evolution_unverified">مغلقة دون ملاحظة إعادة اختبار</string>
     <string name="quality_legacy">السجل القديم لا يتضمن فحوص المصادر الجديدة. الفروق الموجودة في تدقيق واحد فقط غير حاسمة.</string>
     <string name="history_clock_warning">الترتيب الزمني غير متسق. ربما تغيرت ساعة الجهاز؛ هذه الملاحظات غير مناسبة للمقارنة.</string>
+    <string name="guidance_copy">حفظ نسخة محلية مشفرة بعد كل إجابة. تحل محل النسخة السابقة وتبقى حتى حذفها أو استبدالها.</string>
+    <string name="guidance_recovery">الاسترداد</string>
+    <string name="guidance_delete_copy">حذف نسخة الاسترداد</string>
+    <string name="guidance_no_copy">لا توجد نسخة للاسترداد.</string>
+    <string name="guidance_saving">جارٍ حفظ النسخة…</string>
 </resources>

@@ -476,4 +476,9 @@
     <string name="evolution_unverified">已关闭但无复测备注</string>
     <string name="quality_legacy">旧历史缺少新的来源检查。仅在一次审计中出现的差异无法确定。</string>
     <string name="history_clock_warning">时间顺序不一致。设备时钟可能已更改；这些观察结果不适合比较。</string>
+    <string name="guidance_copy">每次回答后保存一份加密的本地副本。它会覆盖之前的副本，并保留到被删除或替换为止。</string>
+    <string name="guidance_recovery">恢复</string>
+    <string name="guidance_delete_copy">删除恢复副本</string>
+    <string name="guidance_no_copy">没有恢复副本。</string>
+    <string name="guidance_saving">正在保存副本…</string>
 </resources>

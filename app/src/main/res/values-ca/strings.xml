@@ -476,4 +476,9 @@
     <string name="evolution_unverified">Tancades sense nota de reverificació</string>
     <string name="quality_legacy">L’historial antic no incorpora les noves comprovacions de les fonts. Les diferències exclusives d’una auditoria són inconclusives.</string>
     <string name="history_clock_warning">L’ordre temporal és incoherent. És possible que hagi canviat el rellotge del dispositiu; aquestes observacions no són adequades per fer comparacions.</string>
+    <string name="guidance_copy">Desa una còpia local xifrada després de cada resposta. Substitueix la còpia anterior i es conserva fins que la suprimeixis o la substitueixis.</string>
+    <string name="guidance_recovery">Recuperació</string>
+    <string name="guidance_delete_copy">Suprimeix la còpia de recuperació</string>
+    <string name="guidance_no_copy">No hi ha cap còpia de recuperació.</string>
+    <string name="guidance_saving">Desant la còpia…</string>
 </resources>

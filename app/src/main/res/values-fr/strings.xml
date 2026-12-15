@@ -476,4 +476,9 @@
     <string name="evolution_unverified">Clôturés sans note de contre-vérification</string>
     <string name="quality_legacy">L’historique ancien ne comporte pas les nouveaux contrôles des sources. Les différences propres à un audit sont indéterminées.</string>
     <string name="history_clock_warning">L’ordre chronologique est incohérent. L’horloge de l’appareil a peut-être changé ; ces observations ne conviennent pas aux comparaisons.</string>
+    <string name="guidance_copy">Enregistrer une copie locale chiffrée après chaque réponse. Elle remplace la copie précédente et reste disponible jusqu’à sa suppression ou son remplacement.</string>
+    <string name="guidance_recovery">Récupération</string>
+    <string name="guidance_delete_copy">Supprimer la copie de récupération</string>
+    <string name="guidance_no_copy">Aucune copie de récupération.</string>
+    <string name="guidance_saving">Enregistrement de la copie…</string>
 </resources>

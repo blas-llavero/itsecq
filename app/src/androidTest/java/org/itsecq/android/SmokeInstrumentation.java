@@ -73,7 +73,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             stage="auth-return";authReturn();
             stage="local-ai-response";localAiResponse();
             stage="chat-ai-response";chatAiResponse();
-            stage="guidance-restore";guidanceRestore();
+            stage="guidance-restore";guidanceRestore(ctx);
             stage="chat-ai-models";chatAiModels();
             stage="auth-storage-failure";authStorageFailure(ctx);
             stage="keystore-vault";storage(vault);
@@ -181,14 +181,26 @@ public final class SmokeInstrumentation extends Instrumentation {
     private static MainActivity.GuidanceRun restorePartial(JSONObject input)throws IOException{
         return MainActivity.restoreGuidance(input,"Example","Scope","example.invalid",2);
     }
-    private static void guidanceRestore()throws Exception{
+    private static void guidanceRestore(Context ctx)throws Exception{
         MainActivity.GuidanceRun source=new MainActivity.GuidanceRun(true,true,"ca","private-endpoint","private-preference",
             new String[]{"Inventari","Accés"},null,"Example","Scope","example.invalid");
         source.next=1;source.answers[0]="Primera línia\nSegona línia";source.models[0]="Model";
         source.dates[0]="2026-01-02T03:04:05Z";
         String saved=MainActivity.encodeGuidance(source).toString();
         require(!saved.contains("private-"),"Guidance excludes runtime settings");
-        MainActivity.GuidanceRun review=restorePartial(new JSONObject(saved));
+        AuditVault storage=new AuditVault(ctx);
+        int slots=storage.list().size();
+        require(storage.readGuidance()==null,"Empty guidance fixture");
+        MainActivity.GuidanceRun review;
+        try{
+            storage.saveGuidance(saved);
+            AuditVault reopened=new AuditVault(ctx);
+            require(reopened.list().size()==slots&&reopened.exportAll().size()==slots,"Separate recovery file");
+            review=restorePartial(new JSONObject(reopened.readGuidance()));
+            rejected(()->storage.saveGuidance(new String(new char[AuditVault.MAX+1])));
+            require(saved.equals(reopened.readGuidance()),"Oversized write preserves saved guidance");
+        }finally{storage.removeGuidance();}
+        require(storage.readGuidance()==null,"Recovery copy removed");
         require(review.next==1&&review.restored&&review.stopped&&review.paused&&!review.requesting
             &&review.endpoint.isEmpty()&&review.preference.isEmpty()&&review.answers[1]==null
             &&source.answers[0].equals(review.answers[0])&&source.models[0].equals(review.models[0])

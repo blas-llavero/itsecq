@@ -1615,6 +1615,7 @@ public final class MainActivity extends Activity {
         final String[] titles,answers,models,dates;
         final LocalAi.Model localModel;
         String chatModelId="",chatModelName="";
+        boolean checkpoint,saving;
         int next=0;
         boolean paused=true,requesting=false,failed=false,stopped=false,restored=false,limitReached=false;
         GuidanceRun(boolean chat,boolean automatic,String language,String endpoint,String preference,String[] titles,LocalAi.Model localModel,String company,String scope,String domain){
@@ -1699,6 +1700,50 @@ public final class MainActivity extends Activity {
     private ProgressBar guidanceProgress;
     private Button guidanceAdvance,guidancePause,guidanceStop,guidanceReview;
     private boolean guidanceForeground=false;
+    private void checkpointGuidance(GuidanceRun run){
+        final String json;
+        try{json=encodeGuidance(run).toString();}
+        catch(Exception e){run.paused=true;renderGuidance();info(R.string.guidance_title,t(R.string.vault_error));return;}
+        run.saving=true;renderGuidance();
+        vaultExecutor.execute(()->{
+            boolean saved=false;
+            try{if(json!=null){vault.saveGuidance(json);saved=true;}}catch(Exception ignored){}
+            final boolean ok=saved;
+            runOnUiThread(()->{
+                if(!alive()||guidance!=run)return;
+                run.saving=false;
+                if(!ok){run.paused=true;info(R.string.guidance_title,t(R.string.vault_error));}
+                renderGuidance();
+                if(ok&&run.automatic&&!run.paused&&!run.stopped)guidanceStep(run);
+            });
+        });
+    }
+    private void guidanceRecovery(boolean remove){
+        final int revision=scopeRevision;
+        final String c=company.getText().toString(),s=scope.getText().toString(),d=domain.getText().toString();
+        final int count=controls.length;
+        vaultExecutor.execute(()->{
+            GuidanceRun draft=null;boolean success=false;
+            try{
+                if(remove)vault.removeGuidance();
+                else{
+                    String json=vault.readGuidance();
+                    if(json!=null)draft=restoreGuidance(new org.json.JSONObject(json),c,s,d,count);
+                }
+                success=true;
+            }catch(Exception ignored){}
+            final GuidanceRun recovered=draft;
+            final boolean ok=success;
+            runOnUiThread(()->{
+                if(!alive()||revision!=scopeRevision||guidance!=null||!validScope())return;
+                if(!ok){info(R.string.guidance_title,t(R.string.vault_error));return;}
+                if(remove){guidanceSettings();return;}
+                if(recovered==null){info(R.string.guidance_title,t(R.string.guidance_no_copy));return;}
+                if(!guidanceMatches(recovered))return;
+                guidance=recovered;showGuidance();
+            });
+        });
+    }
     private void guidanceSettings(){
         if(!validScope()){info(R.string.guidance_title,t(R.string.import_auth));return;}
         if(guidance!=null){
@@ -1710,8 +1755,17 @@ public final class MainActivity extends Activity {
         Spinner mode=formSpinner(panel,R.string.guidance_mode,new String[]{t(R.string.guidance_manual),t(R.string.guidance_auto)},0);
         Spinner engine=formSpinner(panel,R.string.guidance_engine,new String[]{"Ollama","ChatGPT"},0);
         TextView note=new TextView(this);note.setText(R.string.guidance_notice);infoPanel(note);panel.addView(note);
+        CheckBox checkpoint=new CheckBox(this);checkpoint.setText(R.string.guidance_copy);panel.addView(checkpoint);
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
         new AlertDialog.Builder(this).setTitle(R.string.guidance_title).setView(scroll).setNegativeButton(android.R.string.cancel,null)
+            .setNeutralButton(R.string.guidance_recovery,(dialog,which)->{
+                new AlertDialog.Builder(this).setTitle(R.string.guidance_recovery).setMessage(R.string.guidance_copy)
+                    .setPositiveButton(R.string.guidance_review,(a,b)->guidanceRecovery(false))
+                    .setNegativeButton(android.R.string.cancel,null)
+                    .setNeutralButton(R.string.guidance_delete_copy,(a,b)->new AlertDialog.Builder(this)
+                        .setMessage(R.string.guidance_delete_copy).setNegativeButton(android.R.string.cancel,null)
+                        .setPositiveButton(android.R.string.ok,(x,y)->guidanceRecovery(true)).show()).show();
+            })
             .setPositiveButton(R.string.guidance_start,(d,w)->{
                 final boolean chat=engine.getSelectedItemPosition()==1,automatic=mode.getSelectedItemPosition()==1;
                 if(aiBusy||localAiBusy||guidance!=null)return;
@@ -1725,7 +1779,7 @@ public final class MainActivity extends Activity {
                     (chat?t(R.string.ai_plan):t(R.string.local_ai_consent))+"\n\n"+getString(R.string.guidance_limit,run.titles.length))
                     .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.guidance_start,(x,y)->{
                         if(guidance!=null||aiBusy||localAiBusy||!validScope()||!guidanceMatches(run))return;
-                        guidance=run;showGuidance();
+                        run.checkpoint=checkpoint.isChecked();guidance=run;showGuidance();
                         if(run.automatic){run.paused=false;guidanceStep(run);}
                     }).show();
             }).show();
@@ -1737,7 +1791,7 @@ public final class MainActivity extends Activity {
         guidanceProgress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         guidanceProgress.setMax(run.titles.length);panel.addView(guidanceProgress,new LinearLayout.LayoutParams(-1,dp(18)));
         guidanceAdvance=aiButton(panel,R.string.guidance_next,v->{
-            if(guidance!=run||run.stopped||run.requesting)return;
+            if(guidance!=run||run.stopped||run.requesting||run.saving)return;
             run.paused=false;run.failed=false;guidanceStep(run);
         });
         guidancePause=aiButton(panel,R.string.guidance_pause,v->{run.paused=true;renderGuidance();});
@@ -1770,12 +1824,13 @@ public final class MainActivity extends Activity {
             r.requesting?R.string.guidance_working:r.paused?R.string.guidance_paused:R.string.guidance_ready);
         String model=r.restored?r.models[r.next-1]:r.chat?(r.chatModelName.isEmpty()?"ChatGPT":r.chatModelName):r.localModel.name;
         boolean offline=!r.restored&&GuidanceConnectivity.blocksRequest(r.chat,!r.chat||feedNetworkAvailable());
+        if(r.saving)state=t(R.string.guidance_saving);
         guidanceStatus.setText((offline?t(R.string.feed_offline)+"\n":"")+model+" · "+t(r.automatic?R.string.guidance_auto:R.string.guidance_manual)+"\n"+
             getString(R.string.guidance_progress,r.next,r.titles.length)+"\n"+state+
             (r.next<r.titles.length?"\n\n"+(r.next+1)+". "+r.titles[r.next]:""));
         guidanceProgress.setProgress(r.next);
         guidanceAdvance.setText(r.automatic?R.string.guidance_resume:R.string.guidance_next);
-        guidanceAdvance.setEnabled(!offline&&!r.restored&&!r.stopped&&!r.requesting&&!aiBusy&&!localAiBusy&&r.next<r.titles.length);
+        guidanceAdvance.setEnabled(!r.saving&&!offline&&!r.restored&&!r.stopped&&!r.requesting&&!aiBusy&&!localAiBusy&&r.next<r.titles.length);
         guidancePause.setEnabled(!r.stopped&&!r.paused&&r.next<r.titles.length);
         guidanceStop.setEnabled(!r.stopped&&r.next<r.titles.length);
         guidanceReview.setEnabled(r.next>0);
@@ -1794,7 +1849,7 @@ public final class MainActivity extends Activity {
         }).setNegativeButton(android.R.string.cancel,null).show();
     }
     private void guidanceStep(GuidanceRun r){
-        if(guidance!=r||r.stopped||r.paused||r.requesting||r.next>=r.titles.length||!guidanceForeground||!validScope()||!guidanceMatches(r)||
+        if(guidance!=r||r.stopped||r.paused||r.requesting||r.saving||r.next>=r.titles.length||!guidanceForeground||!validScope()||!guidanceMatches(r)||
             guidanceDialog==null||!guidanceDialog.isShowing()||aiBusy||localAiBusy){r.paused=true;renderGuidance();return;}
         if(r.chat&&!ai.permitted()||!r.chat&&(!localAiPrefs().getBoolean("attested",false)||!localEndpoint().equals(r.endpoint))){
             r.failed=true;r.paused=true;renderGuidance();return;
@@ -1846,6 +1901,7 @@ public final class MainActivity extends Activity {
                 if(!fits){r.limitReached=true;r.stopped=true;r.paused=true;renderGuidance();return;}
                 r.next=index+1;r.failed=false;
                 if(!r.automatic||r.next==r.titles.length)r.paused=true;
+                if(r.checkpoint){checkpointGuidance(r);return;}
                 renderGuidance();
                 if(r.automatic&&!r.paused)guidanceStep(r);
             });
