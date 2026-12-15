@@ -73,6 +73,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             stage="auth-return";authReturn();
             stage="local-ai-response";localAiResponse();
             stage="chat-ai-response";chatAiResponse();
+            stage="guidance-restore";guidanceRestore();
             stage="chat-ai-models";chatAiModels();
             stage="auth-storage-failure";authStorageFailure(ctx);
             stage="keystore-vault";storage(vault);
@@ -177,6 +178,41 @@ public final class SmokeInstrumentation extends Instrumentation {
         require(ctx.getSharedPreferences("chatgpt_private",Context.MODE_PRIVATE).getAll().isEmpty(),"No credentials stored by fixture");
     }
 
+    private static MainActivity.GuidanceRun restorePartial(JSONObject input)throws IOException{
+        return MainActivity.restoreGuidance(input,"Example","Scope","example.invalid",2);
+    }
+    private static void guidanceRestore()throws Exception{
+        MainActivity.GuidanceRun source=new MainActivity.GuidanceRun(true,true,"ca","private-endpoint","private-preference",
+            new String[]{"Inventari","Accés"},null,"Example","Scope","example.invalid");
+        source.next=1;source.answers[0]="Primera línia\nSegona línia";source.models[0]="Model";
+        source.dates[0]="2026-01-02T03:04:05Z";
+        String saved=MainActivity.encodeGuidance(source).toString();
+        require(!saved.contains("private-"),"Guidance excludes runtime settings");
+        MainActivity.GuidanceRun review=restorePartial(new JSONObject(saved));
+        require(review.next==1&&review.restored&&review.stopped&&review.paused&&!review.requesting
+            &&review.endpoint.isEmpty()&&review.preference.isEmpty()&&review.answers[1]==null
+            &&source.answers[0].equals(review.answers[0])&&source.models[0].equals(review.models[0])
+            &&source.dates[0].equals(review.dates[0]),"Partial guidance review");
+        rejected(()->restorePartial(new JSONObject(saved).put("scope","Different")));
+        rejected(()->restorePartial(new JSONObject(saved).put("schema","1")));
+        rejected(()->restorePartial(new JSONObject(saved).put("automatic","true")));
+        rejected(()->restorePartial(new JSONObject(saved).put("rows",new org.json.JSONArray())));
+        JSONObject wrongTitle=new JSONObject(saved);
+        wrongTitle.getJSONArray("titles").put(1,JSONObject.NULL);
+        rejected(()->restorePartial(wrongTitle));
+        for(Object[] change:new Object[][]{{"index",0.5},{"index","0"},{"answer",42},{"answer",JSONObject.NULL},
+                {"model",false},{"utc","invalid"}}){
+            JSONObject malformed=new JSONObject(saved);
+            malformed.getJSONArray("rows").getJSONObject(0).put((String)change[0],change[1]);
+            rejected(()->restorePartial(malformed));
+        }
+        JSONObject duplicate=new JSONObject(saved);
+        org.json.JSONArray rows=duplicate.getJSONArray("rows");
+        rows.put(new JSONObject(rows.getJSONObject(0).toString()));
+        rejected(()->restorePartial(duplicate));
+        rows.getJSONObject(1).put("index",1);
+        require(restorePartial(duplicate).next==2,"Complete guidance review");
+    }
     private static String chatStream(String data)throws Exception{
         return ChatGptClient.readGuidance(new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8)));
     }

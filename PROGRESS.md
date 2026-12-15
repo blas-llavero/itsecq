@@ -1,3 +1,7 @@
+## 2026-12-15 · v0.1.139-alpha · versionCode 140
+
+Validate JSON types before restoring AI guidance. Reject coerced indices, invalid timestamps, mismatched scope and malformed rows. Added Android instrumentation coverage for partial and complete in-memory JSON round trips, read-only restoration and malformed input. No change to encrypted storage or automatic recovery. See GitHub Actions for build and compatibility results.
+
 ## 2026-12-15 · v0.1.138-alpha · versionCode 139
 
 Stage a guidance row before committing the completed-row counter. Reject duplicate or stale indices and roll back only the staged row on capacity rejection or serialization failure. Added host regression fixtures for prior-row preservation, failure, retry and stale results. Existing explicit encrypted audit save and review-only restoration remain unchanged; this does not add crash recovery or automatic persistence. v0.1.137 CI ongoing, new CI pending.

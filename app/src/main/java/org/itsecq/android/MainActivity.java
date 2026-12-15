@@ -1609,7 +1609,7 @@ public final class MainActivity extends Activity {
         });
     }
     /** Foreground-only generic guidance, deliberately separate from actual audit findings. */
-    private static final class GuidanceRun {
+    static final class GuidanceRun {
         final boolean chat,automatic;
         final String language,endpoint,preference,company,scope,domain;
         final String[] titles,answers,models,dates;
@@ -1628,10 +1628,10 @@ public final class MainActivity extends Activity {
     private boolean guidanceMatches(GuidanceRun r){
         return r.company.equals(company.getText().toString())&&r.scope.equals(scope.getText().toString())&&r.domain.equals(domain.getText().toString());
     }
-    private org.json.JSONObject encodeGuidance(GuidanceRun r)throws org.json.JSONException{
+    static org.json.JSONObject encodeGuidance(GuidanceRun r)throws org.json.JSONException{
         return encodeGuidance(r,r.next);
     }
-    private org.json.JSONObject encodeGuidance(GuidanceRun r,int rowCount)throws org.json.JSONException{
+    private static org.json.JSONObject encodeGuidance(GuidanceRun r,int rowCount)throws org.json.JSONException{
         org.json.JSONArray titles=new org.json.JSONArray(),rows=new org.json.JSONArray();
         for(String title:r.titles)titles.put(title);
         for(int i=0;i<rowCount;i++)rows.put(new org.json.JSONObject().put("index",i).put("answer",r.answers[i])
@@ -1646,21 +1646,42 @@ public final class MainActivity extends Activity {
     private boolean guidanceFits(GuidanceRun r,int rowCount)throws org.json.JSONException{
         return encodeGuidance(r,rowCount).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=GUIDANCE_MAX_BYTES;
     }
-    private GuidanceRun decodeGuidance(org.json.JSONObject o,String c,String s,String d)throws Exception{
-        if(o.getInt("schema")!=1||!c.equals(o.getString("company"))||!s.equals(o.getString("scope"))||!d.equals(o.getString("domain"))
-            ||o.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length>GUIDANCE_MAX_BYTES)throw new java.io.IOException("Guidance scope or size");
-        String language=o.getString("language");if(!supported(language))throw new java.io.IOException("Guidance language");
-        org.json.JSONArray titles=o.getJSONArray("titles"),rows=o.getJSONArray("rows");
-        if(titles.length()!=controls.length||rows.length()==0||rows.length()>titles.length())throw new java.io.IOException("Guidance shape");
-        String[] names=new String[titles.length()];
-        for(int i=0;i<names.length;i++){names[i]=titles.getString(i);if(names[i].trim().isEmpty()||names[i].length()>500)throw new java.io.IOException("Guidance title");}
-        GuidanceRun r=new GuidanceRun(o.getBoolean("chat"),o.getBoolean("automatic"),language,"","",names,null,c,s,d);
+    private GuidanceRun decodeGuidance(org.json.JSONObject o,String c,String s,String d)throws java.io.IOException{
+        return restoreGuidance(o,c,s,d,controls.length);
+    }
+    private static String guidanceText(Object value,int max)throws java.io.IOException{
+        if(!(value instanceof String text)||text.length()>max||text.trim().isEmpty())
+            throw new java.io.IOException("Invalid guidance text");
+        return text;
+    }
+    private static boolean guidanceInteger(Object value,int expected){
+        return (value instanceof Integer||value instanceof Long)&&((Number)value).longValue()==expected;
+    }
+    static GuidanceRun restoreGuidance(org.json.JSONObject o,String c,String s,String d,int count)throws java.io.IOException{
+        if(o==null||!guidanceInteger(o.opt("schema"),1)||!c.equals(o.opt("company"))
+            ||!s.equals(o.opt("scope"))||!d.equals(o.opt("domain"))
+            ||!(o.opt("chat") instanceof Boolean chat)||!(o.opt("automatic") instanceof Boolean automatic))
+            throw new java.io.IOException("Invalid guidance metadata");
+        String serialized=o.toString();
+        if(serialized==null||serialized.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>GUIDANCE_MAX_BYTES)
+            throw new java.io.IOException("Guidance size");
+        String language=guidanceText(o.opt("language"),16);
+        if(!supported(language))throw new java.io.IOException("Guidance language");
+        org.json.JSONArray titles=o.optJSONArray("titles"),rows=o.optJSONArray("rows");
+        if(titles==null||rows==null||titles.length()!=count||rows.length()==0||rows.length()>count)
+            throw new java.io.IOException("Guidance shape");
+        String[] names=new String[count];
+        for(int i=0;i<count;i++)names[i]=guidanceText(titles.opt(i),500);
+        GuidanceRun r=new GuidanceRun(chat,automatic,language,"","",names,null,c,s,d);
         for(int i=0;i<rows.length();i++){
-            org.json.JSONObject row=rows.getJSONObject(i);
-            String answer=row.getString("answer"),model=row.getString("model"),date=row.getString("utc");
-            if(row.getInt("index")!=i||answer.trim().isEmpty()||answer.length()>24000||model.trim().isEmpty()||model.length()>250||date.length()>64)
-                throw new java.io.IOException("Guidance row");
-            java.time.Instant.parse(date);r.answers[i]=answer;r.models[i]=model;r.dates[i]=date;
+            org.json.JSONObject row=rows.optJSONObject(i);
+            if(row==null||!guidanceInteger(row.opt("index"),i))throw new java.io.IOException("Guidance index");
+            String date=guidanceText(row.opt("utc"),64);
+            try{java.time.Instant.parse(date);}
+            catch(java.time.format.DateTimeParseException invalid){throw new java.io.IOException("Guidance timestamp");}
+            r.answers[i]=guidanceText(row.opt("answer"),24000);
+            r.models[i]=guidanceText(row.opt("model"),250);
+            r.dates[i]=date;
         }
         r.next=rows.length();r.restored=true;r.stopped=true;return r;
     }
