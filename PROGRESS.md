@@ -1,3 +1,7 @@
+## 2026-12-15 · v0.1.133-alpha · versionCode 134
+
+Deterministic automatic GPT selection by numeric version and recognized variant, preferring pro/general/mini/nano within one version; unknown suffixes excluded from automatic selection only. Added synthetic ordering and exclusion fixtures. This heuristic does not establish capability or availability. v0.1.130 build and compatibility passed; newer CI pending.
+
 ## 2026-12-15 · v0.1.132-alpha · versionCode 133
 
 Bound ChatGPT catalog size and validate visible model identifiers and display names with strict types, length and character limits; reject duplicate identifiers instead of silently selecting the first. Added isolated synthetic catalog regression fixtures. Catalog validation is not proof of model capability or integrity of remote weights. Previous and new CI pending; actual provider compatibility unverified.

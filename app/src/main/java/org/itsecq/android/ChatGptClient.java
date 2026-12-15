@@ -237,16 +237,24 @@ final class ChatGptClient {
         return out;
     }
     static Model latest(List<Model> models){
-        Model best=null;int major=-1,minor=-1;
-        Pattern p=Pattern.compile("^gpt-(\\d+)(?:\\.(\\d+))?(?:-|$)");
+        Model best=null;int major=-1,minor=-1,variant=-1;
+        Pattern p=Pattern.compile("^gpt-(\\d+)(?:\\.(\\d+))?(-[a-z0-9.-]+)?$");
         for(Model m:models){
-            Matcher match=p.matcher(m.id.toLowerCase(Locale.ROOT));if(!match.find())continue;
-            String id=m.id.toLowerCase(Locale.ROOT);if(id.contains("image")||id.contains("audio")||id.contains("realtime")||id.contains("transcri")||id.contains("embed")||id.contains("cyber"))continue;
-            try{int a=Integer.parseInt(match.group(1)),b=match.group(2)==null?0:Integer.parseInt(match.group(2));
-                if(a>major||(a==major&&b>minor)){major=a;minor=b;best=m;}
+            String id=m.id.toLowerCase(Locale.ROOT);
+            Matcher match=p.matcher(id);if(!match.matches())continue;
+            String suffix=match.group(3);
+            // Prefer a general model over reduced variants within the same version.
+            // Unknown suffixes are not assumed to be general-purpose text models.
+            int rank=suffix==null?3:"-pro".equals(suffix)?4:"-mini".equals(suffix)?2:"-nano".equals(suffix)?1:0;
+            if(rank==0)continue;
+            try{
+                int a=Integer.parseInt(match.group(1)),b=match.group(2)==null?0:Integer.parseInt(match.group(2));
+                if(a>major||(a==major&&(b>minor||(b==minor&&(rank>variant||(rank==variant&&best!=null&&m.id.compareTo(best.id)<0)))))){
+                    major=a;minor=b;variant=rank;best=m;
+                }
             }catch(NumberFormatException ignored){}
         }
-        return best; // fail closed if no recognized general GPT model
+        return best; // version/name heuristic, not a capability benchmark
     }
     synchronized String suggest(String model,String prompt)throws Exception{
         String bearer=access();HttpsURLConnection c=connect(API+"/responses");

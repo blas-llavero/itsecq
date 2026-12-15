@@ -181,6 +181,18 @@ public final class SmokeInstrumentation extends Instrumentation {
         return ChatGptClient.readGuidance(new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8)));
     }
     private static void chatAiModels()throws Exception{
+        List<ChatGptClient.Model> candidates=Arrays.asList(
+            new ChatGptClient.Model("gpt-6.2-mini","Mini"),
+            new ChatGptClient.Model("gpt-6.2","General"),
+            new ChatGptClient.Model("gpt-6.2-pro","Pro"),
+            new ChatGptClient.Model("gpt-99-image","Image"),
+            new ChatGptClient.Model("gpt-99-unknown","Unknown"),
+            new ChatGptClient.Model("gpt-5.9","Older"));
+        require("gpt-6.2-pro".equals(ChatGptClient.latest(candidates).id),"Version and variant selection");
+        Collections.reverse(candidates);
+        require("gpt-6.2-pro".equals(ChatGptClient.latest(candidates).id),"Catalog order independent");
+        require(ChatGptClient.latest(Collections.singletonList(new ChatGptClient.Model("gpt-99-unknown","Unknown")))==null,"Unknown automatic variant excluded");
+
         JSONObject valid=new JSONObject().put("visibility","list").put("slug","gpt-6.2").put("display_name","Synthetic model");
         org.json.JSONArray catalog=new org.json.JSONArray().put(valid);
         require(ChatGptClient.validatedModels(catalog).size()==1,"Valid catalog");
