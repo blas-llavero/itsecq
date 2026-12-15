@@ -73,6 +73,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             stage="auth-return";authReturn();
             stage="local-ai-response";localAiResponse();
             stage="chat-ai-response";chatAiResponse();
+            stage="chat-ai-models";chatAiModels();
             stage="auth-storage-failure";authStorageFailure(ctx);
             stage="keystore-vault";storage(vault);
             stage="multi-slot-recovery";multiSlot(vault);
@@ -179,6 +180,17 @@ public final class SmokeInstrumentation extends Instrumentation {
     private static String chatStream(String data)throws Exception{
         return ChatGptClient.readGuidance(new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8)));
     }
+    private static void chatAiModels()throws Exception{
+        JSONObject valid=new JSONObject().put("visibility","list").put("slug","gpt-6.2").put("display_name","Synthetic model");
+        org.json.JSONArray catalog=new org.json.JSONArray().put(valid);
+        require(ChatGptClient.validatedModels(catalog).size()==1,"Valid catalog");
+        rejected(()->ChatGptClient.validatedModels(new org.json.JSONArray().put(valid).put(valid)));
+        rejected(()->ChatGptClient.validatedModels(new org.json.JSONArray().put(new JSONObject(valid.toString()).put("slug","bad model"))));
+        rejected(()->ChatGptClient.validatedModels(new org.json.JSONArray().put(new JSONObject(valid.toString()).put("slug",123))));
+        rejected(()->ChatGptClient.validatedModels(new org.json.JSONArray().put(new JSONObject(valid.toString()).put("display_name","bad\nname"))));
+        require(ChatGptClient.validatedModels(new org.json.JSONArray().put(new JSONObject(valid.toString()).put("visibility","hidden"))).isEmpty(),"Hidden model excluded");
+    }
+
     private static void chatAiResponse()throws Exception{
         String delta="data: {\"type\":\"response.output_text.delta\",\"delta\":\"Generic guidance\"}\n\n";
         String done="data: {\"type\":\"response.completed\",\"response\":{\"status\":\"completed\"}}\n\n";

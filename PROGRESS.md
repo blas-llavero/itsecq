@@ -1,3 +1,7 @@
+## 2026-12-15 · v0.1.132-alpha · versionCode 133
+
+Bound ChatGPT catalog size and validate visible model identifiers and display names with strict types, length and character limits; reject duplicate identifiers instead of silently selecting the first. Added isolated synthetic catalog regression fixtures. Catalog validation is not proof of model capability or integrity of remote weights. Previous and new CI pending; actual provider compatibility unverified.
+
 ## 2026-12-15 · v0.1.131-alpha · versionCode 132
 
 Added exact wire-byte boundary and interruption regression fixtures using a reduced injectable byte limit, retaining the production 8 MiB limit. Buffered production input to avoid per-byte underlying network reads. v0.1.129 build and compatibility passed; v0.1.130 and new CI pending. No real network cancellation tested.

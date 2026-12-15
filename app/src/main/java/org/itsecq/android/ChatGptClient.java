@@ -217,10 +217,22 @@ final class ChatGptClient {
     }
     synchronized List<Model> models()throws Exception{
         JSONArray list=request(API+"/models",access(),null).getJSONArray("models");
+        return validatedModels(list);
+    }
+    static List<Model> validatedModels(JSONArray list)throws Exception{
+        if(list.length()>2000)throw new IOException("Model catalog limit");
         ArrayList<Model> out=new ArrayList<>();Set<String> seen=new HashSet<>();
         for(int i=0;i<list.length();i++){
-            JSONObject m=list.getJSONObject(i);String id=m.optString("slug"),name=m.optString("display_name");
-            if("list".equals(m.optString("visibility"))&&!id.isEmpty()&&!name.isEmpty()&&seen.add(id))out.add(new Model(id,name));
+            JSONObject m=list.getJSONObject(i);
+            if(!"list".equals(m.opt("visibility")))continue;
+            Object rawId=m.opt("slug"),rawName=m.opt("display_name");
+            if(!(rawId instanceof String)||!(rawName instanceof String))throw new IOException("Invalid model metadata");
+            String id=(String)rawId,name=(String)rawName;
+            if(!id.matches("[A-Za-z0-9][A-Za-z0-9._:-]{0,199}")||name.trim().isEmpty()||name.length()>250
+                ||Pattern.compile("[\\p{Cc}\\u202A-\\u202E\\u2066-\\u2069]").matcher(name).find())
+                throw new IOException("Invalid model metadata");
+            if(!seen.add(id))throw new IOException("Duplicate model identifier");
+            out.add(new Model(id,name));
         }
         return out;
     }
