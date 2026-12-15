@@ -1,3 +1,7 @@
+## 2026-12-15 · v0.1.129-alpha · versionCode 130
+
+Extracted ChatGPT stream reader and reject malformed text deltas, refusal events, missing terminal completion, non-completed final status and blank output. Added isolated synthetic Android stream fixtures. Actual provider compatibility and CI pending; no external request made.
+
 ## 2026-12-15 · v0.1.128-alpha · versionCode 129
 
 Strict Ollama response validation: require boolean completion, exact model, string response, and reject non-stop completion reasons when supplied. Added isolated Android synthetic tests for truncation, type confusion, wrong model, empty and oversized responses. Older servers omitting done_reason remain accepted. v0.1.127 build and compatibility passed; new CI pending. No real TLS or provider test.

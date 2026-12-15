@@ -243,24 +243,34 @@ final class ChatGptClient {
             JSONObject body=new JSONObject().put("model",model).put("store",false).put("stream",true).put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",prompt)));
             try(OutputStream out=c.getOutputStream()){out.write(body.toString().getBytes(StandardCharsets.UTF_8));}
             int code=c.getResponseCode();if(code!=200)throw new IOException("HTTP "+code);
-            StringBuilder output=new StringBuilder();boolean completed=false;
-            try(InputStream in=c.getInputStream()){
-                int events=0;long received=0;
-                while(events++<50000){
-                    if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
-                    String row=line(in,262144);received+=row.getBytes(StandardCharsets.UTF_8).length+2L;
-                    if(received>8*1024*1024)throw new IOException("Stream limit");
-                    if(row.isEmpty()){if(completed)break;continue;}
-                    if(!row.startsWith("data:"))continue;
-                    String data=row.substring(5).trim();if("[DONE]".equals(data))break;
-                    JSONObject event=SourcePayload.parseObject(data,262144);String type=event.optString("type");
-                    if("response.output_text.delta".equals(type)){output.append(event.optString("delta"));if(output.length()>60000)throw new IOException("Output too large");}
-                    else if("response.completed".equals(type)){completed=true;break;}
-                    else if("error".equals(type)||"response.failed".equals(type)||"response.incomplete".equals(type))throw new IOException("Incomplete inference");
-                }
-            }
-            if(!completed||output.length()==0)throw new IOException("Incomplete inference");return output.toString();
+            try(InputStream in=c.getInputStream()){return readGuidance(in);}
         }finally{c.disconnect();}
+    }
+    static String readGuidance(InputStream in)throws Exception{
+        StringBuilder output=new StringBuilder();
+        int events=0;long received=0;
+        while(events++<50000){
+            if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+            String row=line(in,262144);received+=row.getBytes(StandardCharsets.UTF_8).length+2L;
+            if(received>8*1024*1024)throw new IOException("Stream limit");
+            if(!row.startsWith("data:"))continue;
+            String data=row.substring(5).trim();
+            if("[DONE]".equals(data))break;
+            JSONObject event=SourcePayload.parseObject(data,262144);String type=event.optString("type");
+            if("response.output_text.delta".equals(type)){
+                Object delta=event.opt("delta");
+                if(!(delta instanceof String))throw new IOException("Invalid text delta");
+                output.append((String)delta);
+                if(output.length()>60000)throw new IOException("Output too large");
+            }else if("response.completed".equals(type)){
+                JSONObject response=event.optJSONObject("response");
+                if(response==null||!"completed".equals(response.opt("status"))||output.toString().trim().isEmpty())
+                    throw new IOException("Incomplete inference");
+                return output.toString();
+            }else if("error".equals(type)||"response.failed".equals(type)||"response.incomplete".equals(type)||"response.refusal.delta".equals(type)||"response.refusal.done".equals(type))
+                throw new IOException("Incomplete inference");
+        }
+        throw new IOException("Incomplete inference");
     }
     interface RegistrationWriter {void write(JSONObject value)throws Exception;}
     interface Cleanup {void run()throws Exception;}

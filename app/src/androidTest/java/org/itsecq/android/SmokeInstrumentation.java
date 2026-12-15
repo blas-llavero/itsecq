@@ -72,6 +72,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             stage="localized-resources";resources(ctx);
             stage="auth-return";authReturn();
             stage="local-ai-response";localAiResponse();
+            stage="chat-ai-response";chatAiResponse();
             stage="auth-storage-failure";authStorageFailure(ctx);
             stage="keystore-vault";storage(vault);
             stage="multi-slot-recovery";multiSlot(vault);
@@ -173,6 +174,22 @@ public final class SmokeInstrumentation extends Instrumentation {
         client.clearLocalSession(registration,value->{calls[0]++;},()->{calls[1]++;},()->{calls[2]++;});
         require(Arrays.equals(calls,new int[]{2,1,1}),"No cleanup after successful write");
         require(ctx.getSharedPreferences("chatgpt_private",Context.MODE_PRIVATE).getAll().isEmpty(),"No credentials stored by fixture");
+    }
+
+    private static String chatStream(String data)throws Exception{
+        return ChatGptClient.readGuidance(new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8)));
+    }
+    private static void chatAiResponse()throws Exception{
+        String delta="data: {\"type\":\"response.output_text.delta\",\"delta\":\"Generic guidance\"}\n\n";
+        String done="data: {\"type\":\"response.completed\",\"response\":{\"status\":\"completed\"}}\n\n";
+        require("Generic guidance".equals(chatStream(delta+done)),"Completed ChatGPT stream");
+        rejected(()->chatStream(delta));
+        rejected(()->chatStream(delta+"data: [DONE]\n\n"));
+        rejected(()->chatStream(done));
+        rejected(()->chatStream(delta+"data: {\"type\":\"response.completed\",\"response\":{\"status\":\"incomplete\"}}\n\n"));
+        rejected(()->chatStream(delta+"data: {\"type\":\"response.incomplete\"}\n\n"));
+        rejected(()->chatStream("data: {\"type\":\"response.output_text.delta\",\"delta\":123}\n\n"+done));
+        rejected(()->chatStream(delta+"data: {\"type\":\"response.refusal.delta\",\"delta\":\"refusal\"}\n\n"+done));
     }
 
     private static void localAiResponse()throws Exception{
