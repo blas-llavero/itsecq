@@ -1,0 +1,194 @@
+name: Offline encrypted recovery process restart
+on:
+  push:
+    branches: ['dot/itsecq-guidance-process-140']
+    paths: ['.github/workflows/guidance-restart-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - name: Require runner KVM
+        run: |
+          set -eu
+          test -c /dev/kvm || { echo "::error::Runner has no KVM device"; exit 1; }
+          if ! test -w /dev/kvm; then
+            echo "KERNEL==\"kvm\", GROUP=\"$(id -gn)\", MODE=\"0660\", OPTIONS+=\"static_node=kvm\"" | sudo tee /etc/udev/rules.d/99-kvm-runner.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            sudo udevadm settle
+          fi
+          test -w /dev/kvm || { echo "::error::Runner cannot access KVM"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /app/src/main/java/org/itsecq/android/AuditVault.java
+            /app/src/main/java/org/itsecq/android/SourcePayload.java
+            /app/src/main/java/org/itsecq/android/PortableAudit.java
+            /app/src/main/java/org/itsecq/android/BackupBundle.java
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile only the production local vault and synthetic fixture
+        run: |
+          set -euo pipefail
+          src=app/src/main/java/org/itsecq/android
+          test "$(git hash-object "$src/AuditVault.java")" = 9a6575f13b4b7f5acafd9cbe285c7e2895ab92cf
+          cat > "$RUNNER_TEMP/GuidanceSmoke.java" <<'JAVA'
+          package org.itsecq.android;
+          import android.app.*;
+          import android.content.*;
+          import android.os.Bundle;
+          import java.io.File;
+          import java.nio.file.Files;
+          import java.nio.charset.StandardCharsets;
+          import java.security.KeyStore;
+
+          public final class GuidanceSmoke extends Instrumentation {
+              static final String TEXT = "{\"answer\":\"Fictitious recovery fixture unique marker 46831\"}";
+              static void require(boolean ok, String phase){if(!ok) throw new AssertionError(phase);}
+              public static final class Seed extends Activity {
+                  @Override public void onCreate(Bundle state) {
+                      super.onCreate(state);
+                      try {
+                          AuditVault v = new AuditVault(this);
+                          require(v.readGuidance()==null,"fresh guidance");
+                          v.saveGuidance(TEXT);
+                          require(getSharedPreferences("test_pid",0).edit().putInt("pid",android.os.Process.myPid()).commit(),"pid commit");
+                          android.util.Log.i("RecoverySeed","SEED_ALIVE_"+android.os.Process.myPid());
+                      } catch(Exception e){throw new AssertionError(e);}
+                  }
+              }
+              @Override public void onCreate(Bundle args) {super.onCreate(args); start();}
+              @Override public void onStart() {
+                  Bundle result = new Bundle();
+                  try {
+                      Context c=getTargetContext();
+                      int old=c.getSharedPreferences("test_pid",0).getInt("pid",-1);
+                      int current=android.os.Process.myPid();
+                      require(old>0 && old!=current,"a different process");
+                      AuditVault v=new AuditVault(c);
+                      require(TEXT.equals(v.readGuidance()),"saved response");
+                      require(v.list().isEmpty() && v.exportAll().isEmpty(),"not in audit inventory or exports");
+                      File f = new File(c.getNoBackupFilesDir(),"guidance-v1.enc");
+                      require(f.isFile(),"private recovery file");
+                      require(!new String(Files.readAllBytes(f.toPath()),StandardCharsets.ISO_8859_1).contains("Fictitious recovery fixture unique marker 46831"),"no plaintext marker");
+                      KeyStore ks=KeyStore.getInstance("AndroidKeyStore");
+                      ks.load(null);
+                      require(ks.containsAlias("itsecq_guidance_v1"),"dedicated Android Keystore key");
+                      result.putString("result","RECOVERY_OK");
+                      result.putString("reloaded",old+" -> "+current);
+                      finish(Activity.RESULT_OK,result);
+                  } catch(Throwable e) {
+                      result.putString("failure",android.util.Log.getStackTraceString(e));
+                      finish(Activity.RESULT_CANCELED,result);
+                  }
+              }
+          }
+          JAVA
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          sdkmanager 'platforms;android-34' 'build-tools;35.0.0'
+          android="$ANDROID_HOME/platforms/android-34/android.jar"
+          mkdir "$RUNNER_TEMP/classes"
+          javac --release 8 -encoding UTF-8 -proc:none -cp "$android" -d "$RUNNER_TEMP/classes" "$src/AuditVault.java" "$src/SourcePayload.java" "$src/PortableAudit.java" "$src/BackupBundle.java" "$RUNNER_TEMP/GuidanceSmoke.java"
+          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 34 --lib "$android" --output "$RUNNER_TEMP/pdf.jar" "$RUNNER_TEMP/classes"/org/itsecq/android/*.class
+          cd "$RUNNER_TEMP"
+          cat > AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.itsecq.guidancecheck">
+            <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"/>
+            <application android:hasCode="true">
+              <activity android:name="org.itsecq.android.GuidanceSmoke$Seed" android:exported="true"/>
+            </application>
+            <instrumentation android:name="org.itsecq.android.GuidanceSmoke" android:targetPackage="org.itsecq.guidancecheck"/>
+          </manifest>
+          EOF
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/aapt2" link -I "$android" --manifest AndroidManifest.xml -o unsigned.apk
+          unzip -q pdf.jar classes.dex
+          zip -q unsigned.apk classes.dex
+          "$bt/zipalign" 4 unsigned.apk aligned.apk
+          keytool -genkeypair -alias disposable -keystore temp.p12 -storepass disposable -keyalg RSA -validity 1 -dname CN=Disposable
+          "$bt/apksigner" sign --ks temp.p12 --ks-pass pass:disposable --out smoke.apk aligned.apk
+      - name: Install Android 34 AOSP emulator
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          image='system-images;android-34;default;x86_64'
+          sdkmanager 'emulator' 'platform-tools' "$image"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/pdf-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n smoke -k "$image"
+          test -s "$ANDROID_AVD_HOME/smoke.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx smoke
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+      - name: Verify encrypted recovery after force-stop offline
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          export ANDROID_SERIAL=emulator-5554
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" @smoke -port 5554 -accel on -gpu swiftshader -no-window -no-audio -no-snapshot -no-boot-anim -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..75}; do
+            kill -0 "$pid" || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == 1 ]]; then break; fi
+            sleep 2
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 || { echo "::error::Boot timed out"; exit 1; }
+          adb shell cmd connectivity airplane-mode enable
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          # Only modify the disposable AOSP guest. Never rely on airplane mode alone.
+          adb root
+          timeout 25 adb wait-for-device
+          test "$(adb shell id -u | tr -d '\r')" = 0
+          for fw in iptables ip6tables; do
+            adb shell "$fw -w 5 -I OUTPUT 1 -j DROP"
+            adb shell "$fw -w 5 -I OUTPUT 1 -o lo -j ACCEPT"
+          done
+          assert_offline() {
+            test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+            for fw in iptables ip6tables; do
+              rules="$(adb shell "$fw -w 5 -S OUTPUT" | tr -d '\r')"
+              first="$(sed -n '/^-A OUTPUT /p' <<< "$rules" | sed -n '1,2p')"
+              if [[ "$first" != $'-A OUTPUT -o lo -j ACCEPT\n-A OUTPUT -j DROP' ]]; then
+                echo "::error::Cannot verify guest $fw OUTPUT isolation"
+                exit 1
+              fi
+              echo "Guest $fw OUTPUT: loopback only, then DROP"
+            done
+          }
+          assert_offline
+          adb unroot
+          timeout 25 adb wait-for-device
+          test "$(adb shell id -u | tr -d '\r')" = 2000
+          adb install "$RUNNER_TEMP/smoke.apk"
+          adb shell am start -W -n 'org.itsecq.guidancecheck/org.itsecq.android.GuidanceSmoke$Seed'
+          seed=""
+          for i in {1..20}; do
+            seed="$(adb shell pidof org.itsecq.guidancecheck | tr -d '\r' || true)"
+            if [[ "$seed" =~ ^[0-9]+$ ]] && adb logcat -d -s RecoverySeed:I | grep -F "SEED_ALIVE_$seed" > /dev/null; then break; fi
+            sleep 1
+          done
+          [[ "$seed" =~ ^[0-9]+$ ]]
+          adb logcat -d -s RecoverySeed:I | grep -F "SEED_ALIVE_$seed" > /dev/null
+          adb shell am force-stop org.itsecq.guidancecheck
+          test -z "$(adb shell pidof org.itsecq.guidancecheck | tr -d '\r' || true)"
+          timeout 60 adb shell am instrument -w org.itsecq.guidancecheck/org.itsecq.android.GuidanceSmoke | tr -d '\r' | tee "$RUNNER_TEMP/resumed"
+          grep -F 'reloaded=' "$RUNNER_TEMP/resumed"
+          grep -F 'result=RECOVERY_OK' "$RUNNER_TEMP/resumed"
+          grep -F 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/resumed"
+          adb root
+          timeout 25 adb wait-for-device
+          assert_offline
