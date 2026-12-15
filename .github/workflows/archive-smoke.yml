@@ -1,7 +1,7 @@
-name: Android archive picker persistence
+name: Android archive picker persistence across OS reboot
 on:
   push:
-    branches: ['dot/itsecq-saf-picker-127']
+    branches: ['dot/itsecq-saf-reboot-127']
     paths: ['.github/workflows/archive-smoke.yml']
 permissions:
   contents: read
@@ -84,7 +84,7 @@ jobs:
                           check(in.read()==11&&in.read()==22&&in.read()==-1);
                       }
                       if(!initial)a.saveAudit(t,"another",new byte[]{33,44});
-                      android.util.Log.i("ArchiveFixture",initial?"PICK_OK":"RELAUNCH_OK");
+                      android.util.Log.i("ArchiveFixture",initial?"PICK_OK":"REBOOT_READ_WRITE_OK");
                   }catch(Exception e){throw new RuntimeException(e);}
               }
           }
@@ -127,7 +127,7 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx smoke
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
       - name: Verify Android archive recovery offline
-        timeout-minutes: 4
+        timeout-minutes: 8
         run: |
           set -euo pipefail
           export ANDROID_SERIAL=emulator-5554
@@ -135,6 +135,7 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" @smoke -port 5554 -accel on -gpu swiftshader -no-window -no-audio -no-snapshot -no-boot-anim -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
+          boot_and_isolate() {
           for i in {1..75}; do
             kill -0 "$pid" || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
             if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == 1 ]]; then break; fi
@@ -167,9 +168,12 @@ jobs:
             done
           }
           assert_offline
+          boot_token="$(adb shell cat /proc/sys/kernel/random/boot_id | tr -d '\r')"
           adb unroot
           timeout 25 adb wait-for-device
           test "$(adb shell id -u | tr -d '\r')" = 2000
+          }
+          boot_and_isolate
           adb install "$RUNNER_TEMP/smoke.apk"
           adb shell mkdir -p /sdcard/Documents/ArchiveFixture
           pkg=org.itsecq.archivecheck
@@ -194,9 +198,20 @@ jobs:
           adb logcat -d -s ArchiveFixture:I | grep PICK_OK
           adb shell am force-stop "$pkg"
           test -z "$(adb shell pidof "$pkg" | tr -d '\r' || true)"
+          # Wait for the grant and the app's selection to land on disk.
+          sleep 12
+          before="$boot_token"
+          [[ "$before" =~ ^[0-9a-f-]{36}$ ]]
+          adb reboot
+          sleep 8
+          timeout 100 adb wait-for-device
+          boot_and_isolate
+          after="$boot_token"
+          [[ "$after" =~ ^[0-9a-f-]{36}$ && "$before" != "$after" ]]
+          echo 'OS_REBOOT_VERIFIED'
           adb shell am start -W -n "$component" --ez verify true
           sleep 2
-          adb logcat -d -s ArchiveFixture:I | grep RELAUNCH_OK
+          adb logcat -d -s ArchiveFixture:I | grep REBOOT_READ_WRITE_OK
           adb root
           timeout 25 adb wait-for-device
           assert_offline
