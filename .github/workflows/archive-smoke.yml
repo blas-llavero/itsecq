@@ -1,7 +1,7 @@
-name: Android archive process restart
+name: Android archive picker persistence
 on:
   push:
-    branches: ['dot/itsecq-archive-process-127']
+    branches: ['dot/itsecq-saf-picker-127']
     paths: ['.github/workflows/archive-smoke.yml']
 permissions:
   contents: read
@@ -49,96 +49,43 @@ jobs:
           import java.io.*;
           import java.util.*;
           
-          public final class ArchiveSmoke extends Instrumentation {
-              static final String AUTH="org.itsecq.archivecheck.local";
-              static final Map<Uri,File> files=new HashMap<>();
-              static int sequence,simulate;
-              static void require(boolean ok){if(!ok)throw new AssertionError();}
-              public static final class Local extends ContentProvider {
-                  public boolean onCreate(){return true;}
-                  public Bundle call(String method,String arg,Bundle extras){
-                      Uri uri=extras.getParcelable("uri",Uri.class);
-                      Bundle result=new Bundle();
-                      if("android:createDocument".equals(method)){
-                          String id="item"+(++sequence);
-                          Uri fresh=DocumentsContract.buildDocumentUriUsingTree(uri,id);
-                          files.put(fresh,new File(getContext().getFilesDir(),id));
-                          result.putParcelable("uri",fresh);
-                      } else if("android:deleteDocument".equals(method)){
-                          File f=files.remove(uri);
-                          require(f!=null && (!f.exists() || f.delete()));
-                      } else throw new UnsupportedOperationException(method);
-                      return result;
-                  }
-                  public ParcelFileDescriptor openFile(Uri uri,String mode)throws FileNotFoundException{
-                      File f=files.get(uri);
-                      if("r".equals(mode)){
-                          if(simulate==1){
-                              try(RandomAccessFile r=new RandomAccessFile(f,"rw")){r.setLength(1);}
-                              catch(IOException e){throw new AssertionError(e);}
-                          }
-                          if(simulate==2)Thread.currentThread().interrupt();
-                      }
-                      return ParcelFileDescriptor.open(f,ParcelFileDescriptor.parseMode(mode));
-                  }
-                  public String getType(Uri uri){return "application/octet-stream";}
-                  public Cursor query(Uri u,String[] p,String s,String[] a,String o){throw new UnsupportedOperationException();}
-                  public Uri insert(Uri u,ContentValues v){throw new UnsupportedOperationException();}
-                  public int update(Uri u,ContentValues v,String s,String[] a){throw new UnsupportedOperationException();}
-                  public int delete(Uri u,String s,String[] a){throw new UnsupportedOperationException();}
+          public final class ArchiveSmoke extends Activity {
+              static final String AUTH="com.android.externalstorage.documents", ID="primary:Documents/ArchiveFixture";
+              void check(boolean b){if(!b)throw new AssertionError();}
+              @Override public void onCreate(Bundle b){
+                  super.onCreate(b);
+                  if(getIntent().getBooleanExtra("verify",false)){test(false);return;}
+                  Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                  i.putExtra(DocumentsContract.EXTRA_INITIAL_URI,DocumentsContract.buildDocumentUri(AUTH,ID));
+                  startActivityForResult(i,42);
               }
-              String phase;
-              public void onCreate(Bundle b){super.onCreate(b);phase=b.getString("phase");start();}
-              static void bytes(String path,byte[] expected)throws Exception {
-                  require(Arrays.equals(expected,java.nio.file.Files.readAllBytes(files.get(Uri.parse(path)).toPath())));
+              @Override protected void onActivityResult(int req,int code,Intent d){
+                  super.onActivityResult(req,code,d);
+                  check(req==42&&code==RESULT_OK);
+                  Uri tree=d.getData();
+                  check(AUTH.equals(tree.getAuthority())&&ID.equals(DocumentsContract.getTreeDocumentId(tree)));
+                  getContentResolver().takePersistableUriPermission(tree,d.getFlags()&3);
+                  new FolderArchive(this).select(tree);
+                  test(true);
               }
-              public void onStart(){
-                  Bundle b=new Bundle();
+              void test(boolean initial){
                   try{
-                      Context c=getTargetContext();
-                      FolderArchive a=new FolderArchive(c);
-                      Uri tree=DocumentsContract.buildTreeDocumentUri(AUTH,"root");
-                      SharedPreferences p=c.getSharedPreferences("archive_folder",0);
-                      String key="doc:"+tree+":audit-";
-                      byte[] x={1,2,3},y={4,5,6},z={7,8,9,10};
-                      int pid=android.os.Process.myPid();
-                      SharedPreferences mark=c.getSharedPreferences("fixture",0);
-                      if("resume".equals(phase)){
-                          int previous=mark.getInt("pid",-1);
-                          require(previous>0 && previous!=pid && files.isEmpty());
-                          for(File f:c.getFilesDir().listFiles()){
-                              if(!f.getName().matches("item[0-9]+"))continue;
-                              files.put(DocumentsContract.buildDocumentUriUsingTree(tree,f.getName()),f);
-                          }
-                          sequence=4;
-                          require(files.size()==2 && p.getAll().size()==2);
-                          String first=mark.getString("one",""),second=mark.getString("two","");
-                          require(first.equals(p.getString(key+"one","")) && second.equals(p.getString(key+"two","")));
-                          bytes(first,x);bytes(second,y);
-                          Bundle status=new Bundle();status.putString("reloaded",previous+" -> "+pid);sendStatus(1,status);
-                          a.saveAudit(tree,"one",z);
-                          require(files.size()==2 && !files.containsKey(Uri.parse(first)) && second.equals(p.getString(key+"two","")));
-                          bytes(p.getString(key+"one",""),z);bytes(second,y);
-                          b.putString("result","RESTART_RETRY_OK");finish(Activity.RESULT_OK,b);return;
+                      FolderArchive a=new FolderArchive(this);
+                      Uri t=a.selected();
+                      check(t.equals(DocumentsContract.buildTreeDocumentUri(AUTH,ID)));
+                      boolean ok=false;
+                      for(UriPermission p:getContentResolver().getPersistedUriPermissions())
+                          if(t.equals(p.getUri())&&p.isReadPermission()&&p.isWritePermission())ok=true;
+                      check(ok);
+                      if(initial)a.saveAudit(t,"sample",new byte[]{11,22});
+                      String key="doc:"+t+":audit-sample";
+                      Uri f=Uri.parse(getSharedPreferences("archive_folder",MODE_PRIVATE).getString(key,""));
+                      try(InputStream in=getContentResolver().openInputStream(f)){
+                          check(in.read()==11&&in.read()==22&&in.read()==-1);
                       }
-                      require("seed".equals(phase) && p.getAll().isEmpty());
-                      a.saveAudit(tree,"one",x);a.saveAudit(tree,"two",y);
-                      String one=p.getString(key+"one",""),two=p.getString(key+"two","");
-                      require(files.size()==2 && !one.equals(two));
-                      Map<String,?> before=p.getAll();
-                      for(int i=1;i<=2;i++){
-                          simulate=i;
-                          try{a.saveAudit(tree,"one",z);throw new AssertionError("Unexpected success");}
-                          catch(IOException expected){
-                              require((i==1?"Short read":"Cancelled").equals(expected.getMessage()));
-                          } finally{simulate=0;Thread.interrupted();}
-                          require(files.size()==2 && before.equals(p.getAll()));
-                          bytes(one,x);bytes(two,y);
-                          Bundle status=new Bundle();status.putString("preserved",i==1?"partial":"interrupt");sendStatus(1,status);
-                      }
-                      require(mark.edit().putInt("pid",pid).putString("one",one).putString("two",two).commit());
-                      b.putString("result","PRESERVED_OK");finish(Activity.RESULT_OK,b);
-                  }catch(Throwable e){b.putString("failure",android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,b);}
+                      if(!initial)a.saveAudit(t,"another",new byte[]{33,44});
+                      android.util.Log.i("ArchiveFixture",initial?"PICK_OK":"RELAUNCH_OK");
+                  }catch(Exception e){throw new RuntimeException(e);}
               }
           }
           JAVA
@@ -155,9 +102,8 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.itsecq.archivecheck">
             <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"/>
             <application android:hasCode="true">
-              <provider android:name="org.itsecq.android.ArchiveSmoke$Local" android:authorities="org.itsecq.archivecheck.local" android:exported="false"/>
+              <activity android:name="org.itsecq.android.ArchiveSmoke" android:exported="true"/>
             </application>
-            <instrumentation android:name="org.itsecq.android.ArchiveSmoke" android:targetPackage="org.itsecq.archivecheck"/>
           </manifest>
           EOF
           bt="$ANDROID_HOME/build-tools/35.0.0"
@@ -225,15 +171,32 @@ jobs:
           timeout 25 adb wait-for-device
           test "$(adb shell id -u | tr -d '\r')" = 2000
           adb install "$RUNNER_TEMP/smoke.apk"
-          timeout 60 adb shell am instrument -w -e phase seed org.itsecq.archivecheck/org.itsecq.android.ArchiveSmoke | tr -d '\r' | tee "$RUNNER_TEMP/results"
-          grep -F 'result=PRESERVED_OK' "$RUNNER_TEMP/results"
-          grep -F 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/results"
-          adb shell am force-stop org.itsecq.archivecheck
-          test -z "$(adb shell pidof org.itsecq.archivecheck | tr -d '\r' || true)"
-          timeout 60 adb shell am instrument -w -e phase resume org.itsecq.archivecheck/org.itsecq.android.ArchiveSmoke | tr -d '\r' | tee "$RUNNER_TEMP/resumed"
-          grep -F 'reloaded=' "$RUNNER_TEMP/resumed"
-          grep -F 'result=RESTART_RETRY_OK' "$RUNNER_TEMP/resumed"
-          grep -F 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/resumed"
+          adb shell mkdir -p /sdcard/Documents/ArchiveFixture
+          pkg=org.itsecq.archivecheck
+          component="$pkg/org.itsecq.android.ArchiveSmoke"
+          adb shell am start -W -n "$component"
+          cat > "$RUNNER_TEMP/select.py" <<'PY'
+          import sys, subprocess as sp, re, xml.etree.ElementTree as ET
+          root=ET.fromstring(sp.check_output(['adb','exec-out','cat','/sdcard/Documents/ArchiveFixture/ui.xml']))
+          nodes=[n.attrib for n in root.iter('node') if n.get('package') in ('com.android.documentsui','com.google.android.documentsui')]
+          assert any('ArchiveFixture' in n['text'] for n in nodes), 'Fixture directory not shown: stopping'
+          buttons=[n for n in nodes if n['enabled']=='true' and n['clickable']=='true' and n['text'].casefold()==sys.argv[1]]
+          assert len(buttons)==1, 'Expected one active picker button: '+sys.argv[1]
+          x,y,u,v=map(int,re.findall(r'\d+',buttons[0]['bounds']))
+          sp.check_call(['adb','shell','input','tap',str((x+u)//2),str((y+v)//2)])
+          PY
+          for label in 'use this folder' 'allow'; do
+            sleep 2
+            adb shell uiautomator dump /sdcard/Documents/ArchiveFixture/ui.xml
+            python "$RUNNER_TEMP/select.py" "$label"
+          done
+          sleep 3
+          adb logcat -d -s ArchiveFixture:I | grep PICK_OK
+          adb shell am force-stop "$pkg"
+          test -z "$(adb shell pidof "$pkg" | tr -d '\r' || true)"
+          adb shell am start -W -n "$component" --ez verify true
+          sleep 2
+          adb logcat -d -s ArchiveFixture:I | grep RELAUNCH_OK
           adb root
           timeout 25 adb wait-for-device
           assert_offline
