@@ -1,3 +1,7 @@
+## 2026-12-15 · v0.1.136-alpha · versionCode 137
+
+Refresh cloud guidance connectivity state from the existing main-thread network callbacks. Pause unfinished guidance on loss of validated internet, retain completed rows and any valid in-flight result, and update the indicator on reconnection without automatic replay. Local Ollama and restored reports unaffected. Physical transitions and new CI pending; v0.1.132 build and compatibility passed.
+
 ## 2026-12-15 · v0.1.135-alpha · versionCode 136
 
 Pause sequential ChatGPT guidance before dispatch when Android reports no validated internet; display existing localized offline message when rendering the guidance dialog. Preserve completed rows and resume explicitly, without automatic replay of potentially billable requests. Do not apply internet validation to private Ollama servers. Physical connectivity transition tests remain pending. v0.1.131 build and compatibility passed; newer CI pending.

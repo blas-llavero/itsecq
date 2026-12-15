@@ -224,12 +224,20 @@ public final class MainActivity extends Activity {
                     &&caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
         }catch(SecurityException unavailable){return false;}
     }
+    private void updateGuidanceConnectivity(){
+        GuidanceRun run=guidance;
+        if(run==null||run.restored||!run.chat)return;
+        if(!feedNetworkAvailable()&&!run.stopped&&run.next<run.titles.length)run.paused=true;
+        // Reconnection updates the indicator but never dispatches a new AI request.
+        renderGuidance();
+    }
     private void observeFeedNetwork(){
         android.net.ConnectivityManager manager=getSystemService(android.net.ConnectivityManager.class);
         if(manager==null||feedCallback!=null)return;
         android.net.ConnectivityManager.NetworkCallback callback=new android.net.ConnectivityManager.NetworkCallback(){
             @Override public void onCapabilitiesChanged(android.net.Network network,android.net.NetworkCapabilities caps){
                 if(feedCallback!=this)return;
+                updateGuidanceConnectivity();
                 if(!feedNetworkAvailable()){
                     publicRefresh.disconnected();
                     updateFeedStatus();
@@ -240,7 +248,9 @@ public final class MainActivity extends Activity {
                 }
             }
             @Override public void onLost(android.net.Network network){
-                if(feedCallback==this&&!feedNetworkAvailable()){
+                if(feedCallback!=this)return;
+                updateGuidanceConnectivity();
+                if(!feedNetworkAvailable()){
                     publicRefresh.disconnected();
                     updateFeedStatus();
                     if(autoAuditActive!=null){autoAuditActive.networkGate.changed();renderAutoProgress(autoAuditActive);}
