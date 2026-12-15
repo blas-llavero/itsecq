@@ -184,6 +184,11 @@ public final class SmokeInstrumentation extends Instrumentation {
         String done="data: {\"type\":\"response.completed\",\"response\":{\"status\":\"completed\"}}\n\n";
         require("Generic guidance".equals(chatStream(delta+done)),"Completed ChatGPT stream");
         rejected(()->chatStream(delta));
+        rejected(()->chatStream(delta+done.trim()));
+        byte[] malformed={(byte)0xc3,(byte)0x28,10};
+        rejected(()->ChatGptClient.readGuidance(new ByteArrayInputStream(malformed)));
+        rejected(()->chatStream(String.join("",Collections.nCopies(262144," "))+ "\n"+delta+done));
+
         rejected(()->chatStream(delta+"data: [DONE]\n\n"));
         rejected(()->chatStream(done));
         rejected(()->chatStream(delta+"data: {\"type\":\"response.completed\",\"response\":{\"status\":\"incomplete\"}}\n\n"));

@@ -246,13 +246,25 @@ final class ChatGptClient {
             try(InputStream in=c.getInputStream()){return readGuidance(in);}
         }finally{c.disconnect();}
     }
+    // Strict UTF-8 and terminated lines; count actual wire bytes, including whitespace.
+    private static String guidanceLine(InputStream in,long[] received)throws IOException{
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        while(bytes.size()<262144){
+            if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+            int value=in.read();
+            if(value<0)throw new EOFException("Incomplete event stream");
+            if(++received[0]>8L*1024*1024)throw new IOException("Stream limit");
+            if(value==10)return StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes.toByteArray())).toString().trim();
+            bytes.write(value);
+        }
+        throw new IOException("Event line limit");
+    }
     static String readGuidance(InputStream in)throws Exception{
         StringBuilder output=new StringBuilder();
-        int events=0;long received=0;
+        int events=0;long[] received={0};
         while(events++<50000){
             if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
-            String row=line(in,262144);received+=row.getBytes(StandardCharsets.UTF_8).length+2L;
-            if(received>8*1024*1024)throw new IOException("Stream limit");
+            String row=guidanceLine(in,received);
             if(!row.startsWith("data:"))continue;
             String data=row.substring(5).trim();
             if("[DONE]".equals(data))break;
