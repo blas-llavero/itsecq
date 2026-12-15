@@ -1,0 +1,175 @@
+name: Android chart accessibility
+on:
+  push:
+    branches: ['dot/itsecq-chart-semantics-3e2d38e']
+    paths: ['.github/workflows/chart-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  pdf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - name: Require runner KVM
+        run: |
+          set -eu
+          test -c /dev/kvm || { echo "::error::Runner has no KVM device"; exit 1; }
+          if ! test -w /dev/kvm; then
+            echo "KERNEL==\"kvm\", GROUP=\"$(id -gn)\", MODE=\"0660\", OPTIONS+=\"static_node=kvm\"" | sudo tee /etc/udev/rules.d/99-kvm-runner.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            sudo udevadm settle
+          fi
+          test -w /dev/kvm || { echo "::error::Runner cannot access KVM"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /app/src/main/java/org/itsecq/android/MainActivity.java
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile only the chart rows and synthetic fixture
+        run: |
+          set -euo pipefail
+          test "$(git hash-object app/src/main/java/org/itsecq/android/MainActivity.java)" = 14ade92f6b950f8f58e4969ec554ed093844fa32
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          sdkmanager 'platforms;android-34' 'build-tools;35.0.0'
+          android="$ANDROID_HOME/platforms/android-34/android.jar"
+          mkdir "$RUNNER_TEMP/classes"
+          cat > ChartSmoke.java <<'EOF'
+          package org.itsecq.android;
+          import android.app.*;
+          import android.content.*;
+          import android.os.*;
+          import android.view.*;
+          import android.view.accessibility.*;
+          import android.widget.*;
+          public class ChartSmoke extends Instrumentation {
+           public static class Screen extends Activity {
+            int dp(int x){return Math.round(x*getResources().getDisplayMetrics().density);}
+            void bold(TextView v){v.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);}
+            public void onCreate(Bundle b){
+             super.onCreate(b);
+             LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
+             int INK=0xff121212,max=8;int[] counts={0,3,8},colors={INK};String[] severityLabels={"Alpha","Beta","Gamma"};
+             for(int k=0;k<counts.length;k++){
+          EOF
+          sed -n '1218,1223p' app/src/main/java/org/itsecq/android/MainActivity.java >> ChartSmoke.java
+          cat >> ChartSmoke.java <<'EOF'
+             }
+             setContentView(panel);
+            }
+           }
+           public void onCreate(Bundle b){super.onCreate(b);start();}
+           int[] found=new int[3];int bars=0;
+           void visit(AccessibilityNodeInfo n){
+            String t=String.valueOf(n.getText());
+            if(t.equals("Alpha: 0"))found[0]++;
+            if(t.equals("Beta: 3"))found[1]++;
+            if(t.equals("Gamma: 8"))found[2]++;
+            if("android.widget.ProgressBar".contentEquals(String.valueOf(n.getClassName()))||n.getRangeInfo()!=null)bars++;
+            for(int i=0;i<n.getChildCount();i++){AccessibilityNodeInfo child=n.getChild(i);if(child!=null)visit(child);}
+           }
+           public void onStart(){
+            Bundle out=new Bundle();
+            try{
+             UiAutomation ui=getUiAutomation();
+             android.accessibilityservice.AccessibilityServiceInfo info=ui.getServiceInfo();
+             info.flags&=~android.accessibilityservice.AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS;
+             ui.setServiceInfo(info);
+             startActivitySync(new Intent(getTargetContext(),Screen.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+             waitForIdleSync();SystemClock.sleep(1200);
+             visit(ui.getRootInActiveWindow());
+             out.putString("captions",java.util.Arrays.toString(found));out.putInt("bars",bars);
+             if(bars!=0||found[0]!=1||found[1]!=1||found[2]!=1)throw new AssertionError();
+             out.putString("result","CHART_SMOKE_OK");finish(Activity.RESULT_OK,out);
+            }catch(Throwable failure){out.putString("error",failure.toString());finish(Activity.RESULT_CANCELED,out);}
+           }
+          }
+          EOF
+          javac --release 8 -encoding UTF-8 -proc:none -cp "$android" -d "$RUNNER_TEMP/classes" ChartSmoke.java
+          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 34 --lib "$android" --output "$RUNNER_TEMP/pdf.jar" "$RUNNER_TEMP/classes"/org/itsecq/android/*.class
+          cd "$RUNNER_TEMP"
+          cat > AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.itsecq.chartcheck">
+            <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"/>
+            <application android:hasCode="true"><activity android:name="org.itsecq.android.ChartSmoke$Screen" android:exported="false"/></application>
+            <instrumentation android:name="org.itsecq.android.ChartSmoke" android:targetPackage="org.itsecq.chartcheck"/>
+          </manifest>
+          EOF
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/aapt2" link -I "$android" --manifest AndroidManifest.xml -o unsigned.apk
+          unzip -q pdf.jar classes.dex
+          zip -q unsigned.apk classes.dex
+          "$bt/zipalign" 4 unsigned.apk aligned.apk
+          keytool -genkeypair -alias disposable -keystore temp.p12 -storepass disposable -keyalg RSA -validity 1 -dname CN=Disposable
+          "$bt/apksigner" sign --ks temp.p12 --ks-pass pass:disposable --out smoke.apk aligned.apk
+      - name: Install Android 34 AOSP emulator
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          image='system-images;android-34;default;x86_64'
+          sdkmanager 'emulator' 'platform-tools' "$image"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/pdf-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n smoke -k "$image"
+          test -s "$ANDROID_AVD_HOME/smoke.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx smoke
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+      - name: Verify Android chart semantics offline
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          export ANDROID_SERIAL=emulator-5554
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" @smoke -port 5554 -accel on -gpu swiftshader -no-window -no-audio -no-snapshot -no-boot-anim -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..75}; do
+            kill -0 "$pid" || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == 1 ]]; then break; fi
+            sleep 2
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 || { echo "::error::Boot timed out"; exit 1; }
+          adb shell cmd connectivity airplane-mode enable
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          # Only modify the disposable AOSP guest. Never rely on airplane mode alone.
+          adb root
+          timeout 25 adb wait-for-device
+          test "$(adb shell id -u | tr -d '\r')" = 0
+          for fw in iptables ip6tables; do
+            adb shell "$fw -w 5 -I OUTPUT 1 -j DROP"
+            adb shell "$fw -w 5 -I OUTPUT 1 -o lo -j ACCEPT"
+          done
+          assert_offline() {
+            test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+            for fw in iptables ip6tables; do
+              rules="$(adb shell "$fw -w 5 -S OUTPUT" | tr -d '\r')"
+              first="$(sed -n '/^-A OUTPUT /p' <<< "$rules" | sed -n '1,2p')"
+              if [[ "$first" != $'-A OUTPUT -o lo -j ACCEPT\n-A OUTPUT -j DROP' ]]; then
+                echo "::error::Cannot verify guest $fw OUTPUT isolation"
+                exit 1
+              fi
+              echo "Guest $fw OUTPUT: loopback only, then DROP"
+            done
+          }
+          assert_offline
+          adb unroot
+          timeout 25 adb wait-for-device
+          test "$(adb shell id -u | tr -d '\r')" = 2000
+          adb install "$RUNNER_TEMP/smoke.apk"
+          timeout 60 adb shell am instrument -w org.itsecq.chartcheck/org.itsecq.android.ChartSmoke | tr -d '\r' | tee "$RUNNER_TEMP/results"
+          grep -F 'result=CHART_SMOKE_OK' "$RUNNER_TEMP/results"
+          grep -F 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/results"
+          adb root
+          timeout 25 adb wait-for-device
+          assert_offline
