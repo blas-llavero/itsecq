@@ -1,7 +1,7 @@
-name: Android archive round trip
+name: Android archive process restart
 on:
   push:
-    branches: ['dot/itsecq-archive-android-127']
+    branches: ['dot/itsecq-archive-process-127']
     paths: ['.github/workflows/archive-smoke.yml']
 permissions:
   contents: read
@@ -87,7 +87,8 @@ jobs:
                   public int update(Uri u,ContentValues v,String s,String[] a){throw new UnsupportedOperationException();}
                   public int delete(Uri u,String s,String[] a){throw new UnsupportedOperationException();}
               }
-              public void onCreate(Bundle b){super.onCreate(b);start();}
+              String phase;
+              public void onCreate(Bundle b){super.onCreate(b);phase=b.getString("phase");start();}
               static void bytes(String path,byte[] expected)throws Exception {
                   require(Arrays.equals(expected,java.nio.file.Files.readAllBytes(files.get(Uri.parse(path)).toPath())));
               }
@@ -100,6 +101,27 @@ jobs:
                       SharedPreferences p=c.getSharedPreferences("archive_folder",0);
                       String key="doc:"+tree+":audit-";
                       byte[] x={1,2,3},y={4,5,6},z={7,8,9,10};
+                      int pid=android.os.Process.myPid();
+                      SharedPreferences mark=c.getSharedPreferences("fixture",0);
+                      if("resume".equals(phase)){
+                          int previous=mark.getInt("pid",-1);
+                          require(previous>0 && previous!=pid && files.isEmpty());
+                          for(File f:c.getFilesDir().listFiles()){
+                              if(!f.getName().matches("item[0-9]+"))continue;
+                              files.put(DocumentsContract.buildDocumentUriUsingTree(tree,f.getName()),f);
+                          }
+                          sequence=4;
+                          require(files.size()==2 && p.getAll().size()==2);
+                          String first=mark.getString("one",""),second=mark.getString("two","");
+                          require(first.equals(p.getString(key+"one","")) && second.equals(p.getString(key+"two","")));
+                          bytes(first,x);bytes(second,y);
+                          Bundle status=new Bundle();status.putString("reloaded",previous+" -> "+pid);sendStatus(1,status);
+                          a.saveAudit(tree,"one",z);
+                          require(files.size()==2 && !files.containsKey(Uri.parse(first)) && second.equals(p.getString(key+"two","")));
+                          bytes(p.getString(key+"one",""),z);bytes(second,y);
+                          b.putString("result","RESTART_RETRY_OK");finish(Activity.RESULT_OK,b);return;
+                      }
+                      require("seed".equals(phase) && p.getAll().isEmpty());
                       a.saveAudit(tree,"one",x);a.saveAudit(tree,"two",y);
                       String one=p.getString(key+"one",""),two=p.getString(key+"two","");
                       require(files.size()==2 && !one.equals(two));
@@ -114,10 +136,8 @@ jobs:
                           bytes(one,x);bytes(two,y);
                           Bundle status=new Bundle();status.putString("preserved",i==1?"partial":"interrupt");sendStatus(1,status);
                       }
-                      new FolderArchive(c).saveAudit(tree,"one",z);
-                      require(files.size()==2 && !files.containsKey(Uri.parse(one)) && two.equals(p.getString(key+"two","")));
-                      bytes(p.getString(key+"one",""),z);bytes(two,y);
-                      b.putString("result","ARCHIVE_SMOKE_OK");finish(Activity.RESULT_OK,b);
+                      require(mark.edit().putInt("pid",pid).putString("one",one).putString("two",two).commit());
+                      b.putString("result","PRESERVED_OK");finish(Activity.RESULT_OK,b);
                   }catch(Throwable e){b.putString("failure",android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,b);}
               }
           }
@@ -205,9 +225,15 @@ jobs:
           timeout 25 adb wait-for-device
           test "$(adb shell id -u | tr -d '\r')" = 2000
           adb install "$RUNNER_TEMP/smoke.apk"
-          timeout 60 adb shell am instrument -w org.itsecq.archivecheck/org.itsecq.android.ArchiveSmoke | tr -d '\r' | tee "$RUNNER_TEMP/results"
-          grep -F 'result=ARCHIVE_SMOKE_OK' "$RUNNER_TEMP/results"
+          timeout 60 adb shell am instrument -w -e phase seed org.itsecq.archivecheck/org.itsecq.android.ArchiveSmoke | tr -d '\r' | tee "$RUNNER_TEMP/results"
+          grep -F 'result=PRESERVED_OK' "$RUNNER_TEMP/results"
           grep -F 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/results"
+          adb shell am force-stop org.itsecq.archivecheck
+          test -z "$(adb shell pidof org.itsecq.archivecheck | tr -d '\r' || true)"
+          timeout 60 adb shell am instrument -w -e phase resume org.itsecq.archivecheck/org.itsecq.android.ArchiveSmoke | tr -d '\r' | tee "$RUNNER_TEMP/resumed"
+          grep -F 'reloaded=' "$RUNNER_TEMP/resumed"
+          grep -F 'result=RESTART_RETRY_OK' "$RUNNER_TEMP/resumed"
+          grep -F 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/resumed"
           adb root
           timeout 25 adb wait-for-device
           assert_offline
