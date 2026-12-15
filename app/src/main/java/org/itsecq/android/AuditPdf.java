@@ -31,21 +31,30 @@ final class AuditPdf {
                 canvas.save();canvas.translate(M,y);chartHeading.draw(canvas);canvas.restore();y+=chartHeading.getHeight()+12;
                 int max=1;for(int n:counts)max=Math.max(max,n);
                 TextPaint label=new TextPaint(Paint.ANTI_ALIAS_FLAG);label.setTextSize(10);label.setColor(INK);
+                // Mirror the whole row, not just the text direction of each label.
+                int labelWidth=255,barW=195;
+                int labelX=rtl?W-M-labelWidth:M;
+                int barX=rtl?labelX-15-barW:labelX+labelWidth+15;
+                int countX=rtl?barX-8:barX+barW+8;
+                paint.setTextAlign(rtl?Paint.Align.RIGHT:Paint.Align.LEFT);
                 for(int i=0;i<labels.length;i++){
-                    StaticLayout layout=StaticLayout.Builder.obtain(labels[i],0,labels[i].length(),label,255)
+                    StaticLayout layout=StaticLayout.Builder.obtain(labels[i],0,labels[i].length(),label,labelWidth)
                         .setTextDirection(rtl?TextDirectionHeuristics.FIRSTSTRONG_RTL:TextDirectionHeuristics.FIRSTSTRONG_LTR).build();
                     if(layout.getHeight()>50)throw new IOException("Chart label limit");
-                    canvas.save();canvas.translate(M,y);layout.draw(canvas);canvas.restore();
-                    int barX=M+270,barY=y+3,barW=195;
+                    canvas.save();canvas.translate(labelX,y);layout.draw(canvas);canvas.restore();
+                    int barY=y+3;
+                    float fill=(float)barW*counts[i]/max;
                     paint.setColor(Color.rgb(226,234,240));canvas.drawRect(barX,barY,barX+barW,barY+12,paint);
-                    paint.setColor(BLUE);canvas.drawRect(barX,barY,barX+(float)barW*counts[i]/max,barY+12,paint);
-                    paint.setColor(INK);paint.setTextSize(10);canvas.drawText(Integer.toString(counts[i]),barX+barW+8,barY+10,paint);
+                    paint.setColor(BLUE);canvas.drawRect(rtl?barX+barW-fill:barX,barY,rtl?barX+barW:barX+fill,barY+12,paint);
+                    paint.setColor(INK);paint.setTextSize(10);canvas.drawText(Integer.toString(counts[i]),countX,barY+10,paint);
                     y+=Math.max(26,layout.getHeight()+6);
                 }
+                paint.setTextAlign(Paint.Align.LEFT);
                 y+=20;
             }
-            // Break into paragraphs to bound layout memory; retain explicit empty lines.
-            for(String paragraph:report.split("\n",-1)){
+            // Break into paragraphs to bound layout memory; retain internal blank lines but avoid a trailing empty page.
+            // Treat pasted CRLF as one break and standalone CR as a break, just like LF.
+            for(String paragraph:report.split("\\r\\n|[\\r\\n]")){
                 if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
                 String value=paragraph.isEmpty()?" ":paragraph;
                 StaticLayout layout=StaticLayout.Builder.obtain(value,0,value.length(),body,W-2*M)
@@ -82,7 +91,7 @@ final class AuditPdf {
         c.save();c.translate(M+96,34);layout.draw(c);c.restore();
         p.setColor(BLUE);c.drawRect(M,96,W-M,98,p);
         p.setColor(Color.rgb(110,125,140));p.setStrokeWidth(0.5f);c.drawLine(M,804,W-M,804,p);
-        p.setTextSize(9);p.setTextAlign(Paint.Align.LEFT);c.drawText("ITSECQ",M,819,p);
+        p.setColor(INK);p.setTextSize(10);p.setTextAlign(Paint.Align.LEFT);c.drawText("ITSECQ",M,819,p);
         p.setTextAlign(Paint.Align.RIGHT);c.drawText(Integer.toString(page),W-M,819,p);p.setTextAlign(Paint.Align.LEFT);
     }
 }
