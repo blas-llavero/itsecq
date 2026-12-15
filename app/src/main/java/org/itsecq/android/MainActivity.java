@@ -1229,7 +1229,8 @@ public final class MainActivity extends Activity {
                 TextView caption=new TextView(this);caption.setText(severityLabels[i]+": "+counts[i]);caption.setTextColor(INK);bold(caption);caption.setPadding(0,dp(8),0,dp(2));panel.addView(caption);
                 ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(max);bar.setProgress(counts[i]);
                 bar.setProgressTintList(android.content.res.ColorStateList.valueOf(colors[i%colors.length]));
-                bar.setContentDescription(severityLabels[i]+": "+counts[i]);panel.addView(bar,new LinearLayout.LayoutParams(-1,dp(16)));
+                // The visible caption already exposes the exact count; this relative bar is not a percentage.
+                bar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);panel.addView(bar,new LinearLayout.LayoutParams(-1,dp(16)));
             }
         }
         TextView details=new TextView(this);details.setText(dashboardText());details.setTextIsSelectable(true);infoPanel(details);panel.addView(details);
