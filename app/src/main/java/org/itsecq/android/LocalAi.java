@@ -63,8 +63,15 @@ final class LocalAi {
             .put("prompt","Respond in "+language+". Audit control: "+control)
             .put("options",new JSONObject().put("num_predict",900).put("temperature",0.2));
         JSONObject answer=request(base,"/api/generate",body);
-        if(!answer.optBoolean("done")||!current.name.equals(answer.optString("model")))throw new IOException("INCOMPLETE");
-        String output=answer.optString("response").trim();
+        return validatedOutput(answer,current.name);
+    }
+    static String validatedOutput(JSONObject answer,String model)throws IOException{
+        if(!Boolean.TRUE.equals(answer.opt("done"))||!model.equals(answer.opt("model")))throw new IOException("INCOMPLETE");
+        Object response=answer.opt("response");
+        if(!(response instanceof String))throw new IOException("INCOMPLETE");
+        Object reason=answer.opt("done_reason");
+        if(reason!=null&&!"stop".equals(reason))throw new IOException("INCOMPLETE");
+        String output=((String)response).trim();
         if(output.isEmpty()||output.length()>24000)throw new IOException("LIMIT");
         return output;
     }

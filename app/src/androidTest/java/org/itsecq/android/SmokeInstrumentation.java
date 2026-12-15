@@ -71,6 +71,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             require(vault.list().isEmpty(),"Empty fixture vault required");
             stage="localized-resources";resources(ctx);
             stage="auth-return";authReturn();
+            stage="local-ai-response";localAiResponse();
             stage="auth-storage-failure";authStorageFailure(ctx);
             stage="keystore-vault";storage(vault);
             stage="multi-slot-recovery";multiSlot(vault);
@@ -172,6 +173,21 @@ public final class SmokeInstrumentation extends Instrumentation {
         client.clearLocalSession(registration,value->{calls[0]++;},()->{calls[1]++;},()->{calls[2]++;});
         require(Arrays.equals(calls,new int[]{2,1,1}),"No cleanup after successful write");
         require(ctx.getSharedPreferences("chatgpt_private",Context.MODE_PRIVATE).getAll().isEmpty(),"No credentials stored by fixture");
+    }
+
+    private static void localAiResponse()throws Exception{
+        String model="olmo2:7b";
+        JSONObject valid=new JSONObject().put("done",true).put("model",model).put("response"," Generic guidance ").put("done_reason","stop");
+        require("Generic guidance".equals(LocalAi.validatedOutput(valid,model)),"Valid local response");
+        for(String reason:new String[]{"length","error"}){
+            JSONObject partial=new JSONObject(valid.toString()).put("done_reason",reason);
+            rejected(()->LocalAi.validatedOutput(partial,model));
+        }
+        rejected(()->LocalAi.validatedOutput(new JSONObject(valid.toString()).put("done","true"),model));
+        rejected(()->LocalAi.validatedOutput(new JSONObject(valid.toString()).put("response",123),model));
+        rejected(()->LocalAi.validatedOutput(new JSONObject(valid.toString()).put("response"," "),model));
+        rejected(()->LocalAi.validatedOutput(new JSONObject(valid.toString()).put("model","other"),model));
+        rejected(()->LocalAi.validatedOutput(new JSONObject(valid.toString()).put("response",String.join("",Collections.nCopies(24001,"x"))),model));
     }
 
     private static void authReturn()throws Exception{
