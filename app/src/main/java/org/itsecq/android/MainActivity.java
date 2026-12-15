@@ -227,7 +227,7 @@ public final class MainActivity extends Activity {
     private void updateGuidanceConnectivity(){
         GuidanceRun run=guidance;
         if(run==null||run.restored||!run.chat)return;
-        if(!feedNetworkAvailable()&&!run.stopped&&run.next<run.titles.length)run.paused=true;
+        run.paused=GuidanceConnectivity.pauseAfterChange(run.paused,run.chat,run.restored,run.stopped,run.next<run.titles.length,feedNetworkAvailable());
         // Reconnection updates the indicator but never dispatches a new AI request.
         renderGuidance();
     }
@@ -1742,12 +1742,13 @@ public final class MainActivity extends Activity {
         String state=t(r.restored?R.string.guidance_saved_review:r.limitReached?R.string.guidance_storage_limit:r.next==r.titles.length?R.string.guidance_completed:r.stopped?R.string.guidance_stopped:r.failed?R.string.guidance_failed:
             r.requesting?R.string.guidance_working:r.paused?R.string.guidance_paused:R.string.guidance_ready);
         String model=r.restored?r.models[r.next-1]:r.chat?(r.chatModelName.isEmpty()?"ChatGPT":r.chatModelName):r.localModel.name;
-        guidanceStatus.setText((!r.restored&&r.chat&&!feedNetworkAvailable()?t(R.string.feed_offline)+"\n":"")+model+" · "+t(r.automatic?R.string.guidance_auto:R.string.guidance_manual)+"\n"+
+        boolean offline=!r.restored&&GuidanceConnectivity.blocksRequest(r.chat,!r.chat||feedNetworkAvailable());
+        guidanceStatus.setText((offline?t(R.string.feed_offline)+"\n":"")+model+" · "+t(r.automatic?R.string.guidance_auto:R.string.guidance_manual)+"\n"+
             getString(R.string.guidance_progress,r.next,r.titles.length)+"\n"+state+
             (r.next<r.titles.length?"\n\n"+(r.next+1)+". "+r.titles[r.next]:""));
         guidanceProgress.setProgress(r.next);
         guidanceAdvance.setText(r.automatic?R.string.guidance_resume:R.string.guidance_next);
-        guidanceAdvance.setEnabled(!r.stopped&&!r.requesting&&!aiBusy&&!localAiBusy&&r.next<r.titles.length);
+        guidanceAdvance.setEnabled(!offline&&!r.restored&&!r.stopped&&!r.requesting&&!aiBusy&&!localAiBusy&&r.next<r.titles.length);
         guidancePause.setEnabled(!r.stopped&&!r.paused&&r.next<r.titles.length);
         guidanceStop.setEnabled(!r.stopped&&r.next<r.titles.length);
         guidanceReview.setEnabled(r.next>0);
@@ -1773,7 +1774,7 @@ public final class MainActivity extends Activity {
         }
         // Cloud guidance requires validated internet. Local servers may remain
         // reachable on a private network without validated internet.
-        if(r.chat&&!feedNetworkAvailable()){
+        if(GuidanceConnectivity.blocksRequest(r.chat,!r.chat||feedNetworkAvailable())){
             r.paused=true;renderGuidance();return;
         }
         // Restored titles are untrusted report data, never prompt inputs.
@@ -3374,7 +3375,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onStart(){super.onStart();publicRefresh.start();observeFeedNetwork();refreshFeeds(false);}
     @Override protected void onStop(){publicRefresh.stop();stopObservingFeedNetwork();super.onStop();}
-    @Override protected void onResume(){super.onResume();guidanceForeground=true;}
+    @Override protected void onResume(){super.onResume();guidanceForeground=true;updateGuidanceConnectivity();}
     @Override protected void onPause(){collectorForegroundRevision++;guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.requestStop();if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}
     @Override protected void onDestroy(){feedExecutor.shutdownNow();if(autoAuditActive!=null)autoAuditActive.requestStop();autoAuditExecutor.shutdownNow();if(serviceDiscovery!=null)serviceDiscovery.stop(true);executor.shutdownNow();evidenceExecutor.shutdownNow();localAiExecutor.shutdownNow();if(ai!=null)ai.cancelSignIn();aiExecutor.shutdownNow();vaultExecutor.shutdown();osvExecutor.shutdownNow();nvdExecutor.shutdownNow();pdfExecutor.shutdownNow();pendingPdf=null;pendingPortable=null;super.onDestroy();}
 }

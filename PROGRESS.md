@@ -1,3 +1,7 @@
+## 2026-12-15 · v0.1.137-alpha · versionCode 138
+
+Centralized cloud connectivity decisions and added host regression fixtures for offline dispatch, pause on disconnect, explicit resume after reconnect, and exemptions for local, restored, stopped and completed runs. Disable advance while cloud guidance is offline and refresh the connectivity state upon returning to the foreground. No automatic replay. v0.1.133–0.1.136 build and compatibility workflows passed; latest CI and physical connectivity transitions remain pending. The host fixtures exercise policy, not Android callbacks or in-flight result persistence.
+
 ## 2026-12-15 · v0.1.136-alpha · versionCode 137
 
 Refresh cloud guidance connectivity state from the existing main-thread network callbacks. Pause unfinished guidance on loss of validated internet, retain completed rows and any valid in-flight result, and update the indicator on reconnection without automatic replay. Local Ollama and restored reports unaffected. Physical transitions and new CI pending; v0.1.132 build and compatibility passed.
