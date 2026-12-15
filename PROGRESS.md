@@ -1,3 +1,7 @@
+## 2026-12-15 · v0.1.135-alpha · versionCode 136
+
+Pause sequential ChatGPT guidance before dispatch when Android reports no validated internet; display existing localized offline message when rendering the guidance dialog. Preserve completed rows and resume explicitly, without automatic replay of potentially billable requests. Do not apply internet validation to private Ollama servers. Physical connectivity transition tests remain pending. v0.1.131 build and compatibility passed; newer CI pending.
+
 ## 2026-12-15 · v0.1.134-alpha · versionCode 135
 
 Added monotonic 180-second guidance stream deadline checked before and after each byte read, independent of idle socket timeout. Added synthetic deadline fixture. A blocked underlying read can still last until its socket timeout; this is not a hard end-to-end request deadline. v0.1.131 main build passed; newer CI pending.

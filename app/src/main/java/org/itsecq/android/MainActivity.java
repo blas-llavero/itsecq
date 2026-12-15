@@ -1732,7 +1732,7 @@ public final class MainActivity extends Activity {
         String state=t(r.restored?R.string.guidance_saved_review:r.limitReached?R.string.guidance_storage_limit:r.next==r.titles.length?R.string.guidance_completed:r.stopped?R.string.guidance_stopped:r.failed?R.string.guidance_failed:
             r.requesting?R.string.guidance_working:r.paused?R.string.guidance_paused:R.string.guidance_ready);
         String model=r.restored?r.models[r.next-1]:r.chat?(r.chatModelName.isEmpty()?"ChatGPT":r.chatModelName):r.localModel.name;
-        guidanceStatus.setText(model+" · "+t(r.automatic?R.string.guidance_auto:R.string.guidance_manual)+"\n"+
+        guidanceStatus.setText((!r.restored&&r.chat&&!feedNetworkAvailable()?t(R.string.feed_offline)+"\n":"")+model+" · "+t(r.automatic?R.string.guidance_auto:R.string.guidance_manual)+"\n"+
             getString(R.string.guidance_progress,r.next,r.titles.length)+"\n"+state+
             (r.next<r.titles.length?"\n\n"+(r.next+1)+". "+r.titles[r.next]:""));
         guidanceProgress.setProgress(r.next);
@@ -1760,6 +1760,11 @@ public final class MainActivity extends Activity {
             guidanceDialog==null||!guidanceDialog.isShowing()||aiBusy||localAiBusy){r.paused=true;renderGuidance();return;}
         if(r.chat&&!ai.permitted()||!r.chat&&(!localAiPrefs().getBoolean("attested",false)||!localEndpoint().equals(r.endpoint))){
             r.failed=true;r.paused=true;renderGuidance();return;
+        }
+        // Cloud guidance requires validated internet. Local servers may remain
+        // reachable on a private network without validated internet.
+        if(r.chat&&!feedNetworkAvailable()){
+            r.paused=true;renderGuidance();return;
         }
         // Restored titles are untrusted report data, never prompt inputs.
         if(!GuidancePrivacy.permits(r.restored,r.titles,controls,r.language,effectiveLanguage)){
