@@ -1629,16 +1629,22 @@ public final class MainActivity extends Activity {
         return r.company.equals(company.getText().toString())&&r.scope.equals(scope.getText().toString())&&r.domain.equals(domain.getText().toString());
     }
     private org.json.JSONObject encodeGuidance(GuidanceRun r)throws org.json.JSONException{
+        return encodeGuidance(r,r.next);
+    }
+    private org.json.JSONObject encodeGuidance(GuidanceRun r,int rowCount)throws org.json.JSONException{
         org.json.JSONArray titles=new org.json.JSONArray(),rows=new org.json.JSONArray();
         for(String title:r.titles)titles.put(title);
-        for(int i=0;i<r.next;i++)rows.put(new org.json.JSONObject().put("index",i).put("answer",r.answers[i])
+        for(int i=0;i<rowCount;i++)rows.put(new org.json.JSONObject().put("index",i).put("answer",r.answers[i])
             .put("model",r.models[i]).put("utc",r.dates[i]));
         // No endpoint, token, model preference, account, permission or executable state.
         return new org.json.JSONObject().put("schema",1).put("company",r.company).put("scope",r.scope).put("domain",r.domain)
             .put("chat",r.chat).put("automatic",r.automatic).put("language",r.language).put("titles",titles).put("rows",rows);
     }
     private boolean guidanceFits(GuidanceRun r)throws org.json.JSONException{
-        return encodeGuidance(r).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=GUIDANCE_MAX_BYTES;
+        return guidanceFits(r,r.next);
+    }
+    private boolean guidanceFits(GuidanceRun r,int rowCount)throws org.json.JSONException{
+        return encodeGuidance(r,rowCount).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=GUIDANCE_MAX_BYTES;
     }
     private GuidanceRun decodeGuidance(org.json.JSONObject o,String c,String s,String d)throws Exception{
         if(o.getInt("schema")!=1||!c.equals(o.getString("company"))||!s.equals(o.getString("scope"))||!d.equals(o.getString("domain"))
@@ -1809,9 +1815,15 @@ public final class MainActivity extends Activity {
                 if(expectedScope!=scopeRevision||!validScope()||!guidanceMatches(r)){r.paused=true;renderGuidance();return;}
                 if(result==null){r.failed=true;r.paused=true;renderGuidance();return;}
                 if(r.chat){r.chatModelId=id;r.chatModelName=name;}
-                r.answers[index]=result;r.models[index]=name;r.dates[index]=java.time.Instant.now().toString();r.next=index+1;r.failed=false;
-                boolean fits=false;try{fits=guidanceFits(r);}catch(Exception ignored){}
-                if(!fits){r.next=index;r.answers[index]=null;r.models[index]=null;r.dates[index]=null;r.limitReached=true;r.stopped=true;r.paused=true;renderGuidance();return;}
+                boolean fits=false;
+                try{
+                    fits=GuidanceRows.append(r.answers,r.models,r.dates,r.next,index,result,name,
+                        java.time.Instant.now().toString(),count->{
+                            try{return guidanceFits(r,count);}catch(org.json.JSONException e){return false;}
+                        });
+                }catch(RuntimeException ignored){}
+                if(!fits){r.limitReached=true;r.stopped=true;r.paused=true;renderGuidance();return;}
+                r.next=index+1;r.failed=false;
                 if(!r.automatic||r.next==r.titles.length)r.paused=true;
                 renderGuidance();
                 if(r.automatic&&!r.paused)guidanceStep(r);

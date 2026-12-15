@@ -1,3 +1,7 @@
+## 2026-12-15 · v0.1.138-alpha · versionCode 139
+
+Stage a guidance row before committing the completed-row counter. Reject duplicate or stale indices and roll back only the staged row on capacity rejection or serialization failure. Added host regression fixtures for prior-row preservation, failure, retry and stale results. Existing explicit encrypted audit save and review-only restoration remain unchanged; this does not add crash recovery or automatic persistence. v0.1.137 CI ongoing, new CI pending.
+
 ## 2026-12-15 · v0.1.137-alpha · versionCode 138
 
 Centralized cloud connectivity decisions and added host regression fixtures for offline dispatch, pause on disconnect, explicit resume after reconnect, and exemptions for local, restored, stopped and completed runs. Disable advance while cloud guidance is offline and refresh the connectivity state upon returning to the foreground. No automatic replay. v0.1.133–0.1.136 build and compatibility workflows passed; latest CI and physical connectivity transitions remain pending. The host fixtures exercise policy, not Android callbacks or in-flight result persistence.
