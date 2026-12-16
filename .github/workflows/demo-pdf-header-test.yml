@@ -1,0 +1,180 @@
+name: Isolated synthetic demo PDF headers
+on:
+  push:
+    branches: ['dot/itsecq-offline-report-fixture-141']
+    paths: ['.github/workflows/demo-pdf-header-test.yml']
+permissions:
+  contents: read
+jobs:
+  pdf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - name: Require runner KVM
+        run: |
+          set -eu
+          test -c /dev/kvm || { echo "::error::Runner has no KVM device"; exit 1; }
+          if ! test -w /dev/kvm; then
+            echo "KERNEL==\"kvm\", GROUP=\"$(id -gn)\", MODE=\"0660\", OPTIONS+=\"static_node=kvm\"" | sudo tee /etc/udev/rules.d/99-kvm-runner.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            sudo udevadm settle
+          fi
+          test -w /dev/kvm || { echo "::error::Runner cannot access KVM"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /app/src/main/java/org/itsecq/android/AuditPdf.java
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile only the renderer and synthetic fixture
+        run: |
+          set -euo pipefail
+          test "$(git hash-object app/src/main/java/org/itsecq/android/AuditPdf.java)" = 6b426580075be3d2ac533c9da7b108c675b3bd1f
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          sdkmanager 'platforms;android-34' 'build-tools;35.0.0'
+          android="$ANDROID_HOME/platforms/android-34/android.jar"
+          mkdir "$RUNNER_TEMP/classes"
+          cat > "$RUNNER_TEMP/PdfSmoke.java" <<'EOF'
+          package org.itsecq.android;
+          import android.app.Instrumentation;
+          import android.graphics.Bitmap;
+          import android.graphics.pdf.PdfRenderer;
+          import android.os.Bundle;
+          import android.os.ParcelFileDescriptor;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.util.Arrays;
+          public final class PdfSmoke extends Instrumentation {
+              @Override public void onCreate(Bundle b) { super.onCreate(b); start(); }
+              @Override public void onStart() {
+                  Bundle result=new Bundle();
+                  try {
+                      StringBuilder rows=new StringBuilder();
+                      for(int i=1;i<=180;i++) rows.append("Fictional example row ").append(i).append(": Sample workshop records.\n");
+                      int[][] demo=pageHeaders("DEMO · ITSECQ",rows.toString(),"demo.pdf");
+                      String report=rows.toString().trim();
+                      String trailing=report+new String(new char[240]).replace('\0','\n');
+                      int[][] withBlanks=pageHeaders("DEMO · ITSECQ",trailing,"trailing.pdf");
+                      int[][] baseline=pageHeaders("DEMO · ITSECQ",report,"baseline.pdf");
+                      if(!Arrays.deepEquals(withBlanks,baseline)||!Arrays.deepEquals(demo,baseline)) throw new AssertionError("Trailing blank lines changed pagination or headers");
+                      int[][] ordinary=pageHeaders("ITSECQ",rows.toString(),"regular.pdf");
+                      if(demo.length<3||demo.length!=ordinary.length) throw new AssertionError("Unexpected pagination");
+                      for(int i=0;i<demo.length;i++)
+                          if(!Arrays.equals(demo[0],demo[i])||!Arrays.equals(ordinary[0],ordinary[i])||Arrays.equals(demo[i],ordinary[i]))
+                              throw new AssertionError("Header mismatch on page "+(i+1));
+                      result.putString("result","DEMO_HEADER_OK trailing_blanks=240 pages="+demo.length);
+                      finish(-1,result);
+                  } catch(Throwable t) { result.putString("result",t.toString()); finish(0,result); }
+              }
+              private int[][] pageHeaders(String title,String report,String fileName)throws Exception{
+                  File file=new File(getTargetContext().getCacheDir(),fileName);
+                  try(FileOutputStream out=new FileOutputStream(file)){
+                      out.write(AuditPdf.render(null,title,"",report,new String[0],new int[0],false));
+                  }
+                  try(PdfRenderer doc=new PdfRenderer(ParcelFileDescriptor.open(file,ParcelFileDescriptor.MODE_READ_ONLY))){
+                      int[][] result=new int[doc.getPageCount()][];
+                      for(int i=0;i<result.length;i++) try(PdfRenderer.Page page=doc.openPage(i)){
+                          Bitmap b=Bitmap.createBitmap(page.getWidth(),page.getHeight(),Bitmap.Config.ARGB_8888);
+                          b.eraseColor(-1);
+                          // Render the whole 595x842 page; read title pixels x=136..549, y=30..79 afterwards.
+                          page.render(b,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                          int[] pixels=new int[414*50];
+                          b.getPixels(pixels,0,414,136,30,414,50);
+                          b.recycle();
+                          if(Arrays.stream(pixels).allMatch(c->c==-1))
+                              throw new AssertionError("Blank header on page "+(i+1));
+                          result[i]=pixels;
+                      }
+                      return result;
+                  }
+              }
+          }
+          EOF
+          javac --release 8 -encoding UTF-8 -proc:none -cp "$android" -d "$RUNNER_TEMP/classes" app/src/main/java/org/itsecq/android/AuditPdf.java "$RUNNER_TEMP/PdfSmoke.java"
+          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 34 --lib "$android" --output "$RUNNER_TEMP/pdf.jar" "$RUNNER_TEMP/classes"/org/itsecq/android/*.class
+          cd "$RUNNER_TEMP"
+          cat > AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.itsecq.pdfcheck">
+            <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"/>
+            <application android:hasCode="true"/>
+            <instrumentation android:name="org.itsecq.android.PdfSmoke" android:targetPackage="org.itsecq.pdfcheck"/>
+          </manifest>
+          EOF
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/aapt2" link -I "$android" --manifest AndroidManifest.xml -o unsigned.apk
+          unzip -q pdf.jar classes.dex
+          zip -q unsigned.apk classes.dex
+          "$bt/zipalign" 4 unsigned.apk aligned.apk
+          keytool -genkeypair -alias disposable -keystore temp.p12 -storepass disposable -keyalg RSA -validity 1 -dname CN=Disposable
+          "$bt/apksigner" sign --ks temp.p12 --ks-pass pass:disposable --out smoke.apk aligned.apk
+      - name: Install Android 34 AOSP emulator
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          image='system-images;android-34;default;x86_64'
+          sdkmanager 'emulator' 'platform-tools' "$image"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/pdf-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n smoke -k "$image"
+          test -s "$ANDROID_AVD_HOME/smoke.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx smoke
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+      - name: Verify Android PDF output offline
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          export ANDROID_SERIAL=emulator-5554
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" @smoke -port 5554 -accel on -gpu swiftshader -no-window -no-audio -no-snapshot -no-boot-anim -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..75}; do
+            kill -0 "$pid" || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == 1 ]]; then break; fi
+            sleep 2
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 || { echo "::error::Boot timed out"; exit 1; }
+          adb shell cmd connectivity airplane-mode enable
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          # Only modify the disposable AOSP guest. Never rely on airplane mode alone.
+          adb root
+          timeout 25 adb wait-for-device
+          test "$(adb shell id -u | tr -d '\r')" = 0
+          for fw in iptables ip6tables; do
+            adb shell "$fw -w 5 -I OUTPUT 1 -j DROP"
+            adb shell "$fw -w 5 -I OUTPUT 1 -o lo -j ACCEPT"
+          done
+          assert_offline() {
+            test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+            for fw in iptables ip6tables; do
+              rules="$(adb shell "$fw -w 5 -S OUTPUT" | tr -d '\r')"
+              first="$(sed -n '/^-A OUTPUT /p' <<< "$rules" | sed -n '1,2p')"
+              if [[ "$first" != $'-A OUTPUT -o lo -j ACCEPT\n-A OUTPUT -j DROP' ]]; then
+                echo "::error::Cannot verify guest $fw OUTPUT isolation"
+                exit 1
+              fi
+              echo "Guest $fw OUTPUT: loopback only, then DROP"
+            done
+          }
+          assert_offline
+          adb unroot
+          timeout 25 adb wait-for-device
+          test "$(adb shell id -u | tr -d '\r')" = 2000
+          adb install "$RUNNER_TEMP/smoke.apk"
+          timeout 60 adb shell am instrument -w org.itsecq.pdfcheck/org.itsecq.android.PdfSmoke | tr -d '\r' | tee "$RUNNER_TEMP/results"
+          grep -F 'result=DEMO_HEADER_OK' "$RUNNER_TEMP/results"
+          grep -F 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/results"
+          adb root
+          timeout 25 adb wait-for-device
+          assert_offline
