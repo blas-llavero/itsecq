@@ -21,7 +21,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Local preliminary worksheet with a single explicitly authorized HTTPS observation. */
-public final class MainActivity extends Activity {
+public class MainActivity extends Activity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private LinearLayout content,pageRoot;
     private int sectionNumber=0;
@@ -1234,7 +1234,7 @@ public final class MainActivity extends Activity {
         }
         TextView details=new TextView(this);details.setText(dashboardText());details.setTextIsSelectable(true);infoPanel(details);panel.addView(details);
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
-        new AlertDialog.Builder(this).setTitle(R.string.risk_title).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
+        new AlertDialog.Builder(this).setTitle((demo()?"DEMO · ":"")+t(R.string.risk_title)).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
     }
     private void manageRecords(){
         if(!validScope()){info(R.string.record_title,t(R.string.import_auth));return;}
@@ -2995,7 +2995,7 @@ public final class MainActivity extends Activity {
         super.attachBaseContext(base.createConfigurationContext(configuration));
     }
     @Override public Object onRetainNonConfigurationInstance(){
-        if(company==null||statuses==null)return null;
+        if(demo()||company==null||statuses==null)return null;
         Worksheet w=new Worksheet();
         w.company=company.getText().toString();w.domain=domain.getText().toString();w.auditName=auditName;
         w.history=historyMatchesCurrent()?historicalRun:null;
@@ -3226,17 +3226,122 @@ public final class MainActivity extends Activity {
         addFieldHelp(content,e,title,fieldHelpIndex(hint),example);return e;
     }
 
+    private boolean demo(){return this instanceof DemoActivity;}
+    private EditText demoField(String title,String value){
+        label(title,16);
+        EditText field=new EditText(this);styleField(field);field.setText(value);
+        field.setKeyListener(null);field.setTextIsSelectable(true);field.setContentDescription(title);
+        content.addView(field);return field;
+    }
+    private Spinner demoState(String title,String[] choices,int index){
+        Spinner field=new Spinner(this);field.setAdapter(styledChoices(choices));styleSpinner(field);
+        field.setSelection(index);field.setEnabled(false);field.setContentDescription(title+" · "+choices[index]);
+        content.addView(field);return field;
+    }
+    private void demoReport(int title,String body){
+        TextView view=new TextView(this);infoPanel(view);view.setTextIsSelectable(true);view.setText(body);
+        ScrollView scroll=new ScrollView(this);scroll.addView(view);
+        new AlertDialog.Builder(this).setTitle("DEMO · "+t(title)).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
+    }
+    private void demoActions(){
+        buttonRow(new int[]{R.string.risk_title,R.string.priority_title,R.string.pdf_report},
+            v->riskDashboard(),v->{StringBuilder out=new StringBuilder();appendPriorities(out);demoReport(R.string.priority_title,out.toString());},
+            v->demoReport(R.string.pdf_report,reportText()));
+        buttonRow(new int[]{R.string.pdf_title,R.string.row_share,R.string.demo_exit},v->exportPdf(),v->share(),v->finish());
+    }
+    private void buildDemo(){
+        String[] data=getResources().getStringArray(R.array.demo_case);
+        String[] ids={"NET-01","SRV-01","PC-01","CLOUD-01","DB-01","PIPE-01","IAM-01","MAIL-01","APP-01","K8S-01","BKP-01","MON-01"};
+        String[] products={"Luma Mesh","Luma Core","Luma Desk","Luma Cloud","Luma Store","Luma Flow","Luma Access","Luma Mail","Luma Portal","Luma Cluster","Luma Vault","Luma Watch"};
+        String[] owners={"Laia Vidal","Jan Soler","Mia Serra","Jan Soler","Nora Font","Nora Font","Laia Vidal","Mia Serra","Nora Font","Jan Soler","Jan Soler","Mia Serra"};
+        int[] categories={4,6,4,5,4,4,10,11,1,11,4,3,2,0,0,0,1,2,6,7,3,9,8,8,1,11,11,6,5,10};
+        int[] states={1,3,2,1,1,2,3,2,1,3,2,2,1,1,1,2,1,1,1,1,1,1,2,1,1,2,2,1,1,2};
+        int[] failed={1,6,9};
+        String[] severity={"high","critical","medium"};
+        java.time.LocalDate today=java.time.LocalDate.now();
+        controls=getResources().getStringArray(R.array.controls);
+        stateLabels=getResources().getStringArray(R.array.states);
+        assetCategories=getResources().getStringArray(R.array.asset_categories);
+        assetStateLabels=getResources().getStringArray(R.array.asset_states);
+        criticalities=getResources().getStringArray(R.array.record_criticalities);
+        remediationStates=getResources().getStringArray(R.array.fix_states);
+        severityLabels=getResources().getStringArray(R.array.import_severities);
+        reviewLabels=getResources().getStringArray(R.array.import_reviews);
+        String[] notes=getResources().getStringArray(R.array.field_help_control_examples);
+        label(t(R.string.demo_banner),20);label("Ventalis Data · portal.ventalis.example",16);
+        summary=new TextView(this);infoPanel(summary);content.addView(summary);
+        demoActions();
+        section(R.string.ui_identification);
+        company=demoField(t(R.string.company),"Ventalis Data");
+        domain=demoField(t(R.string.domain),"portal.ventalis.example");
+        scope=demoField(t(R.string.enterprise_scope),data[0]);
+        // Display-only worksheet. No authorization is copied from or granted to the live activity.
+        permission=new CheckBox(this);scopeAuthorized=new CheckBox(this);
+        scopeAuthorized.setChecked(true);scopeAuthorized.setEnabled(false);
+        observation="DEMO · HTTPS · portal.ventalis.example · HTTP 200 · TLS 1.3";
+        label(observation,15);
+        importedCompany=company.getText().toString();importedScope=scope.getText().toString();
+        section(R.string.enterprise_inventory);
+        assetNotes=new EditText[ids.length];assetStates=new Spinner[ids.length];
+        LinearLayout inventory=content;
+        for(int i=0;i<ids.length;i++){
+            Asset a=new Asset(importedCompany,importedScope);
+            a.name=ids[i];a.product=products[i];a.version="4."+(i+1)+".2";a.category=i;
+            a.criticality=(i==10||i==6||i==4)?4:i==2?2:3;a.owner=owners[i];
+            a.identityDate=today.toString();a.identityEvidence="DEMO · INV-01 / "+a.name;
+            records.add(a);item(inventory);label(assetCategories[i],16);
+            assetStates[i]=demoState(assetCategories[i],assetStateLabels,1);
+            assetNotes[i]=demoField(t(R.string.asset_note),a.name+" · "+a.product+" "+a.version+"\n"+a.owner+" · "+criticalities[a.criticality]);
+        }
+        section(R.string.record_title);
+        label(getString(R.string.record_count,records.size()),16);
+        button(R.string.record_title,v->{StringBuilder out=new StringBuilder();appendRecords(out);demoReport(R.string.record_title,out.toString());});
+        try{
+            org.json.JSONArray rows=new org.json.JSONArray();
+            for(int j=0;j<failed.length;j++){
+                int i=failed[j];notes[i]=data[1+2*j];
+                rows.put(new org.json.JSONObject().put("asset",ids[categories[i]]).put("title",notes[i])
+                    .put("severity",severity[j]).put("reference","DEMO-"+(i+1)+" · "+controls[i]));
+            }
+            String json=new org.json.JSONObject().put("format","itsecq-evidence-v1").put("source","Ventalis Data DEMO")
+                .put("findings",rows).toString();
+            imported=EvidenceImport.parse(new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            for(int j=0;j<failed.length;j++){
+                EvidenceImport.Finding row=imported.findings.get(j);Asset a=records.get(categories[failed[j]]);
+                row.assetId=a.id;row.review=2;row.remediation=j==2?0:1;row.action=data[2+2*j];row.responsible=a.owner;
+                row.due=today.plusDays(new int[]{7,2,21}[j]).toString();row.retest=data[7]+" · "+a.name;
+            }
+        }catch(Exception invalid){info(R.string.demo_banner,t(R.string.import_error));return;}
+        section(R.string.import_title);
+        for(EvidenceImport.Finding row:imported.findings){
+            label(severityLabels[row.severity]+" · "+row.asset+" · "+row.title,16);
+            label(row.action+"\n"+row.responsible+" · "+row.due+" · "+remediationStates[row.remediation],15);
+        }
+        button(R.string.import_review,v->{StringBuilder out=new StringBuilder();appendEvidence(out);demoReport(R.string.import_title,out.toString());});
+        section(R.string.checklist);
+        statuses=new Spinner[controls.length];evidence=new EditText[controls.length];
+        LinearLayout checklist=content;
+        for(int i=0;i<controls.length;i++){
+            item(checklist);label((i+1)+". "+controls[i],16);
+            statuses[i]=demoState(controls[i],stateLabels,states[i]);
+            evidence[i]=demoField(t(R.string.evidence),ids[categories[i]]+" · "+notes[i]);
+        }
+        updateSummary();section(R.string.ui_reports,controls.length+1);label(t(R.string.demo_banner),18);
+        label(summary.getText().toString(),16);demoActions();
+    }
+    String demoPreview(){
+        if(!demo())throw new IllegalStateException();
+        return reportText();
+    }
     @Override public void onCreate(Bundle saved){
         super.onCreate(saved);
-        ai=new ChatGptClient(this);vault=new AuditVault(this);archive=new FolderArchive(this);
+        if(!demo()){ai=new ChatGptClient(this);vault=new AuditVault(this);archive=new FolderArchive(this);}
         // Reduce accidental capture of sensitive audit notes. Sharing remains explicit.
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
         pageRoot=new LinearLayout(this);pageRoot.setOrientation(LinearLayout.VERTICAL);pageRoot.setBackgroundColor(PAPER);
         pageRoot.setPadding(dp(14),dp(12),dp(14),dp(18));scroll.setBackgroundColor(PAPER);scroll.addView(pageRoot);setContentView(scroll);
         content=paperPanel();
-        modeButton=button(R.string.audit_mode,v->chooseMode());
-        automaticButton=button(R.string.auto_start,v->startAutomaticWorkflow());updateMode();
         if(Build.VERSION.SDK_INT>=30){
             getWindow().setDecorFitsSystemWindows(false);
             scroll.setOnApplyWindowInsetsListener((v,insets)->{
@@ -3244,6 +3349,13 @@ public final class MainActivity extends Activity {
                 v.setPadding(bars.left,bars.top,bars.right,bars.bottom);return insets;
             });scroll.requestApplyInsets();
         }
+        if(demo()){buildDemo();return;}
+        modeButton=button(R.string.audit_mode,v->chooseMode());
+        automaticButton=button(R.string.auto_start,v->startAutomaticWorkflow());updateMode();
+        button(R.string.demo_load,v->{
+            if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+            startActivity(new Intent(this,DemoActivity.class));
+        });
         ImageView brand=new ImageView(this);brand.setImageResource(R.drawable.itsecq_logo);brand.setContentDescription(t(R.string.app_name));
         brand.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams brandParams=new LinearLayout.LayoutParams(dp(164),dp(164));brandParams.gravity=android.view.Gravity.CENTER_HORIZONTAL;
@@ -3386,15 +3498,15 @@ public final class MainActivity extends Activity {
         });
     }
     private String reportText(){
-        updateSummary();StringBuilder r=new StringBuilder(t(R.string.app_name)).append("\n").append(t(R.string.company)).append(": ").append(company.getText()).append("\n").append(t(R.string.domain)).append(": ").append(domain.getText()).append("\n").append(summary.getText()).append("\n\n");
-        r.append(t(R.string.enterprise_inventory)).append("\n").append(t(R.string.enterprise_scope)).append(": ").append(scope.getText()).append("\n").append(t(R.string.enterprise_authorization)).append(": ").append(scopeAuthorized.isChecked()?t(R.string.authorization_yes):t(R.string.authorization_no)).append("\n");
+        updateSummary();StringBuilder r=new StringBuilder(demo()?t(R.string.demo_banner):t(R.string.app_name)).append("\n").append(t(R.string.company)).append(": ").append(company.getText()).append("\n").append(t(R.string.domain)).append(": ").append(domain.getText()).append("\n").append(summary.getText()).append("\n\n");
+        r.append(t(R.string.enterprise_inventory)).append("\n").append(t(R.string.enterprise_scope)).append(": ").append(scope.getText()).append("\n").append(t(R.string.enterprise_authorization)).append(": ").append(demo()?t(R.string.demo_banner):scopeAuthorized.isChecked()?t(R.string.authorization_yes):t(R.string.authorization_no)).append("\n");
         for(int i=0;i<assetCategories.length;i++)r.append(assetCategories[i]).append(": ").append(assetStates[i].getSelectedItem()).append("\n").append(assetNotes[i].getText()).append("\n");
         r.append("\n").append(t(R.string.evidence_notice)).append("\n");
         for(int i=0;i<controls.length;i++)r.append(i+1).append(". ").append(controls[i]).append(": ").append(statuses[i].getSelectedItem()).append("\n").append(evidence[i].getText()).append("\n\n");
         if(validScope())r.append("\n").append(t(R.string.risk_title)).append("\n").append(dashboardText()).append("\n");
         appendRecords(r);appendEvidence(r);appendCorrelation(r);appendPriorities(r);appendAutoAudit(r);
         if(historyMatchesCurrent()&&!autoAuditCurrent(autoAuditLast))try{r.append("\n\n").append(t(R.string.history_title)).append("\n").append(historicalText());}catch(Exception e){r.append("\n").append(t(R.string.history_error));}
-        r.append(observation.isEmpty()||!permission.isChecked()?t(R.string.not_checked):observation);
+        r.append(!demo()&&(observation.isEmpty()||!permission.isChecked())?t(R.string.not_checked):observation);
         if(validScope()&&permission.isChecked()&&httpsCriteria!=null)r.append("\n\n").append(t(R.string.tech_title)).append("\n").append(technicalText());
         appendGuidance(r);r.append("\n\n").append(t(R.string.disclaimer));
         return r.toString();
@@ -3416,10 +3528,10 @@ public final class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(R.string.pdf_title).setMessage(R.string.pdf_warning)
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.pdf_title,(d,w)->{
                 if(!validScope()||pdfBusy)return;
-                String report="UTC: "+java.time.Instant.now()+"\n\n"+reportText(),title=t(R.string.pdf_report),chartTitle=t(R.string.risk_confirmed);
+                String report="UTC: "+java.time.Instant.now()+"\n\n"+reportText(),title=demo()?"DEMO · ITSECQ":t(R.string.pdf_report),chartTitle=t(R.string.risk_confirmed);
                 String[] labels=hasScopedFindings()?severityLabels.clone():new String[0];
                 int[] counts=hasScopedFindings()?activePriorities():new int[0];
-                renderPdfReport(report,title,chartTitle,labels,counts,"ITSECQ");
+                renderPdfReport(report,title,chartTitle,labels,counts,demo()?"ITSECQ-DEMO":"ITSECQ");
             }).show();
     }
     private void renderPdfReport(String report,String title,String chartTitle,String[] labels,int[] counts,String prefix){
@@ -3462,7 +3574,7 @@ public final class MainActivity extends Activity {
             final boolean saved=ok;runOnUiThread(()->{if(alive()){pdfBusy=false;info(R.string.pdf_title,t(saved?R.string.pdf_saved:R.string.pdf_error));}});
         });
     }
-    @Override protected void onStart(){super.onStart();publicRefresh.start();observeFeedNetwork();refreshFeeds(false);}
+    @Override protected void onStart(){super.onStart();if(demo())return;publicRefresh.start();observeFeedNetwork();refreshFeeds(false);}
     @Override protected void onStop(){publicRefresh.stop();stopObservingFeedNetwork();super.onStop();}
     @Override protected void onResume(){super.onResume();guidanceForeground=true;updateGuidanceConnectivity();}
     @Override protected void onPause(){collectorForegroundRevision++;guidanceForeground=false;if(autoAuditActive!=null)autoAuditActive.requestStop();if(guidance!=null){guidance.paused=true;renderGuidance();}if(serviceDiscovery!=null)serviceDiscovery.stop(true);super.onPause();}

@@ -481,4 +481,17 @@
     <string name="guidance_delete_copy">Wiederherstellungskopie löschen</string>
     <string name="guidance_no_copy">Keine Wiederherstellungskopie vorhanden.</string>
     <string name="guidance_saving">Kopie wird gespeichert…</string>
+    <string name="demo_load">Demo laden</string>
+    <string name="demo_exit">Demo beenden</string>
+    <string name="demo_banner">ITSECQ DEMO · Fiktive Daten · Schreibgeschützt</string>
+    <string-array name="demo_case">
+        <item>Standort Reus, Datenplattform und Cloud-Dienste</item>
+        <item>2 von 18 privilegierten Konten ohne MFA</item>
+        <item>MFA für beide Konten aktivieren und alle 18 Anmeldungen prüfen</item>
+        <item>Wiederherstellung in 9 Stunden bei einem Ziel von 4 Stunden</item>
+        <item>Wiederherstellung optimieren und innerhalb von 4 Stunden wiederholen</item>
+        <item>Jährliche Notfallübung ausgefallen</item>
+        <item>Übung durchführen und Reaktionszeiten dokumentieren</item>
+        <item>Prüfung ausstehend</item>
+    </string-array>
 </resources>

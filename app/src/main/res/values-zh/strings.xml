@@ -481,4 +481,17 @@
     <string name="guidance_delete_copy">删除恢复副本</string>
     <string name="guidance_no_copy">没有恢复副本。</string>
     <string name="guidance_saving">正在保存副本…</string>
+    <string name="demo_load">加载演示</string>
+    <string name="demo_exit">退出演示</string>
+    <string name="demo_banner">ITSECQ DEMO · 虚构数据 · 只读</string>
+    <string-array name="demo_case">
+        <item>雷乌斯办公室、数据平台和云服务</item>
+        <item>18 个特权账户中有 2 个未启用多重身份验证</item>
+        <item>为这两个账户启用多重身份验证并检查全部 18 个账户的登录情况</item>
+        <item>恢复耗时 9 小时，目标为 4 小时</item>
+        <item>优化恢复流程并在 4 小时内完成复测</item>
+        <item>未开展年度事件响应演练</item>
+        <item>组织演练并记录响应时间</item>
+        <item>待验证</item>
+    </string-array>
 </resources>

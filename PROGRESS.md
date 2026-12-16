@@ -1,3 +1,7 @@
+## 2026-12-16 · v0.1.141-alpha · versionCode 142
+
+Added a non-exported read-only demo activity using a separate worksheet with a fictional business, 12 linked assets, 30 controls and three synthetic findings. Includes risk chart, prioritized actions, full report, explicit sharing and DEMO-labelled PDF export. No automatic feeds, AI requests or vault writes from this screen. Added localized sample data for ten languages and Android instrumentation assertions for report content and isolation.
+
 ## 2026-12-15 · v0.1.140-alpha · versionCode 141
 
 Optional encrypted recovery for guided AI responses. A single device-local copy is replaced after each completed response when enabled. The copy has a dedicated Android Keystore alias, authenticated header and atomic file outside audit slots and exports. Wait for write verification before automatic continuation. Review from Guided audit > Recovery after entering the same authorized company, scope and domain. Delete via Recovery. Resetting guidance or deleting an audit does not remove this separate copy. A process kill before write completion can lose the latest response. No automatic replay. Android fixtures exercise storage reopening, export isolation, oversized write rejection and deletion. Physical interruption remains unverified.

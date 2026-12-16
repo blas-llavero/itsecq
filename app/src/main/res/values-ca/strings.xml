@@ -481,4 +481,17 @@
     <string name="guidance_delete_copy">Suprimeix la còpia de recuperació</string>
     <string name="guidance_no_copy">No hi ha cap còpia de recuperació.</string>
     <string name="guidance_saving">Desant la còpia…</string>
+    <string name="demo_load">Carrega la demo</string>
+    <string name="demo_exit">Surt de la demo</string>
+    <string name="demo_banner">ITSECQ DEMO · Dades fictícies · Només lectura</string>
+    <string-array name="demo_case">
+        <item>Seu de Reus, plataforma de dades i serveis al núvol</item>
+        <item>2 de 18 comptes privilegiats sense MFA</item>
+        <item>Activa la MFA als dos comptes i comprova els 18 accessos</item>
+        <item>Restauració en 9 h, per sobre de l’objectiu de 4 h</item>
+        <item>Optimitza la restauració i repeteix la prova amb un límit de 4 h</item>
+        <item>No s’ha fet el simulacre anual de resposta a incidents</item>
+        <item>Organitza el simulacre i documenta els temps de resposta</item>
+        <item>Pendent de verificació</item>
+    </string-array>
 </resources>

@@ -481,4 +481,17 @@
     <string name="guidance_delete_copy">Eliminar a cópia de recuperação</string>
     <string name="guidance_no_copy">Não existe cópia de recuperação.</string>
     <string name="guidance_saving">A guardar a cópia…</string>
+    <string name="demo_load">Carregar demonstração</string>
+    <string name="demo_exit">Sair da demonstração</string>
+    <string name="demo_banner">ITSECQ DEMO · Dados fictícios · Só de leitura</string>
+    <string-array name="demo_case">
+        <item>Sede de Reus, plataforma de dados e serviços na nuvem</item>
+        <item>2 de 18 contas privilegiadas sem MFA</item>
+        <item>Ativar MFA nas duas contas e verificar os 18 acessos</item>
+        <item>Restauro em 9 h face ao objetivo de 4 h</item>
+        <item>Otimizar o restauro e repetir o teste com o limite de 4 h</item>
+        <item>Simulacro anual de resposta a incidentes em falta</item>
+        <item>Organizar o simulacro e registar os tempos de resposta</item>
+        <item>A aguardar verificação</item>
+    </string-array>
 </resources>

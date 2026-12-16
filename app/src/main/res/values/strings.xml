@@ -481,4 +481,17 @@
     <string name="guidance_delete_copy">Delete recovery copy</string>
     <string name="guidance_no_copy">No recovery copy is available.</string>
     <string name="guidance_saving">Saving recovery copy…</string>
+    <string name="demo_load">Load demo</string>
+    <string name="demo_exit">Exit demo</string>
+    <string name="demo_banner">ITSECQ DEMO · Fictional data · Read only</string>
+    <string-array name="demo_case">
+        <item>Reus office, data platform and cloud services</item>
+        <item>2 of 18 privileged accounts lack MFA</item>
+        <item>Enable MFA for both accounts and check all 18 sign-ins</item>
+        <item>Restore took 9 h against a 4 h target</item>
+        <item>Optimize recovery and repeat the restore within 4 h</item>
+        <item>Annual incident response exercise missed</item>
+        <item>Run the exercise and record response times</item>
+        <item>Pending verification</item>
+    </string-array>
 </resources>

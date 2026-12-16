@@ -481,4 +481,17 @@
     <string name="guidance_delete_copy">حذف نسخة الاسترداد</string>
     <string name="guidance_no_copy">لا توجد نسخة للاسترداد.</string>
     <string name="guidance_saving">جارٍ حفظ النسخة…</string>
+    <string name="demo_load">تحميل العرض التجريبي</string>
+    <string name="demo_exit">إنهاء العرض</string>
+    <string name="demo_banner">ITSECQ DEMO · بيانات خيالية · للقراءة فقط</string>
+    <string-array name="demo_case">
+        <item>مكتب ريوس ومنصة البيانات والخدمات السحابية</item>
+        <item>حسابان من أصل 18 حسابًا مميزًا بلا مصادقة متعددة العوامل</item>
+        <item>تفعيل المصادقة للحسابين والتحقق من الحسابات الثمانية عشر</item>
+        <item>استغرقت الاستعادة 9 ساعات والهدف 4 ساعات</item>
+        <item>تحسين الاستعادة وإعادة الاختبار خلال 4 ساعات</item>
+        <item>لم ينفذ التمرين السنوي للاستجابة للحوادث</item>
+        <item>تنظيم التمرين وتوثيق أوقات الاستجابة</item>
+        <item>بانتظار التحقق</item>
+    </string-array>
 </resources>

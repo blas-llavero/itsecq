@@ -481,4 +481,17 @@
     <string name="guidance_delete_copy">पुनर्प्राप्ति प्रति हटाएँ</string>
     <string name="guidance_no_copy">कोई पुनर्प्राप्ति प्रति नहीं है।</string>
     <string name="guidance_saving">प्रति सहेजी जा रही है…</string>
+    <string name="demo_load">डेमो खोलें</string>
+    <string name="demo_exit">डेमो बंद करें</string>
+    <string name="demo_banner">ITSECQ DEMO · काल्पनिक डेटा · केवल पढ़ने के लिए</string>
+    <string-array name="demo_case">
+        <item>रेउस कार्यालय, डेटा प्लेटफ़ॉर्म और क्लाउड सेवाएँ</item>
+        <item>18 में से 2 विशेषाधिकार प्राप्त खातों में MFA नहीं है</item>
+        <item>दोनों खातों पर MFA चालू करें और सभी 18 खातों की जाँच करें</item>
+        <item>पुनर्स्थापना में 4 घंटे के लक्ष्य की जगह 9 घंटे लगे</item>
+        <item>प्रक्रिया सुधारें और 4 घंटे के भीतर पुनर्स्थापना का परीक्षण करें</item>
+        <item>वार्षिक घटना प्रतिक्रिया अभ्यास नहीं हुआ</item>
+        <item>अभ्यास करें और प्रतिक्रिया समय दर्ज करें</item>
+        <item>सत्यापन लंबित</item>
+    </string-array>
 </resources>

@@ -481,4 +481,17 @@
     <string name="guidance_delete_copy">Elimina la copia di recupero</string>
     <string name="guidance_no_copy">Nessuna copia di recupero.</string>
     <string name="guidance_saving">Salvataggio della copia…</string>
+    <string name="demo_load">Carica demo</string>
+    <string name="demo_exit">Esci dalla demo</string>
+    <string name="demo_banner">ITSECQ DEMO · Dati fittizi · Sola lettura</string>
+    <string-array name="demo_case">
+        <item>Sede di Reus, piattaforma dati e servizi cloud</item>
+        <item>2 account privilegiati su 18 senza MFA</item>
+        <item>Attivare la MFA per entrambi e verificare i 18 accessi</item>
+        <item>Ripristino in 9 ore rispetto alle 4 ore previste</item>
+        <item>Ottimizzare il ripristino e ripetere la prova entro 4 ore</item>
+        <item>Esercitazione annuale di risposta agli incidenti non eseguita</item>
+        <item>Organizzare l’esercitazione e registrare i tempi di risposta</item>
+        <item>In attesa di verifica</item>
+    </string-array>
 </resources>

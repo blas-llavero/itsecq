@@ -96,6 +96,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                     require(settings.edit().putString("language",code).putBoolean("automatic_mode","ca".equals(code)).commit(),"Preferences");
                     launch(ctx,code,"ca".equals(code));
                 }
+                stage="demo-report";demoReportFixture(ctx,vault);
                 stage="interactive-fixture";
                 require(settings.edit().putString("language","en").putBoolean("automatic_mode",false).commit(),"Interactive preferences");
                 interactive(ctx,vault);
@@ -903,6 +904,23 @@ public final class SmokeInstrumentation extends Instrumentation {
         }
         return false;
     }
+    private void demoReportFixture(Context ctx,AuditVault vault)throws Exception{
+        int slots=vault.list().size();
+        DemoActivity a=(DemoActivity)startActivitySync(new Intent(ctx,DemoActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        try{
+            waitForIdleSync();
+            AtomicReference<String> report=new AtomicReference<>();
+            runOnMainSync(()->report.set(a.demoPreview()));
+            String text=report.get();
+            require(text.startsWith(a.getString(R.string.demo_banner))&&text.contains("portal.ventalis.example"),"Demo identity");
+            for(int id:new int[]{R.array.controls,R.array.asset_categories})
+                for(String label:a.getResources().getStringArray(id))require(text.contains(label),"Demo coverage");
+            String[] sample=a.getResources().getStringArray(R.array.demo_case);
+            for(String value:sample)require(text.contains(value),"Demo evidence and remediation");
+            require(text.contains(a.getString(R.string.priority_title))&&text.contains("BKP-01")&&text.contains("IAM-01"),"Demo links");
+            require(vault.list().size()==slots&&vault.readGuidance()==null,"Demo storage isolation");
+        }finally{runOnMainSync(a::finish);waitForIdleSync();}
+    }
     private void launch(Context ctx,String code,boolean auto)throws Exception{
         Intent intent=new Intent(Intent.ACTION_MAIN).setClass(ctx,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Activity activity=startActivitySync(intent);
@@ -914,7 +932,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                     if(!code.equals(activity.getResources().getConfiguration().getLocales().get(0).getLanguage()))throw new AssertionError("Activity language");
                     if((activity.getWindow().getAttributes().flags&WindowManager.LayoutParams.FLAG_SECURE)==0)throw new AssertionError("Secure window");
                     View content=activity.findViewById(android.R.id.content);
-                    for(int key:new int[]{R.string.settings,R.string.vault_save,R.string.recovery_title,R.string.bundle_export,R.string.bundle_import,R.string.evolution_title})
+                    for(int key:new int[]{R.string.demo_load,R.string.settings,R.string.vault_save,R.string.recovery_title,R.string.bundle_export,R.string.bundle_import,R.string.evolution_title})
                         if(button(content,activity.getString(key))==null)throw new AssertionError("Missing action");
                     android.net.ConnectivityManager manager=activity.getSystemService(android.net.ConnectivityManager.class);
                     if(manager!=null&&manager.getActiveNetwork()==null){
