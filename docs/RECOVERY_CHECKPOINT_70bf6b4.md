@@ -1,0 +1,9 @@
+# Guided recovery checkpoint — 0.1.140-alpha (141)
+
+Source: [70bf6b4172a2bdfa6910d661d912291ae5611f73](https://github.com/blas-llavero/itsecq/commit/70bf6b4172a2bdfa6910d661d912291ae5611f73). This supplements [the release record](RELEASE_RECORD.md); it does not close any gate or authorize release.
+
+- **Gates 1–2, automation:** the [build and API 35](https://github.com/blas-llavero/itsecq/actions/runs/49653745035), [API 26/29/30 compatibility](https://github.com/blas-llavero/itsecq/actions/runs/49653744961) and [later beta evidence run](https://github.com/blas-llavero/itsecq/actions/runs/49655020557) succeeded (attempt 1). The build is a debug build. Check the beta evidence artifact’s candidate SHA before counting the gate. Recheck both gates after source changes.
+- **Gate 5, interaction:** the [state fixture](https://github.com/blas-llavero/itsecq/blob/70bf6b4172a2bdfa6910d661d912291ae5611f73/app/src/androidTest/java/org/itsecq/android/SmokeInstrumentation.java#L184-L207) restores a synthetic response paused, without a running request. This is not a dialog test. On a disposable device with an existing fictional recovery copy, reopen offline and verify that nothing resumes, manual review shows the original response and advance remains disabled.
+- **Gate 6, recovery:** a [separate Android 14 harness](https://github.com/blas-llavero/itsecq/actions/runs/49665209501/job/152974297515) at f26c133 reuses the candidate vault. After saving a fictional response and force-stopping the live process, a new process (2227 → 2305) recovered it. The fixture checked the dedicated Keystore alias, absence of the plaintext marker in the recovery file, and exclusion from audit listings and exports. It did not interrupt a write, reinstall the app, exercise key loss or test an external provider.
+
+The harness is not the APK. Physical rollout, signed-package evidence, independent review and owner approval remain separate requirements.
