@@ -45,7 +45,6 @@ jobs:
           package org.itsecq.android;
           import android.app.Instrumentation;
           import android.graphics.Bitmap;
-          import android.graphics.Rect;
           import android.graphics.pdf.PdfRenderer;
           import android.os.Bundle;
           import android.os.ParcelFileDescriptor;
@@ -79,8 +78,8 @@ jobs:
                       for(int i=0;i<result.length;i++) try(PdfRenderer.Page page=doc.openPage(i)){
                           Bitmap b=Bitmap.createBitmap(page.getWidth(),page.getHeight(),Bitmap.Config.ARGB_8888);
                           b.eraseColor(-1);
-                          // Only title text: exclude divider, footer, chart, and body.
-                          page.render(b,new Rect(136,30,550,80),null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                          // Render the whole 595x842 page; read title pixels x=136..549, y=30..79 afterwards.
+                          page.render(b,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
                           int[] pixels=new int[414*50];
                           b.getPixels(pixels,0,414,136,30,414,50);
                           b.recycle();
