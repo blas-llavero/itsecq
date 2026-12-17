@@ -494,4 +494,24 @@
         <item>Organizar o simulacro e registar os tempos de resposta</item>
         <item>A aguardar verificação</item>
     </string-array>
+    <string name="guide_title">Guia técnico</string>
+    <string name="guide_external">Manuais externos · em inglês</string>
+    <string name="guide_verify">Confirme a autorização, guarde a configuração e prepare a reversão. Teste isoladamente. Registe data, resultado e referência sem segredos.</string>
+    <string-array name="guide_modules">
+        <item>A segmentação separa zonas de confiança. Atribua VLAN distintas a visitantes, equipamentos e servidores. Filtre entre zonas. No OPNsense reveja as regras de entrada na interface de origem. No Ubuntu limite origem e porta local com UFW. Preserve o acesso administrativo. Teste um fluxo permitido e outro negado.</item>
+        <item>Registe versão, responsável e suporte. Desative serviços inúteis. Teste correções e confirme a versão instalada.</item>
+        <item>A gestão de dispositivos aplica políticas. Exija cifragem, bloqueio e atualizações. Reveja equipamentos sem cobertura.</item>
+        <item>Restrinja acessos públicos e funções na nuvem. Confirme permissões efetivas dos fornecedores.</item>
+        <item>Separe leitura, escrita e administração. Cifre ligações e dados. Isole chaves. Teste o isolamento de clientes com dados fictícios.</item>
+        <item>Uma pipeline encadeia tarefas. Limite permissões por etapa. Configure um gestor de segredos no Airflow e use referências de ligação. Verifique os registos.</item>
+        <item>A MFA combina fatores independentes. Exija-a aos administradores. Separe contas diárias e reveja privilégios.</item>
+        <item>SPF autoriza remetentes, DKIM assina e DMARC verifica o alinhamento do domínio. Reveja relatórios antes da rejeição.</item>
+        <item>Uma API expõe operações. Exija TLS e verifique permissões por recurso com dois perfis de teste.</item>
+        <item>Os contentores isolam processos. Evite root, modo privilegiado e montagem do socket Docker. No Kubernetes limite capacidades e elevação de privilégios. Verifique o suporte de NetworkPolicy.</item>
+        <item>Separe credenciais das cópias. Cifre e isole uma cópia. Restaure uma amostra em separado e meça tempo e perdas.</item>
+        <item>Centralize registos, limite a leitura e defina retenção. Teste a receção de um alerta.</item>
+        <item>Defina responsáveis, acessos físicos e escalamento. Reveja entradas e documente um simulacro.</item>
+        <item>CI/CD automatiza compilação, testes e implementação. Proteja ramos, limite tokens e separe ambientes. Fixe ações GitHub em SHA completos revistos. Exija aprovação.</item>
+        <item>A linhagem descreve origens, transformações e destinos. Classifique os dados e verifique a eliminação no fim do prazo.</item>
+    </string-array>
 </resources>

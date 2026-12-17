@@ -3132,7 +3132,59 @@ public class MainActivity extends Activity {
         }
     }
     private String[] fieldHelpTexts;
+    private Button guideButton(boolean asset,int index,String title){
+        Button b=new Button(this);styleButton(b,R.string.help);
+        b.setText("📖");b.setTextSize(18);b.setPadding(0,0,0,0);
+        b.setMinWidth(0);b.setMinimumWidth(0);b.setContentDescription(t(R.string.guide_title)+" · "+title);
+        b.setTooltipText(t(R.string.guide_title));
+        b.setOnClickListener(v->showGuide(asset,index,title));return b;
+    }
+    private void guideText(LinearLayout panel,String value,boolean heading){
+        TextView text=new TextView(this);text.setTextColor(heading?NAVY:INK);
+        text.setTextSize(heading?17:15);text.setLineSpacing(dp(2),1.05f);
+        if(heading){bold(text);accessibleHeading(text);}else text.setTextIsSelectable(true);
+        text.setText(value);panel.addView(text,verticalParams(8,4));
+    }
+    private void showGuide(boolean asset,int index,String title){
+        int[] entry=(asset?AuditGuides.ASSETS:AuditGuides.CONTROLS)[index];
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(18),dp(6),dp(18),dp(12));
+        guideText(panel,title,true);
+        guideText(panel,getResources().getStringArray(R.array.guide_modules)[entry[0]],false);
+        if(entry[0]==0||entry[0]==9||entry[0]==13||entry[0]==5){
+            guideText(panel,t(R.string.field_help_example),true);
+            String example=switch(entry[0]){
+                case 0 -> "VLAN 10 (APP) → VLAN 20 (DB) · TCP 5432 ✓\nVLAN 30 (Guest) → VLAN 20 (DB) ✕\nOPNsense · APP / in / Pass / TCP / APP-01 → DB-01:5432\nUbuntu · DB-01 / UFW · TCP 5432 ← APP-01 (192.0.2.10)\nufw --dry-run allow proto tcp from 192.0.2.10 to any port 5432";
+                case 9 -> "Kubernetes · securityContext\n  runAsNonRoot: true\n  allowPrivilegeEscalation: false\n  capabilities:\n    drop: [ALL]\n  seccompProfile:\n    type: RuntimeDefault";
+                case 5 -> "Airflow · DAG → conn_id: warehouse_ro → Secrets Backend → DB (SELECT)";
+                default -> "GitHub Actions · workflow\npermissions:\n  contents: read\n\nCI → test → approval → production";
+            };
+            guideText(panel,example,false);
+        }
+        guideText(panel,t(R.string.guide_verify),false);
+        guideText(panel,t(R.string.field_help_example)+" · "+t(asset?R.string.asset_note:R.string.evidence),true);
+        guideText(panel,getResources().getStringArray(asset?R.array.field_help_asset_examples:R.array.field_help_control_examples)[index],false);
+        guideText(panel,t(R.string.guide_external),true);
+        for(int i=1;i<entry.length;i++){
+            int source=entry[i];String url=AuditGuides.URLS[source];
+            Button link=new Button(this);styleButton(link,R.string.help);link.setAllCaps(false);
+            link.setText(AuditGuides.LABELS[source]+" ↗");
+            link.setOnClickListener(v->{
+                try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}
+                catch(android.content.ActivityNotFoundException|SecurityException ex){
+                    TextView address=new TextView(this);infoPanel(address);address.setText(url);address.setTextIsSelectable(true);
+                    new AlertDialog.Builder(this).setTitle(AuditGuides.LABELS[source]).setView(address).setPositiveButton(android.R.string.ok,null).show();
+                }
+            });
+            panel.addView(link,verticalParams(4,4));
+        }
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.guide_title).setView(scroll).setPositiveButton(android.R.string.ok,null).create());
+    }
     private void addFieldHelp(LinearLayout panel,View field,String title,int index,String exampleOverride){
+        addFieldHelp(panel,field,title,index,exampleOverride,-1);
+    }
+    private void addFieldHelp(LinearLayout panel,View field,String title,int index,String exampleOverride,int guide){
         if(fieldHelpTexts==null)fieldHelpTexts=getResources().getStringArray(R.array.field_help_texts);
         String[] parts=fieldHelpTexts[index].split("\\|",2);
         String example=exampleOverride==null?parts[1]:exampleOverride;
@@ -3154,7 +3206,12 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams choiceParams=new LinearLayout.LayoutParams(dp(48),dp(48));choiceParams.setMarginStart(dp(6));
             row.addView(choices,choiceParams);
         }
-        row.addView(help,helpParams);panel.addView(row,verticalParams(3,3));
+        row.addView(help,helpParams);
+        if(guide>=0){
+            LinearLayout.LayoutParams guideParams=new LinearLayout.LayoutParams(dp(48),dp(48));guideParams.setMarginStart(dp(4));
+            row.addView(guideButton(index==32,guide,title),guideParams);
+        }
+        panel.addView(row,verticalParams(3,3));
     }
     // Only editable fields receive this selector. Existing native spinners and
     // consent checkboxes remain unchanged. Examples are not verified findings.
@@ -3233,10 +3290,13 @@ public class MainActivity extends Activity {
         field.setKeyListener(null);field.setTextIsSelectable(true);field.setContentDescription(title);
         content.addView(field);return field;
     }
-    private Spinner demoState(String title,String[] choices,int index){
+    private Spinner demoState(String title,String[] choices,int index,boolean asset,int guideIndex){
         Spinner field=new Spinner(this);field.setAdapter(styledChoices(choices));styleSpinner(field);
         field.setSelection(index);field.setEnabled(false);field.setContentDescription(title+" · "+choices[index]);
-        content.addView(field);return field;
+        LinearLayout row=new LinearLayout(this);row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.addView(field,new LinearLayout.LayoutParams(0,-2,1f));
+        row.addView(guideButton(asset,guideIndex,title),new LinearLayout.LayoutParams(dp(48),dp(48)));
+        content.addView(row);return field;
     }
     private void demoReport(int title,String body){
         TextView view=new TextView(this);infoPanel(view);view.setTextIsSelectable(true);view.setText(body);
@@ -3290,7 +3350,7 @@ public class MainActivity extends Activity {
             a.criticality=(i==10||i==6||i==4)?4:i==2?2:3;a.owner=owners[i];
             a.identityDate=today.toString();a.identityEvidence="DEMO · INV-01 / "+a.name;
             records.add(a);item(inventory);label(assetCategories[i],16);
-            assetStates[i]=demoState(assetCategories[i],assetStateLabels,1);
+            assetStates[i]=demoState(assetCategories[i],assetStateLabels,1,true,i);
             assetNotes[i]=demoField(t(R.string.asset_note),a.name+" · "+a.product+" "+a.version+"\n"+a.owner+" · "+criticalities[a.criticality]);
         }
         section(R.string.record_title);
@@ -3323,7 +3383,7 @@ public class MainActivity extends Activity {
         LinearLayout checklist=content;
         for(int i=0;i<controls.length;i++){
             item(checklist);label((i+1)+". "+controls[i],16);
-            statuses[i]=demoState(controls[i],stateLabels,states[i]);
+            statuses[i]=demoState(controls[i],stateLabels,states[i],false,i);
             evidence[i]=demoField(t(R.string.evidence),ids[categories[i]]+" · "+notes[i]);
         }
         updateSummary();section(R.string.ui_reports,controls.length+1);label(t(R.string.demo_banner),18);
@@ -3405,7 +3465,7 @@ public class MainActivity extends Activity {
         for(int i=0;i<assetCategories.length;i++){
             item(inventorySection);label(assetCategories[i],16);
             Spinner s=new Spinner(this);s.setContentDescription(assetCategories[i]);
-            s.setAdapter(styledChoices(assetStateLabels));styleSpinner(s);addFieldHelp(content,s,assetCategories[i],32,null);assetStates[i]=s;
+            s.setAdapter(styledChoices(assetStateLabels));styleSpinner(s);addFieldHelp(content,s,assetCategories[i],32,null,i);assetStates[i]=s;
             assetNotes[i]=editWithHelp(R.string.asset_note,assetCategories[i]+": "+t(R.string.asset_note),assetCategories[i]+": "+getResources().getStringArray(R.array.field_help_asset_examples)[i]);assetNotes[i].setContentDescription(assetCategories[i]+": "+t(R.string.asset_note));
         }
         criticalities=getResources().getStringArray(R.array.record_criticalities);remediationStates=getResources().getStringArray(R.array.fix_states);
@@ -3427,7 +3487,7 @@ public class MainActivity extends Activity {
         LinearLayout controlsSection=content;
         for(int i=0;i<controls.length;i++){
             item(controlsSection);label((i+1)+". "+controls[i],16);
-            Spinner s=new Spinner(this);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);addFieldHelp(content,s,controls[i],33,null);statuses[i]=s;
+            Spinner s=new Spinner(this);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);addFieldHelp(content,s,controls[i],33,null,i);statuses[i]=s;
             evidence[i]=editWithHelp(R.string.evidence,controls[i]+": "+t(R.string.evidence),getResources().getStringArray(R.array.field_help_control_examples)[i]);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
         }
         section(R.string.ui_reports,controls.length+1);summary=new TextView(this);infoPanel(summary);content.addView(summary);

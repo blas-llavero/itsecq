@@ -494,4 +494,24 @@
         <item>Organitza el simulacre i documenta els temps de resposta</item>
         <item>Pendent de verificació</item>
     </string-array>
+    <string name="guide_title">Guia tècnica</string>
+    <string name="guide_external">Manuals externs · en anglès</string>
+    <string name="guide_verify">Abans de canviar res, valida els permisos, desa la configuració i prepara la reversió. Prova els canvis en un entorn aïllat. Anota la data, el resultat i la referència de la prova sense incloure secrets.</string>
+    <string-array name="guide_modules">
+        <item>La segmentació separa zones de confiança. Assigna VLAN diferents a convidats, equips i servidors. Filtra el trànsit entre zones. A OPNsense revisa les regles d’entrada a la interfície d’origen. A Ubuntu limita amb UFW l’origen i el port local. Conserva l’accés d’administració. Comprova tant un flux permès com un de denegat.</item>
+        <item>Inventaria producte, versió, responsable i suport. Desactiva serveis innecessaris. Prova els pedaços abans de desplegar-los i comprova la versió efectiva.</item>
+        <item>El gestor de dispositius aplica polítiques als equips. Exigeix xifratge, bloqueig de pantalla i actualitzacions. Revisa els dispositius sense cobertura.</item>
+        <item>Al núvol, revisa qui pot accedir als recursos i per què. Restringeix l’accés públic, limita els rols i comprova els permisos efectius dels proveïdors.</item>
+        <item>Separa rols de lectura, escriptura i administració. Xifra les connexions i les dades. Guarda les claus per separat. Comprova l’aïllament entre clients amb dades de prova.</item>
+        <item>Una pipeline encadena tasques de dades. Assigna una identitat limitada a cada etapa. A Airflow configura un gestor de secrets i utilitza referències de connexió. Verifica que els registres no mostrin credencials.</item>
+        <item>La MFA combina factors independents. Exigeix-la als administradors, separa els comptes d’ús diari i revisa privilegis i baixes.</item>
+        <item>SPF autoritza emissors, DKIM signa missatges i DMARC comprova l’alineació del domini. Revisa els informes abans d’aplicar una política de rebuig.</item>
+        <item>Una API exposa operacions a altres sistemes. Exigeix TLS i comprova l’autorització per recurs. Prova dos rols diferents amb dades fictícies.</item>
+        <item>Un contenidor aïlla processos. A Docker utilitza un usuari sense privilegis, evita el mode privilegiat i no muntis el sòcol del motor. A Kubernetes restringeix les capacitats i l’escalada de privilegis. Verifica que el connector de xarxa aplica les NetworkPolicy.</item>
+        <item>Separa les còpies de les credencials de producció. Xifra-les, conserva una còpia aïllada i restaura una mostra en un entorn separat. Mesura el temps i la pèrdua de dades.</item>
+        <item>Centralitza els registres, restringeix-ne la lectura i defineix la retenció. Genera un esdeveniment de prova i comprova qui rep l’alerta.</item>
+        <item>Defineix responsables, accessos físics i vies d’escalat. Revisa els registres d’entrada i fes un simulacre. Documenta els terminis i les millores.</item>
+        <item>La CI/CD automatitza la compilació, les proves i el desplegament. Protegeix les branques, limita els permisos dels tokens i separa proves i producció. A GitHub Actions fixa les accions externes a un SHA complet revisat. Exigeix aprovació per desplegar.</item>
+        <item>El llinatge descriu l’origen, les transformacions i el destí de les dades. Classifica-les, identifica responsables i comprova la supressió d’una mostra en acabar el termini.</item>
+    </string-array>
 </resources>

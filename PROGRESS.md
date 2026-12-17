@@ -1,3 +1,7 @@
+## 2026-12-17 · v0.1.142-alpha · versionCode 143
+
+Added field guides to 12 inventory categories and 30 controls in regular and demo worksheets. Fifteen shared offline modules in ten languages include evidence examples and context-specific reference lists. External manuals open explicitly through fixed HTTPS links. No audit data is appended. Added instrumentation checks for mapping coverage, network guide opening and unchanged demo output. External pages require connectivity and may change.
+
 ## 2026-12-16 · v0.1.141-alpha · versionCode 142
 
 Added a non-exported read-only demo activity using a separate worksheet with a fictional business, 12 linked assets, 30 controls and three synthetic findings. Includes risk chart, prioritized actions, full report, explicit sharing and DEMO-labelled PDF export. No automatic feeds, AI requests or vault writes from this screen. Added localized sample data for ten languages and Android instrumentation assertions for report content and isolation.

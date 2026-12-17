@@ -494,4 +494,24 @@
         <item>Run the exercise and record response times</item>
         <item>Pending verification</item>
     </string-array>
+    <string name="guide_title">Technical guide</string>
+    <string name="guide_external">External manuals · English</string>
+    <string name="guide_verify">Confirm authorization, back up settings and prepare rollback. Test in isolation. Record the date, result and evidence reference without secrets.</string>
+    <string-array name="guide_modules">
+        <item>Segmentation separates trust zones. Assign guests, endpoints and servers to distinct VLANs. Filter between zones. In OPNsense check inbound rules on the source interface. On Ubuntu restrict the source and local port with UFW. Preserve management access. Verify an allowed and a denied flow.</item>
+        <item>Record product, version, owner and support status. Disable unused services. Stage patches and verify the installed version.</item>
+        <item>Device management enforces endpoint policies. Require encryption, screen lock and updates. Review uncovered devices.</item>
+        <item>Review cloud access and its purpose. Restrict public access and roles. Verify effective supplier permissions.</item>
+        <item>Separate read, write and admin roles. Encrypt connections and storage. Keep keys separate. Test tenant isolation with synthetic data.</item>
+        <item>A pipeline links data tasks. Give each stage a limited identity. Configure a secrets backend in Airflow and reference connections by ID. Check logs for credential exposure.</item>
+        <item>MFA combines independent factors. Require it for administrators, separate everyday accounts and review privileges and departures.</item>
+        <item>SPF authorizes senders, DKIM signs messages and DMARC checks domain alignment. Review reports before enforcing rejection.</item>
+        <item>An API exposes operations to other systems. Require TLS and check per-resource permissions. Test two roles with synthetic data.</item>
+        <item>Containers isolate processes. Use a non-root Docker user, avoid privileged mode and never mount the engine socket. Restrict capabilities and privilege escalation in Kubernetes. Verify that the network plugin enforces NetworkPolicy.</item>
+        <item>Separate backup and production credentials. Encrypt backups, isolate a copy and restore a sample separately. Measure recovery time and data loss.</item>
+        <item>Centralize logs, restrict reading and set retention. Generate a test event and verify alert delivery.</item>
+        <item>Define owners, physical access and escalation paths. Review entry records and run a drill. Document timing and improvements.</item>
+        <item>CI/CD automates builds, tests and deployment. Protect branches, restrict token permissions and separate test and production. Pin external GitHub Actions to reviewed full commit SHAs. Require deployment approval.</item>
+        <item>Lineage traces data sources, transformations and destinations. Classify data, identify owners and verify sample deletion after expiry.</item>
+    </string-array>
 </resources>

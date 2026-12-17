@@ -494,4 +494,24 @@
         <item>Organiser l’exercice et noter les délais de réponse</item>
         <item>Vérification en attente</item>
     </string-array>
+    <string name="guide_title">Guide technique</string>
+    <string name="guide_external">Manuels externes · en anglais</string>
+    <string name="guide_verify">Validez les autorisations, sauvegardez la configuration et prévoyez un retour arrière. Testez en environnement isolé. Notez date, résultat et référence sans secrets.</string>
+    <string-array name="guide_modules">
+        <item>La segmentation sépare les zones de confiance. Isolez invités, postes et serveurs par VLAN. Filtrez les flux entre zones. Sur OPNsense contrôlez les règles entrantes sur l’interface source. Sur Ubuntu limitez source et port local avec UFW. Préservez l’accès administratif. Testez un flux permis et un refusé.</item>
+        <item>Inventoriez version, responsable et support. Désactivez les services inutiles. Testez les correctifs et vérifiez la version installée.</item>
+        <item>La gestion des appareils impose des règles. Exigez chiffrement, verrouillage et mises à jour. Repérez les postes non couverts.</item>
+        <item>Limitez les accès publics et les rôles cloud. Vérifiez les droits effectifs des prestataires.</item>
+        <item>Séparez lecture, écriture et administration. Chiffrez connexions et stockage. Isolez les clés. Testez la séparation des clients sur données fictives.</item>
+        <item>Un pipeline enchaîne les traitements. Limitez les droits par étape. Configurez un gestionnaire de secrets Airflow et utilisez les identifiants de connexion. Vérifiez les journaux.</item>
+        <item>La MFA combine des facteurs indépendants. Imposez-la aux administrateurs et revoyez les privilèges et départs.</item>
+        <item>SPF autorise les émetteurs, DKIM signe les messages et DMARC vérifie l’alignement du domaine. Examinez les rapports avant rejet.</item>
+        <item>Une API expose des opérations. Exigez TLS et vérifiez les droits par ressource avec deux rôles de test.</item>
+        <item>Les conteneurs isolent les processus. Sous Docker évitez root, le mode privilégié et le montage du socket du moteur. Sous Kubernetes limitez capacités et élévation de privilèges. Vérifiez la prise en charge de NetworkPolicy.</item>
+        <item>Isolez les accès aux sauvegardes. Chiffrez et isolez une copie. Restaurez un échantillon séparément et mesurez délai et pertes.</item>
+        <item>Centralisez les journaux, limitez leur lecture et fixez la durée de conservation. Testez une alerte.</item>
+        <item>Définissez responsabilités, accès physiques et procédure d’escalade. Vérifiez les entrées et effectuez un exercice chronométré.</item>
+        <item>La CI/CD automatise compilation, tests et déploiement. Protégez les branches, limitez les jetons et séparez les environnements. Fixez les actions GitHub à un SHA complet vérifié. Exigez une approbation.</item>
+        <item>La traçabilité suit sources, transformations et destinations. Classez les données et vérifiez leur suppression à échéance.</item>
+    </string-array>
 </resources>

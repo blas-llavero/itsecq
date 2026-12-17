@@ -494,4 +494,24 @@
         <item>Organiza el simulacro y documenta los tiempos de respuesta</item>
         <item>Pendiente de verificación</item>
     </string-array>
+    <string name="guide_title">Guía técnica</string>
+    <string name="guide_external">Manuales externos · en inglés</string>
+    <string name="guide_verify">Comprueba la autorización, guarda la configuración y prepara la reversión. Prueba los cambios en un entorno aislado. Registra fecha, resultado y referencia sin secretos.</string>
+    <string-array name="guide_modules">
+        <item>La segmentación separa zonas de confianza. Asigna VLAN distintas a invitados, equipos y servidores. Filtra entre zonas. En OPNsense revisa reglas de entrada en la interfaz de origen. En Ubuntu limita origen y puerto local con UFW. Conserva el acceso de administración. Comprueba un flujo permitido y otro denegado.</item>
+        <item>Registra producto, versión, responsable y soporte. Desactiva servicios innecesarios. Prueba los parches y verifica la versión instalada.</item>
+        <item>La gestión de dispositivos aplica políticas a los equipos. Exige cifrado, bloqueo de pantalla y actualizaciones. Revisa equipos sin cobertura.</item>
+        <item>Revisa los accesos a la nube y su finalidad. Restringe la exposición pública y los roles. Comprueba permisos efectivos de proveedores.</item>
+        <item>Separa roles de lectura, escritura y administración. Cifra conexiones y datos. Guarda las claves aparte. Comprueba el aislamiento de clientes con datos ficticios.</item>
+        <item>Una pipeline encadena tareas de datos. Asigna una identidad limitada a cada etapa. En Airflow configura un gestor de secretos y usa referencias de conexión. Evita credenciales en registros.</item>
+        <item>La MFA combina factores independientes. Exígela a administradores, separa cuentas de uso diario y revisa privilegios y bajas.</item>
+        <item>SPF autoriza emisores, DKIM firma mensajes y DMARC comprueba la alineación del dominio. Revisa informes antes de aplicar el rechazo.</item>
+        <item>Una API expone operaciones a otros sistemas. Exige TLS y comprueba la autorización por recurso. Prueba dos roles con datos ficticios.</item>
+        <item>Un contenedor aísla procesos. En Docker usa un usuario sin privilegios, evita el modo privilegiado y no montes el socket del motor. En Kubernetes limita capacidades y escalada de privilegios. Verifica que el complemento de red aplica NetworkPolicy.</item>
+        <item>Separa credenciales de copias y producción. Cifra las copias, aísla una y restaura una muestra en otro entorno. Mide tiempo y pérdida de datos.</item>
+        <item>Centraliza registros, restringe su lectura y define la retención. Genera un evento de prueba y comprueba la entrega de alertas.</item>
+        <item>Define responsables, accesos físicos y vías de escalado. Revisa entradas y realiza un simulacro. Documenta tiempos y mejoras.</item>
+        <item>CI/CD automatiza compilación, pruebas y despliegue. Protege ramas, limita permisos de tokens y separa pruebas y producción. Fija las acciones externas de GitHub Actions a un SHA completo revisado. Exige aprobar el despliegue.</item>
+        <item>El linaje describe origen, transformaciones y destino de los datos. Clasifica los datos, identifica responsables y verifica la eliminación de una muestra al vencer el plazo.</item>
+    </string-array>
 </resources>

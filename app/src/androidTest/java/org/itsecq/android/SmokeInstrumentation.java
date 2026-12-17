@@ -332,6 +332,16 @@ public final class SmokeInstrumentation extends Instrumentation {
             Context localized=ctx.createConfigurationContext(config);
             require(code.equals(localized.getResources().getConfiguration().getLocales().get(0).getLanguage()),"Locale");
             require(localized.getResources().getStringArray(R.array.field_help_texts).length>0,"Field help");
+            String[] modules=localized.getResources().getStringArray(R.array.guide_modules);
+            require(AuditGuides.ASSETS.length==localized.getResources().getStringArray(R.array.asset_categories).length,"Asset guides");
+            require(AuditGuides.CONTROLS.length==localized.getResources().getStringArray(R.array.controls).length,"Control guides");
+            for(int[][] group:new int[][][]{AuditGuides.ASSETS,AuditGuides.CONTROLS})for(int[] entry:group){
+                require(entry.length>1&&!modules[entry[0]].trim().isEmpty(),"Guide module");
+                for(int i=1;i<entry.length;i++){
+                    int id=entry[i];
+                    require(AuditGuides.URLS[id].startsWith("https://")&&!AuditGuides.LABELS[id].isEmpty(),"Guide references");
+                }
+            }
             for(int key:new int[]{R.string.settings,R.string.audit_mode,R.string.vault_save,R.string.bundle_export,R.string.feed_offline,R.string.evolution_title})
                 require(!localized.getString(key).trim().isEmpty(),"Resource");
             settingsLabels.add(localized.getString(R.string.settings));
@@ -560,6 +570,11 @@ public final class SmokeInstrumentation extends Instrumentation {
                 }
             }
         }finally{if(!file.delete())throw new IOException("Fixture cleanup");}
+    }
+    private static int guideButtons(View view){
+        int count=view instanceof Button&&"📖".contentEquals(((Button)view).getText())?1:0;
+        if(view instanceof ViewGroup group)for(int i=0;i<group.getChildCount();i++)count+=guideButtons(group.getChildAt(i));
+        return count;
     }
     private static Button button(View view,String text){
         if(view instanceof Button&&text.contentEquals(((Button)view).getText()))return (Button)view;
@@ -911,6 +926,16 @@ public final class SmokeInstrumentation extends Instrumentation {
             waitForIdleSync();
             AtomicReference<String> report=new AtomicReference<>();
             runOnMainSync(()->report.set(a.demoPreview()));
+            mainCheck(()->{
+                View root=a.findViewById(android.R.id.content);
+                require(guideButtons(root)==42,"All demo guide buttons");
+                require(button(root,"📖").performClick(),"Open network documentation");
+                AlertDialog dialog=a.currentWorksheetDialog();
+                require(dialog!=null&&dialog.isShowing(),"Guide visible");
+                require(button(dialog.getWindow().getDecorView(),"OPNsense · Firewall ↗")!=null,"Network manual");
+                dialog.dismiss();
+                require(report.get().equals(a.demoPreview()),"Guide leaves demo unchanged");
+            });
             String text=report.get();
             require(text.startsWith(a.getString(R.string.demo_banner))&&text.contains("portal.ventalis.example"),"Demo identity");
             for(int id:new int[]{R.array.controls,R.array.asset_categories})
@@ -934,6 +959,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                     View content=activity.findViewById(android.R.id.content);
                     for(int key:new int[]{R.string.demo_load,R.string.settings,R.string.vault_save,R.string.recovery_title,R.string.bundle_export,R.string.bundle_import,R.string.evolution_title})
                         if(button(content,activity.getString(key))==null)throw new AssertionError("Missing action");
+                    if(guideButtons(content)!=42)throw new AssertionError("All worksheet guide buttons");
                     android.net.ConnectivityManager manager=activity.getSystemService(android.net.ConnectivityManager.class);
                     if(manager!=null&&manager.getActiveNetwork()==null){
                         Button refresh=button(content,activity.getString(R.string.feed_refresh));

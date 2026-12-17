@@ -494,4 +494,24 @@
         <item>Übung durchführen und Reaktionszeiten dokumentieren</item>
         <item>Prüfung ausstehend</item>
     </string-array>
+    <string name="guide_title">Technischer Leitfaden</string>
+    <string name="guide_external">Externe Handbücher · Englisch</string>
+    <string name="guide_verify">Freigabe prüfen, Konfiguration sichern und Rücknahme planen. Isoliert testen. Datum, Ergebnis und Nachweis ohne Geheimnisse festhalten.</string>
+    <string-array name="guide_modules">
+        <item>Segmentierung trennt Vertrauenszonen. Gäste, Endgeräte und Server auf eigene VLANs verteilen. Verkehr dazwischen filtern. OPNsense prüft eingehende Regeln am Quellinterface. Unter Ubuntu mit UFW Quelle und lokalen Port begrenzen. Verwaltungszugriff sichern. Erlaubten und gesperrten Datenfluss testen.</item>
+        <item>Version, Zuständigkeit und Support erfassen. Unnötige Dienste deaktivieren. Patches testen und installierte Version prüfen.</item>
+        <item>Geräteverwaltung setzt Richtlinien durch. Verschlüsselung, Sperre und Updates verlangen. Ungeschützte Geräte prüfen.</item>
+        <item>Öffentlichen Cloudzugriff und Rollen begrenzen. Effektive Anbieterrechte prüfen.</item>
+        <item>Lesen, Schreiben und Verwaltung trennen. Verbindungen und Daten verschlüsseln. Schlüssel getrennt halten. Mandantentrennung mit Testdaten prüfen.</item>
+        <item>Eine Pipeline verbindet Verarbeitungsschritte. Rechte je Schritt begrenzen. In Airflow ein Secrets Backend und Verbindungsreferenzen nutzen. Protokolle auf Zugangsdaten prüfen.</item>
+        <item>MFA kombiniert unabhängige Faktoren. Für Administratoren verlangen. Alltagskonten trennen und Rechte prüfen.</item>
+        <item>SPF autorisiert Absender, DKIM signiert und DMARC prüft die Domänenausrichtung. Vor Ablehnung Berichte prüfen.</item>
+        <item>APIs stellen Funktionen bereit. TLS erzwingen. Rechte je Ressource mit zwei Testrollen prüfen.</item>
+        <item>Container isolieren Prozesse. Docker ohne Root, privilegierten Modus oder eingebundenen Engine-Socket betreiben. In Kubernetes Fähigkeiten und Rechteausweitung begrenzen. NetworkPolicy-Unterstützung prüfen.</item>
+        <item>Separate Sicherungszugänge nutzen. Kopien verschlüsseln und isolieren. Wiederherstellung getrennt testen und Dauer sowie Datenverlust messen.</item>
+        <item>Protokolle zentralisieren, Zugriff begrenzen und Aufbewahrung festlegen. Testalarm auslösen und Empfang prüfen.</item>
+        <item>Zuständigkeiten, Zutritt und Eskalation klären. Zutrittsprotokolle prüfen und Übung dokumentieren.</item>
+        <item>CI/CD automatisiert Builds, Tests und Bereitstellung. Branches schützen, Tokenrechte begrenzen und Umgebungen trennen. GitHub Actions an geprüfte vollständige Commit-SHAs binden. Freigabe verlangen.</item>
+        <item>Datenherkunft verbindet Quellen, Verarbeitung und Ziele. Daten klassifizieren und fristgerechte Löschung prüfen.</item>
+    </string-array>
 </resources>

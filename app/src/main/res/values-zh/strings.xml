@@ -494,4 +494,24 @@
         <item>组织演练并记录响应时间</item>
         <item>待验证</item>
     </string-array>
+    <string name="guide_title">技术指南</string>
+    <string name="guide_external">外部英文手册</string>
+    <string name="guide_verify">确认授权，备份配置并准备回滚。在隔离环境中测试。记录日期、结果和证据编号，切勿包含密钥。</string>
+    <string-array name="guide_modules">
+        <item>网络分段将不同信任区域隔离。为访客、终端和服务器划分独立 VLAN，并过滤跨区流量。在 OPNsense 的源接口检查入站规则。在 Ubuntu 上使用 UFW 限制来源和本地端口。保留管理访问，分别验证允许和拒绝的流量。</item>
+        <item>记录版本、负责人和支持状态。禁用无用服务，测试补丁并核实安装版本。</item>
+        <item>设备管理用于实施终端策略。要求加密、锁屏和更新，检查未覆盖设备。</item>
+        <item>限制云端公开访问和角色，核实供应商的实际权限。</item>
+        <item>分离读取、写入和管理权限。加密连接和存储，单独保管密钥。用模拟数据验证租户隔离。</item>
+        <item>数据流水线串联处理任务。限制各阶段权限。在 Airflow 配置密钥后端并使用连接标识，检查日志是否泄露凭据。</item>
+        <item>多因素认证结合独立因素。要求管理员启用，分离日常账户并核查权限。</item>
+        <item>SPF 授权发件人，DKIM 签名，DMARC 检查域名对齐。启用拒收前查看报告。</item>
+        <item>API 向其他系统提供操作。强制使用 TLS，并用两种测试角色检查各资源权限。</item>
+        <item>容器隔离进程。避免使用 Docker 的 root 用户、特权模式和引擎套接字挂载。在 Kubernetes 限制能力和权限提升，验证网络插件执行 NetworkPolicy。</item>
+        <item>分离备份凭据，加密并隔离备份。在独立环境恢复样本，测量时间和数据损失。</item>
+        <item>集中日志、限制读取并设置保留期。触发测试事件并确认告警送达。</item>
+        <item>明确负责人、物理访问和升级流程。核查出入记录并记录演练结果。</item>
+        <item>CI/CD 自动构建、测试和部署。保护分支，限制令牌权限，隔离环境。将 GitHub Actions 固定到已审核的完整提交 SHA，要求部署审批。</item>
+        <item>数据血缘描述来源、转换和目标。分类数据并验证到期删除。</item>
+    </string-array>
 </resources>
