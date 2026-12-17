@@ -514,4 +514,7 @@
         <item>CI/CD 自动构建、测试和部署。保护分支，限制令牌权限，隔离环境。将 GitHub Actions 固定到已审核的完整提交 SHA，要求部署审批。</item>
         <item>数据血缘描述来源、转换和目标。分类数据并验证到期删除。</item>
     </string-array>
+    <string name="guide_firefox">使用 Firefox 打开手册以便翻译</string>
+    <string name="guide_translate">在 Firefox 菜单中选择“翻译页面”和目标语言。请对照原文核实命令。</string>
+    <string name="guide_fallback">Firefox 不可用，将使用默认浏览器。</string>
 </resources>

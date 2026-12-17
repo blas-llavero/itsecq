@@ -514,4 +514,7 @@
         <item>CI/CD automatiza compilação, testes e implementação. Proteja ramos, limite tokens e separe ambientes. Fixe ações GitHub em SHA completos revistos. Exija aprovação.</item>
         <item>A linhagem descreve origens, transformações e destinos. Classifique os dados e verifique a eliminação no fim do prazo.</item>
     </string-array>
+    <string name="guide_firefox">Abrir manuais com o Firefox para tradução</string>
+    <string name="guide_translate">No Firefox, escolha Traduzir página e o idioma. Confira os comandos no original.</string>
+    <string name="guide_fallback">Firefox indisponível. A abrir o navegador predefinido.</string>
 </resources>

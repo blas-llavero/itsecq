@@ -514,4 +514,7 @@
         <item>La CI/CD automatitza la compilació, les proves i el desplegament. Protegeix les branques, limita els permisos dels tokens i separa proves i producció. A GitHub Actions fixa les accions externes a un SHA complet revisat. Exigeix aprovació per desplegar.</item>
         <item>El llinatge descriu l’origen, les transformacions i el destí de les dades. Classifica-les, identifica responsables i comprova la supressió d’una mostra en acabar el termini.</item>
     </string-array>
+    <string name="guide_firefox">Obre els manuals amb Firefox per traduir-los</string>
+    <string name="guide_translate">Al menú de Firefox, tria «Tradueix la pàgina» i l’idioma. Comprova les ordres a l’original.</string>
+    <string name="guide_fallback">Firefox no està disponible. S’obrirà el navegador habitual.</string>
 </resources>

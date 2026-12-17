@@ -335,14 +335,18 @@ public final class SmokeInstrumentation extends Instrumentation {
             String[] modules=localized.getResources().getStringArray(R.array.guide_modules);
             require(AuditGuides.ASSETS.length==localized.getResources().getStringArray(R.array.asset_categories).length,"Asset guides");
             require(AuditGuides.CONTROLS.length==localized.getResources().getStringArray(R.array.controls).length,"Control guides");
+            require(AuditGuides.URLS.length==AuditGuides.LABELS.length,"Manual labels");
+            java.util.Set<String> manuals=new java.util.HashSet<>();
             for(int[][] group:new int[][][]{AuditGuides.ASSETS,AuditGuides.CONTROLS})for(int[] entry:group){
                 require(entry.length>1&&!modules[entry[0]].trim().isEmpty(),"Guide module");
                 for(int i=1;i<entry.length;i++){
                     int id=entry[i];
+                    manuals.add(AuditGuides.URLS[id]);
                     require(AuditGuides.URLS[id].startsWith("https://")&&!AuditGuides.LABELS[id].isEmpty(),"Guide references");
                 }
             }
-            for(int key:new int[]{R.string.settings,R.string.audit_mode,R.string.vault_save,R.string.bundle_export,R.string.feed_offline,R.string.evolution_title})
+            require(manuals.size()==AuditGuides.URLS.length,"Unique reachable references");
+            for(int key:new int[]{R.string.guide_firefox,R.string.guide_translate,R.string.guide_fallback,R.string.settings,R.string.audit_mode,R.string.vault_save,R.string.bundle_export,R.string.feed_offline,R.string.evolution_title})
                 require(!localized.getString(key).trim().isEmpty(),"Resource");
             settingsLabels.add(localized.getString(R.string.settings));
         }
@@ -934,6 +938,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(dialog!=null&&dialog.isShowing(),"Guide visible");
                 require(button(dialog.getWindow().getDecorView(),"OPNsense · Firewall ↗")!=null,"Network manual");
                 dialog.dismiss();
+                require(button(dialog.getWindow().getDecorView(),"pfSense · Rules ↗")!=null,"Configuration manual");
                 require(report.get().equals(a.demoPreview()),"Guide leaves demo unchanged");
             });
             String text=report.get();

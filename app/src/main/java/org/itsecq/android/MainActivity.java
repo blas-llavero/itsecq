@@ -3139,11 +3139,11 @@ public class MainActivity extends Activity {
         b.setTooltipText(t(R.string.guide_title));
         b.setOnClickListener(v->showGuide(asset,index,title));return b;
     }
-    private void guideText(LinearLayout panel,String value,boolean heading){
+    private TextView guideText(LinearLayout panel,String value,boolean heading){
         TextView text=new TextView(this);text.setTextColor(heading?NAVY:INK);
         text.setTextSize(heading?17:15);text.setLineSpacing(dp(2),1.05f);
         if(heading){bold(text);accessibleHeading(text);}else text.setTextIsSelectable(true);
-        text.setText(value);panel.addView(text,verticalParams(8,4));
+        text.setText(value);panel.addView(text,verticalParams(8,4));return text;
     }
     private void showGuide(boolean asset,int index,String title){
         int[] entry=(asset?AuditGuides.ASSETS:AuditGuides.CONTROLS)[index];
@@ -3165,11 +3165,30 @@ public class MainActivity extends Activity {
         guideText(panel,t(R.string.field_help_example)+" · "+t(asset?R.string.asset_note:R.string.evidence),true);
         guideText(panel,getResources().getStringArray(asset?R.array.field_help_asset_examples:R.array.field_help_control_examples)[index],false);
         guideText(panel,t(R.string.guide_external),true);
+        android.content.SharedPreferences reader=getSharedPreferences("manual_reader",MODE_PRIVATE);
+        CheckBox firefox=new CheckBox(this);
+        firefox.setText(t(R.string.guide_firefox));firefox.setTextColor(INK);
+        firefox.setChecked(reader.getBoolean("firefox",false));
+        panel.addView(firefox,verticalParams(4,4));
+        View hint=guideText(panel,t(R.string.guide_translate),false);
+        hint.setVisibility(firefox.isChecked()?View.VISIBLE:View.GONE);
+        firefox.setOnCheckedChangeListener((button,enabled)->{
+            reader.edit().putBoolean("firefox",enabled).apply();
+            hint.setVisibility(enabled?View.VISIBLE:View.GONE);
+        });
         for(int i=1;i<entry.length;i++){
             int source=entry[i];String url=AuditGuides.URLS[source];
             Button link=new Button(this);styleButton(link,R.string.help);link.setAllCaps(false);
             link.setText(AuditGuides.LABELS[source]+" ↗");
             link.setOnClickListener(v->{
+                if(firefox.isChecked()){
+                    try{
+                        startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)).setPackage("org.mozilla.firefox"));
+                        return;
+                    }catch(android.content.ActivityNotFoundException|SecurityException unavailable){
+                        android.widget.Toast.makeText(this,t(R.string.guide_fallback),android.widget.Toast.LENGTH_LONG).show();
+                    }
+                }
                 try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}
                 catch(android.content.ActivityNotFoundException|SecurityException ex){
                     TextView address=new TextView(this);infoPanel(address);address.setText(url);address.setTextIsSelectable(true);

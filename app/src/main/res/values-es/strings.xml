@@ -514,4 +514,7 @@
         <item>CI/CD automatiza compilación, pruebas y despliegue. Protege ramas, limita permisos de tokens y separa pruebas y producción. Fija las acciones externas de GitHub Actions a un SHA completo revisado. Exige aprobar el despliegue.</item>
         <item>El linaje describe origen, transformaciones y destino de los datos. Clasifica los datos, identifica responsables y verifica la eliminación de una muestra al vencer el plazo.</item>
     </string-array>
+    <string name="guide_firefox">Abrir manuales con Firefox para traducirlos</string>
+    <string name="guide_translate">En Firefox, elige «Traducir página» y el idioma. Comprueba los comandos en el original.</string>
+    <string name="guide_fallback">Firefox no está disponible. Se abrirá el navegador habitual.</string>
 </resources>

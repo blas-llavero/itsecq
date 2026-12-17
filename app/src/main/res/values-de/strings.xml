@@ -514,4 +514,7 @@
         <item>CI/CD automatisiert Builds, Tests und Bereitstellung. Branches schützen, Tokenrechte begrenzen und Umgebungen trennen. GitHub Actions an geprüfte vollständige Commit-SHAs binden. Freigabe verlangen.</item>
         <item>Datenherkunft verbindet Quellen, Verarbeitung und Ziele. Daten klassifizieren und fristgerechte Löschung prüfen.</item>
     </string-array>
+    <string name="guide_firefox">Handbücher zum Übersetzen mit Firefox öffnen</string>
+    <string name="guide_translate">In Firefox „Seite übersetzen“ und die Sprache auswählen. Befehle mit dem Original vergleichen.</string>
+    <string name="guide_fallback">Firefox nicht verfügbar. Der Standardbrowser wird geöffnet.</string>
 </resources>

@@ -1,3 +1,7 @@
+## 2026-12-17 · v0.1.143-alpha · versionCode 144
+
+Put configuration guides first across the 42 worksheet and demo topics. Added 26 links to public upstream documentation. Readers can opt into Firefox for on-device page translation and select the target language there. Only fixed public links are opened. The reader preference is separate from audit data. Fall back to the default browser and finally a selectable URL. No translation API or new permission.
+
 ## 2026-12-17 · v0.1.142-alpha · versionCode 143
 
 Added field guides to 12 inventory categories and 30 controls in regular and demo worksheets. Fifteen shared offline modules in ten languages include evidence examples and context-specific reference lists. External manuals open explicitly through fixed HTTPS links. No audit data is appended. Added instrumentation checks for mapping coverage, network guide opening and unchanged demo output. External pages require connectivity and may change.

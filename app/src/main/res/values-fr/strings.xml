@@ -514,4 +514,7 @@
         <item>La CI/CD automatise compilation, tests et déploiement. Protégez les branches, limitez les jetons et séparez les environnements. Fixez les actions GitHub à un SHA complet vérifié. Exigez une approbation.</item>
         <item>La traçabilité suit sources, transformations et destinations. Classez les données et vérifiez leur suppression à échéance.</item>
     </string-array>
+    <string name="guide_firefox">Ouvrir les manuels dans Firefox pour les traduire</string>
+    <string name="guide_translate">Dans Firefox, choisissez Traduire la page et la langue. Vérifiez les commandes dans le texte original.</string>
+    <string name="guide_fallback">Firefox indisponible. Ouverture dans le navigateur habituel.</string>
 </resources>

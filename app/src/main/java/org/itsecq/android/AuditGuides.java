@@ -43,7 +43,33 @@ final class AuditGuides {
         "Wikipedia · Incident management",
         "Wikipedia · Data lineage",
         "Wikipedia · Security awareness",
-        "Wikipedia · Business continuity"
+        "Wikipedia · Business continuity",
+        "Docker Engine · Rootless",
+        "Kubernetes · securityContext",
+        "Jenkins · Credentials",
+        "GitLab CI/CD · Variables",
+        "PostgreSQL · pg_hba.conf",
+        "PostgreSQL · TLS",
+        "PostgreSQL · Row Security",
+        "OpenSSH · Ubuntu",
+        "firewalld · Zones",
+        "pfSense · Rules",
+        "pfSense · VLAN",
+        "Keycloak · OTP",
+        "Postfix · Ubuntu",
+        "NGINX · HTTPS",
+        "Wazuh · Logs",
+        "Trivy · IaC",
+        "Trivy · SBOM",
+        "restic · Backup",
+        "Ubuntu · AppArmor",
+        "Airflow · Connections",
+        "restic · Retention",
+        "Wazuh · Inventory",
+        "Wazuh · Alerts",
+        "OpenLineage · Airflow",
+        "Wazuh · Vulnerabilities",
+        "Wazuh · Syslog"
     };
     static final String[] URLS={
         "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html",
@@ -84,19 +110,45 @@ final class AuditGuides {
         "https://en.wikipedia.org/wiki/Computer_security_incident_management",
         "https://en.wikipedia.org/wiki/Data_lineage",
         "https://en.wikipedia.org/wiki/Information_security_awareness",
-        "https://en.wikipedia.org/wiki/Business_continuity_planning"
+        "https://en.wikipedia.org/wiki/Business_continuity_planning",
+        "https://docs.docker.com/engine/security/rootless/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://www.jenkins.io/doc/book/using/using-credentials/",
+        "https://docs.gitlab.com/ci/variables/",
+        "https://www.postgresql.org/docs/current/auth-pg-hba-conf.html",
+        "https://www.postgresql.org/docs/current/ssl-tcp.html",
+        "https://www.postgresql.org/docs/current/ddl-rowsecurity.html",
+        "https://documentation.ubuntu.com/server/how-to/security/openssh-server/",
+        "https://firewalld.org/documentation/zone/examples.html",
+        "https://docs.netgate.com/pfsense/en/latest/firewall/configure.html",
+        "https://docs.netgate.com/pfsense/en/latest/vlan/configuration.html",
+        "https://www.keycloak.org/docs/latest/server_admin/index.html",
+        "https://documentation.ubuntu.com/server/how-to/mail-services/install-postfix/",
+        "https://nginx.org/en/docs/http/configuring_https_servers.html",
+        "https://documentation.wazuh.com/current/user-manual/capabilities/log-data-collection/monitoring-log-files.html",
+        "https://trivy.dev/latest/docs/scanner/misconfiguration/",
+        "https://trivy.dev/latest/docs/supply-chain/sbom/",
+        "https://restic.readthedocs.io/en/stable/040_backup.html",
+        "https://documentation.ubuntu.com/server/how-to/security/apparmor/",
+        "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html",
+        "https://restic.readthedocs.io/en/stable/060_forget.html",
+        "https://documentation.wazuh.com/current/user-manual/capabilities/system-inventory/configuration.html",
+        "https://documentation.wazuh.com/current/user-manual/manager/alert-management.html",
+        "https://airflow.apache.org/docs/apache-airflow-providers-openlineage/stable/configurations-ref.html",
+        "https://documentation.wazuh.com/current/user-manual/capabilities/vulnerability-detection/configuring-scans.html",
+        "https://documentation.wazuh.com/current/user-manual/capabilities/log-data-collection/syslog.html"
     };
     // Module followed by source indices. Order follows asset_categories and controls.
     static final int[][] ASSETS={
-        {0,10,26,21,22,30},{1,32,22},{2,32,1},{3,8,16},{4,4,2,5},{5,25,3,36},
-        {6,1,15},{7,33,1},{8,12,19,24},{9,18,11,23,20},{10,28,27,38},{11,6,34,35}
+        {0,47,48,49,31,10,26,21,22,30},{1,46,57,32,22},{2,60,57,32,1},{3,54,8,16},{4,43,44,45,4,2,5},{5,58,62,25,3,36},
+        {6,50,1,15},{7,51,33,1},{8,41,42,52,12,19,24},{9,39,40,55,18,11,23,20},{10,56,59,28,27,38},{11,53,61,64,6,34,35}
     };
     static final int[][] CONTROLS={
-        {14,0,36},{6,1,15},{4,2,3},{5,25,3,19},{4,4,15},{4,5,15},
-        {10,28,27},{11,6},{1,7,9},{12,35,38},{14,0,4},{3,8,13},
-        {1,9,7},{0,10,26,21,22,20},{0,29,21,1},{0,30,26,21},{1,32,22},
-        {2,32,1},{6,15,1},{7,33,37},{3,8,16},{9,18,23,20,11},
-        {8,12,17,15},{13,19,24,13,3},{1,7,9},{11,6,35},{12,34,38},
-        {12,37,35},{14,36,14},{10,38,28}
+        {14,60,62,0,36},{6,50,1,15},{4,44,2,3},{5,58,42,25,3,19},{4,43,44,4,15},{4,45,5,15},
+        {10,56,59,28,27},{11,53,61,6},{1,63,55,7,9},{12,61,28,35,38},{14,59,0,4},{3,54,8,13},
+        {1,60,55,9,7},{0,48,49,47,10,26,21,22,20},{0,46,29,21,1},{0,49,30,26,21},{1,46,57,32,22},
+        {2,60,57,32,1},{6,50,15,1},{7,51,33,37},{3,54,52,8,16},{9,39,40,18,23,20,11},
+        {8,52,12,17,15},{13,41,42,55,19,24,13,3},{1,63,7,9},{11,53,64,61,6,35},{12,64,34,38},
+        {12,61,37,35},{14,62,36,14},{10,56,59,38,28}
     };
 }

@@ -514,4 +514,7 @@
         <item>CI/CD automatizza build, test e distribuzione. Proteggi i rami, limita i token e separa gli ambienti. Vincola le azioni GitHub a SHA completi verificati. Richiedi approvazione.</item>
         <item>La provenienza descrive origini, trasformazioni e destinazioni. Classifica i dati e controlla la cancellazione alla scadenza.</item>
     </string-array>
+    <string name="guide_firefox">Apri i manuali con Firefox per tradurli</string>
+    <string name="guide_translate">In Firefox scegli Traduci pagina e la lingua. Verifica i comandi nel testo originale.</string>
+    <string name="guide_fallback">Firefox non disponibile. Si aprirà il browser predefinito.</string>
 </resources>

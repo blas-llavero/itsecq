@@ -514,4 +514,7 @@
         <item>CI/CD automates builds, tests and deployment. Protect branches, restrict token permissions and separate test and production. Pin external GitHub Actions to reviewed full commit SHAs. Require deployment approval.</item>
         <item>Lineage traces data sources, transformations and destinations. Classify data, identify owners and verify sample deletion after expiry.</item>
     </string-array>
+    <string name="guide_firefox">Open manuals with Firefox for translation</string>
+    <string name="guide_translate">In Firefox, choose Translate page and a language. Check commands against the original.</string>
+    <string name="guide_fallback">Firefox unavailable. Opening in the default browser.</string>
 </resources>
