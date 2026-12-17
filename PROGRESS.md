@@ -1,3 +1,7 @@
+## 2026-12-17 · v0.1.144-alpha · versionCode 145
+
+Organized all 12 inventory and 30 control guides into Wikipedia background, official proprietary documentation and other technical resources in all ten interface languages. Added 38 Wikipedia links and 35 Microsoft, Apple and Cisco Meraki references. Smoke tests require three sections for each topic, complete URL coverage and representative demo links. References open on demand without form data.
+
 ## 2026-12-17 · v0.1.143-alpha · versionCode 144
 
 Put configuration guides first across the 42 worksheet and demo topics. Added 26 links to public upstream documentation. Readers can opt into Firefox for on-device page translation and select the target language there. Only fixed public links are opened. The reader preference is separate from audit data. Fall back to the default browser and finally a selectable URL. No translation API or new permission.

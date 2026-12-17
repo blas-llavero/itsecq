@@ -517,4 +517,7 @@
     <string name="guide_firefox">Obre els manuals amb Firefox per traduir-los</string>
     <string name="guide_translate">Al menú de Firefox, tria «Tradueix la pàgina» i l’idioma. Comprova les ordres a l’original.</string>
     <string name="guide_fallback">Firefox no està disponible. S’obrirà el navegador habitual.</string>
+    <string name="guide_wiki">Viquipèdia · Conceptes</string>
+    <string name="guide_vendor">Sistemes propietaris · Guies oficials</string>
+    <string name="guide_technical">Programari lliure i altres guies tècniques</string>
 </resources>

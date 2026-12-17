@@ -517,4 +517,7 @@
     <string name="guide_firefox">Abrir manuales con Firefox para traducirlos</string>
     <string name="guide_translate">En Firefox, elige «Traducir página» y el idioma. Comprueba los comandos en el original.</string>
     <string name="guide_fallback">Firefox no está disponible. Se abrirá el navegador habitual.</string>
+    <string name="guide_wiki">Wikipedia · Conceptos</string>
+    <string name="guide_vendor">Sistemas propietarios · Guías oficiales</string>
+    <string name="guide_technical">Software libre y otras guías técnicas</string>
 </resources>

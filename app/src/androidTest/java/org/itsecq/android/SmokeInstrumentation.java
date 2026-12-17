@@ -338,15 +338,19 @@ public final class SmokeInstrumentation extends Instrumentation {
             require(AuditGuides.URLS.length==AuditGuides.LABELS.length,"Manual labels");
             java.util.Set<String> manuals=new java.util.HashSet<>();
             for(int[][] group:new int[][][]{AuditGuides.ASSETS,AuditGuides.CONTROLS})for(int[] entry:group){
+                java.util.Set<Integer> sections=new java.util.HashSet<>();
                 require(entry.length>1&&!modules[entry[0]].trim().isEmpty(),"Guide module");
                 for(int i=1;i<entry.length;i++){
                     int id=entry[i];
+                    sections.add(AuditGuides.section(id));
                     manuals.add(AuditGuides.URLS[id]);
                     require(AuditGuides.URLS[id].startsWith("https://")&&!AuditGuides.LABELS[id].isEmpty(),"Guide references");
                 }
+                require(sections.contains(R.string.guide_wiki)&&sections.contains(R.string.guide_vendor)
+                        &&sections.contains(R.string.guide_technical),"All three guide sections per topic");
             }
             require(manuals.size()==AuditGuides.URLS.length,"Unique reachable references");
-            for(int key:new int[]{R.string.guide_firefox,R.string.guide_translate,R.string.guide_fallback,R.string.settings,R.string.audit_mode,R.string.vault_save,R.string.bundle_export,R.string.feed_offline,R.string.evolution_title})
+            for(int key:new int[]{R.string.guide_wiki,R.string.guide_vendor,R.string.guide_technical,R.string.guide_firefox,R.string.guide_translate,R.string.guide_fallback,R.string.settings,R.string.audit_mode,R.string.vault_save,R.string.bundle_export,R.string.feed_offline,R.string.evolution_title})
                 require(!localized.getString(key).trim().isEmpty(),"Resource");
             settingsLabels.add(localized.getString(R.string.settings));
         }
@@ -939,6 +943,8 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(button(dialog.getWindow().getDecorView(),"OPNsense · Firewall ↗")!=null,"Network manual");
                 dialog.dismiss();
                 require(button(dialog.getWindow().getDecorView(),"pfSense · Rules ↗")!=null,"Configuration manual");
+                require(button(dialog.getWindow().getDecorView(),"Wikipedia · Computer network ↗")!=null,"Network article");
+                require(button(dialog.getWindow().getDecorView(),"Windows Firewall · Rules ↗")!=null,"Windows manual");
                 require(report.get().equals(a.demoPreview()),"Guide leaves demo unchanged");
             });
             String text=report.get();

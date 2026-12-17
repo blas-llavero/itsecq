@@ -517,4 +517,7 @@
     <string name="guide_firefox">Open manuals with Firefox for translation</string>
     <string name="guide_translate">In Firefox, choose Translate page and a language. Check commands against the original.</string>
     <string name="guide_fallback">Firefox unavailable. Opening in the default browser.</string>
+    <string name="guide_wiki">Wikipedia · Concepts</string>
+    <string name="guide_vendor">Proprietary systems · Official guides</string>
+    <string name="guide_technical">Free software and other technical guides</string>
 </resources>

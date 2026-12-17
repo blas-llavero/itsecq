@@ -517,4 +517,7 @@
     <string name="guide_firefox">Handbücher zum Übersetzen mit Firefox öffnen</string>
     <string name="guide_translate">In Firefox „Seite übersetzen“ und die Sprache auswählen. Befehle mit dem Original vergleichen.</string>
     <string name="guide_fallback">Firefox nicht verfügbar. Der Standardbrowser wird geöffnet.</string>
+    <string name="guide_wiki">Wikipedia · Grundlagen</string>
+    <string name="guide_vendor">Proprietäre Systeme · Offizielle Anleitungen</string>
+    <string name="guide_technical">Freie Software und weitere technische Anleitungen</string>
 </resources>

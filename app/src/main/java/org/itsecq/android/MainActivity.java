@@ -3176,8 +3176,14 @@ public class MainActivity extends Activity {
             reader.edit().putBoolean("firefox",enabled).apply();
             hint.setVisibility(enabled?View.VISIBLE:View.GONE);
         });
+        int previousSection=0;
         for(int i=1;i<entry.length;i++){
             int source=entry[i];String url=AuditGuides.URLS[source];
+            int section=AuditGuides.section(source);
+            if(section!=previousSection){
+                guideText(panel,t(section),true);
+                previousSection=section;
+            }
             Button link=new Button(this);styleButton(link,R.string.help);link.setAllCaps(false);
             link.setText(AuditGuides.LABELS[source]+" ↗");
             link.setOnClickListener(v->{

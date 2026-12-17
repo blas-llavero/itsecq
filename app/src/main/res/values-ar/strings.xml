@@ -517,4 +517,7 @@
     <string name="guide_firefox">فتح الأدلة في Firefox للترجمة</string>
     <string name="guide_translate">في قائمة Firefox اختر ترجمة الصفحة ثم اللغة. راجع الأوامر في النص الأصلي.</string>
     <string name="guide_fallback">Firefox غير متاح. سيتم فتح المتصفح الافتراضي.</string>
+    <string name="guide_wiki">ويكيبيديا · المفاهيم</string>
+    <string name="guide_vendor">أنظمة احتكارية · أدلة رسمية</string>
+    <string name="guide_technical">البرمجيات الحرة وأدلة تقنية أخرى</string>
 </resources>

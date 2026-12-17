@@ -517,4 +517,7 @@
     <string name="guide_firefox">अनुवाद के लिए मैनुअल Firefox में खोलें</string>
     <string name="guide_translate">Firefox के मेन्यू में पेज का अनुवाद और भाषा चुनें। कमांड को मूल पेज से मिलाएँ।</string>
     <string name="guide_fallback">Firefox उपलब्ध नहीं है। डिफ़ॉल्ट ब्राउज़र खुलेगा।</string>
+    <string name="guide_wiki">विकिपीडिया · अवधारणाएँ</string>
+    <string name="guide_vendor">स्वामित्व वाले सिस्टम · आधिकारिक गाइड</string>
+    <string name="guide_technical">मुक्त सॉफ़्टवेयर और अन्य तकनीकी गाइड</string>
 </resources>

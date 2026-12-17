@@ -517,4 +517,7 @@
     <string name="guide_firefox">使用 Firefox 打开手册以便翻译</string>
     <string name="guide_translate">在 Firefox 菜单中选择“翻译页面”和目标语言。请对照原文核实命令。</string>
     <string name="guide_fallback">Firefox 不可用，将使用默认浏览器。</string>
+    <string name="guide_wiki">维基百科 · 概念</string>
+    <string name="guide_vendor">专有系统 · 官方指南</string>
+    <string name="guide_technical">自由软件及其他技术指南</string>
 </resources>
