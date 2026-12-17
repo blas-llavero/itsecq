@@ -7,8 +7,16 @@ android {
         minSdk 26
         targetSdk 35
         testInstrumentationRunner 'org.itsecq.android.SmokeInstrumentation'
-        versionCode 145
-        versionName '0.1.144-alpha'
+        versionCode 146
+        versionName '0.1.145-alpha'
+    }
+    buildTypes {
+        preview {
+            initWith debug
+            applicationIdSuffix ".preview"
+            debuggable false
+            signingConfig signingConfigs.debug
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

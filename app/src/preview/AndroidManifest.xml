@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application android:label="ITSECQ Preview" tools:replace="android:label">
+        <!-- Keep the installed app's OAuth callback exclusive to the original package. -->
+        <activity android:name="org.itsecq.android.AuthReturnActivity" tools:node="remove"/>
+    </application>
+</manifest>

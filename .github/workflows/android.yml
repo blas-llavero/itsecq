@@ -155,7 +155,20 @@ jobs:
       - name: Test OSV and NVD parser fixtures
         run: gradle --no-daemon :app:testDebugUnitTest
       - name: Lint and build
-        run: gradle --no-daemon :app:lintDebug :app:assembleDebug
+        run: gradle --no-daemon :app:lintDebug :app:assembleDebug :app:assemblePreview
+      - name: Verify standalone preview
+        run: |
+          apk=app/build/outputs/apk/preview/app-preview.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs "$apk"
+          "$tools/aapt2" dump badging "$apk" > "$RUNNER_TEMP/preview.txt"
+          grep -F "package: name='org.itsecq.android.preview'" "$RUNNER_TEMP/preview.txt"
+          grep -F "application-label:'ITSECQ Preview'" "$RUNNER_TEMP/preview.txt"
+          ! grep -E '^application-(testOnly|debuggable)' "$RUNNER_TEMP/preview.txt"
+          mkdir -p build/preview
+          cp "$apk" build/preview/ITSECQ-Preview.apk
+          cd build/preview
+          sha256sum ITSECQ-Preview.apk > ITSECQ-Preview.apk.sha256
       - name: Build native Android smoke test APK
         run: gradle --no-daemon :app:assembleDebugAndroidTest
       - name: Android API 35 emulator smoke tests
@@ -179,6 +192,14 @@ jobs:
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/debug/app-debug.apk.sha256
           retention-days: 3
+          if-no-files-found: error
+
+      - name: Standalone preview
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: itsecq-preview-${{ github.run_number }}-${{ github.run_attempt }}
+          path: build/preview/
+          retention-days: 7
           if-no-files-found: error
 
       - name: Security reports
