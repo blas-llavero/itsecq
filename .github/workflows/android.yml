@@ -155,20 +155,7 @@ jobs:
       - name: Test OSV and NVD parser fixtures
         run: gradle --no-daemon :app:testDebugUnitTest
       - name: Lint and build
-        run: gradle --no-daemon :app:lintDebug :app:assembleDebug :app:assemblePreview
-      - name: Verify standalone preview
-        run: |
-          apk=app/build/outputs/apk/preview/app-preview.apk
-          tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" verify --print-certs "$apk"
-          "$tools/aapt2" dump badging "$apk" > "$RUNNER_TEMP/preview.txt"
-          grep -F "package: name='org.itsecq.android.preview'" "$RUNNER_TEMP/preview.txt"
-          grep -F "application-label:'ITSECQ Preview'" "$RUNNER_TEMP/preview.txt"
-          ! grep -E '^application-(testOnly|debuggable)' "$RUNNER_TEMP/preview.txt"
-          mkdir -p build/preview
-          cp "$apk" build/preview/ITSECQ-Preview.apk
-          cd build/preview
-          sha256sum ITSECQ-Preview.apk > ITSECQ-Preview.apk.sha256
+        run: gradle --no-daemon :app:lintDebug :app:assembleDebug :app:assembleRelease
       - name: Build native Android smoke test APK
         run: gradle --no-daemon :app:assembleDebugAndroidTest
       - name: Android API 35 emulator smoke tests
@@ -185,20 +172,42 @@ jobs:
           python3 -B tools/verify_apk.py "$apk" --build-tools "$ANDROID_HOME/build-tools/35.0.0" --debug-fixture --expected-apk-sha256 "$expected" > build/reports/security/debug-apk.json
           python3 -B -c 'import json,os,pathlib; p=pathlib.Path("build/reports/security/debug-apk.json"); r=json.loads(p.read_text()); r.update(schema=1,commit=os.environ["GITHUB_SHA"]); p.write_text(json.dumps(r)+"\n")'
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: itsecq-debug-attempt-${{ github.run_attempt }}
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/debug/app-debug.apk.sha256
-          retention-days: 3
-          if-no-files-found: error
-
-      - name: Standalone preview
+      - name: Prepare one ITSECQ package
+        if: github.ref == 'refs/heads/main'
+        env:
+          STORE_B64: ${{ secrets.ITSECQ_STORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.ITSECQ_STORE_PASSWORD }}
+          EXPECTED_CERT: ${{ vars.ITSECQ_CERT_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/delivery
+          apk=build/delivery/ITSECQ.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ -z "$EXPECTED_CERT$STORE_B64$STORE_PASSWORD" ]]; then
+            echo "::warning::Temporary test signature. Not suitable for upgrade distribution."
+            cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+            echo "kind=test" >> "$GITHUB_ENV"
+          else
+            [[ "$EXPECTED_CERT" =~ ^[0-9a-fA-F]{64}$ && -n "$STORE_B64" && -n "$STORE_PASSWORD" ]]
+            umask 077
+            store="$(mktemp "$RUNNER_TEMP/itsecq.XXXXXXXX")"
+            trap 'rm -f "$store"' EXIT
+            printf '%s' "$STORE_B64" | base64 --decode > "$store"
+            unset STORE_B64
+            "$tools/apksigner" sign --ks "$store" --ks-type PKCS12 --ks-key-alias itsecq --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD --out "$apk" app/build/outputs/apk/release/app-release-unsigned.apk
+            unset STORE_PASSWORD
+            python3 -B tools/verify_apk.py "$apk" --build-tools "$tools" --certificate-sha256 "$EXPECTED_CERT" > build/reports/security/signed-apk.json
+            echo "kind=signed" >> "$GITHUB_ENV"
+          fi
+          "$tools/apksigner" verify --print-certs "$apk"
+          sha256sum "$apk" >> "$GITHUB_STEP_SUMMARY"
+      - name: ITSECQ APK
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: itsecq-preview-${{ github.run_number }}-${{ github.run_attempt }}
-          path: build/preview/
+          name: itsecq-${{ env.kind }}-${{ github.run_number }}-${{ github.run_attempt }}
+          path: build/delivery/ITSECQ.apk
           retention-days: 7
           if-no-files-found: error
 

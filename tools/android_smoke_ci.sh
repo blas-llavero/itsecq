@@ -235,16 +235,5 @@ timeout -k 10s 300s "$adb" shell am instrument -w -r -e isolatedFixture true \
     org.itsecq.android.test/org.itsecq.android.SmokeInstrumentation | tr -d '\r' | tee -a "$report"
 grep -Fxq 'INSTRUMENTATION_RESULT: smoke=ITSECQ_SMOKE_PASS' "$report"
 grep -Fxq 'INSTRUMENTATION_CODE: -1' "$report"
-if [[ "$api" == "35" && -f app/build/outputs/apk/preview/app-preview.apk ]]; then
-    enter_stage preview-coexistence
-    timeout -k 5s 120s "$adb" install app/build/outputs/apk/preview/app-preview.apk
-    for package in org.itsecq.android org.itsecq.android.preview; do
-        fixture_adb shell pm path "$package" | grep '^package:'
-    done
-    fixture_adb shell am start -W -n org.itsecq.android.preview/org.itsecq.android.MainActivity | tr -d '\r' | grep -Fx 'Status: ok'
-    sleep 3
-    fixture_adb shell pidof org.itsecq.android.preview | grep -E '[0-9]+'
-    note "ITSECQ_PREVIEW_COEXISTENCE_PASS"
-fi
 enter_stage passed
 note "Smoke validation passed"

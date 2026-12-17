@@ -6,7 +6,7 @@
 
 Open-source Android cybersecurity assessment tool for data engineering companies and authorized web domains. ITSECQ helps document data-security controls and observations; it does not certify security or automatically repair incidents.
 
-**APK download (test builds):** [GitHub Actions](https://github.com/blas-llavero/itsecq/actions) — open a successful Android alpha build and download the `itsecq-debug` artifact (ZIP containing the APK and SHA-256 checksum; expires after three days). [GitHub Releases](https://github.com/blas-llavero/itsecq/releases) — no stable release yet.  
+**APK download (test builds)** — [GitHub Actions](https://github.com/blas-llavero/itsecq/actions) provides one ITSECQ.apk including the demo. Extract the single APK from the artifact. `itsecq-test` uses an ephemeral certificate. `itsecq-signed` uses the configured owner certificate. See [update and signing instructions](docs/signing.md).
 **Local build output:** `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Download and install on Android
