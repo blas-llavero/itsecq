@@ -57,12 +57,12 @@ jobs:
                   Bundle result=new Bundle();
                   try {
                       StringBuilder rows=new StringBuilder();
-                      for(int i=1;i<=170;i++) rows.append("مثال تجريبي لورشة خيالية رقم ").append(i).append(" · Taller A / 42 — registre de mostra. ");
+                      for(int i=1;i<=520;i++) rows.append("مثال تجريبي لورشة خيالية رقم ").append(i).append(" · Taller A / 42 — registre de mostra. ");
                       String a=rows+"\r\nالصف الأخير 111111";
                       String b=rows+"\r\nالصف الأخير 888888";
                       int[][] demo=pageHeaders("مثال · DEMO · ITSECQ",a,"a.pdf");
                       int[][] changed=pageHeaders("مثال · DEMO · ITSECQ",b,"b.pdf");
-                      if(demo.length<3||demo.length!=changed.length) throw new AssertionError("page count");
+                      if(demo.length<3||demo.length!=changed.length) throw new AssertionError("page count "+demo.length+"/"+changed.length);
                       for(int i=0;i<demo.length;i++){
                           if(demo[i][0]!=demo[0][0]) throw new AssertionError("header mismatch");
                           if((demo[i][1]!=changed[i][1])!=(i==demo.length-1)) throw new AssertionError("last row delta "+i);
