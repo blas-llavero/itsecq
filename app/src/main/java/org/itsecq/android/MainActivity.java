@@ -3374,7 +3374,6 @@ public class MainActivity extends Activity {
         summary=new TextView(this);infoPanel(summary);content.addView(summary);
         demoActions();
         section(R.string.ui_identification);
-        profileFields();
         company=demoField(t(R.string.company),"Ventalis Data");
         domain=demoField(t(R.string.domain),"portal.ventalis.example");
         scope=demoField(t(R.string.enterprise_scope),data[0]);
@@ -3474,6 +3473,7 @@ public class MainActivity extends Activity {
         buttonRow(new int[]{R.string.recovery_title,R.string.portable_export,R.string.portable_import},v->chooseRecovery(),v->exportPortable(),v->choosePortable());
         buttonRow(new int[]{R.string.bundle_export,R.string.bundle_import},v->exportBundle(),v->chooseBundle());
         section(R.string.ui_identification);
+        profileFields();
         label(t(R.string.company),16);company=edit(R.string.company);label(t(R.string.domain),16);domain=edit(R.string.domain);
         domain.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
         permission=new CheckBox(this);permission.setText(R.string.permission);permission.setMinimumHeight(dp(48));addFieldHelp(content,permission,t(R.string.permission),fieldHelpIndex(R.string.permission),null);
