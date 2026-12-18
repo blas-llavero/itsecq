@@ -110,6 +110,12 @@ public final class SmokeInstrumentation extends Instrumentation {
             result.putString("smoke","ITSECQ_SMOKE_FAIL");
             result.putString("stage",stage);
             result.putString("failureType",failure.getClass().getSimpleName());
+            Throwable cause=failure;
+            for(int depth=0;depth<6&&cause.getCause()!=null;depth++)cause=cause.getCause();
+            result.putString("rootType",cause.getClass().getSimpleName());
+            int frame=0;
+            for(StackTraceElement line:cause.getStackTrace())if(line.getClassName().startsWith("org.itsecq.android.")&&frame<4)
+                result.putString("frame"+frame++,line.getClassName()+"."+line.getMethodName()+"@"+line.getLineNumber());
             finish(Activity.RESULT_CANCELED,result);
         }
     }
@@ -716,14 +722,27 @@ public final class SmokeInstrumentation extends Instrumentation {
             final String company="CI synthetic interactive",scope="CI test scope",domain="example.invalid";
             mainCheck(()->{
                 requiredField(a,R.string.company).setText(company);
-                ((android.widget.Spinner)content(a).findViewWithTag("company-size")).setSelection(1);
-                ((android.widget.Spinner)content(a).findViewWithTag("company-sector")).setSelection(4);
+                stage="ui-company-size";
+                ((MainActivity)a).sizeSelector().setSelection(1);
+                stage="ui-company-sector";
+                ((MainActivity)a).sectorSelector().setSelection(4);
+                stage="ui-scope-fields";
                 requiredField(a,R.string.enterprise_scope).setText(scope);
                 requiredField(a,R.string.domain).setText(domain);
                 // Consent flags are set only for a local save/load test.
                 // No domain check or network audit is started.
                 requiredCheck(a,R.string.enterprise_authorization).setChecked(true);
                 requiredCheck(a,R.string.permission).setChecked(true);
+            });
+            stage="ui-profile-filter";
+            mainCheck(()->{
+                MainActivity screen=(MainActivity)a;
+                require(screen.sizeSelector().getSelectedItemPosition()==1&&screen.sectorSelector().getSelectedItemPosition()==4,"Profile selection");
+                require(!screen.inventoryVisible(5)&&screen.inventoryVisible(2),"School inventory");
+                screen.fullSelector().performClick();
+                require(screen.inventoryVisible(5),"Full inventory on demand");
+                screen.fullSelector().performClick();
+                require(!screen.inventoryVisible(5),"Return to profile");
             });
             stage="ui-sbom-import";
             File sbom=new File(ctx.getCacheDir(),"ci-inventory.json");
@@ -877,8 +896,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             stage="ui-recreate-prepare";
             mainCheck(()->{
                 requiredField(first,R.string.company).setText("CI català 例");
-                ((android.widget.Spinner)content(first).findViewWithTag("company-size")).setSelection(2);
-                ((android.widget.Spinner)content(first).findViewWithTag("company-sector")).setSelection(3);
+                ((MainActivity)first).sizeSelector().setSelection(2);
+                ((MainActivity)first).sectorSelector().setSelection(3);
                 requiredField(first,R.string.domain).setText("example.invalid");
                 requiredField(first,R.string.enterprise_scope).setText("Initial fixture");
                 CheckBox scope=requiredCheck(first,R.string.enterprise_authorization);
@@ -898,8 +917,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             verifyMode(restored,true);
             mainCheck(()->{
                 require("ca".equals(restored.getResources().getConfiguration().getLocales().get(0).getLanguage()),"Applied locale");
-                require(((android.widget.Spinner)content(restored).findViewWithTag("company-size")).getSelectedItemPosition()==2,"Recreated size");
-                require(((android.widget.Spinner)content(restored).findViewWithTag("company-sector")).getSelectedItemPosition()==3,"Recreated sector");
+                require(((MainActivity)restored).sizeSelector().getSelectedItemPosition()==2,"Recreated size");
+                require(((MainActivity)restored).sectorSelector().getSelectedItemPosition()==3,"Recreated sector");
                 require("CI català 例".contentEquals(requiredField(restored,R.string.company).getText()),"Recreated company");
                 require("example.invalid".contentEquals(requiredField(restored,R.string.domain).getText()),"Recreated domain");
                 require("Revised fixture".contentEquals(requiredField(restored,R.string.enterprise_scope).getText()),"Recreated scope");

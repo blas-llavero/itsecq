@@ -3543,14 +3543,18 @@ public class MainActivity extends Activity {
         // Retained only in memory across configuration changes; process death clears evidence.
     }
     private Spinner sizeChoice,sectorChoice;
+    Spinner sizeSelector(){return sizeChoice;}
+    Spinner sectorSelector(){return sectorChoice;}
+    CheckBox fullSelector(){return showEverything;}
+    boolean inventoryVisible(int index){return assetCards[index].getVisibility()==View.VISIBLE;}
     private CheckBox showEverything;
     private TextView profileCount;
     private LinearLayout profileLinks;
     private View[] assetCards,controlCards;
-    private Spinner profileChoice(int title,int values,String tag){
+    private Spinner profileChoice(int title,int values){
         label(t(title),16);
         Spinner field=new Spinner(this);
-        field.setTag(tag);field.setContentDescription(t(title));
+        field.setContentDescription(t(title));
         field.setAdapter(styledChoices(getResources().getStringArray(values)));
         styleSpinner(field);content.addView(field);
         field.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
@@ -3560,8 +3564,8 @@ public class MainActivity extends Activity {
         return field;
     }
     private void profileFields(){
-        sizeChoice=profileChoice(R.string.profile_size,R.array.company_sizes,"company-size");
-        sectorChoice=profileChoice(R.string.profile_sector,R.array.company_sectors,"company-sector");
+        sizeChoice=profileChoice(R.string.profile_size,R.array.company_sizes);
+        sectorChoice=profileChoice(R.string.profile_sector,R.array.company_sectors);
         showEverything=new CheckBox(this);
         showEverything.setTag("company-full");showEverything.setText(R.string.profile_full);
         showEverything.setMinimumHeight(dp(48));showEverything.setTextColor(INK);
