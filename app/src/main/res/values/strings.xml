@@ -520,4 +520,7 @@
     <string name="guide_wiki">Wikipedia · Concepts</string>
     <string name="guide_vendor">Proprietary systems · Official guides</string>
     <string name="guide_technical">Free software and other technical guides</string>
+    <string name="restore_summary">Selected: %1$d of %2$d · Free slots: %3$d</string>
+    <string name="restore_all">Select all</string>
+    <string name="restore_none">Clear selection</string>
 </resources>

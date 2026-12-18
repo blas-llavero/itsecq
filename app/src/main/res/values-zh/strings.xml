@@ -520,4 +520,7 @@
     <string name="guide_wiki">维基百科 · 概念</string>
     <string name="guide_vendor">专有系统 · 官方指南</string>
     <string name="guide_technical">自由软件及其他技术指南</string>
+    <string name="restore_summary">已选 %1$d 项，共 %2$d 项 · 可用位置：%3$d</string>
+    <string name="restore_all">全选</string>
+    <string name="restore_none">取消全选</string>
 </resources>

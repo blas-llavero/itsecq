@@ -520,4 +520,7 @@
     <string name="guide_wiki">विकिपीडिया · अवधारणाएँ</string>
     <string name="guide_vendor">स्वामित्व वाले सिस्टम · आधिकारिक गाइड</string>
     <string name="guide_technical">मुक्त सॉफ़्टवेयर और अन्य तकनीकी गाइड</string>
+    <string name="restore_summary">चयनित: %2$d में से %1$d · खाली स्थान: %3$d</string>
+    <string name="restore_all">सभी चुनें</string>
+    <string name="restore_none">चयन रद्द करें</string>
 </resources>

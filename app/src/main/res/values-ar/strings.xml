@@ -520,4 +520,7 @@
     <string name="guide_wiki">ويكيبيديا · المفاهيم</string>
     <string name="guide_vendor">أنظمة احتكارية · أدلة رسمية</string>
     <string name="guide_technical">البرمجيات الحرة وأدلة تقنية أخرى</string>
+    <string name="restore_summary">المحدد: %1$d من %2$d · الأماكن المتاحة: %3$d</string>
+    <string name="restore_all">تحديد الكل</string>
+    <string name="restore_none">إلغاء التحديد</string>
 </resources>

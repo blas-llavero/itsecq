@@ -1,3 +1,9 @@
+## 2026-12-18 · v0.1.149-alpha · versionCode 150
+
+Restore selected audits from a validated portable bundle by position. Keep the existing default when all entries fit. Otherwise start with none selected and enforce available capacity. Preferences are optional and can be restored independently. Existing records remain in place. Android smoke tests cover duplicate labels, capacity, toggle actions and reopening a guide with Firefox selected.
+
+Temporary test APKs use a separate package per version since 0.1.148. Transfer data using a portable backup and retain the original installation until verified. Permanent signing and physical-device verification remain pending.
+
 ## 2026-12-17 · v0.1.144-alpha · versionCode 145
 
 Organized all 12 inventory and 30 control guides into Wikipedia background, official proprietary documentation and other technical resources in all ten interface languages. Added 38 Wikipedia links and 35 Microsoft, Apple and Cisco Meraki references. Smoke tests require three sections for each topic, complete URL coverage and representative demo links. References open on demand without form data.

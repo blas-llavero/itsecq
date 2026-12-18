@@ -520,4 +520,7 @@
     <string name="guide_wiki">Wikipédia · Notions</string>
     <string name="guide_vendor">Systèmes propriétaires · Guides officiels</string>
     <string name="guide_technical">Logiciels libres et autres guides techniques</string>
+    <string name="restore_summary">Sélection : %1$d sur %2$d · Places libres : %3$d</string>
+    <string name="restore_all">Tout sélectionner</string>
+    <string name="restore_none">Tout désélectionner</string>
 </resources>

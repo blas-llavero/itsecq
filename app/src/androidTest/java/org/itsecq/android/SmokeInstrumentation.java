@@ -971,6 +971,35 @@ public final class SmokeInstrumentation extends Instrumentation {
                     for(int key:new int[]{R.string.demo_load,R.string.settings,R.string.vault_save,R.string.recovery_title,R.string.bundle_export,R.string.bundle_import,R.string.evolution_title})
                         if(button(content,activity.getString(key))==null)throw new AssertionError("Missing action");
                     if(guideButtons(content)!=42)throw new AssertionError("All worksheet guide buttons");
+                    java.util.List<String> labels=java.util.Arrays.asList("A","A");
+                    BackupBundle sample=new BackupBundle("{}",java.util.Arrays.asList("first","second"));
+                    for(int opening=0;opening<2;opening++){
+                        require(button(content,"📖").performClick(),"Open guide");
+                        AlertDialog guide=((MainActivity)activity).currentWorksheetDialog();
+                        CheckBox reader=checkbox(guide.getWindow().getDecorView(),activity.getString(R.string.guide_firefox));
+                        require(reader!=null&&reader.isChecked(),"Firefox default on every opening");
+                        reader.performClick();
+                        require(!reader.isChecked(),"Temporary reader opt-out");
+                        guide.dismiss();
+                    }
+                    RestorePicker picker=new RestorePicker(activity,labels,1);
+                    android.widget.Button apply=new android.widget.Button(activity);
+                    picker.bind(apply);
+                    require(!apply.isEnabled()&&!picker.toggle.isEnabled(),"No automatic partial restore");
+                    picker.rows.get(1).performClick();
+                    require(apply.isEnabled()&&!picker.rows.get(0).isEnabled(),"Capacity limit");
+                    require(picker.selection(sample).audits.equals(java.util.Collections.singletonList("second")),"Restore by index");
+                    picker.toggle.performClick();
+                    require(!apply.isEnabled()&&picker.rows.get(0).isEnabled(),"Clear selection");
+                    RestorePicker full=new RestorePicker(activity,labels,0);
+                    full.prefs.performClick();
+                    require(full.valid()&&full.selection(sample).audits.isEmpty(),"Preferences only");
+                    RestorePicker all=new RestorePicker(activity,labels,2);
+                    require(all.selection(sample).audits.equals(sample.audits)&&!all.prefs.isChecked(),"Default restore");
+                    all.toggle.performClick();
+                    require(!all.valid(),"No empty restore");
+                    all.toggle.performClick();
+                    require(all.selection(sample).audits.equals(sample.audits),"Select all");
                     android.net.ConnectivityManager manager=activity.getSystemService(android.net.ConnectivityManager.class);
                     if(manager!=null&&manager.getActiveNetwork()==null){
                         Button refresh=button(content,activity.getString(R.string.feed_refresh));

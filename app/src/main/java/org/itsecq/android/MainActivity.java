@@ -2335,37 +2335,35 @@ public class MainActivity extends Activity {
                     if(!alive())return;waiting.dismiss();vaultBusy=false;
                     if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground)return;
                     if(bundle==null||available<0){info(R.string.bundle_import,t(R.string.bundle_error));return;}
-                    if(bundle.audits.size()>available){info(R.string.bundle_import,getString(R.string.bundle_capacity,bundle.audits.size(),available));return;}
-                    previewBundle(bundle,rev,fg);
+                    previewBundle(bundle,rev,fg,available);
                 });
             });
         });
     }
-    private void previewBundle(BackupBundle bundle,int rev,int fg){
+    private void previewBundle(BackupBundle bundle,int rev,int fg,int available){
         try{
             org.json.JSONObject config=new org.json.JSONObject(bundle.config);
             if(config.getInt("schema")!=1)throw new java.io.IOException("Config schema");
             String lang=config.getString("language"),chat=config.getString("chatModel"),local=config.getString("localModel");
             boolean auto=config.getBoolean("automaticMode");
             if((!"auto".equals(lang)&&!supported(lang))||chat.isEmpty()||local.isEmpty()||chat.length()>250||local.length()>250)throw new java.io.IOException("Config");
-            StringBuilder details=new StringBuilder(t(R.string.bundle_confirm)).append("\n\n");
+            java.util.List<String> labels=new java.util.ArrayList<>();
             for(String json:bundle.audits){
                 if(json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>AuditVault.MAX)throw new java.io.IOException("Size");
                 Worksheet old=decode(json);
                 if(old.company.trim().isEmpty()||old.scope.trim().isEmpty())throw new java.io.IOException("Scope");
                 for(Asset row:old.records)if(!old.company.equals(row.company)||!old.scope.equals(row.scope))throw new java.io.IOException("Scope");
                 if(old.imported!=null&&(!old.company.equals(old.importedCompany)||!old.scope.equals(old.importedScope)))throw new java.io.IOException("Scope");
-                details.append(old.auditName).append(" | ").append(old.company).append("\n").append(old.scope).append("\n\n");
+                labels.add(old.auditName+" | "+old.company+"\n"+old.scope);
             }
-            LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(10),dp(18),dp(10));
-            TextView desc=new TextView(this);desc.setText(details.toString());desc.setTextIsSelectable(true);panel.addView(desc);
-            CheckBox prefs=new CheckBox(this);prefs.setText(R.string.bundle_preferences);prefs.setChecked(false);panel.addView(prefs);
-            ScrollView scroll=new ScrollView(this);scroll.addView(panel);
-            new AlertDialog.Builder(this).setTitle(getString(R.string.bundle_count,bundle.audits.size())).setView(scroll)
+            RestorePicker picker=new RestorePicker(this,labels,available);
+            AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.bundle_import).setView(picker)
                 .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{
-                    if(worksheetBusy()||rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground)return;
-                    saveBundle(bundle,prefs.isChecked(),lang,auto,chat,local);
-                }).show();
+                    if(worksheetBusy()||rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground||!picker.valid())return;
+                    saveBundle(picker.selection(bundle),picker.prefs.isChecked(),lang,auto,chat,local);
+                }).create();
+            dialog.show();
+            picker.bind(dialog.getButton(AlertDialog.BUTTON_POSITIVE));
         }catch(Exception e){info(R.string.bundle_import,t(R.string.bundle_error));}
     }
     private void saveBundle(BackupBundle bundle,boolean restorePrefs,String lang,boolean auto,String chat,String local){

@@ -520,4 +520,7 @@
     <string name="guide_wiki">Wikipédia · Conceitos</string>
     <string name="guide_vendor">Sistemas proprietários · Guias oficiais</string>
     <string name="guide_technical">Software livre e outros guias técnicos</string>
+    <string name="restore_summary">Selecionadas: %1$d de %2$d · Vagas livres: %3$d</string>
+    <string name="restore_all">Selecionar todas</string>
+    <string name="restore_none">Desmarcar todas</string>
 </resources>

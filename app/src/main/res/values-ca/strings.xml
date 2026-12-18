@@ -520,4 +520,7 @@
     <string name="guide_wiki">Viquipèdia · Conceptes</string>
     <string name="guide_vendor">Sistemes propietaris · Guies oficials</string>
     <string name="guide_technical">Programari lliure i altres guies tècniques</string>
+    <string name="restore_summary">Seleccionades: %1$d de %2$d · Places lliures: %3$d</string>
+    <string name="restore_all">Selecciona-les totes</string>
+    <string name="restore_none">Desmarca-les totes</string>
 </resources>
