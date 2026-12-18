@@ -235,5 +235,17 @@ timeout -k 10s 300s "$adb" shell am instrument -w -r -e isolatedFixture true \
     org.itsecq.android.test/org.itsecq.android.SmokeInstrumentation | tr -d '\r' | tee -a "$report"
 grep -Fxq 'INSTRUMENTATION_RESULT: smoke=ITSECQ_SMOKE_PASS' "$report"
 grep -Fxq 'INSTRUMENTATION_CODE: -1' "$report"
+trial=app/build/outputs/apk/trial/app-trial.apk
+if [[ "$api" == 35 && -f "$trial" ]]; then
+    enter_stage side-by-side
+    timeout -k 5s 120s "$adb" install "$trial"
+    trial_id="$("$sdk/build-tools/35.0.0/aapt" dump badging "$trial" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+    [[ "$trial_id" =~ ^org\.itsecq\.android\.trial\.v[0-9]+$ ]]
+    fixture_adb shell pm path org.itsecq.android | grep '^package:'
+    fixture_adb shell am start -W -n "$trial_id/org.itsecq.android.MainActivity" | tr -d '\r' | grep -Fx 'Status: ok'
+    sleep 3
+    fixture_adb shell pidof "$trial_id"
+    note "ITSECQ_SIDE_BY_SIDE_PASS"
+fi
 enter_stage passed
 note "Smoke validation passed"

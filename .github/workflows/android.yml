@@ -157,7 +157,7 @@ jobs:
       - name: Lint and build
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug :app:assembleRelease
       - name: Build native Android smoke test APK
-        run: gradle --no-daemon :app:assembleDebugAndroidTest
+        run: gradle --no-daemon :app:assembleDebugAndroidTest :app:assembleTrial
       - name: Android API 35 emulator smoke tests
         run: bash tools/android_smoke_ci.sh 35
       - name: Checksum
@@ -186,7 +186,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           if [[ -z "$EXPECTED_CERT$STORE_B64$STORE_PASSWORD" ]]; then
             echo "::warning::Temporary test signature. Not suitable for upgrade distribution."
-            cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+            cp app/build/outputs/apk/trial/app-trial.apk "$apk"
             echo "kind=test" >> "$GITHUB_ENV"
           else
             [[ "$EXPECTED_CERT" =~ ^[0-9a-fA-F]{64}$ && -n "$STORE_B64" && -n "$STORE_PASSWORD" ]]
