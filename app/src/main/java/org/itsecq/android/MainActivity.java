@@ -1977,7 +1977,7 @@ public class MainActivity extends Activity {
     private Worksheet decode(String json)throws Exception{
         org.json.JSONObject root=SourcePayload.parseObject(json,AuditVault.MAX);
         if(root.getInt("schema")!=1)throw new java.io.IOException("Schema");
-        Worksheet w=new Worksheet();w.company=root.getString("company");w.domain=root.getString("domain");w.scope=root.getString("scope");w.auditName=root.optString("auditName",w.company);
+        Worksheet w=new Worksheet();w.savedUtc=root.optString("savedUtc","");w.company=root.getString("company");w.domain=root.getString("domain");w.scope=root.getString("scope");w.auditName=root.optString("auditName",w.company);
         w.language=effectiveLanguage;w.observation="";w.needsRecheck=true;w.importedCompany="";w.importedScope="";
         org.json.JSONArray c=root.getJSONArray("controls"),a=root.getJSONArray("categories"),r=root.getJSONArray("records");
         if(c.length()!=statuses.length||a.length()!=assetStates.length||r.length()>100)throw new java.io.IOException("Shape");
@@ -2325,22 +2325,22 @@ public class MainActivity extends Activity {
             vaultBusy=true;
             AlertDialog waiting=new AlertDialog.Builder(this).setTitle(R.string.bundle_import).setMessage(R.string.vault_busy).setCancelable(false).create();waiting.show();
             vaultExecutor.execute(()->{
-                BackupBundle result=null;byte[] plain=null;int room=-1;
+                BackupBundle result=null;byte[] plain=null;AuditVault.RestorePlan scan=null;
                 try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
                     plain=PortableAudit.decryptPayload(BackupBundle.read(in),pass,true);result=BackupBundle.decode(plain);
-                    room=AuditVault.MAX_SLOTS-vault.list().size();
+                    scan=vault.planRestore(result.audits);
                 }catch(Exception ignored){}finally{java.util.Arrays.fill(pass,'\0');if(plain!=null)java.util.Arrays.fill(plain,(byte)0);}
-                final BackupBundle bundle=result;final int available=room;
+                final BackupBundle bundle=result;final AuditVault.RestorePlan plan=scan;
                 runOnUiThread(()->{
                     if(!alive())return;waiting.dismiss();vaultBusy=false;
                     if(rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground)return;
-                    if(bundle==null||available<0){info(R.string.bundle_import,t(R.string.bundle_error));return;}
-                    previewBundle(bundle,rev,fg,available);
+                    if(bundle==null||plan==null||plan.room<0){info(R.string.bundle_import,t(R.string.bundle_error));return;}
+                    previewBundle(bundle,rev,fg,plan);
                 });
             });
         });
     }
-    private void previewBundle(BackupBundle bundle,int rev,int fg,int available){
+    private void previewBundle(BackupBundle bundle,int rev,int fg,AuditVault.RestorePlan plan){
         try{
             org.json.JSONObject config=new org.json.JSONObject(bundle.config);
             if(config.getInt("schema")!=1)throw new java.io.IOException("Config schema");
@@ -2348,19 +2348,30 @@ public class MainActivity extends Activity {
             boolean auto=config.getBoolean("automaticMode");
             if((!"auto".equals(lang)&&!supported(lang))||chat.isEmpty()||local.isEmpty()||chat.length()>250||local.length()>250)throw new java.io.IOException("Config");
             java.util.List<String> labels=new java.util.ArrayList<>();
+            java.util.List<String> fresh=new java.util.ArrayList<>(),skipped=new java.util.ArrayList<>();
+            int position=0;
             for(String json:bundle.audits){
                 if(json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>AuditVault.MAX)throw new java.io.IOException("Size");
                 Worksheet old=decode(json);
                 if(old.company.trim().isEmpty()||old.scope.trim().isEmpty())throw new java.io.IOException("Scope");
                 for(Asset row:old.records)if(!old.company.equals(row.company)||!old.scope.equals(row.scope))throw new java.io.IOException("Scope");
                 if(old.imported!=null&&(!old.company.equals(old.importedCompany)||!old.scope.equals(old.importedScope)))throw new java.io.IOException("Scope");
-                labels.add(old.auditName+" | "+old.company+"\n"+old.scope);
+                String label=old.auditName+" | "+old.company+"\n"+old.scope;
+                try{
+                    java.time.Instant saved=java.time.Instant.parse(old.savedUtc);
+                    label+="\n"+java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM)
+                        .withLocale(getResources().getConfiguration().getLocales().get(0))
+                        .withZone(java.time.ZoneId.systemDefault()).format(saved);
+                }catch(java.time.DateTimeException ignored){/* Legacy records can lack a date. */}
+                if(plan.include[position++]){fresh.add(json);labels.add(label);}
+                else skipped.add(label);
             }
-            RestorePicker picker=new RestorePicker(this,labels,available);
+            BackupBundle candidates=new BackupBundle(bundle.config,fresh);
+            RestorePicker picker=new RestorePicker(this,labels,plan.room,skipped,plan.unreadable);
             AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.bundle_import).setView(picker)
                 .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.language_apply,(d,w)->{
                     if(worksheetBusy()||rev!=scopeRevision||fg!=collectorForegroundRevision||!guidanceForeground||!picker.valid())return;
-                    saveBundle(picker.selection(bundle),picker.prefs.isChecked(),lang,auto,chat,local);
+                    saveBundle(picker.selection(candidates),picker.prefs.isChecked(),lang,auto,chat,local);
                 }).create();
             dialog.show();
             picker.bind(dialog.getButton(AlertDialog.BUTTON_POSITIVE));
@@ -2372,7 +2383,7 @@ public class MainActivity extends Activity {
         vaultExecutor.execute(()->{
             boolean ok=false,settingsOk=true;
             try{
-                vault.saveMany(bundle.audits);ok=true;
+                vault.saveUnique(bundle.audits);ok=true;
                 if(restorePrefs){
                     boolean localOk=localAiPrefs().edit().putString("model",local).commit();
                     boolean generalOk=getSharedPreferences("settings",MODE_PRIVATE).edit().putString("language",lang).putBoolean("automatic_mode",auto).putString("ai_model",chat).commit();
@@ -2955,7 +2966,7 @@ public class MainActivity extends Activity {
     private String effectiveLanguage = "en";
     private static final class Worksheet {
         String company, domain, language, observation;
-        String auditName="";
+        String auditName="",savedUtc="";
         String[] notes, assetNotes;
         int[] states, assetStates;
         String scope;

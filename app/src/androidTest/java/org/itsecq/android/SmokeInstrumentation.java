@@ -449,8 +449,15 @@ public final class SmokeInstrumentation extends Instrumentation {
         String baseline=fixture("CI existing"),id=vault.saveNew(baseline);
         try{
             String a=fixture("CI imported A"),b=fixture("CI imported B");
-            vault.saveMany(Arrays.asList(a,b));
+            AuditVault.RestorePlan plan=vault.planRestore(Arrays.asList(baseline,a,a,b,baseline));
+            require(Arrays.equals(plan.include,new boolean[]{false,true,false,true,false}),"Existing and repeated entries");
+            require(plan.room==AuditVault.MAX_SLOTS-1&&plan.unreadable==0,"Restore capacity");
+            vault.saveUnique(Arrays.asList(a,b));
             require(vault.list().size()==3,"Additive restore");
+            require(Arrays.equals(vault.planRestore(Arrays.asList(a,b)).include,new boolean[]{false,false}),"Repeated import");
+            boolean rejected=false;
+            try{vault.saveUnique(Arrays.asList(fixture("CI fresh"),b));}catch(IOException expected){rejected=true;}
+            require(rejected&&vault.list().size()==3,"Recheck before writing");
             require(vault.exportAll().containsAll(Arrays.asList(baseline,a,b)),"Export all");
             require(baseline.equals(vault.read(slot(vault,id))),"Existing slot unchanged");
             // First item can be written, second exceeds the slot limit. Ordinary

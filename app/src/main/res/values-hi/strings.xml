@@ -523,4 +523,6 @@
     <string name="restore_summary">चयनित: %2$d में से %1$d · खाली स्थान: %3$d</string>
     <string name="restore_all">सभी चुनें</string>
     <string name="restore_none">चयन रद्द करें</string>
+    <string name="restore_skipped">छोड़ी गई समान प्रतियाँ: %1$d · दिखाएँ या छिपाएँ</string>
+    <string name="restore_unreadable">इन सहेजे गए ऑडिट की तुलना नहीं हो सकी: %1$d। चयन जाँचें।</string>
 </resources>

@@ -1,3 +1,7 @@
+## v0.1.150-alpha · versionCode 151
+
+Portable bundle recovery excludes identical saved records and repeated entries within the same file. Review skipped records separately and compare local save times. Changed revisions remain eligible. Recheck under the vault lock before writing. Unreadable records occupy capacity and trigger a warning. Existing copies are retained.
+
 ## 2026-12-18 · v0.1.149-alpha · versionCode 150
 
 Restore selected audits from a validated portable bundle by position. Keep the existing default when all entries fit. Otherwise start with none selected and enforce available capacity. Preferences are optional and can be restored independently. Existing records remain in place. Android smoke tests cover duplicate labels, capacity, toggle actions and reopening a guide with Firefox selected.

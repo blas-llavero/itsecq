@@ -523,4 +523,6 @@
     <string name="restore_summary">Sélection : %1$d sur %2$d · Places libres : %3$d</string>
     <string name="restore_all">Tout sélectionner</string>
     <string name="restore_none">Tout désélectionner</string>
+    <string name="restore_skipped">Doublons exacts ignorés : %1$d · Afficher ou masquer</string>
+    <string name="restore_unreadable">Audits enregistrés impossibles à comparer : %1$d. Vérifiez la sélection.</string>
 </resources>

@@ -16,6 +16,9 @@ final class RestorePicker extends LinearLayout {
     private Button apply;
 
     RestorePicker(Context context,List<String> labels,int room){
+        this(context,labels,room,java.util.Collections.emptyList(),0);
+    }
+    RestorePicker(Context context,List<String> labels,int room,List<String> skipped,int unreadable){
         super(context);
         this.room=room;
         setOrientation(VERTICAL);
@@ -32,6 +35,22 @@ final class RestorePicker extends LinearLayout {
         TextView notice=new TextView(context);
         notice.setText(R.string.bundle_confirm);
         list.addView(notice);
+        if(unreadable>0){
+            TextView warning=new TextView(context);
+            warning.setText(context.getString(R.string.restore_unreadable,unreadable));
+            list.addView(warning);
+        }
+        if(!skipped.isEmpty()){
+            Button duplicates=new Button(context);
+            duplicates.setText(context.getString(R.string.restore_skipped,skipped.size()));
+            list.addView(duplicates);
+            TextView details=new TextView(context);
+            details.setText(android.text.TextUtils.join("\n\n",skipped));
+            details.setTextIsSelectable(true);
+            details.setVisibility(GONE);
+            list.addView(details);
+            duplicates.setOnClickListener(v->details.setVisibility(details.getVisibility()==GONE?VISIBLE:GONE));
+        }
         if(labels.size()>room){
             TextView capacity=new TextView(context);
             capacity.setText(context.getString(R.string.bundle_capacity,labels.size(),room));

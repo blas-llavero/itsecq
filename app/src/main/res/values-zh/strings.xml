@@ -523,4 +523,6 @@
     <string name="restore_summary">已选 %1$d 项，共 %2$d 项 · 可用位置：%3$d</string>
     <string name="restore_all">全选</string>
     <string name="restore_none">取消全选</string>
+    <string name="restore_skipped">已跳过 %1$d 份完全相同的副本 · 显示或隐藏</string>
+    <string name="restore_unreadable">无法比较 %1$d 份已保存的审计。请检查所选项。</string>
 </resources>

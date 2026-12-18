@@ -523,4 +523,6 @@
     <string name="restore_summary">المحدد: %1$d من %2$d · الأماكن المتاحة: %3$d</string>
     <string name="restore_all">تحديد الكل</string>
     <string name="restore_none">إلغاء التحديد</string>
+    <string name="restore_skipped">النسخ المتطابقة المتخطاة: %1$d · عرض أو إخفاء</string>
+    <string name="restore_unreadable">عمليات التدقيق المحفوظة التي تعذرت مقارنتها: %1$d. راجع التحديد.</string>
 </resources>

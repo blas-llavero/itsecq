@@ -523,4 +523,6 @@
     <string name="restore_summary">Seleccionades: %1$d de %2$d · Places lliures: %3$d</string>
     <string name="restore_all">Selecciona-les totes</string>
     <string name="restore_none">Desmarca-les totes</string>
+    <string name="restore_skipped">Duplicats exactes omesos: %1$d · Mostra o amaga</string>
+    <string name="restore_unreadable">Auditories desades que no s’han pogut comparar: %1$d. Revisa la selecció.</string>
 </resources>

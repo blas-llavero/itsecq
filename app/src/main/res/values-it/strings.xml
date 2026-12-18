@@ -523,4 +523,6 @@
     <string name="restore_summary">Selezionate: %1$d di %2$d · Posti liberi: %3$d</string>
     <string name="restore_all">Seleziona tutte</string>
     <string name="restore_none">Deseleziona tutte</string>
+    <string name="restore_skipped">Duplicati esatti ignorati: %1$d · Mostra o nascondi</string>
+    <string name="restore_unreadable">Audit salvati che non è stato possibile confrontare: %1$d. Controlla la selezione.</string>
 </resources>

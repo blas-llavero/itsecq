@@ -523,4 +523,6 @@
     <string name="restore_summary">Ausgewählt: %1$d von %2$d · Freie Plätze: %3$d</string>
     <string name="restore_all">Alle auswählen</string>
     <string name="restore_none">Auswahl aufheben</string>
+    <string name="restore_skipped">Identische Kopien übersprungen: %1$d · Ein- oder ausblenden</string>
+    <string name="restore_unreadable">Nicht vergleichbare gespeicherte Audits: %1$d. Auswahl prüfen.</string>
 </resources>

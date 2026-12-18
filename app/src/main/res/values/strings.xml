@@ -523,4 +523,6 @@
     <string name="restore_summary">Selected: %1$d of %2$d · Free slots: %3$d</string>
     <string name="restore_all">Select all</string>
     <string name="restore_none">Clear selection</string>
+    <string name="restore_skipped">Exact duplicates skipped: %1$d · Show or hide</string>
+    <string name="restore_unreadable">Saved audits that could not be compared: %1$d. Check the selection.</string>
 </resources>

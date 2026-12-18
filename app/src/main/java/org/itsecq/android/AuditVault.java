@@ -145,6 +145,39 @@ final class AuditVault {
         }
         if(!batch.delete())throw new IOException("Restore directory cleanup");
     }
+    static final class RestorePlan {
+        final int room, unreadable;
+        final boolean[] include;
+        RestorePlan(int room,int unreadable,boolean[] include){
+            this.room=room;this.unreadable=unreadable;this.include=include;
+        }
+    }
+
+    // Exact equality only. Keep the bounded input in memory, read one local slot at a time.
+    RestorePlan planRestore(java.util.List<String> incoming)throws Exception{
+        synchronized(LOCK){
+            java.util.Set<String> keys=ids();
+            java.util.Set<String> pending=new java.util.HashSet<>(incoming);
+            int unreadable=0;
+            for(String key:keys){
+                try{pending.remove(new AuditVault(directory,key).loadInternal());}
+                catch(Exception e){unreadable++;}
+            }
+            boolean[] include=new boolean[incoming.size()];
+            for(int i=0;i<include.length;i++)include[i]=pending.remove(incoming.get(i));
+            return new RestorePlan(MAX_SLOTS-keys.size(),unreadable,include);
+        }
+    }
+
+    void saveUnique(java.util.List<String> audits)throws Exception{
+        synchronized(LOCK){
+            if(audits.isEmpty())return;
+            RestorePlan current=planRestore(audits);
+            for(boolean keep:current.include)if(!keep)throw new IOException("Restore selection changed");
+            saveMany(audits);
+        }
+    }
+
     void saveMany(java.util.List<String> audits)throws Exception{
         synchronized(LOCK){
             if(audits.size()>MAX_SLOTS-ids().size())throw new IOException("Slot limit");
