@@ -3165,15 +3165,13 @@ public class MainActivity extends Activity {
         guideText(panel,t(R.string.field_help_example)+" · "+t(asset?R.string.asset_note:R.string.evidence),true);
         guideText(panel,getResources().getStringArray(asset?R.array.field_help_asset_examples:R.array.field_help_control_examples)[index],false);
         guideText(panel,t(R.string.guide_external),true);
-        android.content.SharedPreferences reader=getSharedPreferences("manual_reader",MODE_PRIVATE);
         CheckBox firefox=new CheckBox(this);
         firefox.setText(t(R.string.guide_firefox));firefox.setTextColor(INK);
-        firefox.setChecked(reader.getBoolean("firefox",false));
+        firefox.setChecked(true);
         panel.addView(firefox,verticalParams(4,4));
         View hint=guideText(panel,t(R.string.guide_translate),false);
         hint.setVisibility(firefox.isChecked()?View.VISIBLE:View.GONE);
         firefox.setOnCheckedChangeListener((button,enabled)->{
-            reader.edit().putBoolean("firefox",enabled).apply();
             hint.setVisibility(enabled?View.VISIBLE:View.GONE);
         });
         int previousSection=0;
