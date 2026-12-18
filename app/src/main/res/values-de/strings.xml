@@ -525,4 +525,32 @@
     <string name="restore_none">Auswahl aufheben</string>
     <string name="restore_skipped">Identische Kopien übersprungen: %1$d · Ein- oder ausblenden</string>
     <string name="restore_unreadable">Nicht vergleichbare gespeicherte Audits: %1$d. Auswahl prüfen.</string>
+    <string name="profile_size">Unternehmensgröße</string>
+    <string name="profile_sector">Branche</string>
+    <string name="profile_full">Alle Kategorien und Kontrollen anzeigen</string>
+    <string name="profile_count">Sichtbar: %1$d/12 Kategorien und %2$d/30 Kontrollen. Der Bericht enthält alle Kontrollen. Antworten bleiben sichtbar.</string>
+    <string-array name="company_sizes">
+        <item>Alle Größen</item>
+        <item>Klein</item>
+        <item>Mittel</item>
+        <item>Groß</item>
+    </string-array>
+    <string-array name="company_sectors">
+        <item>Allgemein oder sonstige</item>
+        <item>Handel · Kassen und Onlineshops</item>
+        <item>Gastgewerbe · Buchungen und Gäste-WLAN</item>
+        <item>Gesundheit · Patientenakten und Medizingeräte</item>
+        <item>Bildung · Lernkonten und Lernplattformen</item>
+        <item>Industrie · Fertigung und Fernwartung</item>
+        <item>Bau · Baustellengeräte und Pläne</item>
+        <item>Transport und Logistik · Flotten und Ortung</item>
+        <item>Finanzen und Versicherungen · Transaktionen und Kundenkonten</item>
+        <item>Dienstleistungen · Kundenakten und Heimarbeit</item>
+        <item>Software und IT · Code, APIs und Bereitstellung</item>
+        <item>Datenanalyse · Datenflüsse und Datenbanken</item>
+        <item>Öffentliche Verwaltung · Bürgerdienste und Register</item>
+        <item>Landwirtschaft · Sensoren und Bewässerung</item>
+        <item>Energie und Versorgung · Leitsysteme und Kontinuität</item>
+        <item>Gemeinnützige Organisationen · Spender und Ehrenamtliche</item>
+    </string-array>
 </resources>

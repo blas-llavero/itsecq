@@ -525,4 +525,32 @@
     <string name="restore_none">إلغاء التحديد</string>
     <string name="restore_skipped">النسخ المتطابقة المتخطاة: %1$d · عرض أو إخفاء</string>
     <string name="restore_unreadable">عمليات التدقيق المحفوظة التي تعذرت مقارنتها: %1$d. راجع التحديد.</string>
+    <string name="profile_size">حجم الشركة</string>
+    <string name="profile_sector">قطاع النشاط</string>
+    <string name="profile_full">عرض جميع الفئات والضوابط</string>
+    <string name="profile_count">المعروض: %1$d من 12 فئة و%2$d من 30 ضابطًا. يشمل التقرير جميع الضوابط وتبقى الإجابات ظاهرة.</string>
+    <string-array name="company_sizes">
+        <item>جميع الأحجام</item>
+        <item>صغيرة</item>
+        <item>متوسطة</item>
+        <item>كبيرة</item>
+    </string-array>
+    <string-array name="company_sectors">
+        <item>عام أو غير ذلك</item>
+        <item>التجارة · نقاط البيع والمتاجر الإلكترونية</item>
+        <item>الضيافة والسياحة · الحجوزات وشبكات الضيوف</item>
+        <item>الصحة · سجلات المرضى والأجهزة الطبية</item>
+        <item>التعليم · حسابات الطلاب ومنصات التعلم</item>
+        <item>الصناعة · خطوط الإنتاج والصيانة عن بعد</item>
+        <item>البناء · أجهزة المواقع والمخططات</item>
+        <item>النقل والخدمات اللوجستية · الأساطيل والتتبع</item>
+        <item>التمويل والتأمين · المعاملات وحسابات العملاء</item>
+        <item>الخدمات المهنية · ملفات العملاء والعمل عن بعد</item>
+        <item>البرمجيات وتقنية المعلومات · الشفرة والواجهات والنشر</item>
+        <item>البيانات والتحليلات · تدفقات البيانات وقواعدها</item>
+        <item>الإدارة العامة · خدمات المواطنين والسجلات</item>
+        <item>الزراعة · المستشعرات والري</item>
+        <item>الطاقة والمرافق · أنظمة التحكم والاستمرارية</item>
+        <item>المنظمات غير الربحية · المتبرعون والمتطوعون</item>
+    </string-array>
 </resources>

@@ -525,4 +525,32 @@
     <string name="restore_none">Desmarcar todas</string>
     <string name="restore_skipped">Duplicados exactos omitidos: %1$d · Mostrar u ocultar</string>
     <string name="restore_unreadable">Auditorías guardadas que no se han podido comparar: %1$d. Revisa la selección.</string>
+    <string name="profile_size">Tamaño de la empresa</string>
+    <string name="profile_sector">Sector de actividad</string>
+    <string name="profile_full">Mostrar todas las categorías y controles</string>
+    <string name="profile_count">Visibles: %1$d/12 categorías y %2$d/30 controles. El informe incluye todos los controles. Las respuestas siguen visibles.</string>
+    <string-array name="company_sizes">
+        <item>Todos los tamaños</item>
+        <item>Pequeña</item>
+        <item>Mediana</item>
+        <item>Grande</item>
+    </string-array>
+    <string-array name="company_sectors">
+        <item>General u otros</item>
+        <item>Comercio · cajas y tiendas en línea</item>
+        <item>Hostelería y turismo · reservas y wifi de invitados</item>
+        <item>Salud · historiales clínicos y dispositivos médicos</item>
+        <item>Educación · cuentas del alumnado y plataformas educativas</item>
+        <item>Industria · líneas de producción y mantenimiento remoto</item>
+        <item>Construcción · dispositivos de obra y planos</item>
+        <item>Transporte y logística · flotas y seguimiento</item>
+        <item>Finanzas y seguros · transacciones y cuentas de clientes</item>
+        <item>Servicios profesionales · expedientes y teletrabajo</item>
+        <item>Software y TI · código, API y despliegue</item>
+        <item>Datos y analítica · flujos y bases de datos</item>
+        <item>Administración pública · trámites y registros</item>
+        <item>Agricultura · sensores y riego</item>
+        <item>Energía y suministros · sistemas de control y continuidad</item>
+        <item>Entidades sin ánimo de lucro · donantes y voluntariado</item>
+    </string-array>
 </resources>

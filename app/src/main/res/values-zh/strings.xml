@@ -525,4 +525,32 @@
     <string name="restore_none">取消全选</string>
     <string name="restore_skipped">已跳过 %1$d 份完全相同的副本 · 显示或隐藏</string>
     <string name="restore_unreadable">无法比较 %1$d 份已保存的审计。请检查所选项。</string>
+    <string name="profile_size">企业规模</string>
+    <string name="profile_sector">行业</string>
+    <string name="profile_full">显示所有类别和控制项</string>
+    <string name="profile_count">当前显示 %1$d/12 个类别和 %2$d/30 个控制项。报告包含所有控制项。已回答的项目保持可见。</string>
+    <string-array name="company_sizes">
+        <item>所有规模</item>
+        <item>小型</item>
+        <item>中型</item>
+        <item>大型</item>
+    </string-array>
+    <string-array name="company_sectors">
+        <item>通用或其他</item>
+        <item>零售 · 收银和网店</item>
+        <item>酒店和旅游 · 预订和访客无线网络</item>
+        <item>医疗 · 病历和医疗设备</item>
+        <item>教育 · 学生账号和学习平台</item>
+        <item>制造 · 生产线和远程维护</item>
+        <item>建筑 · 施工设备和图纸</item>
+        <item>运输和物流 · 车队和追踪</item>
+        <item>金融和保险 · 交易和客户账户</item>
+        <item>专业服务 · 客户档案和远程办公</item>
+        <item>软件和信息技术 · 代码、API 和部署</item>
+        <item>数据分析 · 数据管道和数据库</item>
+        <item>公共管理 · 政务服务和档案</item>
+        <item>农业 · 传感器和灌溉</item>
+        <item>能源和公用事业 · 控制系统和业务连续性</item>
+        <item>非营利组织 · 捐赠者和志愿者</item>
+    </string-array>
 </resources>

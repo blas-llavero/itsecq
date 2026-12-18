@@ -525,4 +525,32 @@
     <string name="restore_none">चयन रद्द करें</string>
     <string name="restore_skipped">छोड़ी गई समान प्रतियाँ: %1$d · दिखाएँ या छिपाएँ</string>
     <string name="restore_unreadable">इन सहेजे गए ऑडिट की तुलना नहीं हो सकी: %1$d। चयन जाँचें।</string>
+    <string name="profile_size">कंपनी का आकार</string>
+    <string name="profile_sector">व्यवसाय क्षेत्र</string>
+    <string name="profile_full">सभी श्रेणियाँ और नियंत्रण दिखाएँ</string>
+    <string name="profile_count">दिख रहे हैं: %1$d/12 श्रेणियाँ और %2$d/30 नियंत्रण। रिपोर्ट में सभी नियंत्रण हैं। उत्तर दिखाई देते रहेंगे।</string>
+    <string-array name="company_sizes">
+        <item>सभी आकार</item>
+        <item>छोटी</item>
+        <item>मध्यम</item>
+        <item>बड़ी</item>
+    </string-array>
+    <string-array name="company_sectors">
+        <item>सामान्य या अन्य</item>
+        <item>खुदरा · भुगतान और ऑनलाइन स्टोर</item>
+        <item>आतिथ्य · बुकिंग और अतिथि वाई-फ़ाई</item>
+        <item>स्वास्थ्य · रोगी रिकॉर्ड और चिकित्सा उपकरण</item>
+        <item>शिक्षा · छात्र खाते और शिक्षण मंच</item>
+        <item>उद्योग · उत्पादन और दूरस्थ रखरखाव</item>
+        <item>निर्माण · उपकरण और नक्शे</item>
+        <item>परिवहन और रसद · वाहन और ट्रैकिंग</item>
+        <item>वित्त और बीमा · लेनदेन और ग्राहक खाते</item>
+        <item>पेशेवर सेवाएँ · ग्राहक फ़ाइलें और दूरस्थ कार्य</item>
+        <item>सॉफ़्टवेयर और आईटी · कोड, API और परिनियोजन</item>
+        <item>डेटा और विश्लेषण · पाइपलाइन और डेटाबेस</item>
+        <item>लोक प्रशासन · नागरिक सेवाएँ और रिकॉर्ड</item>
+        <item>कृषि · सेंसर और सिंचाई</item>
+        <item>ऊर्जा और सुविधाएँ · नियंत्रण प्रणाली और निरंतरता</item>
+        <item>गैर-लाभकारी संस्थाएँ · दाता और स्वयंसेवक</item>
+    </string-array>
 </resources>

@@ -525,4 +525,32 @@
     <string name="restore_none">Desmarca-les totes</string>
     <string name="restore_skipped">Duplicats exactes omesos: %1$d · Mostra o amaga</string>
     <string name="restore_unreadable">Auditories desades que no s’han pogut comparar: %1$d. Revisa la selecció.</string>
+    <string name="profile_size">Mida de l’empresa</string>
+    <string name="profile_sector">Sector d’activitat</string>
+    <string name="profile_full">Mostra totes les categories i tots els controls</string>
+    <string name="profile_count">Visibles: %1$d/12 categories i %2$d/30 controls. L’informe inclou tots els controls. Les respostes es mantenen visibles.</string>
+    <string-array name="company_sizes">
+        <item>Totes les mides</item>
+        <item>Petita</item>
+        <item>Mitjana</item>
+        <item>Gran</item>
+    </string-array>
+    <string-array name="company_sectors">
+        <item>General o altres</item>
+        <item>Comerç · caixes i botigues en línia</item>
+        <item>Hostaleria i turisme · reserves i wifi de convidats</item>
+        <item>Salut · historials clínics i dispositius mèdics</item>
+        <item>Educació · comptes de l’alumnat i plataformes educatives</item>
+        <item>Indústria · línies de producció i manteniment remot</item>
+        <item>Construcció · dispositius d’obra i plànols</item>
+        <item>Transport i logística · flotes i seguiment</item>
+        <item>Finances i assegurances · transaccions i comptes de clients</item>
+        <item>Serveis professionals · expedients i teletreball</item>
+        <item>Programari i TI · codi, API i desplegament</item>
+        <item>Dades i analítica · fluxos i bases de dades</item>
+        <item>Administració pública · tràmits i registres</item>
+        <item>Agricultura · sensors i reg</item>
+        <item>Energia i subministraments · sistemes de control i continuïtat</item>
+        <item>Entitats sense ànim de lucre · donants i voluntariat</item>
+    </string-array>
 </resources>

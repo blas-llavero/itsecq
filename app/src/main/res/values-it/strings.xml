@@ -525,4 +525,32 @@
     <string name="restore_none">Deseleziona tutte</string>
     <string name="restore_skipped">Duplicati esatti ignorati: %1$d · Mostra o nascondi</string>
     <string name="restore_unreadable">Audit salvati che non è stato possibile confrontare: %1$d. Controlla la selezione.</string>
+    <string name="profile_size">Dimensione aziendale</string>
+    <string name="profile_sector">Settore</string>
+    <string name="profile_full">Mostra tutte le categorie e i controlli</string>
+    <string name="profile_count">Visibili: %1$d/12 categorie e %2$d/30 controlli. Il rapporto include tutti i controlli. Le risposte restano visibili.</string>
+    <string-array name="company_sizes">
+        <item>Tutte le dimensioni</item>
+        <item>Piccola</item>
+        <item>Media</item>
+        <item>Grande</item>
+    </string-array>
+    <string-array name="company_sectors">
+        <item>Generale o altro</item>
+        <item>Commercio · casse e negozi online</item>
+        <item>Turismo e ristorazione · prenotazioni e Wi-Fi ospiti</item>
+        <item>Sanità · cartelle cliniche e dispositivi medici</item>
+        <item>Istruzione · account degli studenti e piattaforme didattiche</item>
+        <item>Industria · produzione e manutenzione remota</item>
+        <item>Edilizia · dispositivi di cantiere e progetti</item>
+        <item>Trasporti e logistica · flotte e tracciamento</item>
+        <item>Finanza e assicurazioni · transazioni e conti clienti</item>
+        <item>Servizi professionali · fascicoli e lavoro remoto</item>
+        <item>Software e IT · codice, API e distribuzione</item>
+        <item>Dati e analisi · flussi e database</item>
+        <item>Pubblica amministrazione · servizi e registri</item>
+        <item>Agricoltura · sensori e irrigazione</item>
+        <item>Energia e servizi · sistemi di controllo e continuità</item>
+        <item>Terzo settore · donatori e volontari</item>
+    </string-array>
 </resources>

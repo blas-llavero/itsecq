@@ -1,3 +1,7 @@
+## v0.1.151-alpha · versionCode 152
+
+Added per-audit size and sector choices, filtered inventory and controls, three sector shortcuts and a full view. The complete assessment denominator remains unchanged. Profiles guide review only and confer no authorization or compliance status. Legacy worksheets open in full. Physical-device usability checks remain pending.
+
 ## v0.1.150-alpha · versionCode 151
 
 Portable bundle recovery excludes identical saved records and repeated entries within the same file. Review skipped records separately and compare local save times. Changed revisions remain eligible. Recheck under the vault lock before writing. Unreadable records occupy capacity and trigger a warning. Existing copies are retained.

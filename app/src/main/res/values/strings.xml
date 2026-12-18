@@ -525,4 +525,32 @@
     <string name="restore_none">Clear selection</string>
     <string name="restore_skipped">Exact duplicates skipped: %1$d · Show or hide</string>
     <string name="restore_unreadable">Saved audits that could not be compared: %1$d. Check the selection.</string>
+    <string name="profile_size">Company size</string>
+    <string name="profile_sector">Business sector</string>
+    <string name="profile_full">Show all categories and controls</string>
+    <string name="profile_count">Visible: %1$d/12 categories and %2$d/30 controls. The report includes all controls. Answered items stay visible.</string>
+    <string-array name="company_sizes">
+        <item>All sizes</item>
+        <item>Small</item>
+        <item>Medium</item>
+        <item>Large</item>
+    </string-array>
+    <string-array name="company_sectors">
+        <item>General or other</item>
+        <item>Retail · checkouts and online stores</item>
+        <item>Hospitality · reservations and guest Wi-Fi</item>
+        <item>Healthcare · patient records and medical devices</item>
+        <item>Education · student accounts and learning platforms</item>
+        <item>Manufacturing · production lines and remote maintenance</item>
+        <item>Construction · site devices and plans</item>
+        <item>Transport and logistics · fleets and tracking</item>
+        <item>Finance and insurance · transactions and customer accounts</item>
+        <item>Professional services · client files and remote work</item>
+        <item>Software and IT · code, APIs and deployment</item>
+        <item>Data and analytics · pipelines and databases</item>
+        <item>Public administration · citizen services and records</item>
+        <item>Agriculture · sensors and irrigation</item>
+        <item>Energy and utilities · control systems and continuity</item>
+        <item>Nonprofits · donors and volunteers</item>
+    </string-array>
 </resources>

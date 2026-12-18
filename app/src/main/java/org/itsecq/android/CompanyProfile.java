@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0
+package org.itsecq.android;
+
+/** Append-only profile IDs. Indices refer to asset_categories and controls, never to scores. */
+final class CompanyProfile {
+    static final String[] SIZES={"unspecified","small","medium","large"};
+    static final String[] SECTORS={"general","retail","hospitality","health","education","industry",
+        "construction","transport","finance","services","software","data","public","agriculture","energy","nonprofit"};
+    static int index(String[] keys,String key){
+        for(int i=0;i<keys.length;i++)if(keys[i].equals(key))return i;
+        return 0;
+    }
+    private static final int[][] ASSETS={
+        {},{3,8},{3,8,11},{1,4,8,11},{1,3,8},{1,8,11},{3,11},{8,11},{1,3,4,8},
+        {3,4},{1,3,8,9},{1,3,4,5,8,9},{1,4,8},{11},{1,4,11},{3,4,8}
+    };
+    private static final int[][] CONTROLS={
+        {},{2,11,13,20,22},{10,11,13,15,26},{2,4,5,10,18,26,29},{5,10,13,15,20},
+        {13,14,16,25,26,29},{11,14,26},{13,14,22,26,29},{4,5,10,13,18,22,25,28,29},
+        {5,10,14,20},{3,5,20,21,22,23},{3,4,5,10,20,21,22,23,28},{4,10,18,22,26,29},
+        {13,14,15,26},{13,14,16,18,25,26,29},{5,10,11,20,22}
+    };
+    private static final int[][] PRIORITIES={
+        {1,6,9},{13,22,11},{15,13,10},{4,5,29},{5,15,20},{13,14,29},
+        {14,26,17},{14,22,29},{18,25,28},{5,14,10},{23,22,3},{28,4,3},
+        {18,10,22},{13,15,26},{29,25,14},{5,10,11}
+    };
+    static int[] priorities(int sector){return PRIORITIES[sector].clone();}
+    private static boolean has(int[] set,int value){
+        for(int i:set)if(i==value)return true;
+        return false;
+    }
+    final boolean[] assets=new boolean[12],controls=new boolean[30];
+    CompanyProfile(int size,int sector,boolean full){
+        boolean all=full||(size==0&&sector==0);
+        int[] baseAssets={0,2,6,7,10},midAssets={1,3,4},largeAssets={8,11};
+        int[] base={0,1,2,6,7,8,9,11,12,15,17,19,24,27};
+        int[] mid={4,10,13,14,18,26},large={5,16,20,22,25,29};
+        for(int i=0;i<assets.length;i++)assets[i]=all||has(baseAssets,i)||has(ASSETS[sector],i)
+            ||(size>=2&&has(midAssets,i))||(size>=3&&has(largeAssets,i));
+        for(int i=0;i<controls.length;i++)controls[i]=all||has(base,i)||has(CONTROLS[sector],i)
+            ||(size>=2&&has(mid,i))||(size>=3&&has(large,i));
+    }
+}

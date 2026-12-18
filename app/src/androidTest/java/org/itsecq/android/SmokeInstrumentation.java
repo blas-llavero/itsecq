@@ -716,6 +716,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             final String company="CI synthetic interactive",scope="CI test scope",domain="example.invalid";
             mainCheck(()->{
                 requiredField(a,R.string.company).setText(company);
+                ((android.widget.Spinner)content(a).findViewWithTag("company-size")).setSelection(1);
+                ((android.widget.Spinner)content(a).findViewWithTag("company-sector")).setSelection(4);
                 requiredField(a,R.string.enterprise_scope).setText(scope);
                 requiredField(a,R.string.domain).setText(domain);
                 // Consent flags are set only for a local save/load test.
@@ -793,6 +795,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             require(saved.size()==1&&saved.get(0).readable,"One saved worksheet");
             JSONObject json=SourcePayload.parseObject(vault.read(saved.get(0)),AuditVault.MAX);
             require(company.equals(json.getString("company"))&&scope.equals(json.getString("scope"))&&domain.equals(json.getString("domain")),"Saved worksheet");
+            require("small".equals(json.getString("companySize"))&&"education".equals(json.getString("companySector")),"Saved profile");
             require(!json.has("authorized")&&!json.has("scopeAuthorized"),"No saved consent flags");
             org.json.JSONArray imported=json.getJSONArray("records");
             require(imported.length()==2,"Two imported assets persisted");
@@ -874,6 +877,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             stage="ui-recreate-prepare";
             mainCheck(()->{
                 requiredField(first,R.string.company).setText("CI català 例");
+                ((android.widget.Spinner)content(first).findViewWithTag("company-size")).setSelection(2);
+                ((android.widget.Spinner)content(first).findViewWithTag("company-sector")).setSelection(3);
                 requiredField(first,R.string.domain).setText("example.invalid");
                 requiredField(first,R.string.enterprise_scope).setText("Initial fixture");
                 CheckBox scope=requiredCheck(first,R.string.enterprise_authorization);
@@ -893,6 +898,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             verifyMode(restored,true);
             mainCheck(()->{
                 require("ca".equals(restored.getResources().getConfiguration().getLocales().get(0).getLanguage()),"Applied locale");
+                require(((android.widget.Spinner)content(restored).findViewWithTag("company-size")).getSelectedItemPosition()==2,"Recreated size");
+                require(((android.widget.Spinner)content(restored).findViewWithTag("company-sector")).getSelectedItemPosition()==3,"Recreated sector");
                 require("CI català 例".contentEquals(requiredField(restored,R.string.company).getText()),"Recreated company");
                 require("example.invalid".contentEquals(requiredField(restored,R.string.domain).getText()),"Recreated domain");
                 require("Revised fixture".contentEquals(requiredField(restored,R.string.enterprise_scope).getText()),"Recreated scope");
@@ -977,6 +984,23 @@ public final class SmokeInstrumentation extends Instrumentation {
                     View content=activity.findViewById(android.R.id.content);
                     for(int key:new int[]{R.string.demo_load,R.string.settings,R.string.vault_save,R.string.recovery_title,R.string.bundle_export,R.string.bundle_import,R.string.evolution_title})
                         if(button(content,activity.getString(key))==null)throw new AssertionError("Missing action");
+                    require(activity.getResources().getStringArray(R.array.company_sizes).length==4,"Sizes");
+                    require(activity.getResources().getStringArray(R.array.company_sectors).length==CompanyProfile.SECTORS.length,"Sectors");
+                    for(int sector=0;sector<CompanyProfile.SECTORS.length;sector++){
+                        int last=-1;
+                        for(int size=1;size<=3;size++){
+                            CompanyProfile plan=new CompanyProfile(size,sector,false);
+                            for(int focus:CompanyProfile.priorities(sector))require(plan.controls[focus],"Visible shortcut");
+                            int count=0;
+                            for(boolean shown:plan.controls)if(shown)count++;
+                            for(boolean shown:plan.assets)if(shown)count++;
+                            require(count>=last,"Size progression");last=count;
+                            CompanyProfile complete=new CompanyProfile(size,sector,true);
+                            for(boolean shown:complete.controls)require(shown,"Full checklist");
+                            for(boolean shown:complete.assets)require(shown,"Full inventory");
+                        }
+                    }
+                    require(!new CompanyProfile(1,1,false).assets[5]&&new CompanyProfile(1,11,false).assets[5],"Sector-specific pipelines");
                     if(guideButtons(content)!=42)throw new AssertionError("All worksheet guide buttons");
                     java.util.List<String> labels=java.util.Arrays.asList("A","A");
                     BackupBundle sample=new BackupBundle("{}",java.util.Arrays.asList("first","second"));

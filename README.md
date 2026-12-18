@@ -4,7 +4,7 @@
 
 ![ITSECQ logo](app/src/main/res/drawable-nodpi/itsecq_logo.webp)
 
-Open-source Android cybersecurity assessment tool for data engineering companies and authorized web domains. ITSECQ helps document data-security controls and observations; it does not certify security or automatically repair incidents.
+Open-source Android cybersecurity assessment tool for organizations across sectors and their authorized web domains. ITSECQ helps document data-security controls and observations; it does not certify security or automatically repair incidents.
 
 **APK download (test builds)** — [GitHub Actions](https://github.com/blas-llavero/itsecq/actions) provides one ITSECQ.apk including the demo. Extract the single APK from the artifact. `itsecq-test` uses an ephemeral certificate. `itsecq-signed` uses the configured owner certificate. See [update and signing instructions](docs/signing.md).
 **Local build output:** `app/build/outputs/apk/debug/app-debug.apk`.
@@ -22,7 +22,7 @@ Open-source Android cybersecurity assessment tool for data engineering companies
 1. Enter the company and authorized hostname (e.g. `example.com`, not a URL).
 2. Confirm you have permission to check that exact domain. Changing the domain resets authorization and discards stale results.
 3. Tap **Check HTTPS and headers**. ITSECQ sends a single HTTPS HEAD request with system certificate validation, no redirect following and timeouts. It reports HTTP status and observations for six security headers. Missing headers or a failed request are not proof of vulnerability.
-4. Document the authorized enterprise scope and the 12 IT asset categories, then review the 30 manual security controls across enterprise IT and data engineering. Unknown assets remain unknown; absent requires confirmation. Select Not assessed, Pass, Partial, Fail or Not applicable and add non-secret evidence notes. Counts are not a compliance score. Coverage counts controls with a declared applicable status and a non-empty evidence note, not independently verified controls. See [enterprise audit roadmap](docs/ENTERPRISE_AUDIT.md).
+4. Choose the company size and sector to focus the worksheet. Three shortcuts lead to relevant controls. The general default shows everything. Switch to the full view at any time. Answered rows remain visible and reports always cover all controls. The profile is saved with each audit. Document the authorized enterprise scope and the 12 IT asset categories, then review the 30 manual security controls across enterprise IT and data engineering. Unknown assets remain unknown; absent requires confirmation. Select Not assessed, Pass, Partial, Fail or Not applicable and add non-secret evidence notes. Counts are not a compliance score. Coverage counts controls with a declared applicable status and a non-empty evidence note, not independently verified controls. See [enterprise audit roadmap](docs/ENTERPRISE_AUDIT.md).
 5. Tap **Share report**, review the disclosure warning, and choose a trusted recipient or local destination. Never enter client records, credentials or secrets.
 6. Open **Settings**, select a language and tap **Apply**. Tap **User manual** for localized instructions. The local video selector is implemented, but no media is bundled pending owner approval.
 

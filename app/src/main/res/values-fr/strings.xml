@@ -525,4 +525,32 @@
     <string name="restore_none">Tout désélectionner</string>
     <string name="restore_skipped">Doublons exacts ignorés : %1$d · Afficher ou masquer</string>
     <string name="restore_unreadable">Audits enregistrés impossibles à comparer : %1$d. Vérifiez la sélection.</string>
+    <string name="profile_size">Taille de l’entreprise</string>
+    <string name="profile_sector">Secteur d’activité</string>
+    <string name="profile_full">Afficher toutes les catégories et tous les contrôles</string>
+    <string name="profile_count">Visibles : %1$d/12 catégories et %2$d/30 contrôles. Le rapport inclut tous les contrôles. Les réponses restent visibles.</string>
+    <string-array name="company_sizes">
+        <item>Toutes tailles</item>
+        <item>Petite</item>
+        <item>Moyenne</item>
+        <item>Grande</item>
+    </string-array>
+    <string-array name="company_sectors">
+        <item>Général ou autre</item>
+        <item>Commerce · caisses et boutiques en ligne</item>
+        <item>Hôtellerie et tourisme · réservations et Wi-Fi invité</item>
+        <item>Santé · dossiers patients et dispositifs médicaux</item>
+        <item>Éducation · comptes élèves et plateformes pédagogiques</item>
+        <item>Industrie · production et maintenance à distance</item>
+        <item>Bâtiment · appareils de chantier et plans</item>
+        <item>Transport et logistique · flottes et suivi</item>
+        <item>Finance et assurance · transactions et comptes clients</item>
+        <item>Services professionnels · dossiers et télétravail</item>
+        <item>Logiciels et informatique · code, API et déploiement</item>
+        <item>Données et analyse · flux et bases de données</item>
+        <item>Administration publique · démarches et registres</item>
+        <item>Agriculture · capteurs et irrigation</item>
+        <item>Énergie et réseaux · systèmes de contrôle et continuité</item>
+        <item>Associations · donateurs et bénévoles</item>
+    </string-array>
 </resources>

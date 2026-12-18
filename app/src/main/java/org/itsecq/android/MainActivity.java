@@ -1944,6 +1944,8 @@ public class MainActivity extends Activity {
     private org.json.JSONObject snapshot()throws Exception{
         org.json.JSONObject root=new org.json.JSONObject().put("schema",1).put("savedUtc",java.time.Instant.now().toString()).put("company",company.getText().toString())
             .put("domain",domain.getText().toString()).put("scope",scope.getText().toString());
+        root.put("companySize",CompanyProfile.SIZES[sizeIndex()]).put("companySector",CompanyProfile.SECTORS[sectorIndex()])
+            .put("allControls",showEverything.isChecked());
         org.json.JSONArray controlsJson=new org.json.JSONArray(),assetsJson=new org.json.JSONArray(),recordsJson=new org.json.JSONArray();
         for(int i=0;i<statuses.length;i++)controlsJson.put(new org.json.JSONObject().put("state",statuses[i].getSelectedItemPosition()).put("note",evidence[i].getText().toString()));
         for(int i=0;i<assetStates.length;i++)assetsJson.put(new org.json.JSONObject().put("state",assetStates[i].getSelectedItemPosition()).put("note",assetNotes[i].getText().toString()));
@@ -1977,7 +1979,11 @@ public class MainActivity extends Activity {
     private Worksheet decode(String json)throws Exception{
         org.json.JSONObject root=SourcePayload.parseObject(json,AuditVault.MAX);
         if(root.getInt("schema")!=1)throw new java.io.IOException("Schema");
-        Worksheet w=new Worksheet();w.savedUtc=root.optString("savedUtc","");w.company=root.getString("company");w.domain=root.getString("domain");w.scope=root.getString("scope");w.auditName=root.optString("auditName",w.company);
+        Worksheet w=new Worksheet();
+        w.size=CompanyProfile.index(CompanyProfile.SIZES,root.optString("companySize",""));
+        w.sector=CompanyProfile.index(CompanyProfile.SECTORS,root.optString("companySector",""));
+        w.full=root.optBoolean("allControls",false);
+        w.savedUtc=root.optString("savedUtc","");w.company=root.getString("company");w.domain=root.getString("domain");w.scope=root.getString("scope");w.auditName=root.optString("auditName",w.company);
         w.language=effectiveLanguage;w.observation="";w.needsRecheck=true;w.importedCompany="";w.importedScope="";
         org.json.JSONArray c=root.getJSONArray("controls"),a=root.getJSONArray("categories"),r=root.getJSONArray("records");
         if(c.length()!=statuses.length||a.length()!=assetStates.length||r.length()>100)throw new java.io.IOException("Shape");
@@ -2966,6 +2972,7 @@ public class MainActivity extends Activity {
     private String effectiveLanguage = "en";
     private static final class Worksheet {
         String company, domain, language, observation;
+        int size,sector;boolean full;
         String auditName="",savedUtc="";
         String[] notes, assetNotes;
         int[] states, assetStates;
@@ -3006,6 +3013,7 @@ public class MainActivity extends Activity {
     @Override public Object onRetainNonConfigurationInstance(){
         if(demo()||company==null||statuses==null)return null;
         Worksheet w=new Worksheet();
+        w.size=sizeIndex();w.sector=sectorIndex();w.full=showEverything.isChecked();
         w.company=company.getText().toString();w.domain=domain.getText().toString();w.auditName=auditName;
         w.history=historyMatchesCurrent()?historicalRun:null;
         w.language=effectiveLanguage;w.observation=observation;w.authorized=permission.isChecked();
@@ -3036,6 +3044,8 @@ public class MainActivity extends Activity {
         imported=w.imported;importedCompany=w.importedCompany;importedScope=w.importedScope;if(w.records!=null)records=w.records;refreshEvidence();updateRecords();
         if(w.assetStates!=null)for(int i=0;i<Math.min(assetStates.length,w.assetStates.length);i++){assetStates[i].setSelection(Math.max(0,w.assetStates[i]));assetNotes[i].setText(w.assetNotes[i]);}
         for(int i=0;i<Math.min(statuses.length,w.states.length);i++){statuses[i].setSelection(Math.max(0,w.states[i]));evidence[i].setText(w.notes[i]);}
+        sizeChoice.setSelection(w.size);sectorChoice.setSelection(w.sector);showEverything.setChecked(w.full);
+        refreshProfile();
         // Technical observations require a fresh authorized check after restoration.
         if(w.checking||w.needsRecheck||!w.observation.isEmpty()){
             observation="";result.setText(R.string.language_recheck);
@@ -3364,6 +3374,7 @@ public class MainActivity extends Activity {
         summary=new TextView(this);infoPanel(summary);content.addView(summary);
         demoActions();
         section(R.string.ui_identification);
+        profileFields();
         company=demoField(t(R.string.company),"Ventalis Data");
         domain=demoField(t(R.string.domain),"portal.ventalis.example");
         scope=demoField(t(R.string.enterprise_scope),data[0]);
@@ -3493,9 +3504,9 @@ public class MainActivity extends Activity {
         assetCategories=getResources().getStringArray(R.array.asset_categories);
         assetStateLabels=getResources().getStringArray(R.array.asset_states);
         assetNotes=new EditText[assetCategories.length];assetStates=new Spinner[assetCategories.length];
-        LinearLayout inventorySection=content;
+        LinearLayout inventorySection=content;assetCards=new View[assetCategories.length];
         for(int i=0;i<assetCategories.length;i++){
-            item(inventorySection);label(assetCategories[i],16);
+            item(inventorySection);assetCards[i]=content;content.setTag("profile-asset-"+i);label(assetCategories[i],16);
             Spinner s=new Spinner(this);s.setContentDescription(assetCategories[i]);
             s.setAdapter(styledChoices(assetStateLabels));styleSpinner(s);addFieldHelp(content,s,assetCategories[i],32,null,i);assetStates[i]=s;
             assetNotes[i]=editWithHelp(R.string.asset_note,assetCategories[i]+": "+t(R.string.asset_note),assetCategories[i]+": "+getResources().getStringArray(R.array.field_help_asset_examples)[i]);assetNotes[i].setContentDescription(assetCategories[i]+": "+t(R.string.asset_note));
@@ -3516,9 +3527,9 @@ public class MainActivity extends Activity {
         controls=getResources().getStringArray(R.array.controls);
         stateLabels=getResources().getStringArray(R.array.states);
         statuses=new Spinner[controls.length];evidence=new EditText[controls.length];
-        LinearLayout controlsSection=content;
+        LinearLayout controlsSection=content;controlCards=new View[controls.length];
         for(int i=0;i<controls.length;i++){
-            item(controlsSection);label((i+1)+". "+controls[i],16);
+            item(controlsSection);controlCards[i]=content;content.setTag("profile-control-"+i);label((i+1)+". "+controls[i],16);
             Spinner s=new Spinner(this);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);addFieldHelp(content,s,controls[i],33,null,i);statuses[i]=s;
             evidence[i]=editWithHelp(R.string.evidence,controls[i]+": "+t(R.string.evidence),getResources().getStringArray(R.array.field_help_control_examples)[i]);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
         }
@@ -3528,8 +3539,74 @@ public class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
-        restoreWorksheet();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());buttonRow(new int[]{R.string.history_title,R.string.evolution_title},v->showHistory(),v->compareAdvisories());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
+        restoreWorksheet();refreshProfile();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());buttonRow(new int[]{R.string.history_title,R.string.evolution_title},v->showHistory(),v->compareAdvisories());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
+    }
+    private Spinner sizeChoice,sectorChoice;
+    private CheckBox showEverything;
+    private TextView profileCount;
+    private LinearLayout profileLinks;
+    private View[] assetCards,controlCards;
+    private Spinner profileChoice(int title,int values,String tag){
+        label(t(title),16);
+        Spinner field=new Spinner(this);
+        field.setTag(tag);field.setContentDescription(t(title));
+        field.setAdapter(styledChoices(getResources().getStringArray(values)));
+        styleSpinner(field);content.addView(field);
+        field.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onItemSelected(AdapterView<?> parent,View view,int position,long id){refreshProfile();}
+            public void onNothingSelected(AdapterView<?> parent){}
+        });
+        return field;
+    }
+    private void profileFields(){
+        sizeChoice=profileChoice(R.string.profile_size,R.array.company_sizes,"company-size");
+        sectorChoice=profileChoice(R.string.profile_sector,R.array.company_sectors,"company-sector");
+        showEverything=new CheckBox(this);
+        showEverything.setTag("company-full");showEverything.setText(R.string.profile_full);
+        showEverything.setMinimumHeight(dp(48));showEverything.setTextColor(INK);
+        showEverything.setOnCheckedChangeListener((v,on)->refreshProfile());
+        content.addView(showEverything);
+        profileCount=new TextView(this);infoPanel(profileCount);content.addView(profileCount);
+        profileLinks=new LinearLayout(this);profileLinks.setOrientation(LinearLayout.VERTICAL);
+        content.addView(profileLinks);
+        profileCount.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+    }
+    private int sizeIndex(){return Math.max(0,sizeChoice.getSelectedItemPosition());}
+    private int sectorIndex(){return Math.max(0,sectorChoice.getSelectedItemPosition());}
+    private int filterCards(View[] cards,boolean[] include,Spinner[] answers,EditText[] notes){
+        int count=0;
+        for(int i=0;i<cards.length;i++){
+            boolean visible=i>=include.length||include[i]||answers[i].getSelectedItemPosition()>0||notes[i].length()>0;
+            cards[i].setVisibility(visible?View.VISIBLE:View.GONE);
+            if(visible)count++;
+        }
+        return count;
+    }
+    private void refreshProfile(){
+        if(profileCount==null||controlCards==null||controlCards[controlCards.length-1]==null||evidence[evidence.length-1]==null)return;
+        int size=sizeIndex(),sector=sectorIndex();
+        showEverything.setVisibility(size==0&&sector==0?View.GONE:View.VISIBLE);
+        CompanyProfile plan=new CompanyProfile(size,sector,showEverything.isChecked());
+        int assets=filterCards(assetCards,plan.assets,assetStates,assetNotes);
+        int checks=filterCards(controlCards,plan.controls,statuses,evidence);
+        profileCount.setText(getString(R.string.profile_count,assets,checks));
+        profileLinks.removeAllViews();
+        if(size!=0||sector!=0)for(int index:CompanyProfile.priorities(sector)){
+            Button link=new Button(this);
+            link.setText("↓  "+(index+1)+". "+controls[index]);
+            link.setAllCaps(false);link.setMinimumHeight(dp(48));link.setTextColor(NAVY);
+            link.setBackground(surface(0xffe6f4f3,LINE,8));
+            link.setOnClickListener(v->{
+                View target=controlCards[index];
+                android.graphics.Rect rect=new android.graphics.Rect();
+                target.getDrawingRect(rect);
+                pageRoot.offsetDescendantRectToMyCoords(target,rect);
+                ((ScrollView)pageRoot.getParent()).smoothScrollTo(0,Math.max(0,rect.top-dp(8)));
+                target.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED);
+            });
+            profileLinks.addView(link,verticalParams(3,3));
+        }
     }
     private void updateSummary(){
         int[] counts=new int[stateLabels.length];for(Spinner s:statuses){int n=s.getSelectedItemPosition();if(n>=0&&n<counts.length)counts[n]++;}
@@ -3591,6 +3668,10 @@ public class MainActivity extends Activity {
     }
     private String reportText(){
         updateSummary();StringBuilder r=new StringBuilder(demo()?t(R.string.demo_banner):t(R.string.app_name)).append("\n").append(t(R.string.company)).append(": ").append(company.getText()).append("\n").append(t(R.string.domain)).append(": ").append(domain.getText()).append("\n").append(summary.getText()).append("\n\n");
+        if(!demo()&&sizeChoice!=null){
+            r.append(t(R.string.profile_size)).append(": ").append(sizeChoice.getSelectedItem()).append("\n")
+                .append(t(R.string.profile_sector)).append(": ").append(sectorChoice.getSelectedItem().toString().split(" · ",2)[0]).append("\n\n");
+        }
         r.append(t(R.string.enterprise_inventory)).append("\n").append(t(R.string.enterprise_scope)).append(": ").append(scope.getText()).append("\n").append(t(R.string.enterprise_authorization)).append(": ").append(demo()?t(R.string.demo_banner):scopeAuthorized.isChecked()?t(R.string.authorization_yes):t(R.string.authorization_no)).append("\n");
         for(int i=0;i<assetCategories.length;i++)r.append(assetCategories[i]).append(": ").append(assetStates[i].getSelectedItem()).append("\n").append(assetNotes[i].getText()).append("\n");
         r.append("\n").append(t(R.string.evidence_notice)).append("\n");
