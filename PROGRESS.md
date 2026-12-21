@@ -1,3 +1,10 @@
+## v0.1.161-alpha · versionCode 162
+
+Results now offers a local selectable report text preview up to the PDF character limit. A compact follow-up section groups one-based control references in both report formats. Rows may overlap. The section contains no note bodies or review marks. The full report still contains notes. Ten languages.
+
+Local XML checks, static policy, shell syntax, 57 Python tests and Java filter and grouping checks passed. Added Android preview and demo checks. Next verify actual PDF layout and TalkBack on physical phones.
+Previous 95b6ec7 build 50895845625, compatibility 50895845778 and final evidence 50897138628 passed. Trial SHA-256 bd0c982fbb35859a1889bc86aec462fcf51300c15ee7cfe2d655642927905cd6. No release approval.
+
 ## v0.1.160-alpha · versionCode 161
 
 Added a counted list of started but incomplete controls and a separate filter for notes awaiting assessment. Untouched controls remain unassessed. The index never displays note text. No automatic judgments or report format changes. Ten languages.

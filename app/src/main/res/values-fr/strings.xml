@@ -599,6 +599,8 @@
     <string name="review_next">Résultat suivant</string>
     <string name="review_return">Retour aux résultats</string>
     <string name="review_clear">Effacer les filtres</string>
+    <string name="report_preview">Aperçu du texte du rapport</string>
+    <string name="report_followup">Suivi par numéro de contrôle</string>
     <string name="review_index">Index des contrôles</string>
     <string name="review_search">Rechercher par numéro ou titre</string>
     <string name="review_empty">Aucun résultat. Modifiez la recherche ou le filtre.</string>

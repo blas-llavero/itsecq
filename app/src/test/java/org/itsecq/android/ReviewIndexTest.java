@@ -12,6 +12,13 @@ public class ReviewIndexTest {
         assertTrue(ReviewIndex.hasNote("證據"));
         assertTrue(ReviewIndex.hasNote(" 0 "));
     }
+    @Test public void followUpGroups(){
+        String[] labels={"Pending","Pass","Partial","Fail","NA"};
+        String[] filters={"","","Missing","","Reason","Draft"};
+        assertEquals("Fail · 2, 7\nPartial · 3\nMissing · 2, 6\nReason · 4\nDraft · 5\nPending · 1, 5\n",
+            ReviewIndex.followUp(new int[]{0,3,2,4,0,1,3},new boolean[]{false,false,true,false,true,false,true},labels,filters));
+        assertEquals("",ReviewIndex.followUp(new int[]{1,4},new boolean[]{true,true},labels,filters));
+    }
     @Test public void search(){
         assertTrue(ReviewIndex.matches("  gestio ",2,"GESTIÓ de permisos"));
         assertTrue(ReviewIndex.matches("١٢",12,"Test"));

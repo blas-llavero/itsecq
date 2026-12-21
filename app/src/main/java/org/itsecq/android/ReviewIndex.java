@@ -37,6 +37,30 @@ final class ReviewIndex {
         }
         return true;
     }
+    // Only one-based worksheet references enter this summary. A failed or partial
+    // assessment may also require documentation, so rows need not be disjoint.
+    static String followUp(int[] states,boolean[] noted,String[] labels,String[] filters){
+        String[] headings={labels[3],labels[2],filters[MISSING],filters[REASON],filters[DRAFT],labels[0]};
+        StringBuilder[] groups=new StringBuilder[headings.length];
+        for(int i=0;i<groups.length;i++)groups[i]=new StringBuilder();
+        for(int i=0;i<states.length;i++){
+            int state=states[i];
+            if(state==3)addNumber(groups[0],i+1);
+            if(state==2)addNumber(groups[1],i+1);
+            if(includes(MISSING,state,noted[i]))addNumber(groups[2],i+1);
+            if(includes(REASON,state,noted[i]))addNumber(groups[3],i+1);
+            if(includes(DRAFT,state,noted[i]))addNumber(groups[4],i+1);
+            if(includes(PENDING,state,noted[i]))addNumber(groups[5],i+1);
+        }
+        StringBuilder result=new StringBuilder();
+        for(int i=0;i<groups.length;i++)if(groups[i].length()>0)
+            result.append(headings[i]).append(" · ").append(groups[i]).append('\n');
+        return result.toString();
+    }
+    private static void addNumber(StringBuilder row,int number){
+        if(row.length()>0)row.append(", ");
+        row.append(number);
+    }
     static boolean includes(int filter,int state,boolean hasNote){
         return includes(filter,state,hasNote,false);
     }

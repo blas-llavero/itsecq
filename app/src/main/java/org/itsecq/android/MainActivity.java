@@ -3583,6 +3583,8 @@ public class MainActivity extends Activity {
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();refreshPending();}
             public void onNothingSelected(AdapterView<?> p){}
         });
+        Button preview=button(R.string.report_preview,v->previewReport());
+        preview.setTag("report-preview");
         restoreWorksheet();refreshProfile();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());buttonRow(new int[]{R.string.history_title,R.string.evolution_title},v->showHistory(),v->compareAdvisories());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
@@ -3965,8 +3967,29 @@ public class MainActivity extends Activity {
             final String output=report;final HttpsCriteria measured=assessed;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()){if(requestRevision==revision&&requestScope==scopeRevision&&permission.isChecked()){observation=output;result.setText(output);if(scoped&&sameScope(requestCompany,requestScopeText)){httpsCriteria=measured;httpsCompany=requestCompany;httpsScope=requestScopeText;}}else result.setText(R.string.not_checked);check.setEnabled(true);if(next!=null)next.run();}});
         });
     }
+    private void previewReport(){
+        String report=reportText();
+        if(report.length()>AuditPdf.MAX_CHARS){info(R.string.report_preview,t(R.string.pdf_error));return;}
+        TextView body=new TextView(this);
+        infoPanel(body);body.setTextIsSelectable(true);body.setSaveEnabled(false);
+        body.setTag("report-preview-text");body.setText(report);
+        ScrollView scroll=new ScrollView(this);scroll.addView(body);
+        showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.report_preview)
+            .setView(scroll).setPositiveButton(android.R.string.ok,null).create());
+    }
+    private void appendFollowUp(StringBuilder report){
+        int[] states=new int[controls.length];
+        boolean[] noted=new boolean[controls.length];
+        for(int i=0;i<states.length;i++){
+            states[i]=statuses[i].getSelectedItemPosition();
+            noted[i]=ReviewIndex.hasNote(evidence[i].getText());
+        }
+        String rows=ReviewIndex.followUp(states,noted,stateLabels,getResources().getStringArray(R.array.review_filters));
+        if(!rows.isEmpty())report.append(t(R.string.report_followup)).append("\n").append(rows).append("\n");
+    }
     private String reportText(){
         updateSummary();StringBuilder r=new StringBuilder(demo()?t(R.string.demo_banner):t(R.string.app_name)).append("\n").append(t(R.string.company)).append(": ").append(company.getText()).append("\n").append(t(R.string.domain)).append(": ").append(domain.getText()).append("\n").append(summary.getText()).append("\n\n");
+        appendFollowUp(r);
         if(!demo()&&sizeChoice!=null){
             r.append(t(R.string.profile_size)).append(": ").append(sizeChoice.getSelectedItem()).append("\n")
                 .append(t(R.string.profile_sector)).append(": ").append(sectorChoice.getSelectedItem().toString().split(" · ",2)[0]).append("\n");

@@ -802,6 +802,17 @@ public final class SmokeInstrumentation extends Instrumentation {
                 firstState.setSelection(2);
                 fourthState.setSelection(3);
                 firstNote.setText("Synthetic partial");
+                Button previewLink=worksheetRoot.findViewWithTag("report-preview");
+                require(previewLink.performClick(),"Open local report preview");
+                AlertDialog previewDialog=screen.currentWorksheetDialog();
+                android.widget.TextView previewBody=previewDialog.getWindow().getDecorView().findViewWithTag("report-preview-text");
+                String previewText=previewBody.getText().toString();
+                String[] previewStates=a.getResources().getStringArray(R.array.states);
+                require(previewBody.isTextSelectable()&&previewText.contains(a.getString(R.string.report_followup))
+                    &&previewText.contains(previewStates[3]+" · 4\n")&&previewText.contains(previewStates[2]+" · 1\n")
+                    &&previewText.contains(a.getResources().getStringArray(R.array.review_filters)[ReviewIndex.MISSING]+" · 4\n"),"Preview groups");
+                previewDialog.dismiss();
+                require(firstState.getSelectedItemPosition()==2&&fourthState.getSelectedItemPosition()==3,"Read-only preview");
                 Button issuesLink=worksheetRoot.findViewWithTag("review-issues");
                 require(issuesLink.getVisibility()==View.VISIBLE&&issuesLink.performClick(),"Open partial and failed controls");
                 ViewGroup issueRows=screen.currentWorksheetDialog().getWindow().getDecorView().findViewWithTag("review-rows");
@@ -1132,6 +1143,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(report.get().equals(a.demoPreview()),"Guide leaves demo unchanged");
             });
             String text=report.get();
+            require(text.contains(a.getString(R.string.report_followup))&&text.contains(a.getResources().getStringArray(R.array.states)[3]+" · 2, 7, 10\n"),"Demo follow-up");
             require(text.startsWith(a.getString(R.string.demo_banner))&&text.contains("portal.ventalis.example"),"Demo identity");
             for(int id:new int[]{R.array.controls,R.array.asset_categories})
                 for(String label:a.getResources().getStringArray(id))require(text.contains(label),"Demo coverage");

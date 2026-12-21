@@ -599,6 +599,8 @@
     <string name="review_next">Resultat següent</string>
     <string name="review_return">Torna als resultats</string>
     <string name="review_clear">Neteja els filtres</string>
+    <string name="report_preview">Previsualitza el text de l’informe</string>
+    <string name="report_followup">Seguiment per número de control</string>
     <string name="review_index">Índex de controls</string>
     <string name="review_search">Cerca per número o títol</string>
     <string name="review_empty">Cap coincidència. Canvia la cerca o el filtre.</string>
