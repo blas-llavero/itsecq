@@ -595,6 +595,8 @@
         <item>فروع متعددة</item>
         <item>أجهزة الدفع</item>
     </string-array>
+    <string name="review_return">العودة إلى النتائج</string>
+    <string name="review_clear">مسح عوامل التصفية</string>
     <string name="review_index">فهرس الضوابط</string>
     <string name="review_search">البحث بالرقم أو العنوان</string>
     <string name="review_empty">لا توجد نتائج. غيّر البحث أو عامل التصفية.</string>

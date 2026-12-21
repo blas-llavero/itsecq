@@ -3048,6 +3048,7 @@ public class MainActivity extends Activity {
         applyWorksheet((Worksheet)old);
     }
     private void applyWorksheet(Worksheet w){
+        clearReviewReturn();
         if(guidance!=null){guidance.stopped=true;guidance=null;if(guidanceDialog!=null)guidanceDialog.dismiss();}
         auditName=w.auditName;historicalRun=w.history;osvResults.clear();nvdResults.clear();autoAuditLast=null;scopeRevision++;
         invalidateHttps();
@@ -3552,7 +3553,15 @@ public class MainActivity extends Activity {
             mark.setText(R.string.review_mark);mark.setMinimumHeight(dp(48));mark.setTextColor(INK);
             mark.setContentDescription(t(R.string.review_mark)+" · "+controls[i]);
             mark.setTag("review-mark-"+i);mark.setSaveEnabled(false);
-            mark.setOnClickListener(v->refreshProfile());
+            mark.setOnClickListener(v->{
+                refreshProfile();
+                // Removing a mark can hide this card under the active profile.
+                if(reviewReturn!=null && reviewReturn.getParent()==v.getParent()
+                        && ((View)v.getParent()).getVisibility()==View.GONE){
+                    reviewReturn.performClick();
+                    clearReviewReturn();
+                }
+            });
             reviewMarks[i]=mark;content.addView(mark);
             Spinner s=new Spinner(this);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);addFieldHelp(content,s,controls[i],33,null,i);statuses[i]=s;
             evidence[i]=editWithHelp(R.string.evidence,controls[i]+": "+t(R.string.evidence),getResources().getStringArray(R.array.field_help_control_examples)[i]);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
@@ -3608,7 +3617,28 @@ public class MainActivity extends Activity {
         ((ScrollView)pageRoot.getParent()).smoothScrollTo(0,Math.max(0,rect.top-dp(8)));
         target.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED);
     }
+    // Only the last selected result keeps a link. Never persist search text in the worksheet.
+    private Button reviewReturn;
+    private void clearReviewReturn(){
+        if(reviewReturn==null)return;
+        ((LinearLayout)reviewReturn.getParent()).removeView(reviewReturn);
+        reviewReturn=null;
+    }
+    private void selectReviewResult(int index,int filter,boolean marked,String query){
+        clearReviewReturn();
+        Button back=new Button(this);
+        styleButton(back,R.string.review_return);
+        back.setText(R.string.review_return);
+        back.setTag("review-return");
+        back.setOnClickListener(v->openReviewIndex(filter,marked,query));
+        ((LinearLayout)controlCards[index]).addView(back,verticalParams(4,4));
+        reviewReturn=back;
+        pageRoot.post(()->{if(reviewReturn==back)jumpToControl(index);});
+    }
     private void openReviewIndex(int initialFilter){
+        openReviewIndex(ReviewIndex.ALL,initialFilter==ReviewIndex.MARKED,"");
+    }
+    private void openReviewIndex(int initialFilter,boolean initialMarked,String initialQuery){
         ScrollView scroll=new ScrollView(this);
         LinearLayout panel=new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -3619,12 +3649,14 @@ public class MainActivity extends Activity {
         styleField(search);search.setSingleLine(true);search.setHint(R.string.review_search);
         search.setTag("review-search");search.setSaveEnabled(false);
         search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        search.setText(initialQuery);
+        search.setSelection(search.length());
         panel.addView(search);
         Spinner filter=new Spinner(this);styleSpinner(filter);filter.setTag("review-filter");
         panel.addView(filter);
         CheckBox markedOnly=new CheckBox(this);
         markedOnly.setTag("review-marked-only");markedOnly.setMinimumHeight(dp(48));
-        markedOnly.setTextColor(INK);markedOnly.setChecked(initialFilter==ReviewIndex.MARKED);
+        markedOnly.setTextColor(INK);markedOnly.setChecked(initialMarked);
         panel.addView(markedOnly);
         TextView count=new TextView(this);infoPanel(count);
         count.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -3632,7 +3664,8 @@ public class MainActivity extends Activity {
         LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);
         rows.setTag("review-rows");panel.addView(rows);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.review_index)
-            .setView(scroll).setNegativeButton(android.R.string.cancel,null).create();
+            .setView(scroll).setNeutralButton(R.string.review_clear,null)
+            .setNegativeButton(android.R.string.cancel,null).create();
         String[] names=getResources().getStringArray(R.array.review_filters);
         int[] totals=new int[ReviewIndex.FILTERS];
         int[] markedTotals=new int[ReviewIndex.FILTERS];
@@ -3650,7 +3683,7 @@ public class MainActivity extends Activity {
             }
         }
         markedOnly.setText(names[ReviewIndex.MARKED]+" ("+totals[ReviewIndex.MARKED]+")");
-        markedOnly.setVisibility(totals[ReviewIndex.MARKED]>0?View.VISIBLE:View.GONE);
+        markedOnly.setVisibility(initialMarked||totals[ReviewIndex.MARKED]>0?View.VISIBLE:View.GONE);
         Runnable updateFilters=()->{
             int previous=Math.max(0,filter.getSelectedItemPosition());
             int[] counts=markedOnly.isChecked()?markedTotals:totals;
@@ -3660,7 +3693,7 @@ public class MainActivity extends Activity {
             filter.setSelection(previous);
         };
         updateFilters.run();
-        filter.setSelection(initialFilter==ReviewIndex.MARKED?ReviewIndex.ALL:initialFilter);
+        filter.setSelection(initialFilter);
         Runnable render=()->{
             rows.removeAllViews();
             int selected=Math.max(0,filter.getSelectedItemPosition());
@@ -3677,7 +3710,10 @@ public class MainActivity extends Activity {
                 if(ReviewIndex.includes(ReviewIndex.MISSING,states[i],noted[i]))status+=" · "+names[ReviewIndex.MISSING];
                 if(ReviewIndex.includes(ReviewIndex.REASON,states[i],noted[i]))status+=" · "+names[ReviewIndex.REASON];
                 link.setText((i+1)+". "+controls[i]+"\n"+status);
-                link.setOnClickListener(v->{dialog.dismiss();pageRoot.post(()->jumpToControl(index));});
+                link.setOnClickListener(v->{
+                    dialog.dismiss();
+                    selectReviewResult(index,selected,markedOnly.isChecked(),query);
+                });
                 rows.addView(link,verticalParams(2,2));
             }
             count.setText(rows.getChildCount()==0?t(R.string.review_empty):
@@ -3697,6 +3733,13 @@ public class MainActivity extends Activity {
         dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
             |android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         showWorksheetDialog(dialog);
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
+            clearReviewReturn();
+            markedOnly.setChecked(false);
+            filter.setSelection(ReviewIndex.ALL);
+            search.setText("");
+            scroll.scrollTo(0,0);
+        });
     }
     private void refreshPending(){
         if(nextReview==null||controlCards==null||controlCards[controlCards.length-1]==null)return;

@@ -1,3 +1,10 @@
+## v0.1.157-alpha · versionCode 158
+
+Return from the most recently selected control to refreshed results with the query, status and marked subset restored. Clear filters forgets the search without removing marks. Unmarking a result hidden by the profile returns to the updated list. No persisted search data. Ten languages.
+
+Local XML, static checks and 57 Python tests passed. Android fixtures check return, clearing and hidden results. Next check TalkBack and narrow screen behavior on phones.
+Previous 6cfeb96 build 50854871962, compatibility 50854872075 and final automated evidence 50856281004 passed. Trial SHA-256 0d95bb104c7b129b46bd1538ed92a0c4d441eed49b5d85f08c03da2d9511d4e4. No release approval.
+
 ## v0.1.156-alpha · versionCode 157
 
 Combine the marked subset with any status filter and search for title words in any order. Counts follow the subset. The shortcut preselects the checkbox. No note search, storage or report changes. Reuses all ten existing translations.

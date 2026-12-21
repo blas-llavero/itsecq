@@ -785,8 +785,28 @@ public final class SmokeInstrumentation extends Instrumentation {
                 only.performClick();
                 markedSearch.setText("4");
                 require(markedRows.getChildCount()==1,"Marked pending match");
-                markedDialog.dismiss();
+                markedRows.getChildAt(0).performClick();
+                Button backToResults=a.getWindow().getDecorView().findViewWithTag("review-return");
+                require(backToResults!=null&&backToResults.performClick(),"Return to filtered results");
+                AlertDialog returned=screen.currentWorksheetDialog();
+                View returnedRoot=returned.getWindow().getDecorView();
+                EditText returnedQuery=returnedRoot.findViewWithTag("review-search");
+                android.widget.Spinner returnedFilter=returnedRoot.findViewWithTag("review-filter");
+                CheckBox returnedMarks=returnedRoot.findViewWithTag("review-marked-only");
+                ViewGroup returnedRows=returnedRoot.findViewWithTag("review-rows");
+                require(returnedQuery.getText().toString().equals("4")&&returnedMarks.isChecked()
+                    &&returnedFilter.getSelectedItemPosition()==ReviewIndex.PENDING&&returnedRows.getChildCount()==1,"Restore all criteria");
+                returned.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+                require(returned.isShowing()&&returnedQuery.length()==0&&!returnedMarks.isChecked()
+                    &&returnedFilter.getSelectedItemPosition()==ReviewIndex.ALL&&returnedRows.getChildCount()>1&&marker.isChecked(),"Clear only filters");
+                require(a.getWindow().getDecorView().findViewWithTag("review-return")==null,"Forget previous query");
+                returnedMarks.performClick();
+                returnedQuery.setText("4");
+                returnedRows.getChildAt(0).performClick();
                 marker.performClick();
+                AlertDialog hiddenResult=screen.currentWorksheetDialog();
+                require(hiddenResult.isShowing()&&((ViewGroup)hiddenResult.getWindow().getDecorView().findViewWithTag("review-rows")).getChildCount()==0,"Hidden card returns to updated results");
+                hiddenResult.dismiss();
                 require(!marker.isChecked()&&markedList.getVisibility()==View.GONE,"Remove last mark");
                 ((CheckBox)a.getWindow().getDecorView().findViewWithTag("review-mark-0")).performClick();
             });
@@ -895,6 +915,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             dialogNode(a,a.getString(R.string.audit_new),false,true);
             mainCheck(()->{
                 require(requiredField(a,R.string.company).getText().length()==0,"Company reset");
+                require(a.getWindow().getDecorView().findViewWithTag("review-return")==null,"Clear previous search");
                 require(!((CheckBox)a.getWindow().getDecorView().findViewWithTag("review-mark-0")).isChecked(),"Clear mark");
                 require(requiredField(a,R.string.enterprise_scope).getText().length()==0,"Scope reset");
                 require(!requiredCheck(a,R.string.enterprise_authorization).isChecked(),"Scope consent reset");

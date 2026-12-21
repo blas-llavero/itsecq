@@ -595,6 +595,8 @@
         <item>Multiple sites</item>
         <item>Payment terminals</item>
     </string-array>
+    <string name="review_return">Back to results</string>
+    <string name="review_clear">Clear filters</string>
     <string name="review_index">Control index</string>
     <string name="review_search">Search by number or title</string>
     <string name="review_empty">No matches. Change the search or filter.</string>

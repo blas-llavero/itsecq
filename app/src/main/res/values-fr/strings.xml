@@ -595,6 +595,8 @@
         <item>Plusieurs sites</item>
         <item>Terminaux de paiement</item>
     </string-array>
+    <string name="review_return">Retour aux résultats</string>
+    <string name="review_clear">Effacer les filtres</string>
     <string name="review_index">Index des contrôles</string>
     <string name="review_search">Rechercher par numéro ou titre</string>
     <string name="review_empty">Aucun résultat. Modifiez la recherche ou le filtre.</string>

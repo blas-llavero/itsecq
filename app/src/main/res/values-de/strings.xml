@@ -595,6 +595,8 @@
         <item>Mehrere Standorte</item>
         <item>Zahlungsterminals</item>
     </string-array>
+    <string name="review_return">Zurück zu den Ergebnissen</string>
+    <string name="review_clear">Filter löschen</string>
     <string name="review_index">Kontrollverzeichnis</string>
     <string name="review_search">Nach Nummer oder Titel suchen</string>
     <string name="review_empty">Keine Treffer. Suche oder Filter ändern.</string>
