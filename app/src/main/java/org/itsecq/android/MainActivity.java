@@ -3622,6 +3622,10 @@ public class MainActivity extends Activity {
         panel.addView(search);
         Spinner filter=new Spinner(this);styleSpinner(filter);filter.setTag("review-filter");
         panel.addView(filter);
+        CheckBox markedOnly=new CheckBox(this);
+        markedOnly.setTag("review-marked-only");markedOnly.setMinimumHeight(dp(48));
+        markedOnly.setTextColor(INK);markedOnly.setChecked(initialFilter==ReviewIndex.MARKED);
+        panel.addView(markedOnly);
         TextView count=new TextView(this);infoPanel(count);
         count.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         panel.addView(count);
@@ -3631,24 +3635,39 @@ public class MainActivity extends Activity {
             .setView(scroll).setNegativeButton(android.R.string.cancel,null).create();
         String[] names=getResources().getStringArray(R.array.review_filters);
         int[] totals=new int[ReviewIndex.FILTERS];
+        int[] markedTotals=new int[ReviewIndex.FILTERS];
         int[] states=new int[controls.length];
         boolean[] noted=new boolean[controls.length];
         for(int i=0;i<controls.length;i++){
             if(controlCards[i].getVisibility()!=View.VISIBLE)continue;
             states[i]=Math.max(0,statuses[i].getSelectedItemPosition());
             noted[i]=!evidence[i].getText().toString().trim().isEmpty();
-            for(int f=0;f<totals.length;f++)if(ReviewIndex.includes(f,states[i],noted[i],reviewMarks[i].isChecked()))totals[f]++;
+            boolean marked=reviewMarks[i].isChecked();
+            for(int f=0;f<totals.length;f++){
+                if(!ReviewIndex.includes(f,states[i],noted[i],marked))continue;
+                totals[f]++;
+                if(marked)markedTotals[f]++;
+            }
         }
-        String[] labels=names.clone();
-        for(int f=0;f<labels.length;f++)labels[f]=names[f]+" ("+totals[f]+")";
-        filter.setAdapter(styledChoices(labels));
-        filter.setSelection(initialFilter);
+        markedOnly.setText(names[ReviewIndex.MARKED]+" ("+totals[ReviewIndex.MARKED]+")");
+        markedOnly.setVisibility(totals[ReviewIndex.MARKED]>0?View.VISIBLE:View.GONE);
+        Runnable updateFilters=()->{
+            int previous=Math.max(0,filter.getSelectedItemPosition());
+            int[] counts=markedOnly.isChecked()?markedTotals:totals;
+            String[] labels=new String[ReviewIndex.MARKED];
+            for(int f=0;f<labels.length;f++)labels[f]=names[f]+" ("+counts[f]+")";
+            filter.setAdapter(styledChoices(labels));
+            filter.setSelection(previous);
+        };
+        updateFilters.run();
+        filter.setSelection(initialFilter==ReviewIndex.MARKED?ReviewIndex.ALL:initialFilter);
         Runnable render=()->{
             rows.removeAllViews();
             int selected=Math.max(0,filter.getSelectedItemPosition());
             String query=search.getText().toString();
             for(int i=0;i<controls.length;i++){
-                if(controlCards[i].getVisibility()!=View.VISIBLE||!ReviewIndex.includes(selected,states[i],noted[i],reviewMarks[i].isChecked())
+                if(controlCards[i].getVisibility()!=View.VISIBLE||(markedOnly.isChecked()&&!reviewMarks[i].isChecked())
+                        ||!ReviewIndex.includes(selected,states[i],noted[i],reviewMarks[i].isChecked())
                         ||!ReviewIndex.matches(query,i+1,controls[i]))continue;
                 int index=i;
                 Button link=new Button(this);styleButton(link,R.string.review_index);
@@ -3662,8 +3681,9 @@ public class MainActivity extends Activity {
                 rows.addView(link,verticalParams(2,2));
             }
             count.setText(rows.getChildCount()==0?t(R.string.review_empty):
-                getString(R.string.review_matches,rows.getChildCount(),totals[selected]));
+                getString(R.string.review_matches,rows.getChildCount(),markedOnly.isChecked()?markedTotals[selected]:totals[selected]));
         };
+        markedOnly.setOnCheckedChangeListener((v,on)->{updateFilters.run();render.run();});
         filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){render.run();}
             public void onNothingSelected(AdapterView<?> p){}

@@ -21,7 +21,11 @@ final class ReviewIndex {
             try{return Integer.parseInt(term)==number;}
             catch(NumberFormatException ignored){ /* e.g. 2FA */ }
         }
-        return key(title).contains(term);
+        String normalized=key(title);
+        for(String word:term.split("[\\s\\p{Z}]+")){
+            if(!normalized.contains(word))return false;
+        }
+        return true;
     }
     static boolean includes(int filter,int state,boolean hasNote){
         return includes(filter,state,hasNote,false);

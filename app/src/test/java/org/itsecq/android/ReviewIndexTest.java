@@ -11,6 +11,9 @@ public class ReviewIndexTest {
         assertFalse(ReviewIndex.matches("1",12,"Test"));
         assertTrue(ReviewIndex.matches("2fa",2,"2FA"));
         assertTrue(ReviewIndex.matches("",4,"Test"));
+        assertTrue(ReviewIndex.matches("permisos   gestio",2,"Gestió de permisos"));
+        assertFalse(ReviewIndex.matches("permisos xarxa",2,"Gestió de permisos"));
+        assertTrue(ReviewIndex.matches("权限　访问",1,"访问权限"));
         assertTrue(ReviewIndex.matches("访问",1,"访问权限"));
     }
     @Test public void filterMatrix(){

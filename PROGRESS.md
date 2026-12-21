@@ -1,3 +1,10 @@
+## v0.1.156-alpha · versionCode 157
+
+Combine the marked subset with any status filter and search for title words in any order. Counts follow the subset. The shortcut preselects the checkbox. No note search, storage or report changes. Reuses all ten existing translations.
+
+Local Python suite and static checks passed. Added unit and Android tests for reordered words and switching subsets with a status and query. Verify on phones with TalkBack and large fonts.
+Previous 45e7d1f build 50843825400, compatibility 50843825321 and final automated evidence 50845178396 passed. Trial SHA-256 7f62119d96a59e7be26632c961340fc1091d168105bcef2275d65626a5b43204. No release approval.
+
 ## v0.1.155-alpha · versionCode 156
 
 Added per-audit review marks with a counted shortcut and a sixth index filter in ten languages. Marked controls remain visible across profile changes. Older rows default to unmarked. Save the worksheet to retain marks. No effect on evidence, consent, assessment or report text.
