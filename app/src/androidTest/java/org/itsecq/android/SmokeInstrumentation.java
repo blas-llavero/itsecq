@@ -745,6 +745,35 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(pending!=null&&pending.performClick(),"Open first pending control");
                 screen.fullSelector().performClick();
                 require(!screen.inventoryVisible(5),"Return to profile");
+                stage="ui-review-documentation";
+                View worksheetRoot=a.getWindow().getDecorView();
+                android.widget.Spinner firstState=worksheetRoot.findViewWithTag("review-state-0");
+                EditText firstNote=worksheetRoot.findViewWithTag("review-note-0");
+                Button missingLink=worksheetRoot.findViewWithTag("review-missing");
+                Button reasonLink=worksheetRoot.findViewWithTag("review-reasons");
+                require(missingLink.getVisibility()==View.GONE&&reasonLink.getVisibility()==View.GONE,"No gaps before assessment");
+                firstState.setSelection(1);
+                firstNote.setText("\u00a0\u200b");
+                require(missingLink.getVisibility()==View.VISIBLE&&missingLink.performClick(),"Whitespace is not evidence");
+                AlertDialog gaps=screen.currentWorksheetDialog();
+                View gapRoot=gaps.getWindow().getDecorView();
+                require(((android.widget.Spinner)gapRoot.findViewWithTag("review-filter")).getSelectedItemPosition()==ReviewIndex.MISSING
+                    &&((ViewGroup)gapRoot.findViewWithTag("review-rows")).getChildCount()==1,"Only missing evidence");
+                gaps.dismiss();
+                firstNote.setText("Synthetic record");
+                require(missingLink.getVisibility()==View.GONE,"Note closes gap");
+                firstState.setSelection(4);
+                firstNote.setText("");
+                require(reasonLink.getVisibility()==View.VISIBLE&&reasonLink.performClick(),"Missing reason");
+                AlertDialog reasonsDialog=screen.currentWorksheetDialog();
+                View reasonsRoot=reasonsDialog.getWindow().getDecorView();
+                require(((android.widget.Spinner)reasonsRoot.findViewWithTag("review-filter")).getSelectedItemPosition()==ReviewIndex.REASON
+                    &&((ViewGroup)reasonsRoot.findViewWithTag("review-rows")).getChildCount()==1,"Only missing reasons");
+                reasonsDialog.dismiss();
+                firstNote.setText("Synthetic reason");
+                require(reasonLink.getVisibility()==View.GONE,"Reason closes gap");
+                firstState.setSelection(0);
+                firstNote.setText("");
                 stage="ui-review-index";
                 Button openIndex=button(a.getWindow().getDecorView(),a.getString(R.string.review_index));
                 require(openIndex!=null&&openIndex.performClick(),"Open control index");

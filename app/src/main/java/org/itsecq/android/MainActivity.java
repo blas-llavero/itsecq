@@ -1050,7 +1050,7 @@ public class MainActivity extends Activity {
         StringBuilder out=new StringBuilder();
         out.append(index+1).append(". ").append(controls[index]).append("\n")
             .append(t(R.string.corr_declared)).append(": ").append(statuses[index].getSelectedItem()).append("\n");
-        boolean notes=!evidence[index].getText().toString().trim().isEmpty();
+        boolean notes=ReviewIndex.hasNote(evidence[index].getText());
         out.append(t(R.string.corr_note)).append(": ").append(t(notes?R.string.authorization_yes:R.string.authorization_no)).append("\n");
         if(statuses[index].getSelectedItemPosition()==1&&!notes)out.append(t(R.string.corr_pass_note)).append("\n");
         int mappedAssets=0,osv=0,nvd=0,lookups=0,partial=0,confirmed=0,pending=0,unlinked=0;
@@ -3563,10 +3563,16 @@ public class MainActivity extends Activity {
                 }
             });
             reviewMarks[i]=mark;content.addView(mark);
-            Spinner s=new Spinner(this);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);addFieldHelp(content,s,controls[i],33,null,i);statuses[i]=s;
+            Spinner s=new Spinner(this);s.setTag("review-state-"+i);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);addFieldHelp(content,s,controls[i],33,null,i);statuses[i]=s;
             evidence[i]=editWithHelp(R.string.evidence,controls[i]+": "+t(R.string.evidence),getResources().getStringArray(R.array.field_help_control_examples)[i]);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
+            evidence[i].setTag("review-note-"+i);
         }
         section(R.string.ui_reports,controls.length+1);summary=new TextView(this);infoPanel(summary);content.addView(summary);
+        summary.setTextIsSelectable(true);
+        missingNotes=button(R.string.review_index,v->openReviewIndex(ReviewIndex.MISSING));
+        missingNotes.setTag("review-missing");
+        missingReasons=button(R.string.review_index,v->openReviewIndex(ReviewIndex.REASON));
+        missingReasons.setTag("review-reasons");
         button(R.string.review_index,v->openReviewIndex(ReviewIndex.ALL));
         for(EditText e:evidence)e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){updateSummary();}public void afterTextChanged(android.text.Editable e){}});
         for(Spinner s:statuses)s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
@@ -3636,7 +3642,7 @@ public class MainActivity extends Activity {
         pageRoot.post(()->{if(reviewReturn==back)jumpToControl(index);});
     }
     private void openReviewIndex(int initialFilter){
-        openReviewIndex(ReviewIndex.ALL,initialFilter==ReviewIndex.MARKED,"");
+        openReviewIndex(initialFilter==ReviewIndex.MARKED?ReviewIndex.ALL:initialFilter,initialFilter==ReviewIndex.MARKED,"");
     }
     private void openReviewIndex(int initialFilter,boolean initialMarked,String initialQuery){
         ScrollView scroll=new ScrollView(this);
@@ -3674,7 +3680,7 @@ public class MainActivity extends Activity {
         for(int i=0;i<controls.length;i++){
             if(controlCards[i].getVisibility()!=View.VISIBLE)continue;
             states[i]=Math.max(0,statuses[i].getSelectedItemPosition());
-            noted[i]=!evidence[i].getText().toString().trim().isEmpty();
+            noted[i]=ReviewIndex.hasNote(evidence[i].getText());
             boolean marked=reviewMarks[i].isChecked();
             for(int f=0;f<totals.length;f++){
                 if(!ReviewIndex.includes(f,states[i],noted[i],marked))continue;
@@ -3828,10 +3834,29 @@ public class MainActivity extends Activity {
             profileLinks.addView(link,verticalParams(3,3));
         }
     }
+    private Button missingNotes,missingReasons;
+    private void updateReviewShortcut(Button shortcut,int filter,int count){
+        if(shortcut==null)return; // The read-only demo shares the summary.
+        shortcut.setVisibility(count==0?View.GONE:View.VISIBLE);
+        if(count>0){
+            String name=getResources().getStringArray(R.array.review_filters)[filter];
+            shortcut.setText(name+" ("+count+")");
+        }
+    }
     private void updateSummary(){
-        int[] counts=new int[stateLabels.length];for(Spinner s:statuses){int n=s.getSelectedItemPosition();if(n>=0&&n<counts.length)counts[n]++;}
+        int[] counts=new int[stateLabels.length];
+        int documented=0,missing=0,reasons=0;
+        for(int i=0;i<statuses.length;i++){
+            int state=statuses[i].getSelectedItemPosition();
+            if(state>=0&&state<counts.length)counts[state]++;
+            boolean noted=ReviewIndex.hasNote(evidence[i].getText());
+            if(ReviewIndex.includes(ReviewIndex.MISSING,state,noted))missing++;
+            if(ReviewIndex.includes(ReviewIndex.REASON,state,noted))reasons++;
+            if(state>=1&&state<=3&&noted)documented++;
+        }
+        updateReviewShortcut(missingNotes,ReviewIndex.MISSING,missing);
+        updateReviewShortcut(missingReasons,ReviewIndex.REASON,reasons);
         StringBuilder text=new StringBuilder();for(int i=0;i<counts.length;i++){if(i>0)text.append("  |  ");text.append(stateLabels[i]).append(": ").append(counts[i]);}
-        int documented=0;for(int i=0;i<statuses.length;i++){int n=statuses[i].getSelectedItemPosition();if(n>=1&&n<=3&&!evidence[i].getText().toString().trim().isEmpty())documented++;}
         text.append("\n").append(getString(R.string.evidence_coverage,documented,statuses.length));summary.setText(text);
     }
     private void help(){

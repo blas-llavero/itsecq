@@ -1,3 +1,10 @@
+## v0.1.158-alpha · versionCode 159
+
+Added counted Results shortcuts for assessed controls without evidence notes and non-applicable controls without reasons. The summary is selectable. The index, summary and correlation view ignore notes made solely of spaces, controls and formatting characters. Note presence does not verify its content. No extra report fields or saved data. Reuses all ten translations.
+
+Local static policy, 57 Python tests, shell syntax and Java review checks passed. Added Android checks for shortcut visibility, filter selection and resolution. Next verify physical accessibility, large fonts and real document-provider behavior.
+Previous 813bf13 build 50856811161, compatibility 50856811151 and final evidence 50858045701 passed. Trial SHA-256 61d9f045aa6e5d85cdc23da86f179b9775c3d93dcf01b5b9b144812780ea5efb. No release approval.
+
 ## v0.1.157-alpha · versionCode 158
 
 Return from the most recently selected control to refreshed results with the query, status and marked subset restored. Clear filters forgets the search without removing marks. Unmarking a result hidden by the profile returns to the updated list. No persisted search data. Ten languages.

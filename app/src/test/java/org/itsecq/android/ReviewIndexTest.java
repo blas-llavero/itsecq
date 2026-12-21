@@ -5,6 +5,13 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ReviewIndexTest {
+    @Test public void notePresence(){
+        assertFalse(ReviewIndex.hasNote(""));
+        assertFalse(ReviewIndex.hasNote(" \t\n\u00a0\u200b\u200f\u3000\ufeff"));
+        assertTrue(ReviewIndex.hasNote("\u200fدليل"));
+        assertTrue(ReviewIndex.hasNote("證據"));
+        assertTrue(ReviewIndex.hasNote(" 0 "));
+    }
     @Test public void search(){
         assertTrue(ReviewIndex.matches("  gestio ",2,"GESTIÓ de permisos"));
         assertTrue(ReviewIndex.matches("١٢",12,"Test"));

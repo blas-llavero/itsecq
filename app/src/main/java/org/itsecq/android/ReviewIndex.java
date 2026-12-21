@@ -13,6 +13,16 @@ final class ReviewIndex {
         String lower=value.trim().toLowerCase(Locale.ROOT);
         return ACCENTS.matcher(Normalizer.normalize(lower,Normalizer.Form.NFD)).replaceAll("");
     }
+    // A pasted non-breaking space or direction marker alone is not a note.
+    static boolean hasNote(CharSequence text){
+        for(int i=0;i<text.length();){
+            int cp=Character.codePointAt(text,i);
+            if(!Character.isWhitespace(cp)&&!Character.isSpaceChar(cp)
+                    &&!Character.isISOControl(cp)&&Character.getType(cp)!=Character.FORMAT)return true;
+            i+=Character.charCount(cp);
+        }
+        return false;
+    }
     static boolean matches(String query,int number,String title){
         String term=key(query);
         if(term.isEmpty())return true;
