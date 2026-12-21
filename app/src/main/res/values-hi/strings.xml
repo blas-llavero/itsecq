@@ -599,6 +599,7 @@
     <string name="review_next">अगला नतीजा</string>
     <string name="review_return">नतीजों पर वापस जाएँ</string>
     <string name="review_clear">फ़िल्टर हटाएँ</string>
+    <string name="report_search">रिपोर्ट में खोजें</string>
     <string name="report_preview">रिपोर्ट के पाठ का पूर्वावलोकन</string>
     <string name="report_followup">नियंत्रण संख्या के अनुसार अनुवर्ती कार्रवाई</string>
     <string name="review_index">नियंत्रण सूची</string>

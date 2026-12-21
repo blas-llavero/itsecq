@@ -3972,10 +3972,58 @@ public class MainActivity extends Activity {
         if(report.length()>AuditPdf.MAX_CHARS){info(R.string.report_preview,t(R.string.pdf_error));return;}
         TextView body=new TextView(this);
         infoPanel(body);body.setTextIsSelectable(true);body.setSaveEnabled(false);
-        body.setTag("report-preview-text");body.setText(report);
+        body.setTag("report-preview-text");body.setText(report,TextView.BufferType.SPANNABLE);
+        android.text.Spannable text=(android.text.Spannable)body.getText();
         ScrollView scroll=new ScrollView(this);scroll.addView(body);
-        showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.report_preview)
-            .setView(scroll).setPositiveButton(android.R.string.ok,null).create());
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(12),0,dp(12),0);
+        EditText search=new EditText(this);styleField(search);search.setSingleLine(true);
+        search.setTag("report-search");search.setHint(R.string.report_search);
+        search.setSaveEnabled(false);search.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        search.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+            |android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        panel.addView(search);
+        LinearLayout nav=new LinearLayout(this);
+        Button prev=new Button(this),next=new Button(this);
+        styleButton(prev,R.string.review_previous);prev.setText(R.string.review_previous);prev.setTag("report-prev");
+        styleButton(next,R.string.review_next);next.setText(R.string.review_next);next.setTag("report-next");
+        TextView count=new TextView(this);count.setTextColor(INK);count.setTag("report-count");
+        count.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        count.setGravity(android.view.Gravity.CENTER);nav.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        nav.addView(prev,new LinearLayout.LayoutParams(0,-2,1));
+        nav.addView(count,new LinearLayout.LayoutParams(0,-2,1));
+        nav.addView(next,new LinearLayout.LayoutParams(0,-2,1));
+        panel.addView(nav,verticalParams(2,2));
+        panel.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));
+        ReportSearch matches=new ReportSearch(report);
+        android.text.style.BackgroundColorSpan highlight=new android.text.style.BackgroundColorSpan(0xffffd66b);
+        Runnable reveal=()->{
+            android.text.Layout layout=body.getLayout();
+            int y=matches.start()<0||layout==null?0:layout.getLineTop(layout.getLineForOffset(matches.start()));
+            scroll.scrollTo(0,Math.max(0,y-scroll.getHeight()/4));
+        };
+        Runnable render=()->{
+            text.removeSpan(highlight);
+            if(matches.count()>0)text.setSpan(highlight,matches.start(),matches.end(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            nav.setVisibility(search.length()==0?View.GONE:View.VISIBLE);
+            count.setText(getString(R.string.review_matches,matches.current(),matches.count()));
+            prev.setEnabled(matches.current()>1);next.setEnabled(matches.current()<matches.count());
+            body.removeCallbacks(reveal);body.post(reveal);
+        };
+        prev.setOnClickListener(v->{matches.move(-1);render.run();});
+        next.setOnClickListener(v->{matches.move(1);render.run();});
+        search.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){matches.find(s.toString());render.run();}
+            public void afterTextChanged(android.text.Editable s){}
+        });
+        nav.setVisibility(View.GONE);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.report_preview)
+            .setView(panel).setPositiveButton(android.R.string.ok,null).create();
+        dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+            |android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        showWorksheetDialog(dialog);
     }
     private void appendFollowUp(StringBuilder report){
         int[] states=new int[controls.length];

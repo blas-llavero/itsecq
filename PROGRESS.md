@@ -1,3 +1,10 @@
+## v0.1.162-alpha · versionCode 163
+
+Added literal on-device search to the report preview with a match counter, previous and next buttons, active highlighting and scrolling. Searches include notes, ignore case for common scripts and distinguish accents. No persisted query or exported highlighting. Ten languages.
+
+Local XML checks, static policy, shell syntax, 57 Python tests, Java search checks and a 500,000-character repeated-text test passed. Added Android checks for navigation, offsets, misses and clearing. Check narrow screens with the keyboard open, TalkBack and PDF presentation on phones next.
+Previous 6bb43de build 50898174635, compatibility 50898174832 and final evidence 50899478639 passed. Trial SHA-256 6703eb83607074763cdbe879a19459fc7e8e4a2226cce74710e9096c3a9e01a1. No release approval.
+
 ## v0.1.161-alpha · versionCode 162
 
 Results now offers a local selectable report text preview up to the PDF character limit. A compact follow-up section groups one-based control references in both report formats. Rows may overlap. The section contains no note bodies or review marks. The full report still contains notes. Ten languages.

@@ -801,7 +801,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 android.widget.Spinner fourthState=worksheetRoot.findViewWithTag("review-state-3");
                 firstState.setSelection(2);
                 fourthState.setSelection(3);
-                firstNote.setText("Synthetic partial");
+                firstNote.setText("Synthetic partial QX42 qx42");
                 Button previewLink=worksheetRoot.findViewWithTag("report-preview");
                 require(previewLink.performClick(),"Open local report preview");
                 AlertDialog previewDialog=screen.currentWorksheetDialog();
@@ -811,6 +811,20 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(previewBody.isTextSelectable()&&previewText.contains(a.getString(R.string.report_followup))
                     &&previewText.contains(previewStates[3]+" · 4\n")&&previewText.contains(previewStates[2]+" · 1\n")
                     &&previewText.contains(a.getResources().getStringArray(R.array.review_filters)[ReviewIndex.MISSING]+" · 4\n"),"Preview groups");
+                View previewRoot=previewDialog.getWindow().getDecorView();
+                EditText reportQuery=previewRoot.findViewWithTag("report-search");
+                Button reportNext=previewRoot.findViewWithTag("report-next");
+                Button reportPrev=previewRoot.findViewWithTag("report-prev");
+                reportQuery.setText("qX42");
+                require(!reportPrev.isEnabled()&&reportNext.isEnabled()&&reportNext.performClick(),"Second report match");
+                android.text.Spanned highlighted=(android.text.Spanned)previewBody.getText();
+                android.text.style.BackgroundColorSpan[] active=highlighted.getSpans(0,highlighted.length(),android.text.style.BackgroundColorSpan.class);
+                require(active.length==1&&highlighted.getSpanStart(active[0])==previewText.indexOf("qx42"),"Highlight exact offset");
+                require(reportPrev.performClick()&&!reportPrev.isEnabled(),"First report match");
+                reportQuery.setText("absent-abc-432");
+                require(!reportNext.isEnabled()&&!reportPrev.isEnabled(),"Missing report term");
+                reportQuery.setText("");
+                require(previewText.equals(previewBody.getText().toString())&&highlighted.getSpans(0,highlighted.length(),android.text.style.BackgroundColorSpan.class).length==0,"Clear without editing");
                 previewDialog.dismiss();
                 require(firstState.getSelectedItemPosition()==2&&fourthState.getSelectedItemPosition()==3,"Read-only preview");
                 Button issuesLink=worksheetRoot.findViewWithTag("review-issues");

@@ -599,6 +599,7 @@
     <string name="review_next">下一项</string>
     <string name="review_return">返回搜索结果</string>
     <string name="review_clear">清除筛选条件</string>
+    <string name="report_search">搜索报告</string>
     <string name="report_preview">预览报告文本</string>
     <string name="report_followup">按检查项编号跟进</string>
     <string name="review_index">检查项索引</string>

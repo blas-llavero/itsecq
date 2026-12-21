@@ -599,6 +599,7 @@
     <string name="review_next">النتيجة التالية</string>
     <string name="review_return">العودة إلى النتائج</string>
     <string name="review_clear">مسح عوامل التصفية</string>
+    <string name="report_search">البحث في التقرير</string>
     <string name="report_preview">معاينة نص التقرير</string>
     <string name="report_followup">المتابعة حسب رقم الضابط</string>
     <string name="review_index">فهرس الضوابط</string>
