@@ -758,6 +758,21 @@ public final class SmokeInstrumentation extends Instrumentation {
                 reviewSearch.setText("1");
                 require(reviewRows.getChildCount()==1&&reviewRows.getChildAt(0).performClick(),"Exact control jump");
                 require(!reviewDialog.isShowing()&&!screen.fullSelector().isChecked(),"Keep selected profile");
+                stage="ui-review-marks";
+                screen.fullSelector().performClick();
+                CheckBox marker=a.getWindow().getDecorView().findViewWithTag("review-mark-3");
+                marker.performClick();
+                screen.fullSelector().performClick();
+                require(marker.isChecked()&&marker.getVisibility()==View.VISIBLE,"Marked item retained");
+                Button markedList=a.getWindow().getDecorView().findViewWithTag("review-marked-list");
+                require(markedList.getVisibility()==View.VISIBLE&&markedList.performClick(),"Marked shortcut");
+                AlertDialog markedDialog=screen.currentWorksheetDialog();
+                ViewGroup markedRows=markedDialog.getWindow().getDecorView().findViewWithTag("review-rows");
+                require(markedRows.getChildCount()==1,"Marked filter");
+                markedDialog.dismiss();
+                marker.performClick();
+                require(!marker.isChecked()&&markedList.getVisibility()==View.GONE,"Remove last mark");
+                ((CheckBox)a.getWindow().getDecorView().findViewWithTag("review-mark-0")).performClick();
             });
             stage="ui-sbom-import";
             File sbom=new File(ctx.getCacheDir(),"ci-inventory.json");
@@ -830,6 +845,9 @@ public final class SmokeInstrumentation extends Instrumentation {
             JSONObject json=SourcePayload.parseObject(vault.read(saved.get(0)),AuditVault.MAX);
             require(company.equals(json.getString("company"))&&scope.equals(json.getString("scope"))&&domain.equals(json.getString("domain")),"Saved worksheet");
             require("small".equals(json.getString("companySize"))&&"education".equals(json.getString("companySector")),"Saved profile");
+            require(json.getJSONArray("controls").getJSONObject(0).getBoolean("marked"),"Encrypted mark");
+            require(json.getJSONArray("controls").getJSONObject(0).getInt("state")==0,"No assessment from mark");
+            json.getJSONArray("controls").getJSONObject(1).remove("marked");
             require(!json.has("authorized")&&!json.has("scopeAuthorized"),"No saved consent flags");
             org.json.JSONArray imported=json.getJSONArray("records");
             require(imported.length()==2,"Two imported assets persisted");
@@ -861,6 +879,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             dialogNode(a,a.getString(R.string.audit_new),false,true);
             mainCheck(()->{
                 require(requiredField(a,R.string.company).getText().length()==0,"Company reset");
+                require(!((CheckBox)a.getWindow().getDecorView().findViewWithTag("review-mark-0")).isChecked(),"Clear mark");
                 require(requiredField(a,R.string.enterprise_scope).getText().length()==0,"Scope reset");
                 require(!requiredCheck(a,R.string.enterprise_authorization).isChecked(),"Scope consent reset");
                 require(!requiredCheck(a,R.string.permission).isChecked(),"Domain consent reset");
@@ -875,6 +894,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             dialogNode(a,a.getString(android.R.string.ok),false,true);
             mainCheck(()->{
                 require(company.contentEquals(requiredField(a,R.string.company).getText()),"Restored company");
+                require(((CheckBox)a.getWindow().getDecorView().findViewWithTag("review-mark-0")).isChecked(),"Restored mark");
+                require(!((CheckBox)a.getWindow().getDecorView().findViewWithTag("review-mark-1")).isChecked(),"Legacy default");
                 require(scope.contentEquals(requiredField(a,R.string.enterprise_scope).getText()),"Restored scope");
                 require(domain.contentEquals(requiredField(a,R.string.domain).getText()),"Restored domain");
                 require(!requiredCheck(a,R.string.enterprise_authorization).isChecked(),"Scope requires renewed consent");
@@ -913,6 +934,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 requiredField(first,R.string.company).setText("CI català 例");
                 ((MainActivity)first).sizeSelector().setSelection(2);
                 ((MainActivity)first).sectorSelector().setSelection(3);
+                ((CheckBox)first.getWindow().getDecorView().findViewWithTag("review-mark-0")).performClick();
                 requiredField(first,R.string.domain).setText("example.invalid");
                 requiredField(first,R.string.enterprise_scope).setText("Initial fixture");
                 CheckBox scope=requiredCheck(first,R.string.enterprise_authorization);
@@ -934,6 +956,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require("ca".equals(restored.getResources().getConfiguration().getLocales().get(0).getLanguage()),"Applied locale");
                 require(((MainActivity)restored).sizeSelector().getSelectedItemPosition()==2,"Recreated size");
                 require(((MainActivity)restored).sectorSelector().getSelectedItemPosition()==3,"Recreated sector");
+                require(((CheckBox)restored.getWindow().getDecorView().findViewWithTag("review-mark-0")).isChecked(),"Recreated mark");
                 require("CI català 例".contentEquals(requiredField(restored,R.string.company).getText()),"Recreated company");
                 require("example.invalid".contentEquals(requiredField(restored,R.string.domain).getText()),"Recreated domain");
                 require("Revised fixture".contentEquals(requiredField(restored,R.string.enterprise_scope).getText()),"Recreated scope");

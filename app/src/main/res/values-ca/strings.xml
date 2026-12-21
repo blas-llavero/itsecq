@@ -605,5 +605,8 @@
         <item>Sense nota d’evidència</item>
         <item>Parcials o no conformes</item>
         <item>No aplicables sense justificació</item>
+        <item>Marcats per revisar</item>
     </string-array>
+    <string name="review_mark">Marca per revisar més tard</string>
+    <string name="review_marked_count">Revisa els controls marcats · %1$d</string>
 </resources>

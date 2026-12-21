@@ -1,3 +1,10 @@
+## v0.1.155-alpha · versionCode 156
+
+Added per-audit review marks with a counted shortcut and a sixth index filter in ten languages. Marked controls remain visible across profile changes. Older rows default to unmarked. Save the worksheet to retain marks. No effect on evidence, consent, assessment or report text.
+
+Local profile matrix, review index, XML checks, static policy and 57 Python tests passed. Android fixtures exercise marking, removal, profile changes, encrypted reload, old rows, reset and recreation. Next check ergonomics and screen reader behavior on physical phones.
+Previous b0b32af build 50838772467, compatibility 50838772408 and final automated evidence 50840199081 passed. Trial SHA-256 12de2df8a13ac9166bbc07cbfaef39ad373b645aee2ce2a48ede64d79e369565. No release approval.
+
 ## v0.1.154-alpha · versionCode 155
 
 Added a searchable control index at the profile and report sections in all ten locales. It reads visible controls only and never modifies assessments. A note is checked for presence only. Profile matrix, local filter and search checks, XML parsing, static policy and 57 Python tests passed. Android instrumentation covers filtered navigation. Next check keyboard resizing and large fonts on physical phones.

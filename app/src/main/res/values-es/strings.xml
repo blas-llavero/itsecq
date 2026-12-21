@@ -605,5 +605,8 @@
         <item>Sin nota de evidencia</item>
         <item>Parciales o no conformes</item>
         <item>No aplicables sin justificación</item>
+        <item>Marcados para revisar</item>
     </string-array>
+    <string name="review_mark">Marcar para revisar más tarde</string>
+    <string name="review_marked_count">Revisar controles marcados · %1$d</string>
 </resources>

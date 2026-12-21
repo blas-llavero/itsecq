@@ -1952,7 +1952,7 @@ public class MainActivity extends Activity {
         for(CompanyProfile.Activity activity:extras)activities.put(activity.name());
         root.put("businessActivities",activities);
         org.json.JSONArray controlsJson=new org.json.JSONArray(),assetsJson=new org.json.JSONArray(),recordsJson=new org.json.JSONArray();
-        for(int i=0;i<statuses.length;i++)controlsJson.put(new org.json.JSONObject().put("state",statuses[i].getSelectedItemPosition()).put("note",evidence[i].getText().toString()));
+        for(int i=0;i<statuses.length;i++)controlsJson.put(new org.json.JSONObject().put("state",statuses[i].getSelectedItemPosition()).put("note",evidence[i].getText().toString()).put("marked",reviewMarks[i].isChecked()));
         for(int i=0;i<assetStates.length;i++)assetsJson.put(new org.json.JSONObject().put("state",assetStates[i].getSelectedItemPosition()).put("note",assetNotes[i].getText().toString()));
         for(Asset a:records)recordsJson.put(new org.json.JSONObject().put("id",a.id).put("company",a.company).put("scope",a.scope).put("name",a.name)
             .put("product",a.product).put("version",a.version).put("owner",a.owner).put("category",a.category).put("criticality",a.criticality)
@@ -1998,7 +1998,7 @@ public class MainActivity extends Activity {
         org.json.JSONArray c=root.getJSONArray("controls"),a=root.getJSONArray("categories"),r=root.getJSONArray("records");
         if(c.length()!=statuses.length||a.length()!=assetStates.length||r.length()>100)throw new java.io.IOException("Shape");
         w.states=new int[c.length()];w.notes=new String[c.length()];w.assetStates=new int[a.length()];w.assetNotes=new String[a.length()];
-        for(int i=0;i<c.length();i++){org.json.JSONObject row=c.getJSONObject(i);w.states[i]=bounded(row,"state",stateLabels.length);w.notes[i]=row.getString("note");}
+        for(int i=0;i<c.length();i++){org.json.JSONObject row=c.getJSONObject(i);w.states[i]=bounded(row,"state",stateLabels.length);w.notes[i]=row.getString("note");w.marked.set(i,row.optBoolean("marked",false));}
         for(int i=0;i<a.length();i++){org.json.JSONObject row=a.getJSONObject(i);w.assetStates[i]=bounded(row,"state",assetStateLabels.length);w.assetNotes[i]=row.getString("note");}
         w.records=new java.util.ArrayList<>();java.util.HashSet<String> ids=new java.util.HashSet<>();
         for(int i=0;i<r.length();i++){
@@ -2986,6 +2986,7 @@ public class MainActivity extends Activity {
         EnumSet<CompanyProfile.Activity> activities=EnumSet.noneOf(CompanyProfile.Activity.class);
         String auditName="",savedUtc="";
         String[] notes, assetNotes;
+        final java.util.BitSet marked=new java.util.BitSet();
         int[] states, assetStates;
         String scope;
         EvidenceImport.Batch imported;
@@ -3038,7 +3039,7 @@ public class MainActivity extends Activity {
             try{w.savedGuidance=decodeGuidance(encodeGuidance(guidance),guidance.company,guidance.scope,guidance.domain);}catch(Exception ignored){}
         }
         w.notes=new String[evidence.length];w.states=new int[statuses.length];
-        for(int i=0;i<statuses.length;i++){w.notes[i]=evidence[i].getText().toString();w.states[i]=statuses[i].getSelectedItemPosition();}
+        for(int i=0;i<statuses.length;i++){w.marked.set(i,reviewMarks[i].isChecked());w.notes[i]=evidence[i].getText().toString();w.states[i]=statuses[i].getSelectedItemPosition();}
         return w;
     }
     private void restoreWorksheet(){
@@ -3054,7 +3055,7 @@ public class MainActivity extends Activity {
         scope.setText(w.scope);scopeAuthorized.setChecked(w.scopeAuthorized);guidance=w.savedGuidance;
         imported=w.imported;importedCompany=w.importedCompany;importedScope=w.importedScope;if(w.records!=null)records=w.records;refreshEvidence();updateRecords();
         if(w.assetStates!=null)for(int i=0;i<Math.min(assetStates.length,w.assetStates.length);i++){assetStates[i].setSelection(Math.max(0,w.assetStates[i]));assetNotes[i].setText(w.assetNotes[i]);}
-        for(int i=0;i<Math.min(statuses.length,w.states.length);i++){statuses[i].setSelection(Math.max(0,w.states[i]));evidence[i].setText(w.notes[i]);}
+        for(int i=0;i<Math.min(statuses.length,w.states.length);i++){statuses[i].setSelection(Math.max(0,w.states[i]));evidence[i].setText(w.notes[i]);reviewMarks[i].setChecked(w.marked.get(i));}
         extras=w.activities.clone();
         sizeChoice.setSelection(w.size);sectorChoice.setSelection(w.sector);showEverything.setChecked(w.full);
         refreshProfile();
@@ -3541,16 +3542,23 @@ public class MainActivity extends Activity {
         statuses=new Spinner[controls.length];evidence=new EditText[controls.length];
         LinearLayout controlsSection=content;controlCards=new View[controls.length];
         sectorQuestions=new TextView[controls.length];
+        reviewMarks=new CheckBox[controls.length];
         for(int i=0;i<controls.length;i++){
             item(controlsSection);controlCards[i]=content;content.setTag("profile-control-"+i);label((i+1)+". "+controls[i],16);
             TextView question=new TextView(this);
             infoPanel(question);question.setTextIsSelectable(true);question.setVisibility(View.GONE);
             sectorQuestions[i]=question;content.addView(question);
+            CheckBox mark=new CheckBox(this);
+            mark.setText(R.string.review_mark);mark.setMinimumHeight(dp(48));mark.setTextColor(INK);
+            mark.setContentDescription(t(R.string.review_mark)+" · "+controls[i]);
+            mark.setTag("review-mark-"+i);mark.setSaveEnabled(false);
+            mark.setOnClickListener(v->refreshProfile());
+            reviewMarks[i]=mark;content.addView(mark);
             Spinner s=new Spinner(this);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);addFieldHelp(content,s,controls[i],33,null,i);statuses[i]=s;
             evidence[i]=editWithHelp(R.string.evidence,controls[i]+": "+t(R.string.evidence),getResources().getStringArray(R.array.field_help_control_examples)[i]);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
         }
         section(R.string.ui_reports,controls.length+1);summary=new TextView(this);infoPanel(summary);content.addView(summary);
-        button(R.string.review_index,v->openReviewIndex());
+        button(R.string.review_index,v->openReviewIndex(ReviewIndex.ALL));
         for(EditText e:evidence)e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){updateSummary();}public void afterTextChanged(android.text.Editable e){}});
         for(Spinner s:statuses)s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();refreshPending();}
@@ -3587,7 +3595,8 @@ public class MainActivity extends Activity {
     private CheckBox showEverything;
     private TextView profileCount;
     private LinearLayout profileLinks;
-    private Button nextReview;
+    private Button nextReview,markedReview;
+    private CheckBox[] reviewMarks;
     private int nextReviewIndex=-1;
     private TextView[] sectorQuestions;
     private void jumpToControl(int index){
@@ -3599,7 +3608,7 @@ public class MainActivity extends Activity {
         ((ScrollView)pageRoot.getParent()).smoothScrollTo(0,Math.max(0,rect.top-dp(8)));
         target.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED);
     }
-    private void openReviewIndex(){
+    private void openReviewIndex(int initialFilter){
         ScrollView scroll=new ScrollView(this);
         LinearLayout panel=new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -3628,22 +3637,24 @@ public class MainActivity extends Activity {
             if(controlCards[i].getVisibility()!=View.VISIBLE)continue;
             states[i]=Math.max(0,statuses[i].getSelectedItemPosition());
             noted[i]=!evidence[i].getText().toString().trim().isEmpty();
-            for(int f=0;f<totals.length;f++)if(ReviewIndex.includes(f,states[i],noted[i]))totals[f]++;
+            for(int f=0;f<totals.length;f++)if(ReviewIndex.includes(f,states[i],noted[i],reviewMarks[i].isChecked()))totals[f]++;
         }
         String[] labels=names.clone();
         for(int f=0;f<labels.length;f++)labels[f]=names[f]+" ("+totals[f]+")";
         filter.setAdapter(styledChoices(labels));
+        filter.setSelection(initialFilter);
         Runnable render=()->{
             rows.removeAllViews();
             int selected=Math.max(0,filter.getSelectedItemPosition());
             String query=search.getText().toString();
             for(int i=0;i<controls.length;i++){
-                if(controlCards[i].getVisibility()!=View.VISIBLE||!ReviewIndex.includes(selected,states[i],noted[i])
+                if(controlCards[i].getVisibility()!=View.VISIBLE||!ReviewIndex.includes(selected,states[i],noted[i],reviewMarks[i].isChecked())
                         ||!ReviewIndex.matches(query,i+1,controls[i]))continue;
                 int index=i;
                 Button link=new Button(this);styleButton(link,R.string.review_index);
                 link.setGravity(android.view.Gravity.START|android.view.Gravity.CENTER_VERTICAL);
                 String status=stateLabels[states[i]];
+                if(reviewMarks[i].isChecked())status+=" · "+names[ReviewIndex.MARKED];
                 if(ReviewIndex.includes(ReviewIndex.MISSING,states[i],noted[i]))status+=" · "+names[ReviewIndex.MISSING];
                 if(ReviewIndex.includes(ReviewIndex.REASON,states[i],noted[i]))status+=" · "+names[ReviewIndex.REASON];
                 link.setText((i+1)+". "+controls[i]+"\n"+status);
@@ -3705,7 +3716,10 @@ public class MainActivity extends Activity {
         profileLinks=new LinearLayout(this);profileLinks.setOrientation(LinearLayout.VERTICAL);
         content.addView(profileLinks);
         nextReview=button(R.string.review_pending,v->jumpToControl(nextReviewIndex));
-        button(R.string.review_index,v->openReviewIndex());
+        button(R.string.review_index,v->openReviewIndex(ReviewIndex.ALL));
+        markedReview=button(R.string.review_marked_count,v->openReviewIndex(ReviewIndex.MARKED));
+        markedReview.setTag("review-marked-list");
+        markedReview.setVisibility(View.GONE);
         profileCount.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
     }
     private int sizeIndex(){return Math.max(0,sizeChoice.getSelectedItemPosition());}
@@ -3726,6 +3740,13 @@ public class MainActivity extends Activity {
         showEverything.setVisibility(!tailored?View.GONE:View.VISIBLE);
         CompanyProfile plan=new CompanyProfile(size,sector,showEverything.isChecked(),extras);
         int assets=filterCards(assetCards,plan.assets,assetStates,assetNotes);
+        int markedCount=0;
+        for(int i=0;i<reviewMarks.length;i++)if(reviewMarks[i].isChecked()){
+            plan.controls[i]=true;
+            markedCount++;
+        }
+        markedReview.setText(getString(R.string.review_marked_count,markedCount));
+        markedReview.setVisibility(markedCount==0?View.GONE:View.VISIBLE);
         int checks=filterCards(controlCards,plan.controls,statuses,evidence);
         profileCount.setText((extras.isEmpty()?"":activitySummary()+"\n")+getString(R.string.profile_count,assets,checks));
         refreshPending();

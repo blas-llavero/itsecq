@@ -605,5 +605,8 @@
         <item>Ohne Nachweisnotiz</item>
         <item>Teilweise oder nicht erfüllt</item>
         <item>Nicht anwendbar ohne Begründung</item>
+        <item>Zur Prüfung markiert</item>
     </string-array>
+    <string name="review_mark">Zur späteren Prüfung markieren</string>
+    <string name="review_marked_count">Markierte Kontrollen prüfen · %1$d</string>
 </resources>

@@ -605,5 +605,8 @@
         <item>دون ملاحظة إثبات</item>
         <item>امتثال جزئي أو عدم امتثال</item>
         <item>غير منطبقة دون مبرر</item>
+        <item>محددة للمراجعة</item>
     </string-array>
+    <string name="review_mark">تحديد للمراجعة لاحقًا</string>
+    <string name="review_marked_count">مراجعة الضوابط المحددة · %1$d</string>
 </resources>

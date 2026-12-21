@@ -605,5 +605,8 @@
         <item>Senza nota di evidenza</item>
         <item>Parziali o non conformi</item>
         <item>Non applicabili senza motivazione</item>
+        <item>Segnati per la revisione</item>
     </string-array>
+    <string name="review_mark">Segna per la revisione</string>
+    <string name="review_marked_count">Rivedi i controlli segnati · %1$d</string>
 </resources>
