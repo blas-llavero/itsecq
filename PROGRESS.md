@@ -1,3 +1,9 @@
+## v0.1.152-alpha · versionCode 153
+
+Combine eight optional activities across sectors. Each audit keeps its choices during save, load and recreation. This changes worksheet visibility only. The report lists the choices and retains all controls. The default without any choices remains unfiltered.
+
+Local checks passed for 16,384 profile combinations, all ten resource files, static policy and 16 Python checks. Next verify multi-select cancellation, encrypted restore and report presentation on Android. The 0.1.151 build and compatibility passed at 26a1b16. Beta evidence failed. Its debug download requirement conflicts with the single trial or signed package workflow. Keep the gate closed pending reconciliation.
+
 ## v0.1.151-alpha · versionCode 152
 
 Added per-audit size and sector choices, filtered inventory and controls, three sector shortcuts and a full view. The complete assessment denominator remains unchanged. Profiles guide review only and confer no authorization or compliance status. Legacy worksheets open in full. Physical-device usability checks remain pending.

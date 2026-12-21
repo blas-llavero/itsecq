@@ -553,4 +553,15 @@
         <item>Energía y suministros · sistemas de control y continuidad</item>
         <item>Entidades sin ánimo de lucro · donantes y voluntariado</item>
     </string-array>
+    <string name="profile_activities">Actividades adicionales</string>
+    <string-array name="business_activities">
+        <item>Venta en línea</item>
+        <item>Teletrabajo</item>
+        <item>Wifi para invitados</item>
+        <item>Maquinaria y sensores conectados</item>
+        <item>Análisis de datos</item>
+        <item>Desarrollo de software</item>
+        <item>Varias sedes</item>
+        <item>Terminales de pago</item>
+    </string-array>
 </resources>

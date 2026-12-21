@@ -553,4 +553,15 @@
         <item>Energy and utilities · control systems and continuity</item>
         <item>Nonprofits · donors and volunteers</item>
     </string-array>
+    <string name="profile_activities">Additional activities</string>
+    <string-array name="business_activities">
+        <item>Online sales</item>
+        <item>Remote work</item>
+        <item>Guest Wi-Fi</item>
+        <item>Connected machinery and sensors</item>
+        <item>Data analytics</item>
+        <item>Software development</item>
+        <item>Multiple sites</item>
+        <item>Payment terminals</item>
+    </string-array>
 </resources>

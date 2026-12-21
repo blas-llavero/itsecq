@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.itsecq.android;
 
+import java.util.EnumSet;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -1946,6 +1948,9 @@ public class MainActivity extends Activity {
             .put("domain",domain.getText().toString()).put("scope",scope.getText().toString());
         root.put("companySize",CompanyProfile.SIZES[sizeIndex()]).put("companySector",CompanyProfile.SECTORS[sectorIndex()])
             .put("allControls",showEverything.isChecked());
+        org.json.JSONArray activities=new org.json.JSONArray();
+        for(CompanyProfile.Activity activity:extras)activities.put(activity.name());
+        root.put("businessActivities",activities);
         org.json.JSONArray controlsJson=new org.json.JSONArray(),assetsJson=new org.json.JSONArray(),recordsJson=new org.json.JSONArray();
         for(int i=0;i<statuses.length;i++)controlsJson.put(new org.json.JSONObject().put("state",statuses[i].getSelectedItemPosition()).put("note",evidence[i].getText().toString()));
         for(int i=0;i<assetStates.length;i++)assetsJson.put(new org.json.JSONObject().put("state",assetStates[i].getSelectedItemPosition()).put("note",assetNotes[i].getText().toString()));
@@ -1983,6 +1988,11 @@ public class MainActivity extends Activity {
         w.size=CompanyProfile.index(CompanyProfile.SIZES,root.optString("companySize",""));
         w.sector=CompanyProfile.index(CompanyProfile.SECTORS,root.optString("companySector",""));
         w.full=root.optBoolean("allControls",false);
+        org.json.JSONArray activities=root.optJSONArray("businessActivities");
+        if(activities!=null)for(int i=0;i<activities.length();i++){
+            try{w.activities.add(CompanyProfile.Activity.valueOf(activities.optString(i,"")));}
+            catch(IllegalArgumentException unknown){w.full=true;}
+        }
         w.savedUtc=root.optString("savedUtc","");w.company=root.getString("company");w.domain=root.getString("domain");w.scope=root.getString("scope");w.auditName=root.optString("auditName",w.company);
         w.language=effectiveLanguage;w.observation="";w.needsRecheck=true;w.importedCompany="";w.importedScope="";
         org.json.JSONArray c=root.getJSONArray("controls"),a=root.getJSONArray("categories"),r=root.getJSONArray("records");
@@ -2973,6 +2983,7 @@ public class MainActivity extends Activity {
     private static final class Worksheet {
         String company, domain, language, observation;
         int size,sector;boolean full;
+        EnumSet<CompanyProfile.Activity> activities=EnumSet.noneOf(CompanyProfile.Activity.class);
         String auditName="",savedUtc="";
         String[] notes, assetNotes;
         int[] states, assetStates;
@@ -3013,7 +3024,7 @@ public class MainActivity extends Activity {
     @Override public Object onRetainNonConfigurationInstance(){
         if(demo()||company==null||statuses==null)return null;
         Worksheet w=new Worksheet();
-        w.size=sizeIndex();w.sector=sectorIndex();w.full=showEverything.isChecked();
+        w.size=sizeIndex();w.sector=sectorIndex();w.full=showEverything.isChecked();w.activities=extras.clone();
         w.company=company.getText().toString();w.domain=domain.getText().toString();w.auditName=auditName;
         w.history=historyMatchesCurrent()?historicalRun:null;
         w.language=effectiveLanguage;w.observation=observation;w.authorized=permission.isChecked();
@@ -3044,6 +3055,7 @@ public class MainActivity extends Activity {
         imported=w.imported;importedCompany=w.importedCompany;importedScope=w.importedScope;if(w.records!=null)records=w.records;refreshEvidence();updateRecords();
         if(w.assetStates!=null)for(int i=0;i<Math.min(assetStates.length,w.assetStates.length);i++){assetStates[i].setSelection(Math.max(0,w.assetStates[i]));assetNotes[i].setText(w.assetNotes[i]);}
         for(int i=0;i<Math.min(statuses.length,w.states.length);i++){statuses[i].setSelection(Math.max(0,w.states[i]));evidence[i].setText(w.notes[i]);}
+        extras=w.activities.clone();
         sizeChoice.setSelection(w.size);sectorChoice.setSelection(w.sector);showEverything.setChecked(w.full);
         refreshProfile();
         // Technical observations require a fresh authorized check after restoration.
@@ -3542,6 +3554,26 @@ public class MainActivity extends Activity {
         restoreWorksheet();refreshProfile();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());buttonRow(new int[]{R.string.history_title,R.string.evolution_title},v->showHistory(),v->compareAdvisories());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
         // Retained only in memory across configuration changes; process death clears evidence.
     }
+    private EnumSet<CompanyProfile.Activity> extras=EnumSet.noneOf(CompanyProfile.Activity.class);
+    private String activitySummary(){
+        String[] labels=getResources().getStringArray(R.array.business_activities);
+        java.util.List<String> selected=new java.util.ArrayList<>();
+        for(CompanyProfile.Activity activity:extras)selected.add(labels[activity.ordinal()]);
+        return String.join(" · ",selected);
+    }
+    private void chooseActivities(){
+        CompanyProfile.Activity[] values=CompanyProfile.Activity.values();
+        boolean[] checked=new boolean[values.length];
+        for(CompanyProfile.Activity activity:extras)checked[activity.ordinal()]=true;
+        new AlertDialog.Builder(this).setTitle(R.string.profile_activities)
+            .setMultiChoiceItems(R.array.business_activities,checked,(dialog,i,on)->checked[i]=on)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(android.R.string.ok,(dialog,which)->{
+                extras.clear();
+                for(int i=0;i<values.length;i++)if(checked[i])extras.add(values[i]);
+                refreshProfile();
+            }).show();
+    }
     private Spinner sizeChoice,sectorChoice;
     Spinner sizeSelector(){return sizeChoice;}
     Spinner sectorSelector(){return sectorChoice;}
@@ -3566,6 +3598,7 @@ public class MainActivity extends Activity {
     private void profileFields(){
         sizeChoice=profileChoice(R.string.profile_size,R.array.company_sizes);
         sectorChoice=profileChoice(R.string.profile_sector,R.array.company_sectors);
+        button(R.string.profile_activities,v->chooseActivities());
         showEverything=new CheckBox(this);
         showEverything.setTag("company-full");showEverything.setText(R.string.profile_full);
         showEverything.setMinimumHeight(dp(48));showEverything.setTextColor(INK);
@@ -3590,13 +3623,14 @@ public class MainActivity extends Activity {
     private void refreshProfile(){
         if(profileCount==null||controlCards==null||controlCards[controlCards.length-1]==null||evidence[evidence.length-1]==null)return;
         int size=sizeIndex(),sector=sectorIndex();
-        showEverything.setVisibility(size==0&&sector==0?View.GONE:View.VISIBLE);
-        CompanyProfile plan=new CompanyProfile(size,sector,showEverything.isChecked());
+        boolean tailored=size!=0||sector!=0||!extras.isEmpty();
+        showEverything.setVisibility(!tailored?View.GONE:View.VISIBLE);
+        CompanyProfile plan=new CompanyProfile(size,sector,showEverything.isChecked(),extras);
         int assets=filterCards(assetCards,plan.assets,assetStates,assetNotes);
         int checks=filterCards(controlCards,plan.controls,statuses,evidence);
-        profileCount.setText(getString(R.string.profile_count,assets,checks));
+        profileCount.setText((extras.isEmpty()?"":activitySummary()+"\n")+getString(R.string.profile_count,assets,checks));
         profileLinks.removeAllViews();
-        if(size!=0||sector!=0)for(int index:CompanyProfile.priorities(sector)){
+        if(tailored)for(int index:CompanyProfile.priorities(sector)){
             Button link=new Button(this);
             link.setText("↓  "+(index+1)+". "+controls[index]);
             link.setAllCaps(false);link.setMinimumHeight(dp(48));link.setTextColor(NAVY);
@@ -3674,7 +3708,9 @@ public class MainActivity extends Activity {
         updateSummary();StringBuilder r=new StringBuilder(demo()?t(R.string.demo_banner):t(R.string.app_name)).append("\n").append(t(R.string.company)).append(": ").append(company.getText()).append("\n").append(t(R.string.domain)).append(": ").append(domain.getText()).append("\n").append(summary.getText()).append("\n\n");
         if(!demo()&&sizeChoice!=null){
             r.append(t(R.string.profile_size)).append(": ").append(sizeChoice.getSelectedItem()).append("\n")
-                .append(t(R.string.profile_sector)).append(": ").append(sectorChoice.getSelectedItem().toString().split(" · ",2)[0]).append("\n\n");
+                .append(t(R.string.profile_sector)).append(": ").append(sectorChoice.getSelectedItem().toString().split(" · ",2)[0]).append("\n");
+            if(!extras.isEmpty())r.append(t(R.string.profile_activities)).append(": ").append(activitySummary()).append("\n");
+            r.append("\n");
         }
         r.append(t(R.string.enterprise_inventory)).append("\n").append(t(R.string.enterprise_scope)).append(": ").append(scope.getText()).append("\n").append(t(R.string.enterprise_authorization)).append(": ").append(demo()?t(R.string.demo_banner):scopeAuthorized.isChecked()?t(R.string.authorization_yes):t(R.string.authorization_no)).append("\n");
         for(int i=0;i<assetCategories.length;i++)r.append(assetCategories[i]).append(": ").append(assetStates[i].getSelectedItem()).append("\n").append(assetNotes[i].getText()).append("\n");

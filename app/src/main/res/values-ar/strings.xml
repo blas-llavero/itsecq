@@ -553,4 +553,15 @@
         <item>الطاقة والمرافق · أنظمة التحكم والاستمرارية</item>
         <item>المنظمات غير الربحية · المتبرعون والمتطوعون</item>
     </string-array>
+    <string name="profile_activities">أنشطة إضافية</string>
+    <string-array name="business_activities">
+        <item>البيع عبر الإنترنت</item>
+        <item>العمل عن بُعد</item>
+        <item>واي فاي للضيوف</item>
+        <item>آلات ومستشعرات متصلة</item>
+        <item>تحليل البيانات</item>
+        <item>تطوير البرمجيات</item>
+        <item>فروع متعددة</item>
+        <item>أجهزة الدفع</item>
+    </string-array>
 </resources>

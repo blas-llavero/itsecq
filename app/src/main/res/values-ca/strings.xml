@@ -553,4 +553,15 @@
         <item>Energia i subministraments · sistemes de control i continuïtat</item>
         <item>Entitats sense ànim de lucre · donants i voluntariat</item>
     </string-array>
+    <string name="profile_activities">Activitats addicionals</string>
+    <string-array name="business_activities">
+        <item>Venda en línia</item>
+        <item>Teletreball</item>
+        <item>Wifi per a convidats</item>
+        <item>Maquinària i sensors connectats</item>
+        <item>Anàlisi de dades</item>
+        <item>Desenvolupament de programari</item>
+        <item>Diverses seus</item>
+        <item>Terminals de pagament</item>
+    </string-array>
 </resources>

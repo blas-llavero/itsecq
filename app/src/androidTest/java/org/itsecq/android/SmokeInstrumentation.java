@@ -1003,6 +1003,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                     View content=activity.findViewById(android.R.id.content);
                     for(int key:new int[]{R.string.demo_load,R.string.settings,R.string.vault_save,R.string.recovery_title,R.string.bundle_export,R.string.bundle_import,R.string.evolution_title})
                         if(button(content,activity.getString(key))==null)throw new AssertionError("Missing action");
+                    require(activity.getResources().getStringArray(R.array.business_activities).length==CompanyProfile.Activity.values().length,"Activity labels");
                     require(activity.getResources().getStringArray(R.array.company_sizes).length==4,"Sizes");
                     require(activity.getResources().getStringArray(R.array.company_sectors).length==CompanyProfile.SECTORS.length,"Sectors");
                     for(int sector=0;sector<CompanyProfile.SECTORS.length;sector++){

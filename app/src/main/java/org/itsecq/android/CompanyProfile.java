@@ -31,8 +31,25 @@ final class CompanyProfile {
         return false;
     }
     final boolean[] assets=new boolean[12],controls=new boolean[30];
+    // Stable identifiers for optional activities shared across sectors.
+    enum Activity {
+        online_sales(new int[]{3,8},new int[]{2,11,20,22}),
+        remote_work(new int[]{3,6},new int[]{14,17,18}),
+        guest_wifi(new int[]{0},new int[]{13,15}),
+        connected_equipment(new int[]{0,11},new int[]{13,14,26,29}),
+        analytics(new int[]{4,5},new int[]{3,4,10,28}),
+        development(new int[]{8,9},new int[]{3,21,22,23}),
+        multiple_sites(new int[]{0,11},new int[]{13,14,25,26,29}),
+        payment_terminals(new int[]{0,2,8},new int[]{2,11,13,26});
+
+        final int[] assets,controls;
+        Activity(int[] assets,int[] controls){this.assets=assets;this.controls=controls;}
+    }
     CompanyProfile(int size,int sector,boolean full){
-        boolean all=full||(size==0&&sector==0);
+        this(size,sector,full,java.util.Collections.emptySet());
+    }
+    CompanyProfile(int size,int sector,boolean full,java.util.Set<Activity> activities){
+        boolean all=full||(size==0&&sector==0&&activities.isEmpty());
         int[] baseAssets={0,2,6,7,10},midAssets={1,3,4},largeAssets={8,11};
         int[] base={0,1,2,6,7,8,9,11,12,15,17,19,24,27};
         int[] mid={4,10,13,14,18,26},large={5,16,20,22,25,29};
@@ -40,5 +57,9 @@ final class CompanyProfile {
             ||(size>=2&&has(midAssets,i))||(size>=3&&has(largeAssets,i));
         for(int i=0;i<controls.length;i++)controls[i]=all||has(base,i)||has(CONTROLS[sector],i)
             ||(size>=2&&has(mid,i))||(size>=3&&has(large,i));
+        for(Activity activity:activities){
+            for(int i:activity.assets)assets[i]=true;
+            for(int i:activity.controls)controls[i]=true;
+        }
     }
 }

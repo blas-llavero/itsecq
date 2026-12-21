@@ -553,4 +553,15 @@
         <item>Energia e servizi · sistemi di controllo e continuità</item>
         <item>Terzo settore · donatori e volontari</item>
     </string-array>
+    <string name="profile_activities">Attività aggiuntive</string>
+    <string-array name="business_activities">
+        <item>Vendita online</item>
+        <item>Lavoro da remoto</item>
+        <item>Wi-Fi per ospiti</item>
+        <item>Macchinari e sensori connessi</item>
+        <item>Analisi dei dati</item>
+        <item>Sviluppo software</item>
+        <item>Più sedi</item>
+        <item>Terminali di pagamento</item>
+    </string-array>
 </resources>

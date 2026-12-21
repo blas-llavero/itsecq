@@ -553,4 +553,15 @@
         <item>Énergie et réseaux · systèmes de contrôle et continuité</item>
         <item>Associations · donateurs et bénévoles</item>
     </string-array>
+    <string name="profile_activities">Activités supplémentaires</string>
+    <string-array name="business_activities">
+        <item>Vente en ligne</item>
+        <item>Télétravail</item>
+        <item>Wi-Fi invité</item>
+        <item>Machines et capteurs connectés</item>
+        <item>Analyse de données</item>
+        <item>Développement logiciel</item>
+        <item>Plusieurs sites</item>
+        <item>Terminaux de paiement</item>
+    </string-array>
 </resources>

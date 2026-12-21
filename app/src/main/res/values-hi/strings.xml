@@ -553,4 +553,15 @@
         <item>ऊर्जा और सुविधाएँ · नियंत्रण प्रणाली और निरंतरता</item>
         <item>गैर-लाभकारी संस्थाएँ · दाता और स्वयंसेवक</item>
     </string-array>
+    <string name="profile_activities">अतिरिक्त गतिविधियाँ</string>
+    <string-array name="business_activities">
+        <item>ऑनलाइन बिक्री</item>
+        <item>दूरस्थ कार्य</item>
+        <item>अतिथि वाई-फ़ाई</item>
+        <item>कनेक्टेड मशीनें और सेंसर</item>
+        <item>डेटा विश्लेषण</item>
+        <item>सॉफ़्टवेयर विकास</item>
+        <item>कई कार्यस्थल</item>
+        <item>भुगतान टर्मिनल</item>
+    </string-array>
 </resources>

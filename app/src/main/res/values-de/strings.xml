@@ -553,4 +553,15 @@
         <item>Energie und Versorgung · Leitsysteme und Kontinuität</item>
         <item>Gemeinnützige Organisationen · Spender und Ehrenamtliche</item>
     </string-array>
+    <string name="profile_activities">Zusätzliche Tätigkeiten</string>
+    <string-array name="business_activities">
+        <item>Onlinehandel</item>
+        <item>Telearbeit</item>
+        <item>Gäste-WLAN</item>
+        <item>Vernetzte Maschinen und Sensoren</item>
+        <item>Datenanalyse</item>
+        <item>Softwareentwicklung</item>
+        <item>Mehrere Standorte</item>
+        <item>Zahlungsterminals</item>
+    </string-array>
 </resources>
