@@ -1,3 +1,9 @@
+## v0.1.154-alpha · versionCode 155
+
+Added a searchable control index at the profile and report sections in all ten locales. It reads visible controls only and never modifies assessments. A note is checked for presence only. Profile matrix, local filter and search checks, XML parsing, static policy and 57 Python tests passed. Android instrumentation covers filtered navigation. Next check keyboard resizing and large fonts on physical phones.
+
+Previous 226f6cf build 50736962377, compatibility 50736962353 and final automated evidence 50737782852 passed. Trial SHA-256 bf0e9d6476357471a3eacc45df6658b0203f2f31d26d8f74f1e7861722b984db. No release approval.
+
 ## v0.1.153-alpha · versionCode 154
 
 Added six profiles and localized prompts for all 22 sectors. The pending shortcut counts only visible unassessed controls. Notes, assessment states and reporting remain independent of filtering. Verify usability on small phones and with large fonts. Local profile matrix passed 22,528 combinations, ten XML catalogs parsed, Python tests and static policy passed.

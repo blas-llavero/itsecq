@@ -595,4 +595,15 @@
         <item>Plusieurs sites</item>
         <item>Terminaux de paiement</item>
     </string-array>
+    <string name="review_index">Index des contrôles</string>
+    <string name="review_search">Rechercher par numéro ou titre</string>
+    <string name="review_empty">Aucun résultat. Modifiez la recherche ou le filtre.</string>
+    <string name="review_matches">Résultats : %1$d sur %2$d</string>
+    <string-array name="review_filters">
+        <item>Tous les contrôles visibles</item>
+        <item>Non évalués</item>
+        <item>Sans note de preuve</item>
+        <item>Partiels ou non conformes</item>
+        <item>Non applicables sans justification</item>
+    </string-array>
 </resources>

@@ -3550,6 +3550,7 @@ public class MainActivity extends Activity {
             evidence[i]=editWithHelp(R.string.evidence,controls[i]+": "+t(R.string.evidence),getResources().getStringArray(R.array.field_help_control_examples)[i]);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
         }
         section(R.string.ui_reports,controls.length+1);summary=new TextView(this);infoPanel(summary);content.addView(summary);
+        button(R.string.review_index,v->openReviewIndex());
         for(EditText e:evidence)e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){updateSummary();}public void afterTextChanged(android.text.Editable e){}});
         for(Spinner s:statuses)s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();refreshPending();}
@@ -3598,6 +3599,74 @@ public class MainActivity extends Activity {
         ((ScrollView)pageRoot.getParent()).smoothScrollTo(0,Math.max(0,rect.top-dp(8)));
         target.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED);
     }
+    private void openReviewIndex(){
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout panel=new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(16),dp(4),dp(16),dp(8));
+        panel.setBackgroundColor(WHITE);
+        scroll.addView(panel);
+        EditText search=new EditText(this);
+        styleField(search);search.setSingleLine(true);search.setHint(R.string.review_search);
+        search.setTag("review-search");search.setSaveEnabled(false);
+        search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        panel.addView(search);
+        Spinner filter=new Spinner(this);styleSpinner(filter);filter.setTag("review-filter");
+        panel.addView(filter);
+        TextView count=new TextView(this);infoPanel(count);
+        count.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        panel.addView(count);
+        LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);
+        rows.setTag("review-rows");panel.addView(rows);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.review_index)
+            .setView(scroll).setNegativeButton(android.R.string.cancel,null).create();
+        String[] names=getResources().getStringArray(R.array.review_filters);
+        int[] totals=new int[ReviewIndex.FILTERS];
+        int[] states=new int[controls.length];
+        boolean[] noted=new boolean[controls.length];
+        for(int i=0;i<controls.length;i++){
+            if(controlCards[i].getVisibility()!=View.VISIBLE)continue;
+            states[i]=Math.max(0,statuses[i].getSelectedItemPosition());
+            noted[i]=!evidence[i].getText().toString().trim().isEmpty();
+            for(int f=0;f<totals.length;f++)if(ReviewIndex.includes(f,states[i],noted[i]))totals[f]++;
+        }
+        String[] labels=names.clone();
+        for(int f=0;f<labels.length;f++)labels[f]=names[f]+" ("+totals[f]+")";
+        filter.setAdapter(styledChoices(labels));
+        Runnable render=()->{
+            rows.removeAllViews();
+            int selected=Math.max(0,filter.getSelectedItemPosition());
+            String query=search.getText().toString();
+            for(int i=0;i<controls.length;i++){
+                if(controlCards[i].getVisibility()!=View.VISIBLE||!ReviewIndex.includes(selected,states[i],noted[i])
+                        ||!ReviewIndex.matches(query,i+1,controls[i]))continue;
+                int index=i;
+                Button link=new Button(this);styleButton(link,R.string.review_index);
+                link.setGravity(android.view.Gravity.START|android.view.Gravity.CENTER_VERTICAL);
+                String status=stateLabels[states[i]];
+                if(ReviewIndex.includes(ReviewIndex.MISSING,states[i],noted[i]))status+=" · "+names[ReviewIndex.MISSING];
+                if(ReviewIndex.includes(ReviewIndex.REASON,states[i],noted[i]))status+=" · "+names[ReviewIndex.REASON];
+                link.setText((i+1)+". "+controls[i]+"\n"+status);
+                link.setOnClickListener(v->{dialog.dismiss();pageRoot.post(()->jumpToControl(index));});
+                rows.addView(link,verticalParams(2,2));
+            }
+            count.setText(rows.getChildCount()==0?t(R.string.review_empty):
+                getString(R.string.review_matches,rows.getChildCount(),totals[selected]));
+        };
+        filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){render.run();}
+            public void onNothingSelected(AdapterView<?> p){}
+        });
+        search.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){render.run();}
+            public void afterTextChanged(android.text.Editable s){}
+        });
+        render.run();
+        dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+            |android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        showWorksheetDialog(dialog);
+    }
     private void refreshPending(){
         if(nextReview==null||controlCards==null||controlCards[controlCards.length-1]==null)return;
         int count=0;
@@ -3636,6 +3705,7 @@ public class MainActivity extends Activity {
         profileLinks=new LinearLayout(this);profileLinks.setOrientation(LinearLayout.VERTICAL);
         content.addView(profileLinks);
         nextReview=button(R.string.review_pending,v->jumpToControl(nextReviewIndex));
+        button(R.string.review_index,v->openReviewIndex());
         profileCount.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
     }
     private int sizeIndex(){return Math.max(0,sizeChoice.getSelectedItemPosition());}

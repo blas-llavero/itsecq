@@ -595,4 +595,15 @@
         <item>多个办公地点</item>
         <item>支付终端</item>
     </string-array>
+    <string name="review_index">检查项索引</string>
+    <string name="review_search">按编号或标题搜索</string>
+    <string name="review_empty">没有匹配项。请更改搜索词或筛选条件。</string>
+    <string name="review_matches">匹配 %1$d 项，共 %2$d 项</string>
+    <string-array name="review_filters">
+        <item>所有可见检查项</item>
+        <item>未评估</item>
+        <item>缺少证据说明</item>
+        <item>部分符合或不符合</item>
+        <item>不适用但未说明原因</item>
+    </string-array>
 </resources>

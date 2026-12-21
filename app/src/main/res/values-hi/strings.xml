@@ -595,4 +595,15 @@
         <item>कई कार्यस्थल</item>
         <item>भुगतान टर्मिनल</item>
     </string-array>
+    <string name="review_index">नियंत्रण सूची</string>
+    <string name="review_search">क्रमांक या शीर्षक से खोजें</string>
+    <string name="review_empty">कोई परिणाम नहीं। खोज या फ़िल्टर बदलें।</string>
+    <string name="review_matches">परिणाम: %2$d में से %1$d</string>
+    <string-array name="review_filters">
+        <item>सभी दिखाई देने वाले नियंत्रण</item>
+        <item>बिना मूल्यांकन वाले</item>
+        <item>साक्ष्य का विवरण नहीं</item>
+        <item>आंशिक या असफल</item>
+        <item>बिना कारण बताए लागू नहीं</item>
+    </string-array>
 </resources>

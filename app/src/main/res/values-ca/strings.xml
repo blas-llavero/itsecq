@@ -595,4 +595,15 @@
         <item>Diverses seus</item>
         <item>Terminals de pagament</item>
     </string-array>
+    <string name="review_index">Índex de controls</string>
+    <string name="review_search">Cerca per número o títol</string>
+    <string name="review_empty">Cap coincidència. Canvia la cerca o el filtre.</string>
+    <string name="review_matches">Coincidències: %1$d de %2$d</string>
+    <string-array name="review_filters">
+        <item>Tots els controls visibles</item>
+        <item>Sense avaluar</item>
+        <item>Sense nota d’evidència</item>
+        <item>Parcials o no conformes</item>
+        <item>No aplicables sense justificació</item>
+    </string-array>
 </resources>

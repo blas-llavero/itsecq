@@ -595,4 +595,15 @@
         <item>Mehrere Standorte</item>
         <item>Zahlungsterminals</item>
     </string-array>
+    <string name="review_index">Kontrollverzeichnis</string>
+    <string name="review_search">Nach Nummer oder Titel suchen</string>
+    <string name="review_empty">Keine Treffer. Suche oder Filter ändern.</string>
+    <string name="review_matches">Treffer: %1$d von %2$d</string>
+    <string-array name="review_filters">
+        <item>Alle sichtbaren Kontrollen</item>
+        <item>Nicht bewertet</item>
+        <item>Ohne Nachweisnotiz</item>
+        <item>Teilweise oder nicht erfüllt</item>
+        <item>Nicht anwendbar ohne Begründung</item>
+    </string-array>
 </resources>

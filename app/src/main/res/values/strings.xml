@@ -595,4 +595,15 @@
         <item>Multiple sites</item>
         <item>Payment terminals</item>
     </string-array>
+    <string name="review_index">Control index</string>
+    <string name="review_search">Search by number or title</string>
+    <string name="review_empty">No matches. Change the search or filter.</string>
+    <string name="review_matches">Matches: %1$d of %2$d</string>
+    <string-array name="review_filters">
+        <item>All visible controls</item>
+        <item>Unassessed</item>
+        <item>Missing evidence note</item>
+        <item>Partial or failed</item>
+        <item>Not applicable without a reason</item>
+    </string-array>
 </resources>

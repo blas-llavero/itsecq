@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Apache-2.0
+package org.itsecq.android;
+
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class ReviewIndexTest {
+    @Test public void search(){
+        assertTrue(ReviewIndex.matches("  gestio ",2,"GESTIÓ de permisos"));
+        assertTrue(ReviewIndex.matches("١٢",12,"Test"));
+        assertFalse(ReviewIndex.matches("1",12,"Test"));
+        assertTrue(ReviewIndex.matches("2fa",2,"2FA"));
+        assertTrue(ReviewIndex.matches("",4,"Test"));
+        assertTrue(ReviewIndex.matches("访问",1,"访问权限"));
+    }
+    @Test public void filterMatrix(){
+        String[] empty={"01234","0","123","23","4"};
+        String[] noted={"01234","0","","23",""};
+        for(int f=0;f<ReviewIndex.FILTERS;f++)for(int s=0;s<5;s++){
+            assertEquals(empty[f].contains(""+s),ReviewIndex.includes(f,s,false));
+            assertEquals(noted[f].contains(""+s),ReviewIndex.includes(f,s,true));
+        }
+    }
+}

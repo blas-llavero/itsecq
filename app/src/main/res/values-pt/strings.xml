@@ -595,4 +595,15 @@
         <item>Várias unidades</item>
         <item>Terminais de pagamento</item>
     </string-array>
+    <string name="review_index">Índice de controlos</string>
+    <string name="review_search">Pesquisar por número ou título</string>
+    <string name="review_empty">Sem resultados. Altere a pesquisa ou o filtro.</string>
+    <string name="review_matches">Resultados: %1$d de %2$d</string>
+    <string-array name="review_filters">
+        <item>Todos os controlos visíveis</item>
+        <item>Por avaliar</item>
+        <item>Sem nota de evidência</item>
+        <item>Parciais ou não conformes</item>
+        <item>Não aplicáveis sem justificação</item>
+    </string-array>
 </resources>
