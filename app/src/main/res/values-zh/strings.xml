@@ -609,6 +609,8 @@
         <item>缺少证据说明</item>
         <item>部分符合或不符合</item>
         <item>不适用但未说明原因</item>
+        <item>有备注但未评估</item>
+        <item>已开始但未完成的检查项</item>
         <item>已标记待复查</item>
     </string-array>
     <string name="review_mark">标记为稍后复查</string>

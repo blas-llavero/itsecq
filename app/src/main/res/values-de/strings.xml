@@ -609,6 +609,8 @@
         <item>Ohne Nachweisnotiz</item>
         <item>Teilweise oder nicht erfüllt</item>
         <item>Nicht anwendbar ohne Begründung</item>
+        <item>Notizen ohne Bewertung</item>
+        <item>Unvollständige begonnene Prüfungen</item>
         <item>Zur Prüfung markiert</item>
     </string-array>
     <string name="review_mark">Zur späteren Prüfung markieren</string>

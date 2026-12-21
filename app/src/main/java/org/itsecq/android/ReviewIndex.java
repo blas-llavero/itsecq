@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 /** Read-only worksheet navigation. A note is never treated as proof of compliance. */
 final class ReviewIndex {
-    static final int ALL=0, PENDING=1, MISSING=2, ISSUES=3, REASON=4, MARKED=5, FILTERS=6;
+    static final int ALL=0, PENDING=1, MISSING=2, ISSUES=3, REASON=4, DRAFT=5, INCOMPLETE=6, MARKED=7, FILTERS=8;
     private static final Pattern ACCENTS=Pattern.compile("[\\u0300-\\u036f]+");
     private static String key(String value){
         String lower=value.trim().toLowerCase(Locale.ROOT);
@@ -44,6 +44,9 @@ final class ReviewIndex {
         switch(filter){
             case ALL:return true;
             case MARKED:return marked;
+            case DRAFT:return state<=0&&hasNote;
+            case INCOMPLETE:
+                return includes(DRAFT,state,hasNote)||includes(MISSING,state,hasNote)||includes(REASON,state,hasNote);
             case PENDING:return state<=0;
             case MISSING:return state>=1&&state<=3&&!hasNote;
             case ISSUES:return state==2||state==3;

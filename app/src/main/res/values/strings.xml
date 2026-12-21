@@ -609,6 +609,8 @@
         <item>Missing evidence note</item>
         <item>Partial or failed</item>
         <item>Not applicable without a reason</item>
+        <item>Notes without assessment</item>
+        <item>Started but incomplete controls</item>
         <item>Marked for review</item>
     </string-array>
     <string name="review_mark">Mark for later review</string>

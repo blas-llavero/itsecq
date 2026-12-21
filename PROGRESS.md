@@ -1,3 +1,10 @@
+## v0.1.160-alpha · versionCode 161
+
+Added a counted list of started but incomplete controls and a separate filter for notes awaiting assessment. Untouched controls remain unassessed. The index never displays note text. No automatic judgments or report format changes. Ten languages.
+
+Local XML checks, static policy, shell syntax, 57 Python tests and Java filter matrix passed. Added Android checks for draft privacy, whitespace, resolution, missing notes and missing reasons. Check large text and screen readers on physical phones next.
+Previous 591470e build 50894063715, compatibility 50894063601 and final evidence 50895276959 passed. Trial SHA-256 96864870cc189dd103ae685b2777cfb90faea0f2af8a716cc78469f685b01d1d. No release approval.
+
 ## v0.1.159-alpha · versionCode 160
 
 Added a counted shortcut for partial and failed controls. Navigate directly between neighboring matches, respecting profile visibility, search, marks, assessments and notes. No wraparound or changes to assessment data. Ten languages.

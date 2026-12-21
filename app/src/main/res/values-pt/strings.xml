@@ -609,6 +609,8 @@
         <item>Sem nota de evidência</item>
         <item>Parciais ou não conformes</item>
         <item>Não aplicáveis sem justificação</item>
+        <item>Notas sem avaliação</item>
+        <item>Controlos iniciados e incompletos</item>
         <item>Marcados para revisão</item>
     </string-array>
     <string name="review_mark">Marcar para rever mais tarde</string>

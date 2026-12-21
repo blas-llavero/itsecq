@@ -3569,6 +3569,8 @@ public class MainActivity extends Activity {
         }
         section(R.string.ui_reports,controls.length+1);summary=new TextView(this);infoPanel(summary);content.addView(summary);
         summary.setTextIsSelectable(true);
+        incompleteReview=button(R.string.review_index,v->openReviewIndex(ReviewIndex.INCOMPLETE));
+        incompleteReview.setTag("review-incomplete");
         reviewIssues=button(R.string.review_index,v->openReviewIndex(ReviewIndex.ISSUES));
         reviewIssues.setTag("review-issues");
         missingNotes=button(R.string.review_index,v->openReviewIndex(ReviewIndex.MISSING));
@@ -3758,6 +3760,7 @@ public class MainActivity extends Activity {
                 link.setGravity(android.view.Gravity.START|android.view.Gravity.CENTER_VERTICAL);
                 String status=stateLabels[states[i]];
                 if(reviewMarks[i].isChecked())status+=" · "+names[ReviewIndex.MARKED];
+                if(ReviewIndex.includes(ReviewIndex.DRAFT,states[i],noted[i]))status+=" · "+names[ReviewIndex.DRAFT];
                 if(ReviewIndex.includes(ReviewIndex.MISSING,states[i],noted[i]))status+=" · "+names[ReviewIndex.MISSING];
                 if(ReviewIndex.includes(ReviewIndex.REASON,states[i],noted[i]))status+=" · "+names[ReviewIndex.REASON];
                 link.setText((i+1)+". "+controls[i]+"\n"+status);
@@ -3880,7 +3883,7 @@ public class MainActivity extends Activity {
             profileLinks.addView(link,verticalParams(3,3));
         }
     }
-    private Button missingNotes,missingReasons,reviewIssues;
+    private Button missingNotes,missingReasons,reviewIssues,incompleteReview;
     private void updateReviewShortcut(Button shortcut,int filter,int count){
         if(shortcut==null)return; // The read-only demo shares the summary.
         shortcut.setVisibility(count==0?View.GONE:View.VISIBLE);
@@ -3891,16 +3894,18 @@ public class MainActivity extends Activity {
     }
     private void updateSummary(){
         int[] counts=new int[stateLabels.length];
-        int documented=0,missing=0,reasons=0,issues=0;
+        int documented=0,missing=0,reasons=0,issues=0,incomplete=0;
         for(int i=0;i<statuses.length;i++){
             int state=statuses[i].getSelectedItemPosition();
             if(state>=0&&state<counts.length)counts[state]++;
             boolean noted=ReviewIndex.hasNote(evidence[i].getText());
+            if(ReviewIndex.includes(ReviewIndex.INCOMPLETE,state,noted))incomplete++;
             if(ReviewIndex.includes(ReviewIndex.ISSUES,state,noted))issues++;
             if(ReviewIndex.includes(ReviewIndex.MISSING,state,noted))missing++;
             if(ReviewIndex.includes(ReviewIndex.REASON,state,noted))reasons++;
             if(state>=1&&state<=3&&noted)documented++;
         }
+        updateReviewShortcut(incompleteReview,ReviewIndex.INCOMPLETE,incomplete);
         updateReviewShortcut(reviewIssues,ReviewIndex.ISSUES,issues);
         if(refreshReviewSteps!=null)refreshReviewSteps.run();
         updateReviewShortcut(missingNotes,ReviewIndex.MISSING,missing);

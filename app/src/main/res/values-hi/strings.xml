@@ -609,6 +609,8 @@
         <item>साक्ष्य का विवरण नहीं</item>
         <item>आंशिक या असफल</item>
         <item>बिना कारण बताए लागू नहीं</item>
+        <item>बिना आकलन वाले नोट्स</item>
+        <item>शुरू किए गए अधूरे नियंत्रण</item>
         <item>समीक्षा के लिए चिह्नित</item>
     </string-array>
     <string name="review_mark">बाद में समीक्षा के लिए चिह्नित करें</string>
