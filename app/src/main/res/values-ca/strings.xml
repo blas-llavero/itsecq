@@ -595,6 +595,8 @@
         <item>Diverses seus</item>
         <item>Terminals de pagament</item>
     </string-array>
+    <string name="review_previous">Resultat anterior</string>
+    <string name="review_next">Resultat següent</string>
     <string name="review_return">Torna als resultats</string>
     <string name="review_clear">Neteja els filtres</string>
     <string name="review_index">Índex de controls</string>

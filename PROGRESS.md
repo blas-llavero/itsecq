@@ -1,3 +1,10 @@
+## v0.1.159-alpha · versionCode 160
+
+Added a counted shortcut for partial and failed controls. Navigate directly between neighboring matches, respecting profile visibility, search, marks, assessments and notes. No wraparound or changes to assessment data. Ten languages.
+
+Local XML, static checks, shell syntax and 57 Python tests passed. Android fixtures exercise the shortcut, both directions, boundaries, status changes and exact search. Check keyboard focus, large fonts and TalkBack on phones next.
+Previous 0bf2fbf build 50859445315, compatibility 50859445578 and final evidence 50860655229 passed. Trial SHA-256 7f55316b7fcc83683da75e4983ef2c10ec8ea49eb282d698e85de750605387a6. No release approval.
+
 ## v0.1.158-alpha · versionCode 159
 
 Added counted Results shortcuts for assessed controls without evidence notes and non-applicable controls without reasons. The summary is selectable. The index, summary and correlation view ignore notes made solely of spaces, controls and formatting characters. Note presence does not verify its content. No extra report fields or saved data. Reuses all ten translations.

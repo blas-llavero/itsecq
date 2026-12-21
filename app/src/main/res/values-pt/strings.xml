@@ -595,6 +595,8 @@
         <item>Várias unidades</item>
         <item>Terminais de pagamento</item>
     </string-array>
+    <string name="review_previous">Resultado anterior</string>
+    <string name="review_next">Resultado seguinte</string>
     <string name="review_return">Voltar aos resultados</string>
     <string name="review_clear">Limpar filtros</string>
     <string name="review_index">Índice de controlos</string>

@@ -595,6 +595,8 @@
         <item>Plusieurs sites</item>
         <item>Terminaux de paiement</item>
     </string-array>
+    <string name="review_previous">Résultat précédent</string>
+    <string name="review_next">Résultat suivant</string>
     <string name="review_return">Retour aux résultats</string>
     <string name="review_clear">Effacer les filtres</string>
     <string name="review_index">Index des contrôles</string>

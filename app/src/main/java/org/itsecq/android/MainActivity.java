@@ -3569,6 +3569,8 @@ public class MainActivity extends Activity {
         }
         section(R.string.ui_reports,controls.length+1);summary=new TextView(this);infoPanel(summary);content.addView(summary);
         summary.setTextIsSelectable(true);
+        reviewIssues=button(R.string.review_index,v->openReviewIndex(ReviewIndex.ISSUES));
+        reviewIssues.setTag("review-issues");
         missingNotes=button(R.string.review_index,v->openReviewIndex(ReviewIndex.MISSING));
         missingNotes.setTag("review-missing");
         missingReasons=button(R.string.review_index,v->openReviewIndex(ReviewIndex.REASON));
@@ -3625,9 +3627,34 @@ public class MainActivity extends Activity {
     }
     // Only the last selected result keeps a link. Never persist search text in the worksheet.
     private Button reviewReturn;
+    private LinearLayout reviewSteps;
+    private Runnable refreshReviewSteps;
+    private int adjacentResult(int index,int direction,int filter,boolean marked,String query){
+        for(int i=index+direction;i>=0&&i<controls.length;i+=direction){
+            if(controlCards[i].getVisibility()!=View.VISIBLE||(marked&&!reviewMarks[i].isChecked()))continue;
+            int state=Math.max(0,statuses[i].getSelectedItemPosition());
+            if(ReviewIndex.includes(filter,state,ReviewIndex.hasNote(evidence[i].getText()),reviewMarks[i].isChecked())
+                    &&ReviewIndex.matches(query,i+1,controls[i]))return i;
+        }
+        return -1;
+    }
+    private Button reviewStep(int label,String tag,int direction,int index,int filter,boolean marked,String query){
+        Button step=new Button(this);
+        styleButton(step,label);step.setText(label);step.setTag(tag);
+        step.setOnClickListener(v->{
+            int target=adjacentResult(index,direction,filter,marked,query);
+            if(target>=0)selectReviewResult(target,filter,marked,query);
+        });
+        reviewSteps.addView(step,new LinearLayout.LayoutParams(0,-2,1f));
+        return step;
+    }
     private void clearReviewReturn(){
         if(reviewReturn==null)return;
-        ((LinearLayout)reviewReturn.getParent()).removeView(reviewReturn);
+        LinearLayout card=(LinearLayout)reviewReturn.getParent();
+        card.removeView(reviewSteps);
+        card.removeView(reviewReturn);
+        refreshReviewSteps=null;
+        reviewSteps=null;
         reviewReturn=null;
     }
     private void selectReviewResult(int index,int filter,boolean marked,String query){
@@ -3637,9 +3664,27 @@ public class MainActivity extends Activity {
         back.setText(R.string.review_return);
         back.setTag("review-return");
         back.setOnClickListener(v->openReviewIndex(filter,marked,query));
-        ((LinearLayout)controlCards[index]).addView(back,verticalParams(4,4));
+        LinearLayout card=(LinearLayout)controlCards[index];
+        reviewSteps=new LinearLayout(this);
+        reviewSteps.setOrientation(LinearLayout.HORIZONTAL);
+        Button previous=reviewStep(R.string.review_previous,"review-previous",-1,index,filter,marked,query);
+        Button next=reviewStep(R.string.review_next,"review-next",1,index,filter,marked,query);
+        card.addView(reviewSteps,verticalParams(4,0));
+        card.addView(back,verticalParams(4,4));
+        refreshReviewSteps=()->{
+            previous.setEnabled(adjacentResult(index,-1,filter,marked,query)>=0);
+            next.setEnabled(adjacentResult(index,1,filter,marked,query)>=0);
+            reviewSteps.setVisibility(previous.isEnabled()||next.isEnabled()?View.VISIBLE:View.GONE);
+        };
+        refreshReviewSteps.run();
         reviewReturn=back;
-        pageRoot.post(()->{if(reviewReturn==back)jumpToControl(index);});
+        // Wait for the previous card to shrink before measuring the selected card.
+        pageRoot.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){
+            @Override public void onLayoutChange(View view,int l,int t,int r,int b,int ol,int ot,int or,int ob){
+                view.removeOnLayoutChangeListener(this);
+                if(reviewReturn==back)jumpToControl(index);
+            }
+        });
     }
     private void openReviewIndex(int initialFilter){
         openReviewIndex(initialFilter==ReviewIndex.MARKED?ReviewIndex.ALL:initialFilter,initialFilter==ReviewIndex.MARKED,"");
@@ -3817,6 +3862,7 @@ public class MainActivity extends Activity {
         markedReview.setText(getString(R.string.review_marked_count,markedCount));
         markedReview.setVisibility(markedCount==0?View.GONE:View.VISIBLE);
         int checks=filterCards(controlCards,plan.controls,statuses,evidence);
+        if(refreshReviewSteps!=null)refreshReviewSteps.run();
         profileCount.setText((extras.isEmpty()?"":activitySummary()+"\n")+getString(R.string.profile_count,assets,checks));
         refreshPending();
         profileLinks.removeAllViews();
@@ -3834,7 +3880,7 @@ public class MainActivity extends Activity {
             profileLinks.addView(link,verticalParams(3,3));
         }
     }
-    private Button missingNotes,missingReasons;
+    private Button missingNotes,missingReasons,reviewIssues;
     private void updateReviewShortcut(Button shortcut,int filter,int count){
         if(shortcut==null)return; // The read-only demo shares the summary.
         shortcut.setVisibility(count==0?View.GONE:View.VISIBLE);
@@ -3845,15 +3891,18 @@ public class MainActivity extends Activity {
     }
     private void updateSummary(){
         int[] counts=new int[stateLabels.length];
-        int documented=0,missing=0,reasons=0;
+        int documented=0,missing=0,reasons=0,issues=0;
         for(int i=0;i<statuses.length;i++){
             int state=statuses[i].getSelectedItemPosition();
             if(state>=0&&state<counts.length)counts[state]++;
             boolean noted=ReviewIndex.hasNote(evidence[i].getText());
+            if(ReviewIndex.includes(ReviewIndex.ISSUES,state,noted))issues++;
             if(ReviewIndex.includes(ReviewIndex.MISSING,state,noted))missing++;
             if(ReviewIndex.includes(ReviewIndex.REASON,state,noted))reasons++;
             if(state>=1&&state<=3&&noted)documented++;
         }
+        updateReviewShortcut(reviewIssues,ReviewIndex.ISSUES,issues);
+        if(refreshReviewSteps!=null)refreshReviewSteps.run();
         updateReviewShortcut(missingNotes,ReviewIndex.MISSING,missing);
         updateReviewShortcut(missingReasons,ReviewIndex.REASON,reasons);
         StringBuilder text=new StringBuilder();for(int i=0;i<counts.length;i++){if(i>0)text.append("  |  ");text.append(stateLabels[i]).append(": ").append(counts[i]);}

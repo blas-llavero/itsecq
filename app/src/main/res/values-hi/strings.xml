@@ -595,6 +595,8 @@
         <item>कई कार्यस्थल</item>
         <item>भुगतान टर्मिनल</item>
     </string-array>
+    <string name="review_previous">पिछला नतीजा</string>
+    <string name="review_next">अगला नतीजा</string>
     <string name="review_return">नतीजों पर वापस जाएँ</string>
     <string name="review_clear">फ़िल्टर हटाएँ</string>
     <string name="review_index">नियंत्रण सूची</string>

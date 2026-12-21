@@ -595,6 +595,8 @@
         <item>Più sedi</item>
         <item>Terminali di pagamento</item>
     </string-array>
+    <string name="review_previous">Risultato precedente</string>
+    <string name="review_next">Risultato successivo</string>
     <string name="review_return">Torna ai risultati</string>
     <string name="review_clear">Azzera filtri</string>
     <string name="review_index">Indice dei controlli</string>

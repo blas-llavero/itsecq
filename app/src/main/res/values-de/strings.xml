@@ -595,6 +595,8 @@
         <item>Mehrere Standorte</item>
         <item>Zahlungsterminals</item>
     </string-array>
+    <string name="review_previous">Vorheriger Treffer</string>
+    <string name="review_next">Nächster Treffer</string>
     <string name="review_return">Zurück zu den Ergebnissen</string>
     <string name="review_clear">Filter löschen</string>
     <string name="review_index">Kontrollverzeichnis</string>
