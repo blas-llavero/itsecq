@@ -552,6 +552,37 @@
         <item>Agricultura · sensores y riego</item>
         <item>Energía y suministros · sistemas de control y continuidad</item>
         <item>Entidades sin ánimo de lucro · donantes y voluntariado</item>
+        <item>Talleres y reparaciones</item>
+        <item>Inmobiliarias</item>
+        <item>Deporte y gimnasios</item>
+        <item>Medios y editoriales</item>
+        <item>Industria alimentaria</item>
+        <item>Estética y cuidado personal</item>
+    </string-array>
+    <string name="review_pending">Siguiente control sin evaluar · %1$d pendientes visibles</string>
+    <string-array name="sector_questions">
+        <item>¿Quién puede acceder a los sistemas críticos?</item>
+        <item>¿Están las cajas aisladas del wifi de invitados?</item>
+        <item>¿Pueden los huéspedes acceder a la red de reservas?</item>
+        <item>¿Quién puede consultar historiales clínicos?</item>
+        <item>¿Puede el alumnado ver archivos de otros alumnos?</item>
+        <item>¿Están las líneas de producción aisladas de los equipos de oficina?</item>
+        <item>¿Cómo se revoca el acceso remoto desde la obra?</item>
+        <item>¿Quién puede consultar a distancia la ubicación de la flota?</item>
+        <item>¿Quién aprueba las cuentas privilegiadas?</item>
+        <item>¿Están separados los expedientes de cada cliente?</item>
+        <item>¿Quién puede aprobar un despliegue?</item>
+        <item>¿Dónde se guardan los secretos de los procesos de datos?</item>
+        <item>¿Quién puede conceder permisos de administración?</item>
+        <item>¿Están aislados los controladores de riego?</item>
+        <item>¿Cómo se recupera el servicio tras una interrupción?</item>
+        <item>¿Puede el voluntariado consultar datos de donantes?</item>
+        <item>¿Cuándo caduca el acceso remoto a los equipos de diagnóstico?</item>
+        <item>¿Se comparten documentos de inmuebles con enlaces públicos?</item>
+        <item>¿Se desactivan las tarjetas de acceso de antiguos socios?</item>
+        <item>¿Se puede restaurar un proyecto sin publicar?</item>
+        <item>¿Cómo se mantiene la trazabilidad de los lotes durante una avería?</item>
+        <item>¿Cuándo se borran los registros de citas antiguas?</item>
     </string-array>
     <string name="profile_activities">Actividades adicionales</string>
     <string-array name="business_activities">

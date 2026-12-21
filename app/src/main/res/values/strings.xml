@@ -552,6 +552,37 @@
         <item>Agriculture · sensors and irrigation</item>
         <item>Energy and utilities · control systems and continuity</item>
         <item>Nonprofits · donors and volunteers</item>
+        <item>Repair shops</item>
+        <item>Real estate</item>
+        <item>Sports and gyms</item>
+        <item>Media and publishing</item>
+        <item>Food production</item>
+        <item>Beauty and personal care</item>
+    </string-array>
+    <string name="review_pending">Next unassessed control · %1$d visible</string>
+    <string-array name="sector_questions">
+        <item>Who can access critical systems?</item>
+        <item>Are tills isolated from guest Wi-Fi?</item>
+        <item>Can guests reach the booking network?</item>
+        <item>Who can open patient records?</item>
+        <item>Can students see other students’ files?</item>
+        <item>Are production lines isolated from office devices?</item>
+        <item>How is remote access from worksites revoked?</item>
+        <item>Who can access fleet tracking remotely?</item>
+        <item>Who approves privileged accounts?</item>
+        <item>Are client files kept separate?</item>
+        <item>Who can approve a deployment?</item>
+        <item>Where are pipeline secrets stored?</item>
+        <item>Who can grant administrator rights?</item>
+        <item>Are irrigation controllers isolated?</item>
+        <item>How is service restored after an outage?</item>
+        <item>Can volunteers see donor records?</item>
+        <item>When does remote access to diagnostic tools expire?</item>
+        <item>Are property documents shared via public links?</item>
+        <item>Are former members’ access cards disabled?</item>
+        <item>Can you restore an unpublished project?</item>
+        <item>How is batch tracking maintained during an outage?</item>
+        <item>When are old appointment records deleted?</item>
     </string-array>
     <string name="profile_activities">Additional activities</string>
     <string-array name="business_activities">

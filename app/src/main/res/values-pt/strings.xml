@@ -552,6 +552,37 @@
         <item>Agricultura · sensores e rega</item>
         <item>Energia e serviços · sistemas de controlo e continuidade</item>
         <item>Entidades sem fins lucrativos · doadores e voluntários</item>
+        <item>Oficinas e reparações</item>
+        <item>Imobiliárias</item>
+        <item>Desporto e ginásios</item>
+        <item>Comunicação e edição</item>
+        <item>Indústria alimentar</item>
+        <item>Estética e cuidados pessoais</item>
+    </string-array>
+    <string name="review_pending">Próximo controlo por avaliar · %1$d pendentes visíveis</string>
+    <string-array name="sector_questions">
+        <item>Quem acede aos sistemas críticos?</item>
+        <item>As caixas estão isoladas do Wi-Fi dos visitantes?</item>
+        <item>Os hóspedes conseguem aceder à rede de reservas?</item>
+        <item>Quem pode consultar os processos clínicos?</item>
+        <item>Os alunos conseguem ver ficheiros de outros alunos?</item>
+        <item>As linhas de produção estão isoladas da rede dos escritórios?</item>
+        <item>Como se revoga o acesso remoto das obras?</item>
+        <item>Quem pode localizar a frota à distância?</item>
+        <item>Quem aprova contas privilegiadas?</item>
+        <item>Os processos de cada cliente estão separados?</item>
+        <item>Quem pode aprovar uma implantação?</item>
+        <item>Onde se guardam os segredos dos fluxos de dados?</item>
+        <item>Quem pode conceder permissões de administração?</item>
+        <item>Os controladores de rega estão isolados?</item>
+        <item>Como se repõe o serviço após uma falha?</item>
+        <item>Os voluntários veem dados dos doadores?</item>
+        <item>Quando expira o acesso remoto aos equipamentos de diagnóstico?</item>
+        <item>Os documentos dos imóveis são partilhados com ligações públicas?</item>
+        <item>Os cartões de antigos sócios são desativados?</item>
+        <item>É possível restaurar um projeto inédito?</item>
+        <item>Como se mantém a rastreabilidade dos lotes durante uma avaria?</item>
+        <item>Quando se eliminam os registos de marcações antigas?</item>
     </string-array>
     <string name="profile_activities">Atividades adicionais</string>
     <string-array name="business_activities">

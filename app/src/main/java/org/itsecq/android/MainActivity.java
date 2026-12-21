@@ -3540,15 +3540,19 @@ public class MainActivity extends Activity {
         stateLabels=getResources().getStringArray(R.array.states);
         statuses=new Spinner[controls.length];evidence=new EditText[controls.length];
         LinearLayout controlsSection=content;controlCards=new View[controls.length];
+        sectorQuestions=new TextView[controls.length];
         for(int i=0;i<controls.length;i++){
             item(controlsSection);controlCards[i]=content;content.setTag("profile-control-"+i);label((i+1)+". "+controls[i],16);
+            TextView question=new TextView(this);
+            infoPanel(question);question.setTextIsSelectable(true);question.setVisibility(View.GONE);
+            sectorQuestions[i]=question;content.addView(question);
             Spinner s=new Spinner(this);s.setContentDescription(controls[i]);s.setAdapter(styledChoices(stateLabels));styleSpinner(s);addFieldHelp(content,s,controls[i],33,null,i);statuses[i]=s;
             evidence[i]=editWithHelp(R.string.evidence,controls[i]+": "+t(R.string.evidence),getResources().getStringArray(R.array.field_help_control_examples)[i]);evidence[i].setContentDescription(controls[i]+": "+t(R.string.evidence));
         }
         section(R.string.ui_reports,controls.length+1);summary=new TextView(this);infoPanel(summary);content.addView(summary);
         for(EditText e:evidence)e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){updateSummary();}public void afterTextChanged(android.text.Editable e){}});
         for(Spinner s:statuses)s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
-            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
+            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();refreshPending();}
             public void onNothingSelected(AdapterView<?> p){}
         });
         restoreWorksheet();refreshProfile();updateSummary();buttonRow(new int[]{R.string.guidance_title,R.string.corr_title,R.string.tech_title},v->guidanceSettings(),v->correlateEvidence(),v->showTechnical());button(R.string.auto_title,v->automaticAudit());button(R.string.priority_title,v->priorityQueue());button(R.string.delta_title,v->compareInventory());buttonRow(new int[]{R.string.history_title,R.string.evolution_title},v->showHistory(),v->compareAdvisories());buttonRow(new int[]{R.string.row_ollama,R.string.row_chatgpt,R.string.row_share},v->localAiDraft(),v->draftAi(),v->share());button(R.string.pdf_title,v->exportPdf());label(t(R.string.disclaimer),14);
@@ -3582,6 +3586,30 @@ public class MainActivity extends Activity {
     private CheckBox showEverything;
     private TextView profileCount;
     private LinearLayout profileLinks;
+    private Button nextReview;
+    private int nextReviewIndex=-1;
+    private TextView[] sectorQuestions;
+    private void jumpToControl(int index){
+        if(index<0)return;
+        View target=controlCards[index];
+        android.graphics.Rect rect=new android.graphics.Rect();
+        target.getDrawingRect(rect);
+        pageRoot.offsetDescendantRectToMyCoords(target,rect);
+        ((ScrollView)pageRoot.getParent()).smoothScrollTo(0,Math.max(0,rect.top-dp(8)));
+        target.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED);
+    }
+    private void refreshPending(){
+        if(nextReview==null||controlCards==null||controlCards[controlCards.length-1]==null)return;
+        int count=0;
+        nextReviewIndex=-1;
+        for(int i=0;i<controlCards.length;i++){
+            if(controlCards[i].getVisibility()!=View.VISIBLE||statuses[i].getSelectedItemPosition()>0)continue;
+            if(nextReviewIndex<0)nextReviewIndex=i;
+            count++;
+        }
+        nextReview.setEnabled(count>0);
+        nextReview.setText(getString(R.string.review_pending,count));
+    }
     private View[] assetCards,controlCards;
     private Spinner profileChoice(int title,int values){
         label(t(title),16);
@@ -3607,6 +3635,7 @@ public class MainActivity extends Activity {
         profileCount=new TextView(this);infoPanel(profileCount);content.addView(profileCount);
         profileLinks=new LinearLayout(this);profileLinks.setOrientation(LinearLayout.VERTICAL);
         content.addView(profileLinks);
+        nextReview=button(R.string.review_pending,v->jumpToControl(nextReviewIndex));
         profileCount.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
     }
     private int sizeIndex(){return Math.max(0,sizeChoice.getSelectedItemPosition());}
@@ -3629,20 +3658,19 @@ public class MainActivity extends Activity {
         int assets=filterCards(assetCards,plan.assets,assetStates,assetNotes);
         int checks=filterCards(controlCards,plan.controls,statuses,evidence);
         profileCount.setText((extras.isEmpty()?"":activitySummary()+"\n")+getString(R.string.profile_count,assets,checks));
+        refreshPending();
         profileLinks.removeAllViews();
+        int focus=CompanyProfile.priorities(sector)[0];
+        String prompt=getResources().getStringArray(R.array.sector_questions)[sector];
+        for(TextView question:sectorQuestions)question.setVisibility(View.GONE);
+        sectorQuestions[focus].setText(prompt);
+        sectorQuestions[focus].setVisibility(View.VISIBLE);
         if(tailored)for(int index:CompanyProfile.priorities(sector)){
             Button link=new Button(this);
-            link.setText("↓  "+(index+1)+". "+controls[index]);
+            link.setText((index==focus?prompt+"\n":"")+"↓  "+(index+1)+". "+controls[index]);
             link.setAllCaps(false);link.setMinimumHeight(dp(48));link.setTextColor(NAVY);
             link.setBackground(surface(0xffe6f4f3,LINE,8));
-            link.setOnClickListener(v->{
-                View target=controlCards[index];
-                android.graphics.Rect rect=new android.graphics.Rect();
-                target.getDrawingRect(rect);
-                pageRoot.offsetDescendantRectToMyCoords(target,rect);
-                ((ScrollView)pageRoot.getParent()).smoothScrollTo(0,Math.max(0,rect.top-dp(8)));
-                target.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED);
-            });
+            link.setOnClickListener(v->jumpToControl(index));
             profileLinks.addView(link,verticalParams(3,3));
         }
     }

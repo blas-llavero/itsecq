@@ -552,6 +552,37 @@
         <item>农业 · 传感器和灌溉</item>
         <item>能源和公用事业 · 控制系统和业务连续性</item>
         <item>非营利组织 · 捐赠者和志愿者</item>
+        <item>维修服务</item>
+        <item>房地产</item>
+        <item>体育与健身</item>
+        <item>媒体与出版</item>
+        <item>食品生产</item>
+        <item>美容与个人护理</item>
+    </string-array>
+    <string name="review_pending">下一项未评估的检查 · 当前可见 %1$d 项待评估</string>
+    <string-array name="sector_questions">
+        <item>谁可以访问关键系统？</item>
+        <item>收银机是否与访客无线网络隔离？</item>
+        <item>住客能否访问预订网络？</item>
+        <item>谁可以查阅病历？</item>
+        <item>学生能否查看其他学生的文件？</item>
+        <item>生产线是否与办公网络隔离？</item>
+        <item>如何撤销工地的远程访问权限？</item>
+        <item>谁可以远程查看车队位置？</item>
+        <item>谁审批特权账户？</item>
+        <item>不同客户的档案是否隔离？</item>
+        <item>谁能批准部署？</item>
+        <item>数据管道的机密凭据存放在哪里？</item>
+        <item>谁能授予管理员权限？</item>
+        <item>灌溉控制器是否隔离？</item>
+        <item>中断后如何恢复服务？</item>
+        <item>志愿者能否查看捐赠者资料？</item>
+        <item>诊断设备的远程访问权限何时到期？</item>
+        <item>房产文件是否通过公开链接分享？</item>
+        <item>是否停用已退会会员的门禁卡？</item>
+        <item>能否恢复未发布的项目？</item>
+        <item>故障期间如何保持批次可追溯性？</item>
+        <item>何时删除过往预约记录？</item>
     </string-array>
     <string name="profile_activities">其他业务活动</string>
     <string-array name="business_activities">

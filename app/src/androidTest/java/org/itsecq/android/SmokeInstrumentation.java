@@ -741,6 +741,8 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(!screen.inventoryVisible(5)&&screen.inventoryVisible(2),"School inventory");
                 screen.fullSelector().performClick();
                 require(screen.inventoryVisible(5),"Full inventory on demand");
+                Button pending=button(a.getWindow().getDecorView(),a.getString(R.string.review_pending,30));
+                require(pending!=null&&pending.performClick(),"Open first pending control");
                 screen.fullSelector().performClick();
                 require(!screen.inventoryVisible(5),"Return to profile");
             });
@@ -1005,6 +1007,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                         if(button(content,activity.getString(key))==null)throw new AssertionError("Missing action");
                     require(activity.getResources().getStringArray(R.array.business_activities).length==CompanyProfile.Activity.values().length,"Activity labels");
                     require(activity.getResources().getStringArray(R.array.company_sizes).length==4,"Sizes");
+                    require(activity.getResources().getStringArray(R.array.sector_questions).length==CompanyProfile.SECTORS.length,"Sector prompts");
                     require(activity.getResources().getStringArray(R.array.company_sectors).length==CompanyProfile.SECTORS.length,"Sectors");
                     for(int sector=0;sector<CompanyProfile.SECTORS.length;sector++){
                         int last=-1;

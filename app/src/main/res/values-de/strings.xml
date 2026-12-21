@@ -552,6 +552,37 @@
         <item>Landwirtschaft · Sensoren und Bewässerung</item>
         <item>Energie und Versorgung · Leitsysteme und Kontinuität</item>
         <item>Gemeinnützige Organisationen · Spender und Ehrenamtliche</item>
+        <item>Reparaturwerkstätten</item>
+        <item>Immobilien</item>
+        <item>Sport und Fitness</item>
+        <item>Medien und Verlage</item>
+        <item>Lebensmittelproduktion</item>
+        <item>Kosmetik und Körperpflege</item>
+    </string-array>
+    <string name="review_pending">Nächste offene Prüfung · %1$d sichtbar und offen</string>
+    <string-array name="sector_questions">
+        <item>Wer hat Zugriff auf kritische Systeme?</item>
+        <item>Sind Kassen vom Gäste-WLAN getrennt?</item>
+        <item>Erreichen Gäste das Buchungsnetz?</item>
+        <item>Wer darf Patientenakten einsehen?</item>
+        <item>Sehen Schüler die Dateien anderer Schüler?</item>
+        <item>Sind Produktionslinien vom Büronetz getrennt?</item>
+        <item>Wie wird der Fernzugriff von Baustellen entzogen?</item>
+        <item>Wer kann die Flotte aus der Ferne orten?</item>
+        <item>Wer genehmigt privilegierte Konten?</item>
+        <item>Sind Kundenakten voneinander getrennt?</item>
+        <item>Wer darf eine Bereitstellung freigeben?</item>
+        <item>Wo liegen die Geheimnisse der Datenpipelines?</item>
+        <item>Wer darf Adminrechte vergeben?</item>
+        <item>Sind Bewässerungssteuerungen isoliert?</item>
+        <item>Wie wird der Dienst nach einem Ausfall wiederhergestellt?</item>
+        <item>Sehen Freiwillige die Spenderdaten?</item>
+        <item>Wann endet der Fernzugriff auf Diagnosegeräte?</item>
+        <item>Sind Immobilienunterlagen über öffentliche Links erreichbar?</item>
+        <item>Werden Zugangskarten ehemaliger Mitglieder deaktiviert?</item>
+        <item>Lässt sich ein unveröffentlichtes Projekt wiederherstellen?</item>
+        <item>Wie bleiben Chargen bei einem Ausfall rückverfolgbar?</item>
+        <item>Wann werden alte Termine gelöscht?</item>
     </string-array>
     <string name="profile_activities">Zusätzliche Tätigkeiten</string>
     <string-array name="business_activities">

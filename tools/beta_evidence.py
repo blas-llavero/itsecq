@@ -74,13 +74,16 @@ def select_artifact(payload, name, sha, run_id, max_bytes=8 * 1024 * 1024):
         raise ValueError("Invalid attempt artifact")
     return artifact
 
-def debug_artifact_name(attempt):
-    if type(attempt) is not int or attempt < 1:
-        raise ValueError("Invalid run attempt")
-    return f"itsecq-debug-attempt-{attempt}"
+def delivery_name(report, sha, number, attempt, signed):
+    if (report.get("schema") != 1 or report.get("commit") != sha
+            or any(type(v) is not int or v < 1 for v in (number, attempt, report.get("run"), report.get("attempt")))
+            or report["run"] != number or report["attempt"] != attempt):
+        raise ValueError("Invalid delivery identity")
+    kind = "signed" if signed else "test"
+    return f"itsecq-{kind}-{number}-{attempt}"
 
 def verify_downloaded_apk(directory, expected):
-    apk = pathlib.Path(directory) / "app-debug.apk"
+    apk = pathlib.Path(directory) / "ITSECQ.apk"
     if not apk.is_file() or apk.is_symlink() or not 0 < apk.stat().st_size <= 64 * 1024 * 1024:
         raise ValueError("Invalid downloaded APK")
     if not isinstance(expected, str) or not re.fullmatch(r"[a-f0-9]{64}", expected):
@@ -116,13 +119,13 @@ def check(repo, sha):
             if not passed:
                 blockers.append(workflow + "-not-passed")
             elif workflow == "android.yml":
-                main = (run_id, attempt)
+                main = (run_id, attempt, run["run_number"])
         except Exception as error:
             blockers.append(workflow + "-evidence-unavailable")
             result["runs"][workflow] = {"errorType": type(error).__name__}
     if main is not None:
         try:
-            run_id, attempt = main
+            run_id, attempt, number = main
             artifact_name = f"itsecq-security-attempt-{attempt}"
             listing = gh_json(f"repos/{repo}/actions/runs/{run_id}/artifacts?name={artifact_name}&per_page=100")
             artifact = select_artifact(listing, artifact_name, sha, run_id)
@@ -131,7 +134,7 @@ def check(repo, sha):
                 subprocess.run(["gh", "run", "download", str(run_id), "--repo", repo, "--name", artifact_name,
                                 "--dir", directory], check=True, timeout=90, stdout=subprocess.DEVNULL)
                 reports = {}
-                for name in ("static", "manifest", "osv", "debug-apk"):
+                for name in ("static", "manifest", "osv", "debug-apk", "delivery", "signed-apk"):
                     path = pathlib.Path(directory) / (name + ".json")
                     if path.is_file() and not path.is_symlink() and path.stat().st_size <= 2 * 1024 * 1024:
                         reports[name] = json.loads(path.read_text(encoding="utf-8"))
@@ -144,14 +147,17 @@ def check(repo, sha):
                 result["packagesChecked"] = osv.get("packagesChecked")
                 result["securityStatus"] = osv.get("status")
             if not blockers:
-                name = debug_artifact_name(attempt)
+                delivery = reports["delivery"]
+                name = delivery_name(delivery, sha, number, attempt, "signed-apk" in reports)
+                if "signed-apk" in reports and reports["signed-apk"]["apkSha256"] != delivery["apkSha256"]:
+                    raise ValueError("Signed package mismatch")
                 listing = gh_json(f"repos/{repo}/actions/runs/{run_id}/artifacts?name={name}&per_page=100")
                 artifact = select_artifact(listing, name, sha, run_id, max_bytes=64 * 1024 * 1024)
                 with tempfile.TemporaryDirectory() as directory:
                     subprocess.run(["gh", "run", "download", str(run_id), "--repo", repo, "--name", name,
                                     "--dir", directory], check=True, timeout=90, stdout=subprocess.DEVNULL)
-                    digest = verify_downloaded_apk(directory, result["debugApk"]["apkSha256"])
-                result["downloadedApk"] = {"id": artifact["id"], "apkSha256": digest}
+                    digest = verify_downloaded_apk(directory, delivery["apkSha256"])
+                result["downloadedApk"] = {"name": name, "id": artifact["id"], "apkSha256": digest}
 
         except Exception as error:
             blockers.append("security-report-unavailable")

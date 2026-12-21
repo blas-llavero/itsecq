@@ -1,3 +1,9 @@
+## v0.1.153-alpha · versionCode 154
+
+Added six profiles and localized prompts for all 22 sectors. The pending shortcut counts only visible unassessed controls. Notes, assessment states and reporting remain independent of filtering. Verify usability on small phones and with large fonts. Local profile matrix passed 22,528 combinations, ten XML catalogs parsed, Python tests and static policy passed.
+
+The 0.1.152 main and compatibility runs passed (50731578250 and 50731578286). Trial SHA-256 57972b4f84eae61815afb283e1dfd69e5a9b22b86b2de1a7d4e0eedf31c5dd1f. The beta check expected a separate debug download. Verify the single delivery digest against an independent build report for the same commit, run and attempt, while keeping compiled debug verification. No release approval.
+
 ## v0.1.152-alpha · versionCode 153
 
 Combine eight optional activities across sectors. Each audit keeps its choices during save, load and recreation. This changes worksheet visibility only. The report lists the choices and retains all controls. The default without any choices remains unfiltered.

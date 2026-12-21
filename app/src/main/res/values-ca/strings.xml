@@ -552,6 +552,37 @@
         <item>Agricultura · sensors i reg</item>
         <item>Energia i subministraments · sistemes de control i continuïtat</item>
         <item>Entitats sense ànim de lucre · donants i voluntariat</item>
+        <item>Tallers i reparacions</item>
+        <item>Immobiliàries</item>
+        <item>Esports i gimnasos</item>
+        <item>Mitjans i editorials</item>
+        <item>Indústria alimentària</item>
+        <item>Estètica i cura personal</item>
+    </string-array>
+    <string name="review_pending">Següent control sense avaluar · %1$d pendents visibles</string>
+    <string-array name="sector_questions">
+        <item>Qui pot accedir als sistemes crítics?</item>
+        <item>Les caixes estan aïllades del wifi de convidats?</item>
+        <item>Els hostes poden accedir a la xarxa de reserves?</item>
+        <item>Qui pot consultar els historials clínics?</item>
+        <item>L’alumnat pot veure fitxers d’altres alumnes?</item>
+        <item>Les línies de producció estan aïllades dels equips d’oficina?</item>
+        <item>Com es revoca l’accés remot des de l’obra?</item>
+        <item>Qui pot consultar a distància la ubicació de la flota?</item>
+        <item>Qui aprova els comptes privilegiats?</item>
+        <item>Els expedients de cada client estan separats?</item>
+        <item>Qui pot aprovar un desplegament?</item>
+        <item>On es desen els secrets dels processos de dades?</item>
+        <item>Qui pot concedir permisos d’administració?</item>
+        <item>Els controladors de reg estan aïllats?</item>
+        <item>Com es recupera el servei després d’una interrupció?</item>
+        <item>El voluntariat pot consultar les dades dels donants?</item>
+        <item>Quan caduca l’accés remot als equips de diagnosi?</item>
+        <item>Es comparteixen documents dels immobles amb enllaços públics?</item>
+        <item>Es desactiven les targetes d’accés dels antics socis?</item>
+        <item>Es pot restaurar un projecte encara no publicat?</item>
+        <item>Com es manté la traçabilitat dels lots durant una avaria?</item>
+        <item>Quan s’esborren els registres de cites antigues?</item>
     </string-array>
     <string name="profile_activities">Activitats addicionals</string>
     <string-array name="business_activities">

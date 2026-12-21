@@ -552,6 +552,37 @@
         <item>Agriculture · capteurs et irrigation</item>
         <item>Énergie et réseaux · systèmes de contrôle et continuité</item>
         <item>Associations · donateurs et bénévoles</item>
+        <item>Ateliers de réparation</item>
+        <item>Immobilier</item>
+        <item>Sport et salles de sport</item>
+        <item>Médias et édition</item>
+        <item>Industrie alimentaire</item>
+        <item>Beauté et soins</item>
+    </string-array>
+    <string name="review_pending">Prochain contrôle à évaluer · %1$d en attente visibles</string>
+    <string-array name="sector_questions">
+        <item>Qui accède aux systèmes critiques ?</item>
+        <item>Les caisses sont-elles isolées du Wi-Fi invité ?</item>
+        <item>Les clients peuvent-ils accéder au réseau des réservations ?</item>
+        <item>Qui peut consulter les dossiers médicaux ?</item>
+        <item>Les élèves voient-ils les fichiers des autres élèves ?</item>
+        <item>Les chaînes de production sont-elles isolées du réseau des bureaux ?</item>
+        <item>Comment révoquer les accès distants des chantiers ?</item>
+        <item>Qui peut suivre la flotte à distance ?</item>
+        <item>Qui approuve les comptes privilégiés ?</item>
+        <item>Les dossiers des clients sont-ils séparés ?</item>
+        <item>Qui peut approuver un déploiement ?</item>
+        <item>Où sont stockés les secrets des flux de données ?</item>
+        <item>Qui peut accorder des droits d’administration ?</item>
+        <item>Les contrôleurs d’irrigation sont-ils isolés ?</item>
+        <item>Comment rétablir le service après une panne ?</item>
+        <item>Les bénévoles voient-ils les dossiers des donateurs ?</item>
+        <item>Quand expire l’accès distant aux outils de diagnostic ?</item>
+        <item>Des liens publics donnent-ils accès aux documents immobiliers ?</item>
+        <item>Les badges des anciens membres sont-ils désactivés ?</item>
+        <item>Peut-on restaurer un projet inédit ?</item>
+        <item>Comment assurer la traçabilité des lots en cas de panne ?</item>
+        <item>Quand supprime-t-on les anciens rendez-vous ?</item>
     </string-array>
     <string name="profile_activities">Activités supplémentaires</string>
     <string-array name="business_activities">

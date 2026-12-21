@@ -152,6 +152,10 @@ jobs:
           classes="$(mktemp -d)"
           javac -d "$classes" app/src/main/java/org/itsecq/android/BatchLookupMemo.java tests/BatchLookupMemoTest.java
           java -cp "$classes" org.itsecq.android.BatchLookupMemoTest
+      - name: Check company profiles
+        run: |
+          javac -d "$RUNNER_TEMP/profiles" app/src/main/java/org/itsecq/android/CompanyProfile.java tests/CompanyProfileMatrix.java
+          java -cp "$RUNNER_TEMP/profiles" org.itsecq.android.CompanyProfileMatrix
       - name: Test OSV and NVD parser fixtures
         run: gradle --no-daemon :app:testDebugUnitTest
       - name: Lint and build
@@ -202,6 +206,13 @@ jobs:
           fi
           "$tools/apksigner" verify --print-certs "$apk"
           sha256sum "$apk" >> "$GITHUB_STEP_SUMMARY"
+          python3 -B - <<'PYTHON'
+          import hashlib, json, os, pathlib
+          apk = pathlib.Path("build/delivery/ITSECQ.apk")
+          report = dict(schema=1, commit=os.environ["GITHUB_SHA"], attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
+                        run=int(os.environ["GITHUB_RUN_NUMBER"]), apkSha256=hashlib.sha256(apk.read_bytes()).hexdigest())
+          pathlib.Path("build/reports/security/delivery.json").write_text(json.dumps(report))
+          PYTHON
       - name: ITSECQ APK
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

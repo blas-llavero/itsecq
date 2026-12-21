@@ -53,15 +53,18 @@ class BetaEvidenceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             gate.select_artifact(payload, name, SHA, 2)
 
-    def test_debug_attempt_identity(self):
-        self.assertEqual("itsecq-debug-attempt-2", gate.debug_artifact_name(2))
-        for value in (0, -1, True, "2"):
+    def test_delivery_attempt_identity(self):
+        report = dict(schema=1, commit=SHA, run=5, attempt=2)
+        self.assertEqual("itsecq-test-5-2", gate.delivery_name(report, SHA, 5, 2, False))
+        self.assertEqual("itsecq-signed-5-2", gate.delivery_name(report, SHA, 5, 2, True))
+        for invalid in [dict(report, attempt=v) for v in (0, -1, True, "2", 1)] + [
+                dict(report, commit=OTHER), dict(report, run=6), {}]:
             with self.assertRaises(ValueError):
-                gate.debug_artifact_name(value)
+                gate.delivery_name(invalid, SHA, 5, 2, False)
 
     def test_downloaded_apk_digest(self):
         with tempfile.TemporaryDirectory() as directory:
-            apk = pathlib.Path(directory) / "app-debug.apk"
+            apk = pathlib.Path(directory) / "ITSECQ.apk"
             expected = hashlib.sha256(b"synthetic APK bytes").hexdigest()
             with self.assertRaises(ValueError):
                 gate.verify_downloaded_apk(directory, expected)

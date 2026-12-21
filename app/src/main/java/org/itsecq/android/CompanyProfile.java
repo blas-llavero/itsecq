@@ -5,25 +5,29 @@ package org.itsecq.android;
 final class CompanyProfile {
     static final String[] SIZES={"unspecified","small","medium","large"};
     static final String[] SECTORS={"general","retail","hospitality","health","education","industry",
-        "construction","transport","finance","services","software","data","public","agriculture","energy","nonprofit"};
+        "construction","transport","finance","services","software","data","public","agriculture","energy","nonprofit",
+        "repair","real_estate","sports","media","food","personal_care"};
     static int index(String[] keys,String key){
         for(int i=0;i<keys.length;i++)if(keys[i].equals(key))return i;
         return 0;
     }
     private static final int[][] ASSETS={
         {},{3,8},{3,8,11},{1,4,8,11},{1,3,8},{1,8,11},{3,11},{8,11},{1,3,4,8},
-        {3,4},{1,3,8,9},{1,3,4,5,8,9},{1,4,8},{11},{1,4,11},{3,4,8}
+        {3,4},{1,3,8,9},{1,3,4,5,8,9},{1,4,8},{11},{1,4,11},{3,4,8},
+        {8,11},{3,4},{3,8,11},{1,3,4},{8,11},{3,8}
     };
     private static final int[][] CONTROLS={
         {},{2,11,13,20,22},{10,11,13,15,26},{2,4,5,10,18,26,29},{5,10,13,15,20},
         {13,14,16,25,26,29},{11,14,26},{13,14,22,26,29},{4,5,10,13,18,22,25,28,29},
         {5,10,14,20},{3,5,20,21,22,23},{3,4,5,10,20,21,22,23,28},{4,10,18,22,26,29},
-        {13,14,15,26},{13,14,16,18,25,26,29},{5,10,11,20,22}
+        {13,14,15,26},{13,14,16,18,25,26,29},{5,10,11,20,22},
+        {13,14,26},{4,5,10,20},{10,13,26},{4,14,20,29},{13,26,29},{5,10,20}
     };
     private static final int[][] PRIORITIES={
         {1,6,9},{13,22,11},{15,13,10},{4,5,29},{5,15,20},{13,14,29},
         {14,26,17},{14,22,29},{18,25,28},{5,14,10},{23,22,3},{28,4,3},
-        {18,10,22},{13,15,26},{29,25,14},{5,10,11}
+        {18,10,22},{13,15,26},{29,25,14},{5,10,11},
+        {14,13,26},{20,5,10},{26,13,10},{6,20,29},{29,13,26},{10,5,20}
     };
     static int[] priorities(int sector){return PRIORITIES[sector].clone();}
     private static boolean has(int[] set,int value){

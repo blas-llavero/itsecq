@@ -552,6 +552,37 @@
         <item>Agricoltura · sensori e irrigazione</item>
         <item>Energia e servizi · sistemi di controllo e continuità</item>
         <item>Terzo settore · donatori e volontari</item>
+        <item>Officine e riparazioni</item>
+        <item>Immobiliare</item>
+        <item>Sport e palestre</item>
+        <item>Media ed editoria</item>
+        <item>Industria alimentare</item>
+        <item>Estetica e cura personale</item>
+    </string-array>
+    <string name="review_pending">Prossimo controllo da valutare · %1$d in sospeso visibili</string>
+    <string-array name="sector_questions">
+        <item>Chi accede ai sistemi critici?</item>
+        <item>Le casse sono isolate dal Wi-Fi ospiti?</item>
+        <item>Gli ospiti accedono alla rete delle prenotazioni?</item>
+        <item>Chi può consultare le cartelle cliniche?</item>
+        <item>Gli studenti vedono i file degli altri studenti?</item>
+        <item>Le linee di produzione sono isolate dalla rete degli uffici?</item>
+        <item>Come si revoca l’accesso remoto dai cantieri?</item>
+        <item>Chi può localizzare la flotta da remoto?</item>
+        <item>Chi approva gli account privilegiati?</item>
+        <item>I fascicoli dei clienti sono separati?</item>
+        <item>Chi può approvare un rilascio?</item>
+        <item>Dove sono custoditi i segreti delle pipeline di dati?</item>
+        <item>Chi può concedere diritti amministrativi?</item>
+        <item>I dispositivi di controllo dell’irrigazione sono isolati?</item>
+        <item>Come si ripristina il servizio dopo un guasto?</item>
+        <item>I volontari vedono i dati dei donatori?</item>
+        <item>Quando scade l’accesso remoto agli strumenti diagnostici?</item>
+        <item>I documenti immobiliari sono condivisi con link pubblici?</item>
+        <item>I badge degli ex soci vengono disattivati?</item>
+        <item>Si può ripristinare un progetto inedito?</item>
+        <item>Come si mantiene la tracciabilità dei lotti durante un guasto?</item>
+        <item>Quando si cancellano i vecchi appuntamenti?</item>
     </string-array>
     <string name="profile_activities">Attività aggiuntive</string>
     <string-array name="business_activities">
