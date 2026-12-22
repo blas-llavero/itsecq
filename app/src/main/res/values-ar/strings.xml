@@ -618,5 +618,9 @@
     </string-array>
     <string name="review_mark">تحديد للمراجعة لاحقًا</string>
     <string name="review_marked_count">مراجعة الضوابط المحددة · %1$d</string>
+    <string name="demo_apply">استخدام هذا الملف التعريفي</string>
+    <string name="demo_current">الملف الحالي</string>
+    <string name="demo_proposed">الملف المقترح</string>
+    <string name="demo_explain">سيتغير القطاع والحجم فقط في ورقة العمل المفتوحة. ستُحفظ الإجابات والملاحظات ولن تُنسخ بيانات العرض التوضيحي أو أذوناته.</string>
     <string name="demo_scale">المواقع · %1$d · الأجهزة · %2$d</string>
 </resources>

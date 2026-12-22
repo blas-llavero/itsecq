@@ -1,3 +1,9 @@
+## v0.1.165-alpha · versionCode 166
+
+Explicit demo profile transfer compares sector and size on return. Only validated selector IDs are applied after confirmation. Existing scope, responses, activities and consent stay in place. No save or audit starts. Added Android cancellation, identity and consent checks. Local Python tests, static checks, shell syntax and whitespace passed. Verify the complete round trip on hardware.
+
+Baseline 6ce07a4 passed 51038729794, 51038729795 and 51039966123. Trial SHA-256 0ec92fd9a95870c090162957a0d5e8c5d5db1d96262ebed4b0acf1fcc47dfe19. No release approval.
+
 ## v0.1.164-alpha · versionCode 165
 
 The picker refreshes the synthetic application, scale and coverage for both selectors. The read-only demo uses the searchable report viewer. Added 88 profile matrix cases and a search isolation check. Local Python tests, static checks, shell syntax and whitespace passed. Android CI pending. Check picker announcements, keyboard and PDF on hardware.

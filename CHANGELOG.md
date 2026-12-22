@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.165-alpha
+- Compare and apply only the size and sector from a demo to the open worksheet after confirmation.
+
 ## 0.1.164-alpha
 - Preview the application, size, sites, devices and documented controls before loading a demo. Search demo reports locally.
 

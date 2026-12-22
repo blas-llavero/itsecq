@@ -1474,6 +1474,10 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int resultCode,Intent data){
         super.onActivityResult(request,resultCode,data);
+        if(request==DEMO_PROFILE){
+            if(!demo()&&resultCode==RESULT_OK&&data!=null)confirmDemoProfile(data);
+            return;
+        }
         if(request==CREATE_PDF){pdfDestination(resultCode,data);return;}
         if(request==PICK_SBOM){receiveSbom(resultCode,data);return;}
         if(request==PICK_ARCHIVE){receiveArchiveFolder(resultCode,data);return;}
@@ -3392,6 +3396,29 @@ public class MainActivity extends Activity {
         return size==0?sizeLabel:sizeLabel+" · "+getString(R.string.demo_scale,
             new int[]{0,1,4,18}[size],new int[]{0,24,160,1250}[size]);
     }
+    static final int DEMO_PROFILE=418;
+    private String profileDescription(int size,int sector){
+        return getResources().getStringArray(R.array.company_sectors)[sector]+"\n"
+            +getResources().getStringArray(R.array.company_sizes)[size];
+    }
+    private void confirmDemoProfile(Intent result){
+        int size=java.util.Arrays.asList(CompanyProfile.SIZES).indexOf(result.getStringExtra("demoSize"));
+        int sector=java.util.Arrays.asList(CompanyProfile.SECTORS).indexOf(result.getStringExtra("demoSector"));
+        if(size<0||sector<0)return;
+        if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+        String message=t(R.string.demo_current)+"\n"+profileDescription(sizeIndex(),sectorIndex())
+            +"\n\n"+t(R.string.demo_proposed)+"\n"+profileDescription(size,sector)
+            +"\n\n"+t(R.string.demo_explain);
+        showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.demo_apply).setMessage(message)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.demo_apply,(d,w)->{
+                if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+                sizeChoice.setSelection(size);
+                sectorChoice.setSelection(sector);
+                refreshProfile();
+                profileCount.requestRectangleOnScreen(new android.graphics.Rect(0,0,profileCount.getWidth(),profileCount.getHeight()));
+            }).create());
+    }
     private void chooseDemo(){
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(18),dp(12),dp(18),dp(8));
@@ -3422,9 +3449,9 @@ public class MainActivity extends Activity {
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.demo_load,(dialog,which)->{
                 if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
-                startActivity(new Intent(this,DemoActivity.class)
+                startActivityForResult(new Intent(this,DemoActivity.class)
                     .putExtra("demoSector",CompanyProfile.SECTORS[sector.getSelectedItemPosition()])
-                    .putExtra("demoSize",CompanyProfile.SIZES[size.getSelectedItemPosition()]));
+                    .putExtra("demoSize",CompanyProfile.SIZES[size.getSelectedItemPosition()]),DEMO_PROFILE);
             }).show();
     }
     private void buildDemo(){
@@ -3478,6 +3505,11 @@ public class MainActivity extends Activity {
         }
         summary=new TextView(this);infoPanel(summary);content.addView(summary);
         demoActions();
+        button(R.string.demo_apply,v->{
+            setResult(RESULT_OK,new Intent().putExtra("demoSector",CompanyProfile.SECTORS[sector])
+                .putExtra("demoSize",CompanyProfile.SIZES[size]));
+            finish();
+        });
         section(R.string.ui_identification);
         company=demoField(t(R.string.company),business);
         domain=demoField(t(R.string.domain),host);

@@ -618,5 +618,9 @@
     </string-array>
     <string name="review_mark">Marquer pour plus tard</string>
     <string name="review_marked_count">Revoir les contrôles marqués · %1$d</string>
+    <string name="demo_apply">Utiliser ce profil</string>
+    <string name="demo_current">Profil actuel</string>
+    <string name="demo_proposed">Profil proposé</string>
+    <string name="demo_explain">Seuls le secteur et la taille de la fiche ouverte changeront. Vos réponses et notes seront conservées. Aucune donnée ni autorisation de la démo ne sera copiée.</string>
     <string name="demo_scale">Sites · %1$d · Appareils · %2$d</string>
 </resources>

@@ -618,5 +618,9 @@
     </string-array>
     <string name="review_mark">बाद में समीक्षा के लिए चिह्नित करें</string>
     <string name="review_marked_count">चिह्नित नियंत्रणों की समीक्षा करें · %1$d</string>
+    <string name="demo_apply">यह प्रोफ़ाइल इस्तेमाल करें</string>
+    <string name="demo_current">वर्तमान प्रोफ़ाइल</string>
+    <string name="demo_proposed">प्रस्तावित प्रोफ़ाइल</string>
+    <string name="demo_explain">खुली वर्कशीट में केवल क्षेत्र और आकार बदलेंगे। आपके जवाब और नोट सुरक्षित रहेंगे। डेमो का कोई डेटा या अनुमति कॉपी नहीं होगी।</string>
     <string name="demo_scale">स्थान · %1$d · डिवाइस · %2$d</string>
 </resources>

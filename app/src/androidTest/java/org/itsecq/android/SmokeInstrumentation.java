@@ -724,10 +724,26 @@ public final class SmokeInstrumentation extends Instrumentation {
             final String company="CI synthetic interactive",scope="CI test scope",domain="example.invalid";
             mainCheck(()->{
                 requiredField(a,R.string.company).setText(company);
-                stage="ui-company-size";
-                ((MainActivity)a).sizeSelector().setSelection(1);
-                stage="ui-company-sector";
-                ((MainActivity)a).sectorSelector().setSelection(4);
+                stage="ui-demo-profile-transfer";
+                MainActivity screen=(MainActivity)a;
+                Intent selected=new Intent().putExtra("demoSector","education").putExtra("demoSize","small")
+                    .putExtra("company","Ignore demo identity");
+                int oldSize=screen.sizeSelector().getSelectedItemPosition();
+                int oldSector=screen.sectorSelector().getSelectedItemPosition();
+                screen.onActivityResult(MainActivity.DEMO_PROFILE,Activity.RESULT_OK,selected);
+                AlertDialog confirm=screen.currentWorksheetDialog();
+                require(confirm.isShowing(),"Profile transfer requires confirmation");
+                confirm.cancel();
+                require(screen.sizeSelector().getSelectedItemPosition()==oldSize
+                    &&screen.sectorSelector().getSelectedItemPosition()==oldSector,"Cancel keeps profile");
+                screen.onActivityResult(MainActivity.DEMO_PROFILE,Activity.RESULT_OK,selected);
+                screen.currentWorksheetDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            });
+            waitForIdleSync();
+            mainCheck(()->{
+                require(company.contentEquals(requiredField(a,R.string.company).getText()),"Keep unsaved company");
+                require(!requiredCheck(a,R.string.enterprise_authorization).isChecked()
+                    &&!requiredCheck(a,R.string.permission).isChecked(),"No demo consent");
                 stage="ui-scope-fields";
                 requiredField(a,R.string.enterprise_scope).setText(scope);
                 requiredField(a,R.string.domain).setText(domain);
