@@ -599,6 +599,8 @@
     <string name="review_next">अगला नतीजा</string>
     <string name="review_return">नतीजों पर वापस जाएँ</string>
     <string name="review_clear">फ़िल्टर हटाएँ</string>
+    <string name="demo_compare">मेरे ऑडिट से तुलना करें</string>
+    <string name="demo_focus">प्राथमिकता वाले नियंत्रण · डेमो डेटा</string>
     <string name="demo_search">प्रोफ़ाइल तुलना में खोजें</string>
     <string name="report_search">रिपोर्ट में खोजें</string>
     <string name="report_preview">रिपोर्ट के पाठ का पूर्वावलोकन</string>

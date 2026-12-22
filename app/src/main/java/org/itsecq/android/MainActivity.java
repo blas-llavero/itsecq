@@ -3404,20 +3404,36 @@ public class MainActivity extends Activity {
     private void confirmDemoProfile(Intent result){
         int size=java.util.Arrays.asList(CompanyProfile.SIZES).indexOf(result.getStringExtra("demoSize"));
         int sector=java.util.Arrays.asList(CompanyProfile.SECTORS).indexOf(result.getStringExtra("demoSector"));
-        if(size<0||sector<0)return;
+        confirmDemoProfile(size,sector,null);
+    }
+    private void confirmDemoProfile(int size,int sector,AlertDialog picker){
+        if(size<0||sector<0||size>=CompanyProfile.SIZES.length||sector>=CompanyProfile.SECTORS.length)return;
         if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
         String message=t(R.string.demo_current)+"\n"+profileDescription(sizeIndex(),sectorIndex())
             +"\n\n"+t(R.string.demo_proposed)+"\n"+profileDescription(size,sector)
             +"\n\n"+t(R.string.demo_explain)+"\n\n"+profileImpact(size,sector);
-        showSearchDialog(new AlertDialog.Builder(this).setTitle(R.string.demo_apply)
+        AlertDialog comparison=showSearchDialog(new AlertDialog.Builder(this).setTitle(R.string.demo_apply)
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.demo_apply,(d,w)->{
                 if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+                if(picker!=null)picker.dismiss();
                 sizeChoice.setSelection(size);
                 sectorChoice.setSelection(sector);
                 refreshProfile();
                 profileCount.requestRectangleOnScreen(new android.graphics.Rect(0,0,profileCount.getWidth(),profileCount.getHeight()));
             }),message,R.string.demo_search);
+        if(picker!=null)comparison.setOnDismissListener(d->{
+            if(picker.isShowing()&&currentWorksheetDialog()==comparison)
+                worksheetDialog=new java.lang.ref.WeakReference<>(picker);
+        });
+    }
+    private String demoPriorities(int sector,int[] states){
+        StringBuilder focus=new StringBuilder(t(R.string.demo_focus));
+        for(int i:CompanyProfile.priorities(sector)){
+            focus.append("\n").append(i+1).append(". ").append(controls[i])
+                .append(" · ").append(stateLabels[states[i]]);
+        }
+        return focus.toString();
     }
     private void chooseDemo(){
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
@@ -3425,6 +3441,9 @@ public class MainActivity extends Activity {
         Spinner sector=demoChoice(panel,R.string.profile_sector,R.array.company_sectors,sectorIndex());
         Spinner size=demoChoice(panel,R.string.profile_size,R.array.company_sizes,sizeIndex());
         TextView preview=new TextView(this);preview.setTextColor(INK);preview.setTextSize(16);
+        sector.setTag("demo-sector");
+        size.setTag("demo-size");
+        preview.setTextIsSelectable(true);
         preview.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         panel.addView(preview);
         Runnable refresh=()->{
@@ -3432,10 +3451,10 @@ public class MainActivity extends Activity {
             if(index<0||scale<0)return;
             int[] states=CompanyProfile.demoStates(scale,index);
             int assessed=0;
-            for(int state:states)if(state!=0)assessed++;
+            for(int state:states)if(state>=1&&state<=3)assessed++;
             preview.setText(DEMO_NAMES[index]+" · "+DEMO_PRODUCTS[index]+"\n"+demoScale(scale)+"\n"
                 +getString(R.string.evidence_coverage,assessed,states.length)+"\n\n"
-                +getResources().getStringArray(R.array.sector_questions)[index]);
+                +getResources().getStringArray(R.array.sector_questions)[index]+"\n\n"+demoPriorities(index,states));
         };
         AdapterView.OnItemSelectedListener changed=new AdapterView.OnItemSelectedListener(){
             public void onNothingSelected(AdapterView<?> parent){}
@@ -3445,14 +3464,19 @@ public class MainActivity extends Activity {
         size.setOnItemSelectedListener(changed);
         refresh.run();
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
-        new AlertDialog.Builder(this).setTitle(R.string.demo_banner).setView(scroll)
+        AlertDialog picker=new AlertDialog.Builder(this).setTitle(R.string.demo_banner).setView(scroll)
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.demo_load,(dialog,which)->{
                 if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
                 startActivityForResult(new Intent(this,DemoActivity.class)
                     .putExtra("demoSector",CompanyProfile.SECTORS[sector.getSelectedItemPosition()])
                     .putExtra("demoSize",CompanyProfile.SIZES[size.getSelectedItemPosition()]),DEMO_PROFILE);
-            }).show();
+            }).create();
+        Button compare=new Button(this);
+        compare.setAllCaps(false);compare.setText(R.string.demo_compare);styleButton(compare,R.string.demo_compare);
+        compare.setOnClickListener(v->confirmDemoProfile(size.getSelectedItemPosition(),sector.getSelectedItemPosition(),picker));
+        panel.addView(compare,panel.indexOfChild(preview),verticalParams(4,8));
+        showWorksheetDialog(picker);
     }
     private void buildDemo(){
         int sector=CompanyProfile.index(CompanyProfile.SECTORS,getIntent().getStringExtra("demoSector"));
@@ -3493,16 +3517,14 @@ public class MainActivity extends Activity {
                 for(int i=0;i<owners.length;i++)owners[i]=team[i%teamSize];
             }
             if(sector!=0){
-                StringBuilder focus=new StringBuilder();
                 for(int index:CompanyProfile.priorities(sector)){
-                    focus.append(index+1).append(". ").append(controls[index]).append("\n");
                     if(states[index]==0){
                         notes[index]=data[7]+" · "+products[8]+" · "+controls[index];
                     }
                 }
-                label(focus.toString().trim(),15);
             }
         }
+        label(demoPriorities(sector,states),15);
         summary=new TextView(this);infoPanel(summary);content.addView(summary);
         demoActions();
         button(R.string.demo_apply,v->{
@@ -4140,7 +4162,7 @@ public class MainActivity extends Activity {
         showSearchDialog(new AlertDialog.Builder(this).setTitle((demo()?"DEMO · ":"")+t(R.string.report_preview))
             .setPositiveButton(android.R.string.ok,null),report,R.string.report_search);
     }
-    private void showSearchDialog(AlertDialog.Builder builder,String report,int hint){
+    private AlertDialog showSearchDialog(AlertDialog.Builder builder,String report,int hint){
         TextView body=new TextView(this);
         infoPanel(body);body.setTextIsSelectable(true);body.setSaveEnabled(false);
         body.setTag("report-preview-text");body.setText(report,TextView.BufferType.SPANNABLE);
@@ -4194,6 +4216,7 @@ public class MainActivity extends Activity {
         dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
             |android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         showWorksheetDialog(dialog);
+        return dialog;
     }
     private void appendFollowUp(StringBuilder report){
         int[] states=new int[controls.length];

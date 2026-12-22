@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.168-alpha
+- Compare a profile directly from the demo picker. Keep the candidate on cancellation and preview the three priority controls with their fictional statuses.
+
 ## 0.1.167-alpha
 - Find and highlight items in the profile comparison and check how many rows will appear or be hidden before applying changes.
 

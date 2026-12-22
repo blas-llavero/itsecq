@@ -599,6 +599,8 @@
     <string name="review_next">Risultato successivo</string>
     <string name="review_return">Torna ai risultati</string>
     <string name="review_clear">Azzera filtri</string>
+    <string name="demo_compare">Confronta con il mio audit</string>
+    <string name="demo_focus">Controlli prioritari · Dati dimostrativi</string>
     <string name="demo_search">Cerca nel confronto dei profili</string>
     <string name="report_search">Cerca nel rapporto</string>
     <string name="report_preview">Anteprima del testo del rapporto</string>

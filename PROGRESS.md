@@ -1,3 +1,9 @@
+## v0.1.168-alpha · versionCode 169
+
+Compare a candidate directly in the demo picker. Cancelling returns to the candidate. Confirming transfers only sector and size. The picker and loaded demo share three fictional priority statuses. Android checks exercise selection, cancellation, worksheet preservation and equal coverage and priorities in both views. Local Python tests, XML, profile matrix, static policy, shell syntax and whitespace passed. Physical keyboard, rotation and TalkBack checks remain open.
+
+Baseline 119097f passed 51178819902, 51178819777 and final 51180116185. Trial SHA-256 5e1db1d2ab726e26984a8d351895d63e7c6771c5d081a9b946c56f4c7aa91703. No release approval.
+
 ## v0.1.167-alpha · versionCode 168
 
 Demo profile confirmation counts incoming and outgoing rows separately and shares the local, selectable search view with report previews. Android fixtures check totals, match navigation, highlighting, no results, clearing and cancellation. Local Python tests, XML, static policy, shell syntax and whitespace passed. Check keyboard sizing and TalkBack on physical devices.

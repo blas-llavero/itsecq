@@ -599,6 +599,8 @@
     <string name="review_next">Next result</string>
     <string name="review_return">Back to results</string>
     <string name="review_clear">Clear filters</string>
+    <string name="demo_compare">Compare with my audit</string>
+    <string name="demo_focus">Priority controls · Demo data</string>
     <string name="demo_search">Search profile comparison</string>
     <string name="report_search">Search report</string>
     <string name="report_preview">Preview report text</string>

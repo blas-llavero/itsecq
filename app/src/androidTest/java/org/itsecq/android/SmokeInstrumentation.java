@@ -724,6 +724,48 @@ public final class SmokeInstrumentation extends Instrumentation {
             final String company="CI synthetic interactive",scope="CI test scope",domain="example.invalid";
             mainCheck(()->{
                 requiredField(a,R.string.company).setText(company);
+            });
+            stage="ui-demo-picker";
+            press(a,a.getString(R.string.demo_load));
+            mainCheck(()->{
+                View root=((MainActivity)a).currentWorksheetDialog().getWindow().getDecorView();
+                android.widget.Spinner sector=root.findViewWithTag("demo-sector");
+                android.widget.Spinner size=root.findViewWithTag("demo-size");
+                sector.setSelection(4);size.setSelection(2);
+            });
+            // Spinner selection listeners can run on the next layout pass.
+            java.util.concurrent.atomic.AtomicBoolean ready=new java.util.concurrent.atomic.AtomicBoolean();
+            for(int n=0;n<100;n++){
+                runOnMainSync(()->{
+                    View root=((MainActivity)a).currentWorksheetDialog().getWindow().getDecorView();
+                    ready.set(containsText(root,"Luma Campus")&&containsText(root,a.getString(R.string.demo_scale,4,160)));
+                });
+                if(ready.get())break;
+                android.os.SystemClock.sleep(50);
+            }
+            require(ready.get(),"Updated medium education preview");
+            mainCheck(()->{
+                MainActivity screen=(MainActivity)a;
+                View root=screen.currentWorksheetDialog().getWindow().getDecorView();
+                checkEducationPreview(a,root);
+                require(button(root,a.getString(R.string.demo_compare)).performClick(),"Compare without loading");
+                AlertDialog comparison=screen.currentWorksheetDialog();
+                require(containsText(comparison.getWindow().getDecorView(),a.getString(R.string.demo_proposed)),"Proposal");
+                comparison.cancel();
+            });
+            mainCheck(()->{
+                MainActivity screen=(MainActivity)a;
+                AlertDialog picker=screen.currentWorksheetDialog();
+                require(picker.isShowing(),"Return to picker");
+                View root=picker.getWindow().getDecorView();
+                android.widget.Spinner sector=root.findViewWithTag("demo-sector");
+                android.widget.Spinner size=root.findViewWithTag("demo-size");
+                require(sector.getSelectedItemPosition()==4&&size.getSelectedItemPosition()==2,"Keep candidate");
+                require(screen.sizeSelector().getSelectedItemPosition()==0&&screen.sectorSelector().getSelectedItemPosition()==0
+                    &&company.contentEquals(requiredField(a,R.string.company).getText()),"Keep real worksheet");
+                picker.cancel();
+            });
+            mainCheck(()->{
                 stage="ui-demo-profile-transfer";
                 MainActivity screen=(MainActivity)a;
                 Intent selected=new Intent().putExtra("demoSector","education").putExtra("demoSize","small")
@@ -1194,6 +1236,16 @@ public final class SmokeInstrumentation extends Instrumentation {
         }
         return false;
     }
+    private void checkEducationPreview(Activity a,View root)throws Exception{
+        int[] states=CompanyProfile.demoStates(2,4);
+        int covered=0;
+        for(int state:states)if(state>=1&&state<=3)covered++;
+        require(containsText(root,a.getString(R.string.evidence_coverage,covered,states.length)),"Education coverage");
+        String[] names=a.getResources().getStringArray(R.array.controls);
+        String[] labels=a.getResources().getStringArray(R.array.states);
+        for(int i:CompanyProfile.priorities(4))
+            require(containsText(root,(i+1)+". "+names[i]+" · "+labels[states[i]]),"Education priorities");
+    }
     private void demoProfileFixture(Context ctx,AuditVault vault)throws Exception{
         int slots=vault.list().size();
         DemoActivity a=(DemoActivity)startActivitySync(new Intent(ctx,DemoActivity.class)
@@ -1207,6 +1259,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(report.contains(a.getString(R.string.demo_scale,4,160))
                     &&report.contains(a.getResources().getStringArray(R.array.sector_questions)[4]),"Demo scope");
                 View root=a.findViewById(android.R.id.content);
+                checkEducationPreview(a,root);
                 require(guideButtons(root)==42,"Profile guides");
                 require(button(root,a.getString(R.string.pdf_report)).performClick(),"Open demo report");
                 AlertDialog dialog=a.currentWorksheetDialog();
