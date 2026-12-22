@@ -599,6 +599,7 @@
     <string name="review_next">Résultat suivant</string>
     <string name="review_return">Retour aux résultats</string>
     <string name="review_clear">Effacer les filtres</string>
+    <string name="demo_search">Rechercher dans la comparaison des profils</string>
     <string name="report_search">Rechercher dans le rapport</string>
     <string name="report_preview">Aperçu du texte du rapport</string>
     <string name="report_followup">Suivi par numéro de contrôle</string>

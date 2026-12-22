@@ -3409,7 +3409,7 @@ public class MainActivity extends Activity {
         String message=t(R.string.demo_current)+"\n"+profileDescription(sizeIndex(),sectorIndex())
             +"\n\n"+t(R.string.demo_proposed)+"\n"+profileDescription(size,sector)
             +"\n\n"+t(R.string.demo_explain)+"\n\n"+profileImpact(size,sector);
-        showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.demo_apply).setMessage(message)
+        showSearchDialog(new AlertDialog.Builder(this).setTitle(R.string.demo_apply)
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.demo_apply,(d,w)->{
                 if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
@@ -3417,7 +3417,7 @@ public class MainActivity extends Activity {
                 sectorChoice.setSelection(sector);
                 refreshProfile();
                 profileCount.requestRectangleOnScreen(new android.graphics.Rect(0,0,profileCount.getWidth(),profileCount.getHeight()));
-            }).create());
+            }),message,R.string.demo_search);
     }
     private void chooseDemo(){
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
@@ -3990,30 +3990,34 @@ public class MainActivity extends Activity {
             return getString(R.string.profile_count,count(inventory),count(checks));
         }
     }
-    private void appendChanges(StringBuilder out,int heading,View[] cards,boolean[] proposed,String[] names,
+    private int appendChanges(StringBuilder out,int heading,View[] cards,boolean[] proposed,String[] names,
                                boolean showing,boolean numbered){
-        int start=out.length();
+        int count=0;
         for(int i=0;i<cards.length;i++){
             boolean visible=cards[i].getVisibility()==View.VISIBLE;
             if(proposed[i]!=showing||visible==showing)continue;
-            if(out.length()==start)out.append("\n").append(t(heading));
+            if(count++==0)out.append("\n").append(t(heading));
             out.append("\n• ");
             if(numbered)out.append(i+1).append(". ");
             out.append(names[i]);
         }
+        return count;
     }
     private String profileImpact(int size,int sector){
         ProfileRows rows=new ProfileRows(size,sector);
         StringBuilder impact=new StringBuilder(rows.summary());
-        int initial=impact.length();
+        StringBuilder details=new StringBuilder();
         for(boolean showing:new boolean[]{true,false}){
             StringBuilder group=new StringBuilder();
-            appendChanges(group,R.string.enterprise_inventory,assetCards,rows.inventory,assetCategories,showing,false);
-            appendChanges(group,R.string.checklist,controlCards,rows.checks,controls,showing,true);
-            if(group.length()>0)impact.append("\n\n").append(t(showing?R.string.demo_show:R.string.demo_hide)).append(group);
+            int count=appendChanges(group,R.string.enterprise_inventory,assetCards,rows.inventory,assetCategories,showing,false);
+            count+=appendChanges(group,R.string.checklist,controlCards,rows.checks,controls,showing,true);
+            String heading=t(showing?R.string.demo_show:R.string.demo_hide);
+            impact.append("\n").append(heading).append(" · ").append(java.text.NumberFormat.getIntegerInstance(
+                getResources().getConfiguration().getLocales().get(0)).format(count));
+            if(count>0)details.append("\n\n").append(heading).append(group);
         }
-        if(impact.length()==initial)impact.append("\n").append(t(R.string.demo_unchanged));
-        return impact.toString();
+        if(details.length()==0)details.append("\n").append(t(R.string.demo_unchanged));
+        return impact.append(details).toString();
     }
     private void filterCards(View[] cards,boolean[] rows){
         for(int i=0;i<cards.length;i++)cards[i].setVisibility(rows[i]?View.VISIBLE:View.GONE);
@@ -4133,6 +4137,10 @@ public class MainActivity extends Activity {
     private void previewReport(){
         String report=reportText();
         if(report.length()>AuditPdf.MAX_CHARS){info(R.string.report_preview,t(R.string.pdf_error));return;}
+        showSearchDialog(new AlertDialog.Builder(this).setTitle((demo()?"DEMO · ":"")+t(R.string.report_preview))
+            .setPositiveButton(android.R.string.ok,null),report,R.string.report_search);
+    }
+    private void showSearchDialog(AlertDialog.Builder builder,String report,int hint){
         TextView body=new TextView(this);
         infoPanel(body);body.setTextIsSelectable(true);body.setSaveEnabled(false);
         body.setTag("report-preview-text");body.setText(report,TextView.BufferType.SPANNABLE);
@@ -4141,7 +4149,7 @@ public class MainActivity extends Activity {
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(12),0,dp(12),0);
         EditText search=new EditText(this);styleField(search);search.setSingleLine(true);
-        search.setTag("report-search");search.setHint(R.string.report_search);
+        search.setTag("report-search");search.setHint(hint);
         search.setSaveEnabled(false);search.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         search.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE
@@ -4182,8 +4190,7 @@ public class MainActivity extends Activity {
             public void afterTextChanged(android.text.Editable s){}
         });
         nav.setVisibility(View.GONE);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle((demo()?"DEMO · ":"")+t(R.string.report_preview))
-            .setView(panel).setPositiveButton(android.R.string.ok,null).create();
+        AlertDialog dialog=builder.setView(panel).create();
         dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
             |android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         showWorksheetDialog(dialog);

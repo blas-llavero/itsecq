@@ -1,3 +1,9 @@
+## v0.1.167-alpha · versionCode 168
+
+Demo profile confirmation counts incoming and outgoing rows separately and shares the local, selectable search view with report previews. Android fixtures check totals, match navigation, highlighting, no results, clearing and cancellation. Local Python tests, XML, static policy, shell syntax and whitespace passed. Check keyboard sizing and TalkBack on physical devices.
+
+Baseline df797b6 passed 51176546719, 51176546659 and final 51178007536. Trial SHA-256 7747a333a478ec5a18aceab2dffcd945a32c45b6451948b9eb592883ef7a8d0. No release approval.
+
 ## v0.1.166-alpha · versionCode 167
 
 Profile transfer now previews the exact rows that appear or disappear. The worksheet shares its filtering logic with this comparison, including optional activities, full view, marks, answers and notes. Added Android checks for hidden and newly visible items, unchanged full view and review marks. Local Python tests, XML checks, static policy, shell syntax and whitespace passed. Check long comparisons and screen readers on hardware.

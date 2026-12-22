@@ -739,7 +739,22 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(containsText(comparison,a.getString(R.string.demo_hide))
                     &&containsText(comparison,"• "+hiddenAsset)&&containsText(comparison,"• 4. "+hiddenControl),
                     "Preview names hidden inventory and numbered controls");
-                require(screen.inventoryVisible(5),"Preview does not apply filters");
+                EditText query=comparison.findViewWithTag("report-search");
+                android.widget.TextView body=comparison.findViewWithTag("report-preview-text");
+                String original=body.getText().toString();
+                int hidden=original.split("• ",-1).length-1;
+                require(original.contains(a.getString(R.string.demo_hide)+" · "+hidden),"Hidden total matches list");
+                query.setText("• ");
+                Button forward=comparison.findViewWithTag("report-next");
+                require(forward.isEnabled()&&forward.performClick(),"Advance comparison match");
+                query.setText(hiddenControl);
+                android.text.Spanned result=(android.text.Spanned)body.getText();
+                android.text.style.BackgroundColorSpan[] hits=result.getSpans(0,result.length(),android.text.style.BackgroundColorSpan.class);
+                require(hits.length==1&&result.getSpanStart(hits[0])==original.indexOf(hiddenControl),"Find hidden control");
+                query.setText("absent-abc-432");
+                require(!forward.isEnabled(),"No next result for unknown control");
+                query.setText("");
+                require(original.equals(body.getText().toString())&&screen.inventoryVisible(5),"Search preserves comparison and worksheet");
                 confirm.cancel();
                 require(screen.sizeSelector().getSelectedItemPosition()==oldSize
                     &&screen.sectorSelector().getSelectedItemPosition()==oldSector,"Cancel keeps profile");

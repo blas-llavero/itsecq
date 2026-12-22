@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.167-alpha
+- Find and highlight items in the profile comparison and check how many rows will appear or be hidden before applying changes.
+
 ## 0.1.166-alpha
 - Preview visible counts and named inventory and control changes before applying a demo profile. Preserve marked and answered rows.
 
