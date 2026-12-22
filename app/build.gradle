@@ -7,8 +7,8 @@ android {
         minSdk 26
         targetSdk 35
         testInstrumentationRunner 'org.itsecq.android.SmokeInstrumentation'
-        versionCode 164
-        versionName '0.1.163-alpha'
+        versionCode 165
+        versionName '0.1.164-alpha'
     }
     buildTypes {
         trial {

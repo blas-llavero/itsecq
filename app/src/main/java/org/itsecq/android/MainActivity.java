@@ -3362,7 +3362,7 @@ public class MainActivity extends Activity {
     private void demoActions(){
         buttonRow(new int[]{R.string.risk_title,R.string.priority_title,R.string.pdf_report},
             v->riskDashboard(),v->{StringBuilder out=new StringBuilder();appendPriorities(out);demoReport(R.string.priority_title,out.toString());},
-            v->demoReport(R.string.pdf_report,reportText()));
+            v->previewReport());
         buttonRow(new int[]{R.string.pdf_title,R.string.row_share,R.string.demo_exit},v->exportPdf(),v->share(),v->finish());
     }
     private static final String[] DEMO_NAMES={
@@ -3387,21 +3387,36 @@ public class MainActivity extends Activity {
         panel.addView(choice,new LinearLayout.LayoutParams(-1,-2));
         return choice;
     }
+    private String demoScale(int size){
+        String sizeLabel=getResources().getStringArray(R.array.company_sizes)[size];
+        return size==0?sizeLabel:sizeLabel+" · "+getString(R.string.demo_scale,
+            new int[]{0,1,4,18}[size],new int[]{0,24,160,1250}[size]);
+    }
     private void chooseDemo(){
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(18),dp(12),dp(18),dp(8));
         Spinner sector=demoChoice(panel,R.string.profile_sector,R.array.company_sectors,sectorIndex());
         Spinner size=demoChoice(panel,R.string.profile_size,R.array.company_sizes,sizeIndex());
         TextView preview=new TextView(this);preview.setTextColor(INK);preview.setTextSize(16);
+        preview.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         panel.addView(preview);
+        Runnable refresh=()->{
+            int index=sector.getSelectedItemPosition(),scale=size.getSelectedItemPosition();
+            if(index<0||scale<0)return;
+            int[] states=CompanyProfile.demoStates(scale,index);
+            int assessed=0;
+            for(int state:states)if(state!=0)assessed++;
+            preview.setText(DEMO_NAMES[index]+" · "+DEMO_PRODUCTS[index]+"\n"+demoScale(scale)+"\n"
+                +getString(R.string.evidence_coverage,assessed,states.length)+"\n\n"
+                +getResources().getStringArray(R.array.sector_questions)[index]);
+        };
         AdapterView.OnItemSelectedListener changed=new AdapterView.OnItemSelectedListener(){
             public void onNothingSelected(AdapterView<?> parent){}
-            public void onItemSelected(AdapterView<?> parent,View view,int position,long id){
-                int index=Math.max(0,sector.getSelectedItemPosition());
-                preview.setText(DEMO_NAMES[index]+"\n"+getResources().getStringArray(R.array.sector_questions)[index]);
-            }
+            public void onItemSelected(AdapterView<?> parent,View view,int position,long id){refresh.run();}
         };
         sector.setOnItemSelectedListener(changed);
+        size.setOnItemSelectedListener(changed);
+        refresh.run();
         ScrollView scroll=new ScrollView(this);scroll.addView(panel);
         new AlertDialog.Builder(this).setTitle(R.string.demo_banner).setView(scroll)
             .setNegativeButton(android.R.string.cancel,null)
@@ -3418,15 +3433,13 @@ public class MainActivity extends Activity {
         String business=DEMO_NAMES[sector];
         String host=sector==0?"portal.ventalis.example":"portal."+CompanyProfile.SECTORS[sector].replace('_','-')+".example";
         String sectorLabel=getResources().getStringArray(R.array.company_sectors)[sector];
-        String sizeLabel=getResources().getStringArray(R.array.company_sizes)[size];
-        String scale=size==0?sizeLabel:sizeLabel+" · "+getString(R.string.demo_scale,
-            new int[]{0,1,4,18}[size],new int[]{0,24,160,1250}[size]);
+        String scale=demoScale(size);
         String[] data=getResources().getStringArray(R.array.demo_case);
         String[] ids={"NET-01","SRV-01","PC-01","CLOUD-01","DB-01","PIPE-01","IAM-01","MAIL-01","APP-01","K8S-01","BKP-01","MON-01"};
         String[] products={"Luma Mesh","Luma Core","Luma Desk","Luma Cloud","Luma Store","Luma Flow","Luma Access","Luma Mail","Luma Portal","Luma Cluster","Luma Vault","Luma Watch"};
         String[] owners={"Laia Vidal","Jan Soler","Mia Serra","Jan Soler","Nora Font","Nora Font","Laia Vidal","Mia Serra","Nora Font","Jan Soler","Jan Soler","Mia Serra"};
         int[] categories={4,6,4,5,4,4,10,11,1,11,4,3,2,0,0,0,1,2,6,7,3,9,8,8,1,11,11,6,5,10};
-        int[] states={1,3,2,1,1,2,3,2,1,3,2,2,1,1,1,2,1,1,1,1,1,1,2,1,1,2,2,1,1,2};
+        int[] states=CompanyProfile.demoStates(size,sector);
         int[] failed={1,6,9};
         String[] severity={"high","critical","medium"};
         java.time.LocalDate today=java.time.LocalDate.now();
@@ -3447,10 +3460,7 @@ public class MainActivity extends Activity {
             label(scopeText,16);
             products[8]=DEMO_PRODUCTS[sector];
             if(size!=0){
-                CompanyProfile profile=new CompanyProfile(size,sector,false);
-                for(int i=0;i<states.length;i++)if(!profile.controls[i]){
-                    states[i]=0;notes[i]=stateLabels[0];
-                }
+                for(int i=0;i<states.length;i++)if(states[i]==0)notes[i]=stateLabels[0];
                 String[] team={"Laia Vidal","Jan Soler","Mia Serra","Nora Font","Pol Mas"};
                 int teamSize=size==1?1:size==2?3:5;
                 for(int i=0;i<owners.length;i++)owners[i]=team[i%teamSize];
@@ -3459,8 +3469,7 @@ public class MainActivity extends Activity {
                 StringBuilder focus=new StringBuilder();
                 for(int index:CompanyProfile.priorities(sector)){
                     focus.append(index+1).append(". ").append(controls[index]).append("\n");
-                    if(states[index]!=3){
-                        states[index]=0;
+                    if(states[index]==0){
                         notes[index]=data[7]+" · "+products[8]+" · "+controls[index];
                     }
                 }
@@ -4101,7 +4110,7 @@ public class MainActivity extends Activity {
             public void afterTextChanged(android.text.Editable s){}
         });
         nav.setVisibility(View.GONE);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.report_preview)
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle((demo()?"DEMO · ":"")+t(R.string.report_preview))
             .setView(panel).setPositiveButton(android.R.string.ok,null).create();
         dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
             |android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);

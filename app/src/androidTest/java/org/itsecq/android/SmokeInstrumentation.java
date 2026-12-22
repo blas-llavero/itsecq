@@ -1150,7 +1150,19 @@ public final class SmokeInstrumentation extends Instrumentation {
                     &&report.contains("Luma Campus")&&!report.contains("Ventalis Data"),"Separate demo identity");
                 require(report.contains(a.getString(R.string.demo_scale,4,160))
                     &&report.contains(a.getResources().getStringArray(R.array.sector_questions)[4]),"Demo scope");
-                require(guideButtons(a.findViewById(android.R.id.content))==42,"Profile guides");
+                View root=a.findViewById(android.R.id.content);
+                require(guideButtons(root)==42,"Profile guides");
+                require(button(root,a.getString(R.string.pdf_report)).performClick(),"Open demo report");
+                AlertDialog dialog=a.currentWorksheetDialog();
+                View panel=dialog.getWindow().getDecorView();
+                EditText query=panel.findViewWithTag("report-search");
+                query.setText("luma campus");
+                android.widget.TextView body=panel.findViewWithTag("report-preview-text");
+                android.text.Spanned marked=(android.text.Spanned)body.getText();
+                require(marked.getSpans(0,marked.length(),android.text.style.BackgroundColorSpan.class).length==1,
+                    "Demo search highlights the sector application");
+                dialog.dismiss();
+                require(report.equals(a.demoPreview()),"Search leaves demo unchanged");
             });
         }finally{runOnMainSync(a::finish);waitForIdleSync();}
         require(vault.list().size()==slots&&vault.readGuidance()==null,"Profile demo isolation");

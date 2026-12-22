@@ -29,6 +29,16 @@ final class CompanyProfile {
         {18,10,22},{13,15,26},{29,25,14},{5,10,11},
         {14,13,26},{20,5,10},{26,13,10},{6,20,29},{29,13,26},{10,5,20}
     };
+    // A missing size retains the original full example. Sector prompts need review.
+    static int[] demoStates(int size,int sector){
+        int[] states={1,3,2,1,1,2,3,2,1,3,2,2,1,1,1,2,1,1,1,1,1,1,2,1,1,2,2,1,1,2};
+        if(size!=0){
+            CompanyProfile profile=new CompanyProfile(size,sector,false);
+            for(int i=0;i<states.length;i++)if(!profile.controls[i])states[i]=0;
+        }
+        if(sector!=0)for(int i:priorities(sector))if(states[i]!=3)states[i]=0;
+        return states;
+    }
     static int[] priorities(int sector){return PRIORITIES[sector].clone();}
     private static boolean has(int[] set,int value){
         for(int i:set)if(i==value)return true;

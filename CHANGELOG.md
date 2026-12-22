@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.164-alpha
+- Preview the application, size, sites, devices and documented controls before loading a demo. Search demo reports locally.
+
 ## 0.1.163-alpha
 - Choose a read-only demo by business sector and size in all ten languages. Carry the fictional profile into report exports.
 

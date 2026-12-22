@@ -1,3 +1,9 @@
+## v0.1.164-alpha · versionCode 165
+
+The picker refreshes the synthetic application, scale and coverage for both selectors. The read-only demo uses the searchable report viewer. Added 88 profile matrix cases and a search isolation check. Local Python tests, static checks, shell syntax and whitespace passed. Android CI pending. Check picker announcements, keyboard and PDF on hardware.
+
+Baseline e9e1b25 passed build 51034027202, compatibility 51034027204 and final evidence 51035365209. No release approval.
+
 ## v0.1.163-alpha · versionCode 164
 
 Load demo now opens an independent sector and size picker initialized from the worksheet. All 22 sector entries have a fictional identity and application, a localized scope question and profile priorities. Small, medium and large examples use different site, device and owner counts. Controls outside the suggested size and sector profile remain unassessed. The original general all-sizes case remains available. The three shared findings are synthetic.

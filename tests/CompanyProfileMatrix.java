@@ -12,6 +12,17 @@ public final class CompanyProfileMatrix {
         int tested=0;
         Activity[] options=Activity.values();
         for(int sector=0;sector<CompanyProfile.SECTORS.length;sector++){
+            int previousCount=0;
+            for(int size=0;size<=3;size++){
+                int[] states=CompanyProfile.demoStates(size,sector);
+                check(states.length==30&&states[1]==3&&states[6]==3&&states[9]==3);
+                int assessed=0;
+                for(int state:states)if(state!=0)assessed++;
+                if(size!=0){check(assessed>=previousCount);previousCount=assessed;}
+                if(sector!=0)for(int i:CompanyProfile.priorities(sector))check(states[i]==0||states[i]==3);
+                states[1]=0;
+                check(CompanyProfile.demoStates(size,sector)[1]==3);
+            }
             for(int mask=0;mask<(1<<options.length);mask++){
                 EnumSet<Activity> selected=EnumSet.noneOf(Activity.class);
                 for(Activity a:options)if((mask&(1<<a.ordinal()))!=0)selected.add(a);
