@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.163-alpha
+- Choose a read-only demo by business sector and size in all ten languages. Carry the fictional profile into report exports.
+
 ## 0.1.93-alpha
 - Add redacted Python, Cargo and Gradle collector acceptance fixtures for source labels, private metadata exclusion, coordinate review and exact deduplication.
 - Verify Android CycloneDX hash and component-index provenance while leaving an unmapped private record unmapped.

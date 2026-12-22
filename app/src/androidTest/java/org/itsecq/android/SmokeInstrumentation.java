@@ -97,6 +97,8 @@ public final class SmokeInstrumentation extends Instrumentation {
                     launch(ctx,code,"ca".equals(code));
                 }
                 stage="demo-report";demoReportFixture(ctx,vault);
+                stage="demo-profile";demoProfileFixture(ctx,vault);
+                result.putString("demoProfile","education-medium-pass");
                 stage="interactive-fixture";
                 require(settings.edit().putString("language","en").putBoolean("automatic_mode",false).commit(),"Interactive preferences");
                 interactive(ctx,vault);
@@ -1135,6 +1137,23 @@ public final class SmokeInstrumentation extends Instrumentation {
             for(int i=0;i<group.getChildCount();i++)if(containsText(group.getChildAt(i),text))return true;
         }
         return false;
+    }
+    private void demoProfileFixture(Context ctx,AuditVault vault)throws Exception{
+        int slots=vault.list().size();
+        DemoActivity a=(DemoActivity)startActivitySync(new Intent(ctx,DemoActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("demoSector","education").putExtra("demoSize","medium"));
+        try{
+            waitForIdleSync();
+            mainCheck(()->{
+                String report=a.demoPreview();
+                require(report.contains("Escola Tramuntana")&&report.contains("portal.education.example")
+                    &&report.contains("Luma Campus")&&!report.contains("Ventalis Data"),"Separate demo identity");
+                require(report.contains(a.getString(R.string.demo_scale,4,160))
+                    &&report.contains(a.getResources().getStringArray(R.array.sector_questions)[4]),"Demo scope");
+                require(guideButtons(a.findViewById(android.R.id.content))==42,"Profile guides");
+            });
+        }finally{runOnMainSync(a::finish);waitForIdleSync();}
+        require(vault.list().size()==slots&&vault.readGuidance()==null,"Profile demo isolation");
     }
     private void demoReportFixture(Context ctx,AuditVault vault)throws Exception{
         int slots=vault.list().size();

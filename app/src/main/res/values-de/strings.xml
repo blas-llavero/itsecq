@@ -618,4 +618,5 @@
     </string-array>
     <string name="review_mark">Zur späteren Prüfung markieren</string>
     <string name="review_marked_count">Markierte Kontrollen prüfen · %1$d</string>
+    <string name="demo_scale">Standorte · %1$d · Geräte · %2$d</string>
 </resources>

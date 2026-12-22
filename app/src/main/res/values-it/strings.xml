@@ -618,4 +618,5 @@
     </string-array>
     <string name="review_mark">Segna per la revisione</string>
     <string name="review_marked_count">Rivedi i controlli segnati · %1$d</string>
+    <string name="demo_scale">Sedi · %1$d · Dispositivi · %2$d</string>
 </resources>

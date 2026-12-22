@@ -618,4 +618,5 @@
     </string-array>
     <string name="review_mark">Marquer pour plus tard</string>
     <string name="review_marked_count">Revoir les contrôles marqués · %1$d</string>
+    <string name="demo_scale">Sites · %1$d · Appareils · %2$d</string>
 </resources>

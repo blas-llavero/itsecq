@@ -3365,7 +3365,62 @@ public class MainActivity extends Activity {
             v->demoReport(R.string.pdf_report,reportText()));
         buttonRow(new int[]{R.string.pdf_title,R.string.row_share,R.string.demo_exit},v->exportPdf(),v->share(),v->finish());
     }
+    private static final String[] DEMO_NAMES={
+        "Ventalis Data","Brisa Market","Marblau Hotel","Clínica Llevant","Escola Tramuntana",
+        "Núvol Motors","Pedra Obres","Ruta Nord","Delta Finances","Ponent Consultors",
+        "Codi Blau","Mirall Analytics","Vila Nova","Verd Reg","Sol Xarxes","Fundació Estel",
+        "Taller Roda","Habitat Mar","Club Cim","Ona Edicions","Camp Aliments","Espai Lluna"
+    };
+    private static final String[] DEMO_PRODUCTS={
+        "Luma Portal","Luma Checkout","Luma Booking","Luma Care","Luma Campus",
+        "Luma Factory","Luma Plans","Luma Fleet","Luma Ledger","Luma Clients",
+        "Luma Deploy","Luma Insights","Luma Citizen","Luma Irrigation","Luma Grid","Luma Donors",
+        "Luma Diagnostics","Luma Realty","Luma Members","Luma Studio","Luma Trace","Luma Calendar"
+    };
+    private Spinner demoChoice(LinearLayout panel,int title,int entries,int initial){
+        TextView heading=new TextView(this);
+        heading.setText(title);heading.setTextColor(INK);panel.addView(heading);
+        Spinner choice=new Spinner(this);
+        choice.setContentDescription(t(title));
+        choice.setAdapter(styledChoices(getResources().getStringArray(entries)));
+        styleSpinner(choice);choice.setSelection(initial);
+        panel.addView(choice,new LinearLayout.LayoutParams(-1,-2));
+        return choice;
+    }
+    private void chooseDemo(){
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(18),dp(12),dp(18),dp(8));
+        Spinner sector=demoChoice(panel,R.string.profile_sector,R.array.company_sectors,sectorIndex());
+        Spinner size=demoChoice(panel,R.string.profile_size,R.array.company_sizes,sizeIndex());
+        TextView preview=new TextView(this);preview.setTextColor(INK);preview.setTextSize(16);
+        panel.addView(preview);
+        AdapterView.OnItemSelectedListener changed=new AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(AdapterView<?> parent){}
+            public void onItemSelected(AdapterView<?> parent,View view,int position,long id){
+                int index=Math.max(0,sector.getSelectedItemPosition());
+                preview.setText(DEMO_NAMES[index]+"\n"+getResources().getStringArray(R.array.sector_questions)[index]);
+            }
+        };
+        sector.setOnItemSelectedListener(changed);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        new AlertDialog.Builder(this).setTitle(R.string.demo_banner).setView(scroll)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.demo_load,(dialog,which)->{
+                if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
+                startActivity(new Intent(this,DemoActivity.class)
+                    .putExtra("demoSector",CompanyProfile.SECTORS[sector.getSelectedItemPosition()])
+                    .putExtra("demoSize",CompanyProfile.SIZES[size.getSelectedItemPosition()]));
+            }).show();
+    }
     private void buildDemo(){
+        int sector=CompanyProfile.index(CompanyProfile.SECTORS,getIntent().getStringExtra("demoSector"));
+        int size=CompanyProfile.index(CompanyProfile.SIZES,getIntent().getStringExtra("demoSize"));
+        String business=DEMO_NAMES[sector];
+        String host=sector==0?"portal.ventalis.example":"portal."+CompanyProfile.SECTORS[sector].replace('_','-')+".example";
+        String sectorLabel=getResources().getStringArray(R.array.company_sectors)[sector];
+        String sizeLabel=getResources().getStringArray(R.array.company_sizes)[size];
+        String scale=size==0?sizeLabel:sizeLabel+" · "+getString(R.string.demo_scale,
+            new int[]{0,1,4,18}[size],new int[]{0,24,160,1250}[size]);
         String[] data=getResources().getStringArray(R.array.demo_case);
         String[] ids={"NET-01","SRV-01","PC-01","CLOUD-01","DB-01","PIPE-01","IAM-01","MAIL-01","APP-01","K8S-01","BKP-01","MON-01"};
         String[] products={"Luma Mesh","Luma Core","Luma Desk","Luma Cloud","Luma Store","Luma Flow","Luma Access","Luma Mail","Luma Portal","Luma Cluster","Luma Vault","Luma Watch"};
@@ -3384,17 +3439,44 @@ public class MainActivity extends Activity {
         severityLabels=getResources().getStringArray(R.array.import_severities);
         reviewLabels=getResources().getStringArray(R.array.import_reviews);
         String[] notes=getResources().getStringArray(R.array.field_help_control_examples);
-        label(t(R.string.demo_banner),20);label("Ventalis Data · portal.ventalis.example",16);
+        label(t(R.string.demo_banner),20);label(business+" · "+host,16);
+        String scopeText=data[0];
+        if(sector!=0||size!=0){
+            String question=getResources().getStringArray(R.array.sector_questions)[sector];
+            scopeText=sectorLabel+"\n"+scale+"\n"+question;
+            label(scopeText,16);
+            products[8]=DEMO_PRODUCTS[sector];
+            if(size!=0){
+                CompanyProfile profile=new CompanyProfile(size,sector,false);
+                for(int i=0;i<states.length;i++)if(!profile.controls[i]){
+                    states[i]=0;notes[i]=stateLabels[0];
+                }
+                String[] team={"Laia Vidal","Jan Soler","Mia Serra","Nora Font","Pol Mas"};
+                int teamSize=size==1?1:size==2?3:5;
+                for(int i=0;i<owners.length;i++)owners[i]=team[i%teamSize];
+            }
+            if(sector!=0){
+                StringBuilder focus=new StringBuilder();
+                for(int index:CompanyProfile.priorities(sector)){
+                    focus.append(index+1).append(". ").append(controls[index]).append("\n");
+                    if(states[index]!=3){
+                        states[index]=0;
+                        notes[index]=data[7]+" · "+products[8]+" · "+controls[index];
+                    }
+                }
+                label(focus.toString().trim(),15);
+            }
+        }
         summary=new TextView(this);infoPanel(summary);content.addView(summary);
         demoActions();
         section(R.string.ui_identification);
-        company=demoField(t(R.string.company),"Ventalis Data");
-        domain=demoField(t(R.string.domain),"portal.ventalis.example");
-        scope=demoField(t(R.string.enterprise_scope),data[0]);
+        company=demoField(t(R.string.company),business);
+        domain=demoField(t(R.string.domain),host);
+        scope=demoField(t(R.string.enterprise_scope),scopeText);
         // Display-only worksheet. No authorization is copied from or granted to the live activity.
         permission=new CheckBox(this);scopeAuthorized=new CheckBox(this);
         scopeAuthorized.setChecked(true);scopeAuthorized.setEnabled(false);
-        observation="DEMO · HTTPS · portal.ventalis.example · HTTP 200 · TLS 1.3";
+        observation="DEMO · HTTPS · "+host+" · HTTP 200 · TLS 1.3";
         label(observation,15);
         importedCompany=company.getText().toString();importedScope=scope.getText().toString();
         section(R.string.enterprise_inventory);
@@ -3419,7 +3501,7 @@ public class MainActivity extends Activity {
                 rows.put(new org.json.JSONObject().put("asset",ids[categories[i]]).put("title",notes[i])
                     .put("severity",severity[j]).put("reference","DEMO-"+(i+1)+" · "+controls[i]));
             }
-            String json=new org.json.JSONObject().put("format","itsecq-evidence-v1").put("source","Ventalis Data DEMO")
+            String json=new org.json.JSONObject().put("format","itsecq-evidence-v1").put("source",business+" DEMO")
                 .put("findings",rows).toString();
             imported=EvidenceImport.parse(new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
             for(int j=0;j<failed.length;j++){
@@ -3470,7 +3552,7 @@ public class MainActivity extends Activity {
         automaticButton=button(R.string.auto_start,v->startAutomaticWorkflow());updateMode();
         button(R.string.demo_load,v->{
             if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
-            startActivity(new Intent(this,DemoActivity.class));
+            chooseDemo();
         });
         ImageView brand=new ImageView(this);brand.setImageResource(R.drawable.itsecq_logo);brand.setContentDescription(t(R.string.app_name));
         brand.setScaleType(ImageView.ScaleType.FIT_CENTER);

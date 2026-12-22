@@ -1,3 +1,9 @@
+## v0.1.163-alpha · versionCode 164
+
+Load demo now opens an independent sector and size picker initialized from the worksheet. All 22 sector entries have a fictional identity and application, a localized scope question and profile priorities. Small, medium and large examples use different site, device and owner counts. Controls outside the suggested size and sector profile remain unassessed. The original general all-sizes case remains available. The three shared findings are synthetic.
+
+Check the education/medium instrumentation marker and existing general demo on all four APIs. Physical picker layout, PDF rendering and return to unsaved work require device confirmation. Previous 5fa98d6 passed build 50899971832, compatibility 50899971929 and final evidence 50901330502.
+
 ## v0.1.162-alpha · versionCode 163
 
 Added literal on-device search to the report preview with a match counter, previous and next buttons, active highlighting and scrolling. Searches include notes, ignore case for common scripts and distinguish accents. No persisted query or exported highlighting. Ten languages.

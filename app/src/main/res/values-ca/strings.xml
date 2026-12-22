@@ -618,4 +618,5 @@
     </string-array>
     <string name="review_mark">Marca per revisar més tard</string>
     <string name="review_marked_count">Revisa els controls marcats · %1$d</string>
+    <string name="demo_scale">Seus · %1$d · Dispositius · %2$d</string>
 </resources>
