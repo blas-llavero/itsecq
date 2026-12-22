@@ -622,5 +622,8 @@
     <string name="demo_current">Profilo attuale</string>
     <string name="demo_proposed">Profilo proposto</string>
     <string name="demo_explain">Cambieranno solo il settore e le dimensioni nella scheda aperta. Le risposte e le note saranno conservate. Nessun dato o permesso della demo verrà copiato.</string>
+    <string name="demo_show">Saranno mostrati</string>
+    <string name="demo_hide">Saranno nascosti</string>
+    <string name="demo_unchanged">Resteranno visibili le stesse categorie e gli stessi controlli.</string>
     <string name="demo_scale">Sedi · %1$d · Dispositivi · %2$d</string>
 </resources>

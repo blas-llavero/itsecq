@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.166-alpha
+- Preview visible counts and named inventory and control changes before applying a demo profile. Preserve marked and answered rows.
+
 ## 0.1.165-alpha
 - Compare and apply only the size and sector from a demo to the open worksheet after confirmation.
 

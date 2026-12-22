@@ -3408,7 +3408,7 @@ public class MainActivity extends Activity {
         if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
         String message=t(R.string.demo_current)+"\n"+profileDescription(sizeIndex(),sectorIndex())
             +"\n\n"+t(R.string.demo_proposed)+"\n"+profileDescription(size,sector)
-            +"\n\n"+t(R.string.demo_explain);
+            +"\n\n"+t(R.string.demo_explain)+"\n\n"+profileImpact(size,sector);
         showWorksheetDialog(new AlertDialog.Builder(this).setTitle(R.string.demo_apply).setMessage(message)
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.demo_apply,(d,w)->{
@@ -3966,32 +3966,72 @@ public class MainActivity extends Activity {
     }
     private int sizeIndex(){return Math.max(0,sizeChoice.getSelectedItemPosition());}
     private int sectorIndex(){return Math.max(0,sectorChoice.getSelectedItemPosition());}
-    private int filterCards(View[] cards,boolean[] include,Spinner[] answers,EditText[] notes){
-        int count=0;
-        for(int i=0;i<cards.length;i++){
-            boolean visible=i>=include.length||include[i]||answers[i].getSelectedItemPosition()>0||notes[i].length()>0;
-            cards[i].setVisibility(visible?View.VISIBLE:View.GONE);
-            if(visible)count++;
+    private boolean[] visibleRows(boolean[] scope,Spinner[] answers,EditText[] notes,CheckBox[] marks){
+        boolean[] rows=new boolean[answers.length];
+        for(int i=0;i<rows.length;i++){
+            rows[i]=i>=scope.length||scope[i]||answers[i].getSelectedItemPosition()>0
+                ||notes[i].length()>0||(marks!=null&&marks[i].isChecked());
         }
-        return count;
+        return rows;
+    }
+    private final class ProfileRows {
+        final boolean[] inventory,checks;
+        ProfileRows(int size,int sector){
+            CompanyProfile plan=new CompanyProfile(size,sector,showEverything.isChecked(),extras);
+            inventory=visibleRows(plan.assets,assetStates,assetNotes,null);
+            checks=visibleRows(plan.controls,statuses,evidence,reviewMarks);
+        }
+        private int count(boolean[] rows){
+            int n=0;
+            for(boolean visible:rows)if(visible)n++;
+            return n;
+        }
+        String summary(){
+            return getString(R.string.profile_count,count(inventory),count(checks));
+        }
+    }
+    private void appendChanges(StringBuilder out,int heading,View[] cards,boolean[] proposed,String[] names,
+                               boolean showing,boolean numbered){
+        int start=out.length();
+        for(int i=0;i<cards.length;i++){
+            boolean visible=cards[i].getVisibility()==View.VISIBLE;
+            if(proposed[i]!=showing||visible==showing)continue;
+            if(out.length()==start)out.append("\n").append(t(heading));
+            out.append("\n• ");
+            if(numbered)out.append(i+1).append(". ");
+            out.append(names[i]);
+        }
+    }
+    private String profileImpact(int size,int sector){
+        ProfileRows rows=new ProfileRows(size,sector);
+        StringBuilder impact=new StringBuilder(rows.summary());
+        int initial=impact.length();
+        for(boolean showing:new boolean[]{true,false}){
+            StringBuilder group=new StringBuilder();
+            appendChanges(group,R.string.enterprise_inventory,assetCards,rows.inventory,assetCategories,showing,false);
+            appendChanges(group,R.string.checklist,controlCards,rows.checks,controls,showing,true);
+            if(group.length()>0)impact.append("\n\n").append(t(showing?R.string.demo_show:R.string.demo_hide)).append(group);
+        }
+        if(impact.length()==initial)impact.append("\n").append(t(R.string.demo_unchanged));
+        return impact.toString();
+    }
+    private void filterCards(View[] cards,boolean[] rows){
+        for(int i=0;i<cards.length;i++)cards[i].setVisibility(rows[i]?View.VISIBLE:View.GONE);
     }
     private void refreshProfile(){
         if(profileCount==null||controlCards==null||controlCards[controlCards.length-1]==null||evidence[evidence.length-1]==null)return;
         int size=sizeIndex(),sector=sectorIndex();
         boolean tailored=size!=0||sector!=0||!extras.isEmpty();
         showEverything.setVisibility(!tailored?View.GONE:View.VISIBLE);
-        CompanyProfile plan=new CompanyProfile(size,sector,showEverything.isChecked(),extras);
-        int assets=filterCards(assetCards,plan.assets,assetStates,assetNotes);
+        ProfileRows rows=new ProfileRows(size,sector);
+        filterCards(assetCards,rows.inventory);
+        filterCards(controlCards,rows.checks);
         int markedCount=0;
-        for(int i=0;i<reviewMarks.length;i++)if(reviewMarks[i].isChecked()){
-            plan.controls[i]=true;
-            markedCount++;
-        }
+        for(CheckBox mark:reviewMarks)if(mark.isChecked())markedCount++;
         markedReview.setText(getString(R.string.review_marked_count,markedCount));
         markedReview.setVisibility(markedCount==0?View.GONE:View.VISIBLE);
-        int checks=filterCards(controlCards,plan.controls,statuses,evidence);
         if(refreshReviewSteps!=null)refreshReviewSteps.run();
-        profileCount.setText((extras.isEmpty()?"":activitySummary()+"\n")+getString(R.string.profile_count,assets,checks));
+        profileCount.setText((extras.isEmpty()?"":activitySummary()+"\n")+rows.summary());
         refreshPending();
         profileLinks.removeAllViews();
         int focus=CompanyProfile.priorities(sector)[0];

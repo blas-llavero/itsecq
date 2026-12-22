@@ -622,5 +622,8 @@
     <string name="demo_current">Current profile</string>
     <string name="demo_proposed">Proposed profile</string>
     <string name="demo_explain">Only the sector and size of the open worksheet will change. Your answers and notes stay intact. No demo data or permissions will be copied.</string>
+    <string name="demo_show">Will appear</string>
+    <string name="demo_hide">Will be hidden</string>
+    <string name="demo_unchanged">The same categories and controls will remain visible.</string>
     <string name="demo_scale">Sites · %1$d · Devices · %2$d</string>
 </resources>

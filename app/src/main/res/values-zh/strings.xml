@@ -622,5 +622,8 @@
     <string name="demo_current">当前配置</string>
     <string name="demo_proposed">建议配置</string>
     <string name="demo_explain">仅更改当前工作表中的行业和企业规模。保留已有回答和备注，不复制演示数据或权限。</string>
+    <string name="demo_show">将显示</string>
+    <string name="demo_hide">将隐藏</string>
+    <string name="demo_unchanged">可见的类别和控制项保持不变。</string>
     <string name="demo_scale">站点 · %1$d · 设备 · %2$d</string>
 </resources>

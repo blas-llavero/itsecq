@@ -733,9 +733,23 @@ public final class SmokeInstrumentation extends Instrumentation {
                 screen.onActivityResult(MainActivity.DEMO_PROFILE,Activity.RESULT_OK,selected);
                 AlertDialog confirm=screen.currentWorksheetDialog();
                 require(confirm.isShowing(),"Profile transfer requires confirmation");
+                View comparison=confirm.getWindow().getDecorView();
+                String hiddenAsset=a.getResources().getStringArray(R.array.asset_categories)[5];
+                String hiddenControl=a.getResources().getStringArray(R.array.controls)[3];
+                require(containsText(comparison,a.getString(R.string.demo_hide))
+                    &&containsText(comparison,"• "+hiddenAsset)&&containsText(comparison,"• 4. "+hiddenControl),
+                    "Preview names hidden inventory and numbered controls");
+                require(screen.inventoryVisible(5),"Preview does not apply filters");
                 confirm.cancel();
                 require(screen.sizeSelector().getSelectedItemPosition()==oldSize
                     &&screen.sectorSelector().getSelectedItemPosition()==oldSector,"Cancel keeps profile");
+                CheckBox mark=a.getWindow().getDecorView().findViewWithTag("review-mark-3");
+                mark.performClick();
+                screen.onActivityResult(MainActivity.DEMO_PROFILE,Activity.RESULT_OK,selected);
+                AlertDialog marked=screen.currentWorksheetDialog();
+                require(!containsText(marked.getWindow().getDecorView(),"• 4. "+hiddenControl),"Marked control stays visible");
+                marked.cancel();
+                mark.performClick();
                 screen.onActivityResult(MainActivity.DEMO_PROFILE,Activity.RESULT_OK,selected);
                 screen.currentWorksheetDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
             });
@@ -757,8 +771,19 @@ public final class SmokeInstrumentation extends Instrumentation {
                 MainActivity screen=(MainActivity)a;
                 require(screen.sizeSelector().getSelectedItemPosition()==1&&screen.sectorSelector().getSelectedItemPosition()==4,"Profile selection");
                 require(!screen.inventoryVisible(5)&&screen.inventoryVisible(2),"School inventory");
+                Intent general=new Intent().putExtra("demoSector","general").putExtra("demoSize","unspecified");
+                screen.onActivityResult(MainActivity.DEMO_PROFILE,Activity.RESULT_OK,general);
+                AlertDialog expanded=screen.currentWorksheetDialog();
+                require(containsText(expanded.getWindow().getDecorView(),a.getString(R.string.demo_show)),
+                    "General profile reveals filtered rows");
+                expanded.cancel();
                 screen.fullSelector().performClick();
                 require(screen.inventoryVisible(5),"Full inventory on demand");
+                screen.onActivityResult(MainActivity.DEMO_PROFILE,Activity.RESULT_OK,general);
+                AlertDialog unchanged=screen.currentWorksheetDialog();
+                require(containsText(unchanged.getWindow().getDecorView(),a.getString(R.string.demo_unchanged)),
+                    "Full view keeps all rows");
+                unchanged.cancel();
                 Button pending=button(a.getWindow().getDecorView(),a.getString(R.string.review_pending,30));
                 require(pending!=null&&pending.performClick(),"Open first pending control");
                 screen.fullSelector().performClick();

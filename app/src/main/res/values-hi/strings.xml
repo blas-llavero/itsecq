@@ -622,5 +622,8 @@
     <string name="demo_current">वर्तमान प्रोफ़ाइल</string>
     <string name="demo_proposed">प्रस्तावित प्रोफ़ाइल</string>
     <string name="demo_explain">खुली वर्कशीट में केवल क्षेत्र और आकार बदलेंगे। आपके जवाब और नोट सुरक्षित रहेंगे। डेमो का कोई डेटा या अनुमति कॉपी नहीं होगी।</string>
+    <string name="demo_show">दिखाई देंगे</string>
+    <string name="demo_hide">छिप जाएंगे</string>
+    <string name="demo_unchanged">वही श्रेणियाँ और नियंत्रण दिखाई देते रहेंगे।</string>
     <string name="demo_scale">स्थान · %1$d · डिवाइस · %2$d</string>
 </resources>

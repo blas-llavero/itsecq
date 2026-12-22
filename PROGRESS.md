@@ -1,3 +1,9 @@
+## v0.1.166-alpha · versionCode 167
+
+Profile transfer now previews the exact rows that appear or disappear. The worksheet shares its filtering logic with this comparison, including optional activities, full view, marks, answers and notes. Added Android checks for hidden and newly visible items, unchanged full view and review marks. Local Python tests, XML checks, static policy, shell syntax and whitespace passed. Check long comparisons and screen readers on hardware.
+
+Baseline fa59e56 passed 51042928268, 51042928445 and 51044157206. Trial SHA-256 2f7345996de38d6f220d32a472cea408a188e121d96bdae1a40e489840e59dce. No release approval.
+
 ## v0.1.165-alpha · versionCode 166
 
 Explicit demo profile transfer compares sector and size on return. Only validated selector IDs are applied after confirmation. Existing scope, responses, activities and consent stay in place. No save or audit starts. Added Android cancellation, identity and consent checks. Local Python tests, static checks, shell syntax and whitespace passed. Verify the complete round trip on hardware.

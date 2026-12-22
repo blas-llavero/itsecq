@@ -622,5 +622,8 @@
     <string name="demo_current">Aktuelles Profil</string>
     <string name="demo_proposed">Vorgeschlagenes Profil</string>
     <string name="demo_explain">Nur Branche und Größe im offenen Arbeitsblatt ändern sich. Antworten und Notizen bleiben erhalten. Es werden keine Demodaten oder Berechtigungen kopiert.</string>
+    <string name="demo_show">Wird eingeblendet</string>
+    <string name="demo_hide">Wird ausgeblendet</string>
+    <string name="demo_unchanged">Die gleichen Kategorien und Kontrollen bleiben sichtbar.</string>
     <string name="demo_scale">Standorte · %1$d · Geräte · %2$d</string>
 </resources>

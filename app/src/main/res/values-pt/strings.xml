@@ -622,5 +622,8 @@
     <string name="demo_current">Perfil atual</string>
     <string name="demo_proposed">Perfil proposto</string>
     <string name="demo_explain">Apenas o setor e a dimensão na ficha aberta serão alterados. As respostas e notas serão mantidas. Não serão copiados dados nem permissões da demonstração.</string>
+    <string name="demo_show">Serão apresentados</string>
+    <string name="demo_hide">Serão ocultados</string>
+    <string name="demo_unchanged">As mesmas categorias e controlos continuarão visíveis.</string>
     <string name="demo_scale">Locais · %1$d · Dispositivos · %2$d</string>
 </resources>

@@ -622,5 +622,8 @@
     <string name="demo_current">Perfil actual</string>
     <string name="demo_proposed">Perfil propuesto</string>
     <string name="demo_explain">Solo cambiarán el sector y el tamaño de la hoja abierta. Se conservarán las respuestas y las notas. No se copiarán datos ni permisos de la demo.</string>
+    <string name="demo_show">Se mostrarán</string>
+    <string name="demo_hide">Se ocultarán</string>
+    <string name="demo_unchanged">Seguirán visibles las mismas categorías y los mismos controles.</string>
     <string name="demo_scale">Sedes · %1$d · Dispositivos · %2$d</string>
 </resources>
