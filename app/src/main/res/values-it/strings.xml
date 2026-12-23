@@ -618,6 +618,7 @@
         <item>Non applicabili senza motivazione</item>
         <item>Note senza valutazione</item>
         <item>Controlli iniziati e incompleti</item>
+        <item>Controlli visibili da rivedere</item>
         <item>Segnati per la revisione</item>
     </string-array>
     <string name="review_mark">Segna per la revisione</string>

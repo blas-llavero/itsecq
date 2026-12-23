@@ -1,3 +1,9 @@
+## v0.1.170-alpha · versionCode 171
+
+The report section and review index now offer a single list of visible controls needing follow-up. Pending, partial, failed, undocumented, unjustified and manually marked controls each count once. Hidden controls remain in the full report. Added Android checks for search, note privacy, status changes, marks and unique counts. Local Python tests, XML, profile matrix, 30 follow-up cases, static policy, shell syntax and whitespace passed. Check long translated labels and TalkBack on hardware.
+
+Baseline bfb48e4 passed 51248851612, 51248851649 and final 51249901243. Trial SHA-256 2fa071db879e320d8adf75a42136e29142847c524c1139901c2280a7f8e34d46. No release approval.
+
 ## v0.1.169-alpha · versionCode 170
 
 Sector shortcuts and candidate comparisons show actual worksheet statuses, marks, draft notes and missing documentation flags without copying note contents. Android checks exercise changes, privacy, cancellation and reset. Local Python tests, XML, profile matrix, static policy, shell syntax and whitespace passed. Check long translated labels and TalkBack on hardware.

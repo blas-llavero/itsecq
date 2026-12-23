@@ -618,6 +618,7 @@
         <item>Non applicables sans justification</item>
         <item>Notes sans évaluation</item>
         <item>Contrôles commencés et incomplets</item>
+        <item>Contrôles visibles à revoir</item>
         <item>Marqués pour révision</item>
     </string-array>
     <string name="review_mark">Marquer pour plus tard</string>

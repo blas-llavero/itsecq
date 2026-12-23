@@ -618,6 +618,7 @@
         <item>No aplicables sin justificación</item>
         <item>Notas sin evaluación</item>
         <item>Controles iniciados e incompletos</item>
+        <item>Controles visibles por revisar</item>
         <item>Marcados para revisar</item>
     </string-array>
     <string name="review_mark">Marcar para revisar más tarde</string>

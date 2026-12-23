@@ -3715,6 +3715,8 @@ public class MainActivity extends Activity {
         }
         section(R.string.ui_reports,controls.length+1);summary=new TextView(this);infoPanel(summary);content.addView(summary);
         summary.setTextIsSelectable(true);
+        followUpReview=button(R.string.review_index,v->openReviewIndex(ReviewIndex.FOLLOW_UP));
+        followUpReview.setTag("review-follow-up");
         incompleteReview=button(R.string.review_index,v->openReviewIndex(ReviewIndex.INCOMPLETE));
         incompleteReview.setTag("review-incomplete");
         reviewIssues=button(R.string.review_index,v->openReviewIndex(ReviewIndex.ISSUES));
@@ -3726,7 +3728,7 @@ public class MainActivity extends Activity {
         button(R.string.review_index,v->openReviewIndex(ReviewIndex.ALL));
         for(EditText e:evidence)e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){updateSummary();}public void afterTextChanged(android.text.Editable e){}});
         for(Spinner s:statuses)s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
-            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();refreshPending();}
+            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){updateSummary();}
             public void onNothingSelected(AdapterView<?> p){}
         });
         Button preview=button(R.string.report_preview,v->previewReport());
@@ -3970,13 +3972,18 @@ public class MainActivity extends Activity {
     }
     private void refreshPending(){
         if(nextReview==null||controlCards==null||controlCards[controlCards.length-1]==null)return;
-        int count=0;
+        int count=0,followUp=0;
         nextReviewIndex=-1;
         for(int i=0;i<controlCards.length;i++){
-            if(controlCards[i].getVisibility()!=View.VISIBLE||statuses[i].getSelectedItemPosition()>0)continue;
+            if(controlCards[i].getVisibility()!=View.VISIBLE)continue;
+            int state=statuses[i].getSelectedItemPosition();
+            if(ReviewIndex.includes(ReviewIndex.FOLLOW_UP,state,ReviewIndex.hasNote(evidence[i].getText()),
+                    reviewMarks[i].isChecked()))followUp++;
+            if(state>0)continue;
             if(nextReviewIndex<0)nextReviewIndex=i;
             count++;
         }
+        updateReviewShortcut(followUpReview,ReviewIndex.FOLLOW_UP,followUp);
         nextReview.setEnabled(count>0);
         nextReview.setText(getString(R.string.review_pending,count));
     }
@@ -4102,7 +4109,7 @@ public class MainActivity extends Activity {
         }
         updatePriorityLinks();
     }
-    private Button missingNotes,missingReasons,reviewIssues,incompleteReview;
+    private Button followUpReview,missingNotes,missingReasons,reviewIssues,incompleteReview;
     private void updateReviewShortcut(Button shortcut,int filter,int count){
         if(shortcut==null)return; // The read-only demo shares the summary.
         shortcut.setVisibility(count==0?View.GONE:View.VISIBLE);
@@ -4113,6 +4120,7 @@ public class MainActivity extends Activity {
     }
     private void updateSummary(){
         updatePriorityLinks();
+        refreshPending();
         int[] counts=new int[stateLabels.length];
         int documented=0,missing=0,reasons=0,issues=0,incomplete=0;
         for(int i=0;i<statuses.length;i++){

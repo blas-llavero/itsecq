@@ -31,11 +31,11 @@ public class ReviewIndexTest {
         assertTrue(ReviewIndex.matches("访问",1,"访问权限"));
     }
     @Test public void filterMatrix(){
-        String[] empty={"01234","0","123","23","4","","1234",""};
-        String[] noted={"01234","0","","23","","0","0",""};
+        String[] empty={"01234","0","123","23","4","","1234","01234",""};
+        String[] noted={"01234","0","","23","","0","0","023",""};
         for(int f=0;f<ReviewIndex.FILTERS;f++)for(int s=0;s<5;s++){
             for(boolean note:new boolean[]{false,true}){
-                assertEquals(f==ReviewIndex.MARKED||ReviewIndex.includes(f,s,note,false),ReviewIndex.includes(f,s,note,true));
+                assertEquals(f==ReviewIndex.MARKED||f==ReviewIndex.FOLLOW_UP||ReviewIndex.includes(f,s,note,false),ReviewIndex.includes(f,s,note,true));
             }
             assertEquals(empty[f].contains(""+s),ReviewIndex.includes(f,s,false));
             assertEquals(noted[f].contains(""+s),ReviewIndex.includes(f,s,true));

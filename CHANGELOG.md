@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.170-alpha
+- Find visible controls needing follow-up in one searchable list. Multiple reasons for review count only once per control.
+
 ## 0.1.169-alpha
 - Review live worksheet statuses and missing documentation for sector priorities from shortcuts and before changing profiles. Note contents stay out of both views.
 

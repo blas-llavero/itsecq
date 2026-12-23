@@ -936,6 +936,28 @@ public final class SmokeInstrumentation extends Instrumentation {
                 firstState.setSelection(2);
                 fourthState.setSelection(3);
                 firstNote.setText("Synthetic partial QX42 qx42");
+                stage="ui-review-follow-up";
+                Button follow=worksheetRoot.findViewWithTag("review-follow-up");
+                String followLabel=filters[ReviewIndex.FOLLOW_UP];
+                require((followLabel+" (30)").contentEquals(follow.getText())&&follow.performClick(),"Unique follow-up total");
+                AlertDialog followDialog=screen.currentWorksheetDialog();
+                View followRoot=followDialog.getWindow().getDecorView();
+                ViewGroup followRows=followRoot.findViewWithTag("review-rows");
+                require(((android.widget.Spinner)followRoot.findViewWithTag("review-filter")).getSelectedItemPosition()==ReviewIndex.FOLLOW_UP
+                    &&followRows.getChildCount()==30&&!containsText(followRows,"QX42"),"One row per control, private notes omitted");
+                ((EditText)followRoot.findViewWithTag("review-search")).setText("4");
+                require(followRows.getChildCount()==1,"Failure with missing note counted once");
+                followDialog.dismiss();
+                firstState.setSelection(1);
+                firstNote.setText("Synthetic documented pass");
+                require((followLabel+" (29)").contentEquals(follow.getText()),"Documented pass leaves follow-up");
+                CheckBox firstMark=worksheetRoot.findViewWithTag("review-mark-0");
+                firstMark.performClick();
+                require((followLabel+" (30)").contentEquals(follow.getText()),"Manual mark restores follow-up");
+                firstMark.performClick();
+                firstState.setSelection(2);
+                firstNote.setText("Synthetic partial QX42 qx42");
+                stage="ui-review-navigation";
                 Button previewLink=worksheetRoot.findViewWithTag("report-preview");
                 require(previewLink.performClick(),"Open local report preview");
                 AlertDialog previewDialog=screen.currentWorksheetDialog();

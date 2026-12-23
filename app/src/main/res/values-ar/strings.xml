@@ -618,6 +618,7 @@
         <item>غير منطبقة دون مبرر</item>
         <item>ملاحظات بلا تقييم</item>
         <item>ضوابط بدأ تقييمها ولم تكتمل</item>
+        <item>الضوابط الظاهرة التي تحتاج إلى مراجعة</item>
         <item>محددة للمراجعة</item>
     </string-array>
     <string name="review_mark">تحديد للمراجعة لاحقًا</string>
