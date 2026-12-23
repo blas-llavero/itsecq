@@ -600,6 +600,7 @@
     <string name="review_return">नतीजों पर वापस जाएँ</string>
     <string name="review_clear">फ़िल्टर हटाएँ</string>
     <string name="demo_compare">मेरे ऑडिट से तुलना करें</string>
+    <string name="worksheet_priorities">प्रस्तावित क्षेत्र की प्राथमिकताएँ · मौजूदा ऑडिट की स्थिति</string>
     <string name="demo_focus">प्राथमिकता वाले नियंत्रण · डेमो डेटा</string>
     <string name="demo_search">प्रोफ़ाइल तुलना में खोजें</string>
     <string name="report_search">रिपोर्ट में खोजें</string>

@@ -1,3 +1,9 @@
+## v0.1.169-alpha · versionCode 170
+
+Sector shortcuts and candidate comparisons show actual worksheet statuses, marks, draft notes and missing documentation flags without copying note contents. Android checks exercise changes, privacy, cancellation and reset. Local Python tests, XML, profile matrix, static policy, shell syntax and whitespace passed. Check long translated labels and TalkBack on hardware.
+
+Baseline 384d8e4 passed 51181386152, 51181386301 and final 51183545129. Trial SHA-256 a106b970d5f8e100949e5ff61d92a1f6098409208f58f711fe2006328636dd3b. No release approval.
+
 ## v0.1.168-alpha · versionCode 169
 
 Compare a candidate directly in the demo picker. Cancelling returns to the candidate. Confirming transfers only sector and size. The picker and loaded demo share three fictional priority statuses. Android checks exercise selection, cancellation, worksheet preservation and equal coverage and priorities in both views. Local Python tests, XML, profile matrix, static policy, shell syntax and whitespace passed. Physical keyboard, rotation and TalkBack checks remain open.

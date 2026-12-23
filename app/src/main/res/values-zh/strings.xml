@@ -600,6 +600,7 @@
     <string name="review_return">返回搜索结果</string>
     <string name="review_clear">清除筛选条件</string>
     <string name="demo_compare">与我的审计对比</string>
+    <string name="worksheet_priorities">拟选行业的优先检查项 · 当前审计状态</string>
     <string name="demo_focus">优先检查项 · 演示数据</string>
     <string name="demo_search">搜索配置对比</string>
     <string name="report_search">搜索报告</string>

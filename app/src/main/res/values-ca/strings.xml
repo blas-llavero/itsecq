@@ -600,6 +600,7 @@
     <string name="review_return">Torna als resultats</string>
     <string name="review_clear">Neteja els filtres</string>
     <string name="demo_compare">Compara amb la meva auditoria</string>
+    <string name="worksheet_priorities">Prioritats del sector proposat · Estat de l’auditoria actual</string>
     <string name="demo_focus">Controls prioritaris · Dades de demostració</string>
     <string name="demo_search">Cerca a la comparació de perfils</string>
     <string name="report_search">Cerca a l’informe</string>

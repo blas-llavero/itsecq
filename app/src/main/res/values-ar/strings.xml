@@ -600,6 +600,7 @@
     <string name="review_return">العودة إلى النتائج</string>
     <string name="review_clear">مسح عوامل التصفية</string>
     <string name="demo_compare">مقارنة مع التدقيق الحالي</string>
+    <string name="worksheet_priorities">أولويات القطاع المقترح · حالة التدقيق الحالي</string>
     <string name="demo_focus">الضوابط ذات الأولوية · بيانات تجريبية</string>
     <string name="demo_search">البحث في مقارنة الملفات التعريفية</string>
     <string name="report_search">البحث في التقرير</string>

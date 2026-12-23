@@ -3411,7 +3411,8 @@ public class MainActivity extends Activity {
         if(worksheetBusy()){info(R.string.vault_title,t(R.string.vault_busy));return;}
         String message=t(R.string.demo_current)+"\n"+profileDescription(sizeIndex(),sectorIndex())
             +"\n\n"+t(R.string.demo_proposed)+"\n"+profileDescription(size,sector)
-            +"\n\n"+t(R.string.demo_explain)+"\n\n"+profileImpact(size,sector);
+            +"\n\n"+t(R.string.demo_explain)+"\n\n"+worksheetPriorities(sector)
+            +"\n\n"+profileImpact(size,sector);
         AlertDialog comparison=showSearchDialog(new AlertDialog.Builder(this).setTitle(R.string.demo_apply)
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.demo_apply,(d,w)->{
@@ -3835,6 +3836,35 @@ public class MainActivity extends Activity {
             }
         });
     }
+    private String reviewStatus(int state,boolean noted,boolean marked,String[] names){
+        String status=stateLabels[state];
+        if(marked)status+=" · "+names[ReviewIndex.MARKED];
+        if(ReviewIndex.includes(ReviewIndex.DRAFT,state,noted))status+=" · "+names[ReviewIndex.DRAFT];
+        if(ReviewIndex.includes(ReviewIndex.MISSING,state,noted))status+=" · "+names[ReviewIndex.MISSING];
+        if(ReviewIndex.includes(ReviewIndex.REASON,state,noted))status+=" · "+names[ReviewIndex.REASON];
+        return status;
+    }
+    private String priorityRow(int i,String[] names){
+        int state=Math.max(0,statuses[i].getSelectedItemPosition());
+        return (i+1)+". "+controls[i]+"\n"+reviewStatus(state,ReviewIndex.hasNote(evidence[i].getText()),
+            reviewMarks[i].isChecked(),names);
+    }
+    private String worksheetPriorities(int sector){
+        String[] names=getResources().getStringArray(R.array.review_filters);
+        StringBuilder text=new StringBuilder(t(R.string.worksheet_priorities));
+        for(int i:CompanyProfile.priorities(sector))text.append("\n\n").append(priorityRow(i,names));
+        return text.toString();
+    }
+    private void updatePriorityLinks(){
+        if(profileLinks==null||profileLinks.getChildCount()==0)return;
+        String[] names=getResources().getStringArray(R.array.review_filters);
+        for(int n=0;n<profileLinks.getChildCount();n++){
+            Button link=(Button)profileLinks.getChildAt(n);
+            int i=(Integer)link.getTag();
+            String text=(n==0?sectorQuestions[i].getText()+"\n":"")+"↓  "+priorityRow(i,names);
+            if(!text.contentEquals(link.getText()))link.setText(text);
+        }
+    }
     private void openReviewIndex(int initialFilter){
         openReviewIndex(initialFilter==ReviewIndex.MARKED?ReviewIndex.ALL:initialFilter,initialFilter==ReviewIndex.MARKED,"");
     }
@@ -3905,11 +3935,7 @@ public class MainActivity extends Activity {
                 int index=i;
                 Button link=new Button(this);styleButton(link,R.string.review_index);
                 link.setGravity(android.view.Gravity.START|android.view.Gravity.CENTER_VERTICAL);
-                String status=stateLabels[states[i]];
-                if(reviewMarks[i].isChecked())status+=" · "+names[ReviewIndex.MARKED];
-                if(ReviewIndex.includes(ReviewIndex.DRAFT,states[i],noted[i]))status+=" · "+names[ReviewIndex.DRAFT];
-                if(ReviewIndex.includes(ReviewIndex.MISSING,states[i],noted[i]))status+=" · "+names[ReviewIndex.MISSING];
-                if(ReviewIndex.includes(ReviewIndex.REASON,states[i],noted[i]))status+=" · "+names[ReviewIndex.REASON];
+                String status=reviewStatus(states[i],noted[i],reviewMarks[i].isChecked(),names);
                 link.setText((i+1)+". "+controls[i]+"\n"+status);
                 link.setOnClickListener(v->{
                     dialog.dismiss();
@@ -3978,6 +4004,7 @@ public class MainActivity extends Activity {
         content.addView(showEverything);
         profileCount=new TextView(this);infoPanel(profileCount);content.addView(profileCount);
         profileLinks=new LinearLayout(this);profileLinks.setOrientation(LinearLayout.VERTICAL);
+        profileLinks.setTag("priority-links");
         content.addView(profileLinks);
         nextReview=button(R.string.review_pending,v->jumpToControl(nextReviewIndex));
         button(R.string.review_index,v->openReviewIndex(ReviewIndex.ALL));
@@ -4067,12 +4094,13 @@ public class MainActivity extends Activity {
         sectorQuestions[focus].setVisibility(View.VISIBLE);
         if(tailored)for(int index:CompanyProfile.priorities(sector)){
             Button link=new Button(this);
-            link.setText((index==focus?prompt+"\n":"")+"↓  "+(index+1)+". "+controls[index]);
+            link.setTag(index);
             link.setAllCaps(false);link.setMinimumHeight(dp(48));link.setTextColor(NAVY);
             link.setBackground(surface(0xffe6f4f3,LINE,8));
             link.setOnClickListener(v->jumpToControl(index));
             profileLinks.addView(link,verticalParams(3,3));
         }
+        updatePriorityLinks();
     }
     private Button missingNotes,missingReasons,reviewIssues,incompleteReview;
     private void updateReviewShortcut(Button shortcut,int filter,int count){
@@ -4084,6 +4112,7 @@ public class MainActivity extends Activity {
         }
     }
     private void updateSummary(){
+        updatePriorityLinks();
         int[] counts=new int[stateLabels.length];
         int documented=0,missing=0,reasons=0,issues=0,incomplete=0;
         for(int i=0;i<statuses.length;i++){

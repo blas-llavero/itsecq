@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.169-alpha
+- Review live worksheet statuses and missing documentation for sector priorities from shortcuts and before changing profiles. Note contents stay out of both views.
+
 ## 0.1.168-alpha
 - Compare a profile directly from the demo picker. Keep the candidate on cancellation and preview the three priority controls with their fictional statuses.
 

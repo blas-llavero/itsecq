@@ -600,6 +600,7 @@
     <string name="review_return">Zurück zu den Ergebnissen</string>
     <string name="review_clear">Filter löschen</string>
     <string name="demo_compare">Mit meinem Audit vergleichen</string>
+    <string name="worksheet_priorities">Prioritäten der vorgeschlagenen Branche · Aktueller Auditstatus</string>
     <string name="demo_focus">Vorrangige Kontrollen · Demodaten</string>
     <string name="demo_search">Profilvergleich durchsuchen</string>
     <string name="report_search">Bericht durchsuchen</string>

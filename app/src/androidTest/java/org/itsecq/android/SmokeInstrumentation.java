@@ -828,6 +828,40 @@ public final class SmokeInstrumentation extends Instrumentation {
                 MainActivity screen=(MainActivity)a;
                 require(screen.sizeSelector().getSelectedItemPosition()==1&&screen.sectorSelector().getSelectedItemPosition()==4,"Profile selection");
                 require(!screen.inventoryVisible(5)&&screen.inventoryVisible(2),"School inventory");
+                stage="ui-priority-status";
+                View root=a.getWindow().getDecorView();
+                ViewGroup links=root.findViewWithTag("priority-links");
+                require(links.getChildCount()==3,"Three live school priorities");
+                int focus=CompanyProfile.priorities(4)[0];
+                EditText note=root.findViewWithTag("review-note-"+focus);
+                android.widget.Spinner state=root.findViewWithTag("review-state-"+focus);
+                String[] filters=a.getResources().getStringArray(R.array.review_filters);
+                String[] labels=a.getResources().getStringArray(R.array.states);
+                String secret="Synthetic restricted evidence 169";
+                note.setText(secret);
+                require(containsText(links.getChildAt(0),filters[ReviewIndex.DRAFT])&&!containsText(links,secret),"Draft stays private");
+                state.setSelection(2);
+                note.setText("");
+                require(containsText(links.getChildAt(0),filters[ReviewIndex.MISSING]),"Missing evidence reminder");
+                state.setSelection(4);
+                note.setText("  ");
+                require(containsText(links.getChildAt(0),filters[ReviewIndex.REASON]),"Missing reason reminder");
+                state.setSelection(3);
+                note.setText(secret);
+                CheckBox marked=root.findViewWithTag("review-mark-"+focus);
+                marked.performClick();
+                require(containsText(links.getChildAt(0),filters[ReviewIndex.MARKED]),"Marked priority");
+                screen.onActivityResult(MainActivity.DEMO_PROFILE,Activity.RESULT_OK,
+                    new Intent().putExtra("demoSector","education").putExtra("demoSize","large"));
+                AlertDialog proposal=screen.currentWorksheetDialog();
+                View body=proposal.getWindow().getDecorView();
+                require(containsText(body,a.getString(R.string.worksheet_priorities))
+                    &&containsText(body,labels[3]+" · "+filters[ReviewIndex.MARKED])&&!containsText(body,secret),
+                    "Comparison uses worksheet status without private text");
+                proposal.cancel();
+                require(secret.contentEquals(note.getText())&&state.getSelectedItemPosition()==3,"Cancel preserves evidence");
+                marked.performClick();state.setSelection(0);note.setText("");
+                require(containsText(links.getChildAt(0),labels[0]),"Unassessed priority restored");
                 Intent general=new Intent().putExtra("demoSector","general").putExtra("demoSize","unspecified");
                 screen.onActivityResult(MainActivity.DEMO_PROFILE,Activity.RESULT_OK,general);
                 AlertDialog expanded=screen.currentWorksheetDialog();
