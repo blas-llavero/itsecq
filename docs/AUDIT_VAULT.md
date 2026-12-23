@@ -8,3 +8,7 @@ Test old v1 snapshot upgrade, save new twice, same-scope replace, cross-scope re
 
 ## Guided responses (v0.1.22)
 Completed AI guidance may be explicitly saved as part of the selected audit under the existing encryption. The archive is bound to the exact company, scope and domain and capped at 300,000 UTF-8 bytes. The entire snapshot remains limited to 1 MiB. No AI credentials, endpoints, active requests or authorization flags are stored. Restore is review-only; no network request. Older snapshots remain compatible.
+
+## Review bookmarks (v0.1.173)
+
+Saving a worksheet or exporting an encrypted portable copy includes an optional review bookmark. It contains the one-based control number, filter key, marked-only flag and ordering preference. Search text stays out of the bookmark. Loading restores the shortcut without scrolling, so the list may include additional results after the search clears. Older snapshots and invalid or inapplicable bookmarks open without the shortcut. To remove the bookmark, clear the review filters and save the worksheet again. Changing the selection alone does not write to storage. Loading an audit still resets consent.

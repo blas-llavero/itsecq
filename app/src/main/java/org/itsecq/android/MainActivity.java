@@ -1955,6 +1955,7 @@ public class MainActivity extends Activity {
         org.json.JSONArray activities=new org.json.JSONArray();
         for(CompanyProfile.Activity activity:extras)activities.put(activity.name());
         root.put("businessActivities",activities);
+        if(reviewBookmark!=null)root.put("reviewBookmark",reviewBookmark.encode());
         org.json.JSONArray controlsJson=new org.json.JSONArray(),assetsJson=new org.json.JSONArray(),recordsJson=new org.json.JSONArray();
         for(int i=0;i<statuses.length;i++)controlsJson.put(new org.json.JSONObject().put("state",statuses[i].getSelectedItemPosition()).put("note",evidence[i].getText().toString()).put("marked",reviewMarks[i].isChecked()));
         for(int i=0;i<assetStates.length;i++)assetsJson.put(new org.json.JSONObject().put("state",assetStates[i].getSelectedItemPosition()).put("note",assetNotes[i].getText().toString()));
@@ -1992,6 +1993,7 @@ public class MainActivity extends Activity {
         w.size=CompanyProfile.index(CompanyProfile.SIZES,root.optString("companySize",""));
         w.sector=CompanyProfile.index(CompanyProfile.SECTORS,root.optString("companySector",""));
         w.full=root.optBoolean("allControls",false);
+        w.bookmark=ReviewBookmark.read(root.optJSONObject("reviewBookmark"),statuses.length);
         org.json.JSONArray activities=root.optJSONArray("businessActivities");
         if(activities!=null)for(int i=0;i<activities.length();i++){
             try{w.activities.add(CompanyProfile.Activity.valueOf(activities.optString(i,"")));}
@@ -2991,6 +2993,7 @@ public class MainActivity extends Activity {
         String auditName="",savedUtc="";
         String[] notes, assetNotes;
         final java.util.BitSet marked=new java.util.BitSet();
+        ReviewBookmark bookmark;
         int[] states, assetStates;
         String scope;
         EvidenceImport.Batch imported;
@@ -3029,6 +3032,7 @@ public class MainActivity extends Activity {
     @Override public Object onRetainNonConfigurationInstance(){
         if(demo()||company==null||statuses==null)return null;
         Worksheet w=new Worksheet();
+        w.bookmark=reviewBookmark;
         w.size=sizeIndex();w.sector=sectorIndex();w.full=showEverything.isChecked();w.activities=extras.clone();
         w.company=company.getText().toString();w.domain=domain.getText().toString();w.auditName=auditName;
         w.history=historyMatchesCurrent()?historicalRun:null;
@@ -3064,6 +3068,13 @@ public class MainActivity extends Activity {
         extras=w.activities.clone();
         sizeChoice.setSelection(w.size);sectorChoice.setSelection(w.sector);showEverything.setChecked(w.full);
         refreshProfile();
+        ReviewBookmark saved=w.bookmark;
+        if(saved!=null&&controlCards[saved.index].getVisibility()==View.VISIBLE
+                &&(!saved.markedOnly||w.marked.get(saved.index))
+                &&ReviewIndex.includes(saved.filter,w.states[saved.index],ReviewIndex.hasNote(w.notes[saved.index]),w.marked.get(saved.index))){
+            selectReviewResult(saved.index,saved.filter,saved.markedOnly,"",
+                new ReviewIndex.Order(w.states,saved.issuesFirst),false);
+        }
         // Technical observations require a fresh authorized check after restoration.
         if(w.checking||w.needsRecheck||!w.observation.isEmpty()){
             observation="";result.setText(R.string.language_recheck);
@@ -3781,6 +3792,7 @@ public class MainActivity extends Activity {
     private Button reviewReturn;
     private LinearLayout reviewSteps;
     private Runnable refreshReviewSteps;
+    private ReviewBookmark reviewBookmark;
     private Button resumeReview;
     private TextView reviewPosition;
     private Button reviewStep(int label,String tag){
@@ -3790,6 +3802,7 @@ public class MainActivity extends Activity {
         return step;
     }
     private void clearReviewReturn(){
+        reviewBookmark=null;
         if(reviewReturn==null)return;
         LinearLayout card=(LinearLayout)reviewReturn.getParent();
         card.removeView(reviewPosition);
@@ -3804,6 +3817,9 @@ public class MainActivity extends Activity {
         reviewReturn=null;
     }
     private void selectReviewResult(int index,int filter,boolean marked,String query,ReviewIndex.Order order){
+        selectReviewResult(index,filter,marked,query,order,true);
+    }
+    private void selectReviewResult(int index,int filter,boolean marked,String query,ReviewIndex.Order order,boolean scroll){
         clearReviewReturn();
         Button back=new Button(this);
         styleButton(back,R.string.review_return);
@@ -3845,6 +3861,7 @@ public class MainActivity extends Activity {
             String position=live.position>0?getString(R.string.review_position,live.position,live.total)
                 :live.total==0?t(R.string.review_empty):getString(R.string.review_outside,live.total);
             if(!position.contentEquals(reviewPosition.getText()))reviewPosition.setText(position);
+            reviewBookmark=live.resume<0?null:new ReviewBookmark(live.resume,filter,marked,order.issuesFirst);
             resumeReview.setVisibility(live.resume<0?View.GONE:View.VISIBLE);
             if(live.resume>=0){
                 String label=t(R.string.review_resume)+" · "+(live.resume+1)+". "+controls[live.resume];
@@ -3853,6 +3870,7 @@ public class MainActivity extends Activity {
         };
         refreshReviewSteps.run();
         reviewReturn=back;
+        if(!scroll)return;
         // Wait for the previous card to shrink before measuring the selected card.
         pageRoot.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){
             @Override public void onLayoutChange(View view,int l,int t,int r,int b,int ol,int ot,int or,int ob){

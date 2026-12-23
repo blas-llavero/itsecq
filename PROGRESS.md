@@ -1,3 +1,9 @@
+## v0.1.173-alpha · versionCode 174
+
+Save a review bookmark with each encrypted worksheet and retain it across activity recreation. Restore the selected visible control, status filter, marked-only flag and sort preference without retaining free-text searches or jumping on load. Added JVM round-trip and malformed metadata cases and an Android save/reset/load fixture. Local Python tests, XML, profile matrix, cursor cases, static policy, shell syntax and whitespace passed. Check physical rotation and TalkBack.
+
+Baseline 7759d64 passed 51259570670, 51259570713 and final 51260681091. Trial SHA-256 2965bc723fbe49d9a23913ccd06cbd0dc9a31bcd39df21b445242967c655d983. No release approval.
+
 ## v0.1.172-alpha · versionCode 173
 
 A session-only resume shortcut links to the selected review result, falling back to the next or previous match after edits. The selected card shows its live position, exclusion or empty state. Resetting filters or loading another worksheet clears the shortcut. Added Android interaction and JVM navigation fixtures. Local Python tests, XML, profile matrix, 20480 cursor cases, static policy, shell syntax and whitespace passed. Check translated labels and TalkBack on hardware.

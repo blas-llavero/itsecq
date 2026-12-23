@@ -1153,6 +1153,17 @@ public final class SmokeInstrumentation extends Instrumentation {
             dialogNode(a,a.getString(R.string.audit_new_confirm),false,false);
             dialogNode(a,a.getString(android.R.string.cancel),false,true);
             mainCheck(()->require(company.contentEquals(requiredField(a,R.string.company).getText()),"Cancel preserves worksheet"));
+            stage="ui-bookmark-save";
+            mainCheck(()->{
+                View root=a.getWindow().getDecorView();
+                require(root.findViewWithTag("review-marked-list").performClick(),"Open marked controls");
+                View panel=((MainActivity)a).currentWorksheetDialog().getWindow().getDecorView();
+                ((android.widget.Spinner)panel.findViewWithTag("review-filter")).setSelection(ReviewIndex.PENDING);
+                ((CheckBox)panel.findViewWithTag("review-issues-first")).setChecked(true);
+                ((EditText)panel.findViewWithTag("review-search")).setText("000001");
+                ViewGroup rows=panel.findViewWithTag("review-rows");
+                require(rows.getChildCount()==1&&rows.getChildAt(0).performClick(),"Select private query result");
+            });
             stage="ui-save-new";
             press(a,a.getString(R.string.vault_save));
             dialogNode(a,a.getString(R.string.audit_save_new),false,true);
@@ -1162,6 +1173,10 @@ public final class SmokeInstrumentation extends Instrumentation {
             require(saved.size()==1&&saved.get(0).readable,"One saved worksheet");
             JSONObject json=SourcePayload.parseObject(vault.read(saved.get(0)),AuditVault.MAX);
             require(company.equals(json.getString("company"))&&scope.equals(json.getString("scope"))&&domain.equals(json.getString("domain")),"Saved worksheet");
+            JSONObject bookmark=json.getJSONObject("reviewBookmark");
+            require(bookmark.length()==4&&bookmark.getInt("control")==1&&bookmark.getBoolean("markedOnly")
+                &&bookmark.getBoolean("issuesFirst")&&"pending".equals(bookmark.getString("filter"))
+                &&!bookmark.has("query"),"Bookmark includes no search text");
             require("small".equals(json.getString("companySize"))&&"education".equals(json.getString("companySector")),"Saved profile");
             require(json.getJSONArray("controls").getJSONObject(0).getBoolean("marked"),"Encrypted mark");
             require(json.getJSONArray("controls").getJSONObject(0).getInt("state")==0,"No assessment from mark");
@@ -1213,6 +1228,17 @@ public final class SmokeInstrumentation extends Instrumentation {
             dialogNode(a,a.getString(android.R.string.ok),false,true);
             mainCheck(()->{
                 require(company.contentEquals(requiredField(a,R.string.company).getText()),"Restored company");
+                View root=a.getWindow().getDecorView();
+                require(root.findViewWithTag("review-resume").getVisibility()==View.VISIBLE
+                    &&root.findViewWithTag("review-return").performClick(),"Restored review shortcut");
+                AlertDialog review=((MainActivity)a).currentWorksheetDialog();
+                View panel=review.getWindow().getDecorView();
+                require(((EditText)panel.findViewWithTag("review-search")).length()==0
+                    &&((CheckBox)panel.findViewWithTag("review-marked-only")).isChecked()
+                    &&((CheckBox)panel.findViewWithTag("review-issues-first")).isChecked()
+                    &&((android.widget.Spinner)panel.findViewWithTag("review-filter")).getSelectedItemPosition()==ReviewIndex.PENDING,
+                    "Restore filters without query");
+                review.dismiss();
                 require(((CheckBox)a.getWindow().getDecorView().findViewWithTag("review-mark-0")).isChecked(),"Restored mark");
                 require(!((CheckBox)a.getWindow().getDecorView().findViewWithTag("review-mark-1")).isChecked(),"Legacy default");
                 require(scope.contentEquals(requiredField(a,R.string.enterprise_scope).getText()),"Restored scope");

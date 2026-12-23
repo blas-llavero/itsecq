@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.173-alpha
+- Resume a review after loading a saved audit. Keep the control, filter and ordering without retaining search text.
+
 ## 0.1.172-alpha
 - Resume the active review from the profile section and see the current result position as filters and answers change. The shortcut lasts for the current worksheet session.
 
