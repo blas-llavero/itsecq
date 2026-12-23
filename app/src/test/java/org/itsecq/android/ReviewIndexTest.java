@@ -5,6 +5,16 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ReviewIndexTest {
+    @Test public void stableIssueOrder(){
+        int[] states={0,2,4,3,1,3,2};
+        ReviewIndex.Order sorted=new ReviewIndex.Order(states,true);
+        assertArrayEquals(new int[]{3,5,1,6,0,2,4},sorted.rows);
+        for(int i=0;i<states.length;i++)assertEquals(i,sorted.rows[sorted.position(i)]);
+        states[3]=1;
+        assertEquals(3,sorted.rows[0]);
+        assertArrayEquals(new int[]{5,1,6,0,2,3,4},new ReviewIndex.Order(states,true).rows);
+        assertArrayEquals(new int[]{0,1,2,3,4,5,6},new ReviewIndex.Order(states,false).rows);
+    }
     @Test public void notePresence(){
         assertFalse(ReviewIndex.hasNote(""));
         assertFalse(ReviewIndex.hasNote(" \t\n\u00a0\u200b\u200f\u3000\ufeff"));

@@ -8,6 +8,26 @@ import java.util.regex.Pattern;
 /** Read-only worksheet navigation. A note is never treated as proof of compliance. */
 final class ReviewIndex {
     static final int ALL=0, PENDING=1, MISSING=2, ISSUES=3, REASON=4, DRAFT=5, INCOMPLETE=6, FOLLOW_UP=7, MARKED=8, FILTERS=9;
+    // Keep a stable order while stepping through edits. Rebuild on returning to the list.
+    static final class Order {
+        final boolean issuesFirst;
+        final int[] rows;
+        Order(int[] states,boolean issuesFirst){
+            this.issuesFirst=issuesFirst;
+            rows=new int[states.length];
+            int next=0;
+            for(int group=0;group<3;group++){
+                for(int i=0;i<states.length;i++){
+                    int rank=!issuesFirst?0:states[i]==3?0:states[i]==2?1:2;
+                    if(rank==group)rows[next++]=i;
+                }
+            }
+        }
+        int position(int index){
+            for(int p=0;p<rows.length;p++)if(rows[p]==index)return p;
+            throw new IllegalArgumentException("Invalid control index");
+        }
+    }
     private static final Pattern ACCENTS=Pattern.compile("[\\u0300-\\u036f]+");
     private static String key(String value){
         String lower=value.trim().toLowerCase(Locale.ROOT);

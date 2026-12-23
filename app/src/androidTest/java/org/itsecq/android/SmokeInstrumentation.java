@@ -945,6 +945,23 @@ public final class SmokeInstrumentation extends Instrumentation {
                 ViewGroup followRows=followRoot.findViewWithTag("review-rows");
                 require(((android.widget.Spinner)followRoot.findViewWithTag("review-filter")).getSelectedItemPosition()==ReviewIndex.FOLLOW_UP
                     &&followRows.getChildCount()==30&&!containsText(followRows,"QX42"),"One row per control, private notes omitted");
+                CheckBox sort=followRoot.findViewWithTag("review-issues-first");
+                require(sort.isChecked()&&((Button)followRows.getChildAt(0)).getText().toString().startsWith("4. ")
+                    &&((Button)followRows.getChildAt(1)).getText().toString().startsWith("1. "),"Failed then partial");
+                sort.performClick();
+                require(((Button)followRows.getChildAt(0)).getText().toString().startsWith("1. "),"Numeric order");
+                sort.performClick();
+                require(followRows.getChildAt(0).performClick(),"Open failed control");
+                View failedCard=worksheetRoot.findViewWithTag("profile-control-3");
+                require(!failedCard.findViewWithTag("review-previous").isEnabled()
+                    &&failedCard.findViewWithTag("review-next").performClick(),"Step to partial control");
+                View partialCard=worksheetRoot.findViewWithTag("profile-control-0");
+                require(partialCard.findViewWithTag("review-previous").performClick(),"Back to failed control");
+                require(failedCard.findViewWithTag("review-return").performClick(),"Return to sorted results");
+                followDialog=screen.currentWorksheetDialog();
+                followRoot=followDialog.getWindow().getDecorView();
+                followRows=followRoot.findViewWithTag("review-rows");
+                require(((CheckBox)followRoot.findViewWithTag("review-issues-first")).isChecked(),"Keep sort preference");
                 ((EditText)followRoot.findViewWithTag("review-search")).setText("4");
                 require(followRows.getChildCount()==1,"Failure with missing note counted once");
                 followDialog.dismiss();

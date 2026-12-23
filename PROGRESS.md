@@ -1,3 +1,9 @@
+## v0.1.171-alpha · versionCode 172
+
+The follow-up shortcut lists failed controls before partial controls by default. All review lists offer the same optional ordering. Navigation keeps a stable order during edits, checks current filter membership and reorders on return. Added Android navigation and JVM ordering fixtures. Local Python tests, XML, profile matrix, 156250 ordering cases, static policy, shell syntax and whitespace passed. Check long translated labels and TalkBack on hardware.
+
+Baseline 0d26076 passed 51252525133, 51252525391 and final 51253667273. Trial SHA-256 7e0fe172c47638a0490bd51c503a0c9346ce7322ed4e0570d6e58f12e2c33377. No release approval.
+
 ## v0.1.170-alpha · versionCode 171
 
 The report section and review index now offer a single list of visible controls needing follow-up. Pending, partial, failed, undocumented, unjustified and manually marked controls each count once. Hidden controls remain in the full report. Added Android checks for search, note privacy, status changes, marks and unique counts. Local Python tests, XML, profile matrix, 30 follow-up cases, static policy, shell syntax and whitespace passed. Check long translated labels and TalkBack on hardware.

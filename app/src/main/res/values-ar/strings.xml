@@ -621,6 +621,7 @@
         <item>الضوابط الظاهرة التي تحتاج إلى مراجعة</item>
         <item>محددة للمراجعة</item>
     </string-array>
+    <string name="review_issues_first">الضوابط غير المطابقة أولًا ثم المطابقة جزئيًا</string>
     <string name="review_mark">تحديد للمراجعة لاحقًا</string>
     <string name="review_marked_count">مراجعة الضوابط المحددة · %1$d</string>
     <string name="demo_apply">استخدام هذا الملف التعريفي</string>

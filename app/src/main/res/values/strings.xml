@@ -621,6 +621,7 @@
         <item>Visible controls needing review</item>
         <item>Marked for review</item>
     </string-array>
+    <string name="review_issues_first">Failed controls first, then partial</string>
     <string name="review_mark">Mark for later review</string>
     <string name="review_marked_count">Review marked controls · %1$d</string>
     <string name="demo_apply">Use this profile</string>

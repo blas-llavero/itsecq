@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.171-alpha
+- Review failed controls first, then partial controls. Switch back to numerical order at any time. Previous and Next follow the selected order.
+
 ## 0.1.170-alpha
 - Find visible controls needing follow-up in one searchable list. Multiple reasons for review count only once per control.
 

@@ -621,6 +621,7 @@
         <item>Controls visibles per revisar</item>
         <item>Marcats per revisar</item>
     </string-array>
+    <string name="review_issues_first">Primer els controls no conformes i després els parcials</string>
     <string name="review_mark">Marca per revisar més tard</string>
     <string name="review_marked_count">Revisa els controls marcats · %1$d</string>
     <string name="demo_apply">Utilitza aquest perfil</string>

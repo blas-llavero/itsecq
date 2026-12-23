@@ -621,6 +621,7 @@
         <item>Sichtbare Kontrollen mit Prüfbedarf</item>
         <item>Zur Prüfung markiert</item>
     </string-array>
+    <string name="review_issues_first">Zuerst nicht erfüllte, dann teilweise erfüllte Kontrollen</string>
     <string name="review_mark">Zur späteren Prüfung markieren</string>
     <string name="review_marked_count">Markierte Kontrollen prüfen · %1$d</string>
     <string name="demo_apply">Dieses Profil verwenden</string>

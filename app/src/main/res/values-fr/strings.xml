@@ -621,6 +621,7 @@
         <item>Contrôles visibles à revoir</item>
         <item>Marqués pour révision</item>
     </string-array>
+    <string name="review_issues_first">Contrôles non conformes puis partiellement conformes en premier</string>
     <string name="review_mark">Marquer pour plus tard</string>
     <string name="review_marked_count">Revoir les contrôles marqués · %1$d</string>
     <string name="demo_apply">Utiliser ce profil</string>

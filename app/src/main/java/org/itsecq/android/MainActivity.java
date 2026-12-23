@@ -3781,8 +3781,9 @@ public class MainActivity extends Activity {
     private Button reviewReturn;
     private LinearLayout reviewSteps;
     private Runnable refreshReviewSteps;
-    private int adjacentResult(int index,int direction,int filter,boolean marked,String query){
-        for(int i=index+direction;i>=0&&i<controls.length;i+=direction){
+    private int adjacentResult(int index,int direction,int filter,boolean marked,String query,ReviewIndex.Order order){
+        for(int p=order.position(index)+direction;p>=0&&p<order.rows.length;p+=direction){
+            int i=order.rows[p];
             if(controlCards[i].getVisibility()!=View.VISIBLE||(marked&&!reviewMarks[i].isChecked()))continue;
             int state=Math.max(0,statuses[i].getSelectedItemPosition());
             if(ReviewIndex.includes(filter,state,ReviewIndex.hasNote(evidence[i].getText()),reviewMarks[i].isChecked())
@@ -3790,12 +3791,12 @@ public class MainActivity extends Activity {
         }
         return -1;
     }
-    private Button reviewStep(int label,String tag,int direction,int index,int filter,boolean marked,String query){
+    private Button reviewStep(int label,String tag,int direction,int index,int filter,boolean marked,String query,ReviewIndex.Order order){
         Button step=new Button(this);
         styleButton(step,label);step.setText(label);step.setTag(tag);
         step.setOnClickListener(v->{
-            int target=adjacentResult(index,direction,filter,marked,query);
-            if(target>=0)selectReviewResult(target,filter,marked,query);
+            int target=adjacentResult(index,direction,filter,marked,query,order);
+            if(target>=0)selectReviewResult(target,filter,marked,query,order);
         });
         reviewSteps.addView(step,new LinearLayout.LayoutParams(0,-2,1f));
         return step;
@@ -3809,23 +3810,23 @@ public class MainActivity extends Activity {
         reviewSteps=null;
         reviewReturn=null;
     }
-    private void selectReviewResult(int index,int filter,boolean marked,String query){
+    private void selectReviewResult(int index,int filter,boolean marked,String query,ReviewIndex.Order order){
         clearReviewReturn();
         Button back=new Button(this);
         styleButton(back,R.string.review_return);
         back.setText(R.string.review_return);
         back.setTag("review-return");
-        back.setOnClickListener(v->openReviewIndex(filter,marked,query));
+        back.setOnClickListener(v->openReviewIndex(filter,marked,query,order.issuesFirst));
         LinearLayout card=(LinearLayout)controlCards[index];
         reviewSteps=new LinearLayout(this);
         reviewSteps.setOrientation(LinearLayout.HORIZONTAL);
-        Button previous=reviewStep(R.string.review_previous,"review-previous",-1,index,filter,marked,query);
-        Button next=reviewStep(R.string.review_next,"review-next",1,index,filter,marked,query);
+        Button previous=reviewStep(R.string.review_previous,"review-previous",-1,index,filter,marked,query,order);
+        Button next=reviewStep(R.string.review_next,"review-next",1,index,filter,marked,query,order);
         card.addView(reviewSteps,verticalParams(4,0));
         card.addView(back,verticalParams(4,4));
         refreshReviewSteps=()->{
-            previous.setEnabled(adjacentResult(index,-1,filter,marked,query)>=0);
-            next.setEnabled(adjacentResult(index,1,filter,marked,query)>=0);
+            previous.setEnabled(adjacentResult(index,-1,filter,marked,query,order)>=0);
+            next.setEnabled(adjacentResult(index,1,filter,marked,query,order)>=0);
             reviewSteps.setVisibility(previous.isEnabled()||next.isEnabled()?View.VISIBLE:View.GONE);
         };
         refreshReviewSteps.run();
@@ -3868,9 +3869,9 @@ public class MainActivity extends Activity {
         }
     }
     private void openReviewIndex(int initialFilter){
-        openReviewIndex(initialFilter==ReviewIndex.MARKED?ReviewIndex.ALL:initialFilter,initialFilter==ReviewIndex.MARKED,"");
+        openReviewIndex(initialFilter==ReviewIndex.MARKED?ReviewIndex.ALL:initialFilter,initialFilter==ReviewIndex.MARKED,"",initialFilter==ReviewIndex.FOLLOW_UP);
     }
-    private void openReviewIndex(int initialFilter,boolean initialMarked,String initialQuery){
+    private void openReviewIndex(int initialFilter,boolean initialMarked,String initialQuery,boolean initialIssuesFirst){
         ScrollView scroll=new ScrollView(this);
         LinearLayout panel=new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -3890,6 +3891,10 @@ public class MainActivity extends Activity {
         markedOnly.setTag("review-marked-only");markedOnly.setMinimumHeight(dp(48));
         markedOnly.setTextColor(INK);markedOnly.setChecked(initialMarked);
         panel.addView(markedOnly);
+        CheckBox issuesFirst=new CheckBox(this);
+        issuesFirst.setTag("review-issues-first");issuesFirst.setMinimumHeight(dp(48));
+        issuesFirst.setTextColor(INK);issuesFirst.setText(R.string.review_issues_first);
+        issuesFirst.setChecked(initialIssuesFirst);panel.addView(issuesFirst);
         TextView count=new TextView(this);infoPanel(count);
         count.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         panel.addView(count);
@@ -3930,7 +3935,8 @@ public class MainActivity extends Activity {
             rows.removeAllViews();
             int selected=Math.max(0,filter.getSelectedItemPosition());
             String query=search.getText().toString();
-            for(int i=0;i<controls.length;i++){
+            ReviewIndex.Order order=new ReviewIndex.Order(states,issuesFirst.isChecked());
+            for(int i:order.rows){
                 if(controlCards[i].getVisibility()!=View.VISIBLE||(markedOnly.isChecked()&&!reviewMarks[i].isChecked())
                         ||!ReviewIndex.includes(selected,states[i],noted[i],reviewMarks[i].isChecked())
                         ||!ReviewIndex.matches(query,i+1,controls[i]))continue;
@@ -3941,13 +3947,14 @@ public class MainActivity extends Activity {
                 link.setText((i+1)+". "+controls[i]+"\n"+status);
                 link.setOnClickListener(v->{
                     dialog.dismiss();
-                    selectReviewResult(index,selected,markedOnly.isChecked(),query);
+                    selectReviewResult(index,selected,markedOnly.isChecked(),query,order);
                 });
                 rows.addView(link,verticalParams(2,2));
             }
             count.setText(rows.getChildCount()==0?t(R.string.review_empty):
                 getString(R.string.review_matches,rows.getChildCount(),markedOnly.isChecked()?markedTotals[selected]:totals[selected]));
         };
+        issuesFirst.setOnCheckedChangeListener((v,on)->render.run());
         markedOnly.setOnCheckedChangeListener((v,on)->{updateFilters.run();render.run();});
         filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             public void onItemSelected(AdapterView<?> p,View v,int pos,long id){render.run();}
@@ -3964,6 +3971,7 @@ public class MainActivity extends Activity {
         showWorksheetDialog(dialog);
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
             clearReviewReturn();
+            issuesFirst.setChecked(false);
             markedOnly.setChecked(false);
             filter.setSelection(ReviewIndex.ALL);
             search.setText("");
