@@ -622,6 +622,9 @@
         <item>已标记待复查</item>
     </string-array>
     <string name="review_issues_first">先显示未通过的控制项，再显示部分通过的控制项</string>
+    <string name="review_resume">继续复核</string>
+    <string name="review_position">第 %1$d 项，共 %2$d 项</string>
+    <string name="review_outside">不再符合筛选条件 · 剩余 %1$d 项</string>
     <string name="review_mark">标记为稍后复查</string>
     <string name="review_marked_count">复查已标记的检查项 · %1$d</string>
     <string name="demo_apply">使用此配置</string>

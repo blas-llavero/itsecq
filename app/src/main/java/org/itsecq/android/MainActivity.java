@@ -3781,29 +3781,22 @@ public class MainActivity extends Activity {
     private Button reviewReturn;
     private LinearLayout reviewSteps;
     private Runnable refreshReviewSteps;
-    private int adjacentResult(int index,int direction,int filter,boolean marked,String query,ReviewIndex.Order order){
-        for(int p=order.position(index)+direction;p>=0&&p<order.rows.length;p+=direction){
-            int i=order.rows[p];
-            if(controlCards[i].getVisibility()!=View.VISIBLE||(marked&&!reviewMarks[i].isChecked()))continue;
-            int state=Math.max(0,statuses[i].getSelectedItemPosition());
-            if(ReviewIndex.includes(filter,state,ReviewIndex.hasNote(evidence[i].getText()),reviewMarks[i].isChecked())
-                    &&ReviewIndex.matches(query,i+1,controls[i]))return i;
-        }
-        return -1;
-    }
-    private Button reviewStep(int label,String tag,int direction,int index,int filter,boolean marked,String query,ReviewIndex.Order order){
+    private Button resumeReview;
+    private TextView reviewPosition;
+    private Button reviewStep(int label,String tag){
         Button step=new Button(this);
         styleButton(step,label);step.setText(label);step.setTag(tag);
-        step.setOnClickListener(v->{
-            int target=adjacentResult(index,direction,filter,marked,query,order);
-            if(target>=0)selectReviewResult(target,filter,marked,query,order);
-        });
         reviewSteps.addView(step,new LinearLayout.LayoutParams(0,-2,1f));
         return step;
     }
     private void clearReviewReturn(){
         if(reviewReturn==null)return;
         LinearLayout card=(LinearLayout)reviewReturn.getParent();
+        card.removeView(reviewPosition);
+        reviewPosition=null;
+        resumeReview.setOnClickListener(null);
+        resumeReview.setVisibility(View.GONE);
+        resumeReview.setText(R.string.review_resume);
         card.removeView(reviewSteps);
         card.removeView(reviewReturn);
         refreshReviewSteps=null;
@@ -3820,14 +3813,43 @@ public class MainActivity extends Activity {
         LinearLayout card=(LinearLayout)controlCards[index];
         reviewSteps=new LinearLayout(this);
         reviewSteps.setOrientation(LinearLayout.HORIZONTAL);
-        Button previous=reviewStep(R.string.review_previous,"review-previous",-1,index,filter,marked,query,order);
-        Button next=reviewStep(R.string.review_next,"review-next",1,index,filter,marked,query,order);
+        Button previous=reviewStep(R.string.review_previous,"review-previous");
+        Button next=reviewStep(R.string.review_next,"review-next");
+        reviewPosition=new TextView(this);
+        reviewPosition.setTag("review-position");reviewPosition.setTextColor(INK);
+        reviewPosition.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        card.addView(reviewPosition,verticalParams(4,0));
         card.addView(reviewSteps,verticalParams(4,0));
         card.addView(back,verticalParams(4,4));
+        // Titles and the query stay fixed while answers, visibility and marks change.
+        boolean[] titleMatches=new boolean[controls.length];
+        for(int i=0;i<controls.length;i++)titleMatches[i]=ReviewIndex.matches(query,i+1,controls[i]);
+        java.util.function.Supplier<ReviewIndex.Cursor> cursor=()->new ReviewIndex.Cursor(order,index,i->{
+            if(!titleMatches[i]||controlCards[i].getVisibility()!=View.VISIBLE)return false;
+            boolean checked=reviewMarks[i].isChecked();
+            return (!marked||checked)&&ReviewIndex.includes(filter,Math.max(0,statuses[i].getSelectedItemPosition()),
+                ReviewIndex.hasNote(evidence[i].getText()),checked);
+        });
+        java.util.function.IntConsumer visit=target->{
+            if(target==index)jumpToControl(index);
+            else if(target>=0)selectReviewResult(target,filter,marked,query,order);
+        };
+        previous.setOnClickListener(v->visit.accept(cursor.get().previous));
+        next.setOnClickListener(v->visit.accept(cursor.get().next));
+        resumeReview.setOnClickListener(v->visit.accept(cursor.get().resume));
         refreshReviewSteps=()->{
-            previous.setEnabled(adjacentResult(index,-1,filter,marked,query,order)>=0);
-            next.setEnabled(adjacentResult(index,1,filter,marked,query,order)>=0);
+            ReviewIndex.Cursor live=cursor.get();
+            previous.setEnabled(live.previous>=0);
+            next.setEnabled(live.next>=0);
             reviewSteps.setVisibility(previous.isEnabled()||next.isEnabled()?View.VISIBLE:View.GONE);
+            String position=live.position>0?getString(R.string.review_position,live.position,live.total)
+                :live.total==0?t(R.string.review_empty):getString(R.string.review_outside,live.total);
+            if(!position.contentEquals(reviewPosition.getText()))reviewPosition.setText(position);
+            resumeReview.setVisibility(live.resume<0?View.GONE:View.VISIBLE);
+            if(live.resume>=0){
+                String label=t(R.string.review_resume)+" · "+(live.resume+1)+". "+controls[live.resume];
+                if(!label.contentEquals(resumeReview.getText()))resumeReview.setText(label);
+            }
         };
         refreshReviewSteps.run();
         reviewReturn=back;
@@ -4021,6 +4043,8 @@ public class MainActivity extends Activity {
         profileLinks=new LinearLayout(this);profileLinks.setOrientation(LinearLayout.VERTICAL);
         profileLinks.setTag("priority-links");
         content.addView(profileLinks);
+        resumeReview=button(R.string.review_resume,null);
+        resumeReview.setTag("review-resume");resumeReview.setVisibility(View.GONE);
         nextReview=button(R.string.review_pending,v->jumpToControl(nextReviewIndex));
         button(R.string.review_index,v->openReviewIndex(ReviewIndex.ALL));
         markedReview=button(R.string.review_marked_count,v->openReviewIndex(ReviewIndex.MARKED));

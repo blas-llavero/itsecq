@@ -622,6 +622,9 @@
         <item>محددة للمراجعة</item>
     </string-array>
     <string name="review_issues_first">الضوابط غير المطابقة أولًا ثم المطابقة جزئيًا</string>
+    <string name="review_resume">استئناف المراجعة</string>
+    <string name="review_position">النتيجة %1$d من %2$d</string>
+    <string name="review_outside">لم يعد مطابقًا · المتبقي %1$d</string>
     <string name="review_mark">تحديد للمراجعة لاحقًا</string>
     <string name="review_marked_count">مراجعة الضوابط المحددة · %1$d</string>
     <string name="demo_apply">استخدام هذا الملف التعريفي</string>

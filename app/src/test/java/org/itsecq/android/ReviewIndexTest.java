@@ -15,6 +15,16 @@ public class ReviewIndexTest {
         assertArrayEquals(new int[]{5,1,6,0,2,3,4},new ReviewIndex.Order(states,true).rows);
         assertArrayEquals(new int[]{0,1,2,3,4,5,6},new ReviewIndex.Order(states,false).rows);
     }
+    @Test public void resumeInFilteredOrder(){
+        ReviewIndex.Order order=new ReviewIndex.Order(new int[]{2,0,3,1},true);
+        ReviewIndex.Cursor live=new ReviewIndex.Cursor(order,0,i->i!=1);
+        assertEquals(2,live.position);assertEquals(3,live.total);assertEquals(0,live.resume);
+        assertEquals(2,live.previous);assertEquals(3,live.next);
+        ReviewIndex.Cursor removed=new ReviewIndex.Cursor(order,0,i->i==2||i==3);
+        assertEquals(0,removed.position);assertEquals(2,removed.total);assertEquals(3,removed.resume);
+        assertEquals(2,new ReviewIndex.Cursor(order,0,i->i==2).resume);
+        assertEquals(-1,new ReviewIndex.Cursor(order,0,i->false).resume);
+    }
     @Test public void notePresence(){
         assertFalse(ReviewIndex.hasNote(""));
         assertFalse(ReviewIndex.hasNote(" \t\n\u00a0\u200b\u200f\u3000\ufeff"));

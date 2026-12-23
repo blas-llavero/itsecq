@@ -28,6 +28,26 @@ final class ReviewIndex {
             throw new IllegalArgumentException("Invalid control index");
         }
     }
+    static final class Cursor {
+        final int previous,next,position,total,resume;
+        Cursor(Order order,int current,java.util.function.IntPredicate matches){
+            int before=-1,after=-1,number=0,count=0;
+            boolean passed=false;
+            for(int i:order.rows){
+                if(i==current)passed=true;
+                if(!matches.test(i))continue;
+                count++;
+                if(i==current)number=count;
+                else if(!passed)before=i;
+                else if(after<0)after=i;
+            }
+            previous=before;
+            next=after;
+            position=number;
+            total=count;
+            resume=number>0?current:after>=0?after:before;
+        }
+    }
     private static final Pattern ACCENTS=Pattern.compile("[\\u0300-\\u036f]+");
     private static String key(String value){
         String lower=value.trim().toLowerCase(Locale.ROOT);

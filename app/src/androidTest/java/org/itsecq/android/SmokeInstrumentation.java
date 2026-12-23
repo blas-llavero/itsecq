@@ -1004,6 +1004,10 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(issuesLink.getVisibility()==View.VISIBLE&&issuesLink.performClick(),"Open partial and failed controls");
                 ViewGroup issueRows=screen.currentWorksheetDialog().getWindow().getDecorView().findViewWithTag("review-rows");
                 require(issueRows.getChildCount()==2&&issueRows.getChildAt(0).performClick(),"Two issues");
+                Button resume=worksheetRoot.findViewWithTag("review-resume");
+                require(resume.getVisibility()==View.VISIBLE&&resume.performClick()
+                    &&containsText(worksheetRoot.findViewWithTag("review-position"),a.getString(R.string.review_position,1,2)),
+                    "Resume current matching control");
                 require(!worksheetRoot.findViewWithTag("review-previous").isEnabled(),"First result boundary");
                 require(worksheetRoot.findViewWithTag("review-next").performClick(),"Next matching result");
                 View fourthCard=worksheetRoot.findViewWithTag("profile-control-3");
@@ -1011,12 +1015,15 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(fourthCard.findViewWithTag("review-previous").performClick(),"Previous matching result");
                 firstState.setSelection(1);
                 firstNote.setText("Synthetic resolved");
-                worksheetRoot.findViewWithTag("review-next").performClick();
+                require(containsText(worksheetRoot.findViewWithTag("review-position"),a.getString(R.string.review_outside,1))
+                    &&resume.performClick(),"Resume next after resolving current issue");
+                require(containsText(fourthCard.findViewWithTag("review-position"),a.getString(R.string.review_position,1,1)),
+                    "Updated result position");
                 require(!fourthCard.findViewWithTag("review-previous").isEnabled(),"Resolved result excluded");
                 fourthState.setSelection(0);
                 firstState.setSelection(0);
                 firstNote.setText("");
-                require(issuesLink.getVisibility()==View.GONE,"No remaining issues");
+                require(issuesLink.getVisibility()==View.GONE&&resume.getVisibility()==View.GONE,"No remaining issues");
                 screen.fullSelector().performClick();
                 stage="ui-review-index";
                 Button openIndex=button(a.getWindow().getDecorView(),a.getString(R.string.review_index));
@@ -1073,7 +1080,8 @@ public final class SmokeInstrumentation extends Instrumentation {
                 returned.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
                 require(returned.isShowing()&&returnedQuery.length()==0&&!returnedMarks.isChecked()
                     &&returnedFilter.getSelectedItemPosition()==ReviewIndex.ALL&&returnedRows.getChildCount()>1&&marker.isChecked(),"Clear only filters");
-                require(a.getWindow().getDecorView().findViewWithTag("review-return")==null,"Forget previous query");
+                require(a.getWindow().getDecorView().findViewWithTag("review-return")==null
+                    &&resume.getVisibility()==View.GONE&&!resume.hasOnClickListeners(),"Forget previous query and resume target");
                 returnedMarks.performClick();
                 returnedQuery.setText("4");
                 returnedRows.getChildAt(0).performClick();

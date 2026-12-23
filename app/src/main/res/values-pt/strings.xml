@@ -622,6 +622,9 @@
         <item>Marcados para revisão</item>
     </string-array>
     <string name="review_issues_first">Primeiro os controlos não conformes e depois os parciais</string>
+    <string name="review_resume">Retomar a revisão</string>
+    <string name="review_position">Resultado %1$d de %2$d</string>
+    <string name="review_outside">Fora do filtro · Restam %1$d</string>
     <string name="review_mark">Marcar para rever mais tarde</string>
     <string name="review_marked_count">Rever controlos marcados · %1$d</string>
     <string name="demo_apply">Usar este perfil</string>

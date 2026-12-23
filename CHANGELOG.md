@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.172-alpha
+- Resume the active review from the profile section and see the current result position as filters and answers change. The shortcut lasts for the current worksheet session.
+
 ## 0.1.171-alpha
 - Review failed controls first, then partial controls. Switch back to numerical order at any time. Previous and Next follow the selected order.
 

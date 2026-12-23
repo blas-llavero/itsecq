@@ -1,3 +1,9 @@
+## v0.1.172-alpha · versionCode 173
+
+A session-only resume shortcut links to the selected review result, falling back to the next or previous match after edits. The selected card shows its live position, exclusion or empty state. Resetting filters or loading another worksheet clears the shortcut. Added Android interaction and JVM navigation fixtures. Local Python tests, XML, profile matrix, 20480 cursor cases, static policy, shell syntax and whitespace passed. Check translated labels and TalkBack on hardware.
+
+Baseline dc12d09 passed 51256465667, 51256465556 and final 51257420421. Trial SHA-256 f714e9054c3be2b0b3f48d6d4d58ee38cff3a4071043aa449e483ed2fe12fbeb. No release approval.
+
 ## v0.1.171-alpha · versionCode 172
 
 The follow-up shortcut lists failed controls before partial controls by default. All review lists offer the same optional ordering. Navigation keeps a stable order during edits, checks current filter membership and reorders on return. Added Android navigation and JVM ordering fixtures. Local Python tests, XML, profile matrix, 156250 ordering cases, static policy, shell syntax and whitespace passed. Check long translated labels and TalkBack on hardware.

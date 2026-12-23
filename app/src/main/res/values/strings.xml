@@ -622,6 +622,9 @@
         <item>Marked for review</item>
     </string-array>
     <string name="review_issues_first">Failed controls first, then partial</string>
+    <string name="review_resume">Resume review</string>
+    <string name="review_position">Result %1$d of %2$d</string>
+    <string name="review_outside">No longer a match · %1$d remaining</string>
     <string name="review_mark">Mark for later review</string>
     <string name="review_marked_count">Review marked controls · %1$d</string>
     <string name="demo_apply">Use this profile</string>
