@@ -5,6 +5,17 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ReviewIndexTest {
+    @Test public void filteredCounts(){
+        ReviewIndex.Counts counts=new ReviewIndex.Counts();
+        counts.add(0,true,false);
+        counts.add(3,false,true);
+        counts.add(4,false,true);
+        counts.add(1,true,false);
+        assertArrayEquals(new int[]{4,1,1,1,1,1,3,3,2},counts.all);
+        assertArrayEquals(new int[]{2,0,1,1,1,0,2,2,2},counts.marked);
+        assertEquals(1,counts.count(ReviewIndex.PENDING,false));
+        assertEquals(0,counts.count(ReviewIndex.PENDING,true));
+    }
     @Test public void stableIssueOrder(){
         int[] states={0,2,4,3,1,3,2};
         ReviewIndex.Order sorted=new ReviewIndex.Order(states,true);

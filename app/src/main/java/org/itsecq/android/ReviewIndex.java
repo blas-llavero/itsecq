@@ -8,6 +8,20 @@ import java.util.regex.Pattern;
 /** Read-only worksheet navigation. A note is never treated as proof of compliance. */
 final class ReviewIndex {
     static final int ALL=0, PENDING=1, MISSING=2, ISSUES=3, REASON=4, DRAFT=5, INCOMPLETE=6, FOLLOW_UP=7, MARKED=8, FILTERS=9;
+    // Count each matching visible control in every applicable category.
+    static final class Counts {
+        final int[] all=new int[FILTERS],marked=new int[FILTERS];
+        void add(int state,boolean noted,boolean checked){
+            for(int f=0;f<FILTERS;f++){
+                if(!includes(f,state,noted,checked))continue;
+                all[f]++;
+                if(checked)marked[f]++;
+            }
+        }
+        int count(int filter,boolean onlyMarked){
+            return onlyMarked?marked[filter]:all[filter];
+        }
+    }
     // Keep a stable order while stepping through edits. Rebuild on returning to the list.
     static final class Order {
         final boolean issuesFirst;

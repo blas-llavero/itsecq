@@ -1,3 +1,7 @@
+## v0.1.175-alpha · versionCode 176
+
+Search and marked-only changes refresh the filter counts using the same visible rows as the list. The result summary retains its pre-search denominator. Added JVM and Android regression checks. Baseline c06ab7d passed 52738070230, 52738070264 and 52739101855. Check TalkBack on hardware.
+
 ## v0.1.174-alpha · versionCode 175
 
 Review selected controls by number list or range. Added JVM search cases and Android profile and marked-filter checks. Baseline f4246e3 passed builds 51261722666, 51261722874 and evidence 51262827674. Check keyboard and TalkBack on hardware.

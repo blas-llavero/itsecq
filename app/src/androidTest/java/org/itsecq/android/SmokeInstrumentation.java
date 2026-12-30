@@ -1067,7 +1067,12 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(markedRows.getChildCount()==1,"List respects marked pending subset");
                 markedSearch.setText("1");
                 require(markedRows.getChildCount()==0,"Unmarked pending hidden");
+                require(statesFilter.getSelectedItemPosition()==ReviewIndex.PENDING
+                    &&statesFilter.getItemAtPosition(ReviewIndex.PENDING).toString().endsWith("(0)")
+                    &&only.getText().toString().endsWith("(0)"),"Search updates marked totals");
                 only.performClick();
+                require(statesFilter.getItemAtPosition(ReviewIndex.PENDING).toString().endsWith("(1)")
+                    &&statesFilter.getItemAtPosition(ReviewIndex.ISSUES).toString().endsWith("(0)"),"Counts follow marked toggle");
                 require(markedRows.getChildCount()==1&&statesFilter.getSelectedItemPosition()==ReviewIndex.PENDING,"Keep filter and query");
                 only.performClick();
                 markedSearch.setText("4");

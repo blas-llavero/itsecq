@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.175-alpha
+- Show live category counts for the active search and marked subset in the control index.
+
 ## 0.1.174-alpha
 - Paste control lists and inclusive ranges into the index to review a subset with existing filters and navigation.
 

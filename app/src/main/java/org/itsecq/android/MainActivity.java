@@ -3945,28 +3945,30 @@ public class MainActivity extends Activity {
             .setView(scroll).setNeutralButton(R.string.review_clear,null)
             .setNegativeButton(android.R.string.cancel,null).create();
         String[] names=getResources().getStringArray(R.array.review_filters);
-        int[] totals=new int[ReviewIndex.FILTERS];
-        int[] markedTotals=new int[ReviewIndex.FILTERS];
+        ReviewIndex.Counts totals=new ReviewIndex.Counts();
         int[] states=new int[controls.length];
-        boolean[] noted=new boolean[controls.length];
+        boolean[] noted=new boolean[controls.length],marked=new boolean[controls.length];
+        boolean[] visible=new boolean[controls.length],matching=new boolean[controls.length];
         for(int i=0;i<controls.length;i++){
-            if(controlCards[i].getVisibility()!=View.VISIBLE)continue;
+            visible[i]=controlCards[i].getVisibility()==View.VISIBLE;
+            if(!visible[i])continue;
             states[i]=Math.max(0,statuses[i].getSelectedItemPosition());
             noted[i]=ReviewIndex.hasNote(evidence[i].getText());
-            boolean marked=reviewMarks[i].isChecked();
-            for(int f=0;f<totals.length;f++){
-                if(!ReviewIndex.includes(f,states[i],noted[i],marked))continue;
-                totals[f]++;
-                if(marked)markedTotals[f]++;
-            }
+            marked[i]=reviewMarks[i].isChecked();
+            totals.add(states[i],noted[i],marked[i]);
         }
-        markedOnly.setText(names[ReviewIndex.MARKED]+" ("+totals[ReviewIndex.MARKED]+")");
-        markedOnly.setVisibility(initialMarked||totals[ReviewIndex.MARKED]>0?View.VISIBLE:View.GONE);
+        markedOnly.setVisibility(initialMarked||totals.all[ReviewIndex.MARKED]>0?View.VISIBLE:View.GONE);
         Runnable updateFilters=()->{
             int previous=Math.max(0,filter.getSelectedItemPosition());
-            int[] counts=markedOnly.isChecked()?markedTotals:totals;
+            java.util.function.BiPredicate<Integer,String> subset=ReviewIndex.search(search.getText().toString());
+            ReviewIndex.Counts matches=new ReviewIndex.Counts();
+            for(int i=0;i<controls.length;i++){
+                matching[i]=visible[i]&&subset.test(i+1,controls[i]);
+                if(matching[i])matches.add(states[i],noted[i],marked[i]);
+            }
+            markedOnly.setText(names[ReviewIndex.MARKED]+" ("+matches.all[ReviewIndex.MARKED]+")");
             String[] labels=new String[ReviewIndex.MARKED];
-            for(int f=0;f<labels.length;f++)labels[f]=names[f]+" ("+counts[f]+")";
+            for(int f=0;f<labels.length;f++)labels[f]=names[f]+" ("+matches.count(f,markedOnly.isChecked())+")";
             filter.setAdapter(styledChoices(labels));
             filter.setSelection(previous);
         };
@@ -3976,16 +3978,14 @@ public class MainActivity extends Activity {
             rows.removeAllViews();
             int selected=Math.max(0,filter.getSelectedItemPosition());
             String query=search.getText().toString();
-            java.util.function.BiPredicate<Integer,String> subset=ReviewIndex.search(query);
             ReviewIndex.Order order=new ReviewIndex.Order(states,issuesFirst.isChecked());
             for(int i:order.rows){
-                if(controlCards[i].getVisibility()!=View.VISIBLE||(markedOnly.isChecked()&&!reviewMarks[i].isChecked())
-                        ||!ReviewIndex.includes(selected,states[i],noted[i],reviewMarks[i].isChecked())
-                        ||!subset.test(i+1,controls[i]))continue;
+                if(!matching[i]||(markedOnly.isChecked()&&!marked[i])
+                        ||!ReviewIndex.includes(selected,states[i],noted[i],marked[i]))continue;
                 int index=i;
                 Button link=new Button(this);styleButton(link,R.string.review_index);
                 link.setGravity(android.view.Gravity.START|android.view.Gravity.CENTER_VERTICAL);
-                String status=reviewStatus(states[i],noted[i],reviewMarks[i].isChecked(),names);
+                String status=reviewStatus(states[i],noted[i],marked[i],names);
                 link.setText((i+1)+". "+controls[i]+"\n"+status);
                 link.setOnClickListener(v->{
                     dialog.dismiss();
@@ -3994,7 +3994,7 @@ public class MainActivity extends Activity {
                 rows.addView(link,verticalParams(2,2));
             }
             count.setText(rows.getChildCount()==0?t(R.string.review_empty):
-                getString(R.string.review_matches,rows.getChildCount(),markedOnly.isChecked()?markedTotals[selected]:totals[selected]));
+                getString(R.string.review_matches,rows.getChildCount(),totals.count(selected,markedOnly.isChecked())));
         };
         issuesFirst.setOnCheckedChangeListener((v,on)->render.run());
         markedOnly.setOnCheckedChangeListener((v,on)->{updateFilters.run();render.run();});
@@ -4004,7 +4004,7 @@ public class MainActivity extends Activity {
         });
         search.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
-            public void onTextChanged(CharSequence s,int start,int before,int count){render.run();}
+            public void onTextChanged(CharSequence s,int start,int before,int count){updateFilters.run();render.run();}
             public void afterTextChanged(android.text.Editable s){}
         });
         render.run();
