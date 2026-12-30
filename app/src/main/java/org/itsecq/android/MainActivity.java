@@ -3943,12 +3943,15 @@ public class MainActivity extends Activity {
         styleButton(batch,R.string.review_batch);batch.setTag("review-batch");
         styleButton(undoBatch,R.string.review_undo);undoBatch.setTag("review-undo");
         panel.addView(batch,verticalParams(2,2));
+        Button unmark=new Button(this);
+        styleButton(unmark,R.string.review_unmark);unmark.setTag("review-unmark");
+        panel.addView(unmark,verticalParams(2,2));
         panel.addView(undoBatch,verticalParams(2,2));
         Button redoBatch=new Button(this);
         styleButton(redoBatch,R.string.review_redo);redoBatch.setTag("review-redo");
         panel.addView(redoBatch,verticalParams(2,2));
         ReviewIndex.MarkHistory history=new ReviewIndex.MarkHistory();
-        java.util.BitSet additions=new java.util.BitSet();
+        java.util.BitSet additions=new java.util.BitSet(),removals=new java.util.BitSet();
         LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);
         rows.setTag("review-rows");panel.addView(rows);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.review_index)
@@ -3961,7 +3964,6 @@ public class MainActivity extends Activity {
         boolean[] visible=new boolean[controls.length],matching=new boolean[controls.length];
         for(int i=0;i<controls.length;i++){
             visible[i]=controlCards[i].getVisibility()==View.VISIBLE;
-            if(!visible[i])continue;
             states[i]=Math.max(0,statuses[i].getSelectedItemPosition());
             noted[i]=ReviewIndex.hasNote(evidence[i].getText());
             marked[i]=reviewMarks[i].isChecked();
@@ -3988,7 +3990,7 @@ public class MainActivity extends Activity {
         filter.setSelection(initialFilter);
         Runnable render=()->{
             rows.removeAllViews();
-            additions.clear();
+            additions.clear();removals.clear();
             int selected=Math.max(0,filter.getSelectedItemPosition());
             String query=search.getText().toString();
             ReviewIndex.Order order=new ReviewIndex.Order(states,issuesFirst.isChecked());
@@ -3996,6 +3998,7 @@ public class MainActivity extends Activity {
                 if(!matching[i]||(markedOnly.isChecked()&&!marked[i])
                         ||!ReviewIndex.includes(selected,states[i],noted[i],marked[i]))continue;
                 if(!marked[i])additions.set(i);
+                else if(markedOnly.isChecked())removals.set(i);
                 int index=i;
                 Button link=new Button(this);styleButton(link,R.string.review_index);
                 link.setGravity(android.view.Gravity.START|android.view.Gravity.CENTER_VERTICAL);
@@ -4009,20 +4012,25 @@ public class MainActivity extends Activity {
             }
             batch.setVisibility(additions.isEmpty()?View.GONE:View.VISIBLE);
             batch.setText(getString(R.string.review_batch,additions.cardinality())+"\n"+ReviewIndex.MarkHistory.numbers(additions));
+            unmark.setVisibility(removals.isEmpty()?View.GONE:View.VISIBLE);
+            unmark.setText(getString(R.string.review_unmark,removals.cardinality())+"\n"+ReviewIndex.MarkHistory.numbers(removals));
             undoBatch.setVisibility(history.lastSize()==0?View.GONE:View.VISIBLE);
-            undoBatch.setText(getString(R.string.review_undo,history.lastSize())+"\n"+history.undoNumbers());
+            undoBatch.setText(getString(history.undoRemoval()?R.string.review_undo_unmark:R.string.review_undo,history.lastSize())+"\n"+history.undoNumbers());
             redoBatch.setVisibility(history.redoSize()==0?View.GONE:View.VISIBLE);
-            redoBatch.setText(getString(R.string.review_redo,history.redoSize())+"\n"+history.redoNumbers());
+            redoBatch.setText(getString(history.redoRemoval()?R.string.review_redo_unmark:R.string.review_redo,history.redoSize())+"\n"+history.redoNumbers());
             count.setText(rows.getChildCount()==0?t(R.string.review_empty):
                 getString(R.string.review_matches,rows.getChildCount(),totals.count(selected,markedOnly.isChecked())));
         };
         Runnable syncMarks=()->{
-            for(int i=0;i<marked.length;i++)if(visible[i])reviewMarks[i].setChecked(marked[i]);
+            for(int i=0;i<marked.length;i++)reviewMarks[i].setChecked(marked[i]);
             refreshProfile();
+            // Removing the only mark can hide a control. Undo must be able to bring it back.
+            for(int i=0;i<visible.length;i++)visible[i]=controlCards[i].getVisibility()==View.VISIBLE;
             updateFilters.run();
             render.run();
         };
         batch.setOnClickListener(v->{history.apply(additions,marked);syncMarks.run();});
+        unmark.setOnClickListener(v->{history.remove(removals,marked);syncMarks.run();});
         undoBatch.setOnClickListener(v->{history.undo(marked);syncMarks.run();});
         redoBatch.setOnClickListener(v->{history.redo(marked);syncMarks.run();});
         issuesFirst.setOnCheckedChangeListener((v,on)->render.run());

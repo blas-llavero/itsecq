@@ -627,6 +627,9 @@
     <string name="review_outside">Ya no coincide con el filtro · Quedan %1$d</string>
     <string name="review_batch">Marcar resultados · %1$d</string>
     <string name="review_redo">Rehacer marcado · %1$d</string>
+    <string name="review_unmark">Desmarcar resultados · %1$d</string>
+    <string name="review_undo_unmark">Deshacer desmarcado · %1$d</string>
+    <string name="review_redo_unmark">Rehacer desmarcado · %1$d</string>
     <string name="review_undo">Deshacer el último marcado · %1$d</string>
     <string name="review_mark">Marcar para revisar más tarde</string>
     <string name="review_marked_count">Revisar controles marcados · %1$d</string>

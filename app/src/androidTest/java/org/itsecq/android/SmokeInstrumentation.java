@@ -1092,6 +1092,14 @@ public final class SmokeInstrumentation extends Instrumentation {
                 only.performClick();
                 markedSearch.setText("4");
                 require(markedRows.getChildCount()==1,"Marked pending match");
+                Button unmark=markedRoot.findViewWithTag("review-unmark");
+                require(unmark.getVisibility()==View.VISIBLE&&unmark.getText().toString().endsWith("\n4")
+                    &&unmark.performClick()&&!marker.isChecked()&&markedRows.getChildCount()==0,
+                    "Unmark only filtered results");
+                require(undoBatch.performClick()&&marker.isChecked()&&markedRows.getChildCount()==1,
+                    "Restore filtered marks");
+                require(redoBatch.performClick()&&!marker.isChecked()&&undoBatch.performClick()
+                    &&marker.isChecked()&&markedRows.getChildCount()==1,"Redo and undo removal");
                 markedRows.getChildAt(0).performClick();
                 Button backToResults=a.getWindow().getDecorView().findViewWithTag("review-return");
                 require(backToResults!=null&&backToResults.performClick(),"Return to filtered results");

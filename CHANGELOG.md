@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.178-alpha
+- Unmark filtered results in marked-only mode with a number preview, undo and redo.
+
 ## 0.1.177-alpha
 - Preview control numbers and redo undone batches across searches in the open review index.
 

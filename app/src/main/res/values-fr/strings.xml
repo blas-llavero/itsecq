@@ -627,6 +627,9 @@
     <string name="review_outside">Hors filtre · Résultats restants : %1$d</string>
     <string name="review_batch">Marquer les résultats · %1$d</string>
     <string name="review_redo">Rétablir le marquage · %1$d</string>
+    <string name="review_unmark">Retirer les marques des résultats · %1$d</string>
+    <string name="review_undo_unmark">Annuler le retrait des marques · %1$d</string>
+    <string name="review_redo_unmark">Rétablir le retrait des marques · %1$d</string>
     <string name="review_undo">Annuler le dernier marquage · %1$d</string>
     <string name="review_mark">Marquer pour plus tard</string>
     <string name="review_marked_count">Revoir les contrôles marqués · %1$d</string>

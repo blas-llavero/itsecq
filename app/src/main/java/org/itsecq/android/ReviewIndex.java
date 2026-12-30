@@ -23,13 +23,23 @@ final class ReviewIndex {
             return onlyMarked?marked[filter]:all[filter];
         }
     }
-    // Each batch contains only additions. Its lifetime is one open index.
+    // Only changed controls enter history. Its lifetime is one open index.
     static final class MarkHistory {
-        private final java.util.ArrayDeque<java.util.BitSet> batches=new java.util.ArrayDeque<>();
-        private final java.util.ArrayDeque<java.util.BitSet> undone=new java.util.ArrayDeque<>();
-        int redoSize(){return undone.isEmpty()?0:undone.peek().cardinality();}
-        String undoNumbers(){return numbers(batches.peek());}
-        String redoNumbers(){return numbers(undone.peek());}
+        private static final class Change {
+            final java.util.BitSet rows=new java.util.BitSet();
+            final boolean value;
+            Change(boolean value){this.value=value;}
+            void write(boolean[] marked,boolean target){
+                for(int i=rows.nextSetBit(0);i>=0;i=rows.nextSetBit(i+1))marked[i]=target;
+            }
+        }
+        private final java.util.ArrayDeque<Change> batches=new java.util.ArrayDeque<>();
+        private final java.util.ArrayDeque<Change> undone=new java.util.ArrayDeque<>();
+        int redoSize(){return undone.isEmpty()?0:undone.peek().rows.cardinality();}
+        boolean undoRemoval(){return !batches.isEmpty()&&!batches.peek().value;}
+        boolean redoRemoval(){return !undone.isEmpty()&&!undone.peek().value;}
+        String undoNumbers(){return batches.isEmpty()?"":numbers(batches.peek().rows);}
+        String redoNumbers(){return undone.isEmpty()?"":numbers(undone.peek().rows);}
         static String numbers(java.util.BitSet rows){
             if(rows==null)return "";
             StringBuilder result=new StringBuilder();
@@ -41,30 +51,29 @@ final class ReviewIndex {
             }
             return result.toString();
         }
-        int lastSize(){return batches.isEmpty()?0:batches.peek().cardinality();}
-        void apply(java.util.BitSet results,boolean[] marked){
-            java.util.BitSet added=new java.util.BitSet();
-            for(int i=results.nextSetBit(0);i>=0;i=results.nextSetBit(i+1)){
-                if(marked[i])continue;
-                marked[i]=true;
-                added.set(i);
-            }
-            if(!added.isEmpty()){
-                batches.push(added);
-                undone.clear();
-            }
+        int lastSize(){return batches.isEmpty()?0:batches.peek().rows.cardinality();}
+        void apply(java.util.BitSet results,boolean[] marked){set(results,marked,true);}
+        void remove(java.util.BitSet results,boolean[] marked){set(results,marked,false);}
+        private void set(java.util.BitSet results,boolean[] marked,boolean target){
+            Change change=new Change(target);
+            for(int i=results.nextSetBit(0);i>=0;i=results.nextSetBit(i+1))
+                if(marked[i]!=target)change.rows.set(i);
+            if(change.rows.isEmpty())return;
+            change.write(marked,target);
+            batches.push(change);
+            undone.clear();
         }
         void undo(boolean[] marked){
             if(batches.isEmpty())return;
-            java.util.BitSet added=batches.pop();
-            undone.push(added);
-            for(int i=added.nextSetBit(0);i>=0;i=added.nextSetBit(i+1))marked[i]=false;
+            Change change=batches.pop();
+            change.write(marked,!change.value);
+            undone.push(change);
         }
         void redo(boolean[] marked){
             if(undone.isEmpty())return;
-            java.util.BitSet added=undone.pop();
-            batches.push(added);
-            for(int i=added.nextSetBit(0);i>=0;i=added.nextSetBit(i+1))marked[i]=true;
+            Change change=undone.pop();
+            change.write(marked,change.value);
+            batches.push(change);
         }
     }
     // Keep a stable order while stepping through edits. Rebuild on returning to the list.

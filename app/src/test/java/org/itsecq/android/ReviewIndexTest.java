@@ -5,6 +5,24 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ReviewIndexTest {
+    @Test public void mixedMarkChanges(){
+        ReviewIndex.MarkHistory h=new ReviewIndex.MarkHistory();
+        boolean[] marks={true,false,true,false};
+        java.util.BitSet rows=new java.util.BitSet();
+        rows.set(0,2);h.remove(rows,marks);
+        assertTrue(h.undoRemoval());
+        assertEquals("1",h.undoNumbers());
+        assertTrue(!marks[0]&&!marks[1]&&marks[2]);
+        h.apply(rows,marks);h.undo(marks);h.undo(marks);
+        assertTrue(marks[0]&&!marks[1]&&marks[2]&&h.redoRemoval());
+        rows.clear();h.remove(rows,marks);
+        h.redo(marks);
+        assertTrue(!marks[0]&&!marks[1]&&marks[2]&&!h.redoRemoval());
+        h.redo(marks);
+        assertTrue(marks[0]&&marks[1]&&marks[2]);
+        h.undo(marks);rows.set(2);h.remove(rows,marks);
+        assertEquals(0,h.redoSize());
+    }
     @Test public void redoAndBranch(){
         ReviewIndex.MarkHistory h=new ReviewIndex.MarkHistory();
         boolean[] marks={false,false,true,false,false};

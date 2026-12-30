@@ -1,3 +1,7 @@
+## v0.1.178-alpha · versionCode 179
+
+Only marked-only results offer batch removal. Recompute visibility after every change, including undo for controls outside a tailored profile. Added mixed-history and Android removal tests. Baseline b19ce69 passed 52833240839, 52833240829 and 52834338488. Check TalkBack on hardware.
+
 ## v0.1.177-alpha · versionCode 178
 
 Preview control numbers for marking, undo and redo. Changing the search preserves history. A new batch clears redo. Added JVM branching and Android cross-search checks. Baseline 1d33748 passed 52829146906, 52829146988 and 52830393700. Check TalkBack on hardware.

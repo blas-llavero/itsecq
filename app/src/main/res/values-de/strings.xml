@@ -627,6 +627,9 @@
     <string name="review_outside">Kein Treffer mehr · Verbleibend: %1$d</string>
     <string name="review_batch">Ergebnisse markieren · %1$d</string>
     <string name="review_redo">Markierung wiederholen · %1$d</string>
+    <string name="review_unmark">Markierungen der Treffer entfernen · %1$d</string>
+    <string name="review_undo_unmark">Entfernen rückgängig machen · %1$d</string>
+    <string name="review_redo_unmark">Entfernen wiederholen · %1$d</string>
     <string name="review_undo">Letzte Markierung rückgängig machen · %1$d</string>
     <string name="review_mark">Zur späteren Prüfung markieren</string>
     <string name="review_marked_count">Markierte Kontrollen prüfen · %1$d</string>

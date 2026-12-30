@@ -627,6 +627,9 @@
     <string name="review_outside">لم يعد مطابقًا · المتبقي %1$d</string>
     <string name="review_batch">تمييز النتائج · %1$d</string>
     <string name="review_redo">إعادة التمييز · %1$d</string>
+    <string name="review_unmark">إزالة تمييز النتائج · %1$d</string>
+    <string name="review_undo_unmark">التراجع عن إزالة التمييز · %1$d</string>
+    <string name="review_redo_unmark">إعادة إزالة التمييز · %1$d</string>
     <string name="review_undo">التراجع عن آخر تمييز · %1$d</string>
     <string name="review_mark">تحديد للمراجعة لاحقًا</string>
     <string name="review_marked_count">مراجعة الضوابط المحددة · %1$d</string>
