@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.174-alpha
+- Paste control lists and inclusive ranges into the index to review a subset with existing filters and navigation.
+
 ## 0.1.173-alpha
 - Resume a review after loading a saved audit. Keep the control, filter and ordering without retaining search text.
 

@@ -3839,7 +3839,8 @@ public class MainActivity extends Activity {
         card.addView(back,verticalParams(4,4));
         // Titles and the query stay fixed while answers, visibility and marks change.
         boolean[] titleMatches=new boolean[controls.length];
-        for(int i=0;i<controls.length;i++)titleMatches[i]=ReviewIndex.matches(query,i+1,controls[i]);
+        java.util.function.BiPredicate<Integer,String> subset=ReviewIndex.search(query);
+        for(int i=0;i<controls.length;i++)titleMatches[i]=subset.test(i+1,controls[i]);
         java.util.function.Supplier<ReviewIndex.Cursor> cursor=()->new ReviewIndex.Cursor(order,index,i->{
             if(!titleMatches[i]||controlCards[i].getVisibility()!=View.VISIBLE)return false;
             boolean checked=reviewMarks[i].isChecked();
@@ -3919,7 +3920,7 @@ public class MainActivity extends Activity {
         panel.setBackgroundColor(WHITE);
         scroll.addView(panel);
         EditText search=new EditText(this);
-        styleField(search);search.setSingleLine(true);search.setHint(R.string.review_search);
+        styleField(search);search.setSingleLine(true);search.setHint(t(R.string.review_search)+" · 1, 4-6");
         search.setTag("review-search");search.setSaveEnabled(false);
         search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
         search.setText(initialQuery);
@@ -3975,11 +3976,12 @@ public class MainActivity extends Activity {
             rows.removeAllViews();
             int selected=Math.max(0,filter.getSelectedItemPosition());
             String query=search.getText().toString();
+            java.util.function.BiPredicate<Integer,String> subset=ReviewIndex.search(query);
             ReviewIndex.Order order=new ReviewIndex.Order(states,issuesFirst.isChecked());
             for(int i:order.rows){
                 if(controlCards[i].getVisibility()!=View.VISIBLE||(markedOnly.isChecked()&&!reviewMarks[i].isChecked())
                         ||!ReviewIndex.includes(selected,states[i],noted[i],reviewMarks[i].isChecked())
-                        ||!ReviewIndex.matches(query,i+1,controls[i]))continue;
+                        ||!subset.test(i+1,controls[i]))continue;
                 int index=i;
                 Button link=new Button(this);styleButton(link,R.string.review_index);
                 link.setGravity(android.view.Gravity.START|android.view.Gravity.CENTER_VERTICAL);

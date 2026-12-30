@@ -1,3 +1,7 @@
+## v0.1.174-alpha · versionCode 175
+
+Review selected controls by number list or range. Added JVM search cases and Android profile and marked-filter checks. Baseline f4246e3 passed builds 51261722666, 51261722874 and evidence 51262827674. Check keyboard and TalkBack on hardware.
+
 ## v0.1.173-alpha · versionCode 174
 
 Save a review bookmark with each encrypted worksheet and retain it across activity recreation. Restore the selected visible control, status filter, marked-only flag and sort preference without retaining free-text searches or jumping on load. Added JVM round-trip and malformed metadata cases and an Android save/reset/load fixture. Local Python tests, XML, profile matrix, cursor cases, static policy, shell syntax and whitespace passed. Check physical rotation and TalkBack.

@@ -63,14 +63,35 @@ final class ReviewIndex {
         }
         return false;
     }
-    static boolean matches(String query,int number,String title){
+    private static final Pattern REFERENCES=Pattern.compile("[\\p{Nd}\\s\\p{Z},،、，–-]+");
+    private static final Pattern SPACE=Pattern.compile("[\\s\\p{Z}]+");
+    // Parse once per search. Never expand ranges supplied by the user.
+    static java.util.function.BiPredicate<Integer,String> search(String query){
         String term=key(query);
-        if(term.isEmpty())return true;
-        // Handle local decimal digits without treating "1" as a prefix of "10".
-        if(Character.isDigit(term.charAt(0))){
-            try{return Integer.parseInt(term)==number;}
-            catch(NumberFormatException ignored){ /* e.g. 2FA */ }
+        if(term.isEmpty())return (number,title)->true;
+        if(REFERENCES.matcher(term).matches()&&term.codePoints().anyMatch(Character::isDigit)){
+            String[] parts=SPACE.matcher(term).replaceAll(" ").trim().split("[,،、，]",-1);
+            int[] starts=new int[parts.length],ends=new int[parts.length];
+            try{
+                for(int i=0;i<parts.length;i++){
+                    String[] bounds=parts[i].split("[-–]",-1);
+                    if(bounds.length>2)return (n,t)->false;
+                    starts[i]=Integer.parseInt(bounds[0].trim());
+                    ends[i]=bounds.length==1?starts[i]:Integer.parseInt(bounds[1].trim());
+                    if(starts[i]<1||ends[i]<starts[i])return (n,t)->false;
+                }
+            }catch(NumberFormatException invalid){return (n,t)->false;}
+            return (number,title)->{
+                for(int i=0;i<starts.length;i++)if(number>=starts[i]&&number<=ends[i])return true;
+                return false;
+            };
         }
+        return (number,title)->titleMatches(term,title);
+    }
+    static boolean matches(String query,int number,String title){
+        return search(query).test(number,title);
+    }
+    private static boolean titleMatches(String term,String title){
         String normalized=key(title);
         for(String word:term.split("[\\s\\p{Z}]+")){
             if(!normalized.contains(word))return false;

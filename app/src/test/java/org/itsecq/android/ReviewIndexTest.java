@@ -39,6 +39,16 @@ public class ReviewIndexTest {
             ReviewIndex.followUp(new int[]{0,3,2,4,0,1,3},new boolean[]{false,false,true,false,true,false,true},labels,filters));
         assertEquals("",ReviewIndex.followUp(new int[]{1,4},new boolean[]{true,true},labels,filters));
     }
+    @Test public void worksheetReferences(){
+        var subset=ReviewIndex.search("1, 4–6, 5, ١٢");
+        for(int i=1;i<=31;i++)assertEquals(i==1||(i>=4&&i<=6)||i==12,subset.test(i,""));
+        assertTrue(ReviewIndex.matches("٢، ٤ - ٨",7,""));
+        assertTrue(ReviewIndex.matches("1、3，5",3,""));
+        assertTrue(ReviewIndex.matches("2-2147483647",31,""));
+        for(String bad:new String[]{"1,","1,,2","1,4-2","1,0","1,2--4","1,2147483648"})
+            assertFalse(ReviewIndex.matches(bad,1,""));
+        assertTrue(ReviewIndex.matches("2FA",7,"Use 2FA"));
+    }
     @Test public void search(){
         assertTrue(ReviewIndex.matches("  gestio ",2,"GESTIÓ de permisos"));
         assertTrue(ReviewIndex.matches("١٢",12,"Test"));

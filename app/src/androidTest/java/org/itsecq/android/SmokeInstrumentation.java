@@ -1033,6 +1033,10 @@ public final class SmokeInstrumentation extends Instrumentation {
                 EditText reviewSearch=reviewRoot.findViewWithTag("review-search");
                 ViewGroup reviewRows=reviewRoot.findViewWithTag("review-rows");
                 require(reviewRows.getChildCount()>0&&reviewRows.getChildCount()<30,"Profile index size");
+                reviewSearch.setText("1, 4, 1");
+                require(reviewRows.getChildCount()==1,"List excludes hidden and duplicate controls");
+                reviewSearch.setText("1-31");
+                require(reviewRows.getChildCount()>0&&reviewRows.getChildCount()<30,"Range respects profile");
                 reviewSearch.setText("4");
                 require(reviewRows.getChildCount()==0,"Hidden pipeline control excluded");
                 reviewSearch.setText("1");
@@ -1059,6 +1063,8 @@ public final class SmokeInstrumentation extends Instrumentation {
                 markedSearch.setText("4");
                 require(markedRows.getChildCount()==0,"No marked issues");
                 statesFilter.setSelection(ReviewIndex.PENDING);
+                markedSearch.setText("1, 4-4");
+                require(markedRows.getChildCount()==1,"List respects marked pending subset");
                 markedSearch.setText("1");
                 require(markedRows.getChildCount()==0,"Unmarked pending hidden");
                 only.performClick();
