@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.177-alpha
+- Preview control numbers and redo undone batches across searches in the open review index.
+
 ## 0.1.176-alpha
 - Mark filtered results for later review and undo batches in reverse order while the index stays open.
 

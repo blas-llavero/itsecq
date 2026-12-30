@@ -26,6 +26,21 @@ final class ReviewIndex {
     // Each batch contains only additions. Its lifetime is one open index.
     static final class MarkHistory {
         private final java.util.ArrayDeque<java.util.BitSet> batches=new java.util.ArrayDeque<>();
+        private final java.util.ArrayDeque<java.util.BitSet> undone=new java.util.ArrayDeque<>();
+        int redoSize(){return undone.isEmpty()?0:undone.peek().cardinality();}
+        String undoNumbers(){return numbers(batches.peek());}
+        String redoNumbers(){return numbers(undone.peek());}
+        static String numbers(java.util.BitSet rows){
+            if(rows==null)return "";
+            StringBuilder result=new StringBuilder();
+            for(int i=rows.nextSetBit(0);i>=0;){
+                int end=rows.nextClearBit(i);
+                addNumber(result,i+1);
+                if(end>i+1)result.append('–').append(end);
+                i=rows.nextSetBit(end);
+            }
+            return result.toString();
+        }
         int lastSize(){return batches.isEmpty()?0:batches.peek().cardinality();}
         void apply(java.util.BitSet results,boolean[] marked){
             java.util.BitSet added=new java.util.BitSet();
@@ -34,12 +49,22 @@ final class ReviewIndex {
                 marked[i]=true;
                 added.set(i);
             }
-            if(!added.isEmpty())batches.push(added);
+            if(!added.isEmpty()){
+                batches.push(added);
+                undone.clear();
+            }
         }
         void undo(boolean[] marked){
             if(batches.isEmpty())return;
             java.util.BitSet added=batches.pop();
+            undone.push(added);
             for(int i=added.nextSetBit(0);i>=0;i=added.nextSetBit(i+1))marked[i]=false;
+        }
+        void redo(boolean[] marked){
+            if(undone.isEmpty())return;
+            java.util.BitSet added=undone.pop();
+            batches.push(added);
+            for(int i=added.nextSetBit(0);i>=0;i=added.nextSetBit(i+1))marked[i]=true;
         }
     }
     // Keep a stable order while stepping through edits. Rebuild on returning to the list.

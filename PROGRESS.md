@@ -1,3 +1,7 @@
+## v0.1.177-alpha · versionCode 178
+
+Preview control numbers for marking, undo and redo. Changing the search preserves history. A new batch clears redo. Added JVM branching and Android cross-search checks. Baseline 1d33748 passed 52829146906, 52829146988 and 52830393700. Check TalkBack on hardware.
+
 ## v0.1.176-alpha · versionCode 177
 
 Batch marking adds only unmarked results. Undo history is local to the open index. Added JVM history tests and Android search/undo coverage. Baseline c656f63 passed 52826150080, 52826150088 and 52827283082. Check accessibility on hardware.

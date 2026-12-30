@@ -626,6 +626,7 @@
     <string name="review_position">Resultat %1$d de %2$d</string>
     <string name="review_outside">Ja no coincideix amb el filtre · En queden %1$d</string>
     <string name="review_batch">Marca els resultats · %1$d</string>
+    <string name="review_redo">Refés el marcatge · %1$d</string>
     <string name="review_undo">Desfés el darrer marcatge · %1$d</string>
     <string name="review_mark">Marca per revisar més tard</string>
     <string name="review_marked_count">Revisa els controls marcats · %1$d</string>

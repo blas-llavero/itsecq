@@ -626,6 +626,7 @@
     <string name="review_position">Risultato %1$d di %2$d</string>
     <string name="review_outside">Fuori dal filtro · Risultati rimanenti: %1$d</string>
     <string name="review_batch">Contrassegna i risultati · %1$d</string>
+    <string name="review_redo">Ripristina selezione · %1$d</string>
     <string name="review_undo">Annulla ultima selezione · %1$d</string>
     <string name="review_mark">Segna per la revisione</string>
     <string name="review_marked_count">Rivedi i controlli segnati · %1$d</string>

@@ -3944,6 +3944,9 @@ public class MainActivity extends Activity {
         styleButton(undoBatch,R.string.review_undo);undoBatch.setTag("review-undo");
         panel.addView(batch,verticalParams(2,2));
         panel.addView(undoBatch,verticalParams(2,2));
+        Button redoBatch=new Button(this);
+        styleButton(redoBatch,R.string.review_redo);redoBatch.setTag("review-redo");
+        panel.addView(redoBatch,verticalParams(2,2));
         ReviewIndex.MarkHistory history=new ReviewIndex.MarkHistory();
         java.util.BitSet additions=new java.util.BitSet();
         LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);
@@ -4005,9 +4008,11 @@ public class MainActivity extends Activity {
                 rows.addView(link,verticalParams(2,2));
             }
             batch.setVisibility(additions.isEmpty()?View.GONE:View.VISIBLE);
-            batch.setText(getString(R.string.review_batch,additions.cardinality()));
+            batch.setText(getString(R.string.review_batch,additions.cardinality())+"\n"+ReviewIndex.MarkHistory.numbers(additions));
             undoBatch.setVisibility(history.lastSize()==0?View.GONE:View.VISIBLE);
-            undoBatch.setText(getString(R.string.review_undo,history.lastSize()));
+            undoBatch.setText(getString(R.string.review_undo,history.lastSize())+"\n"+history.undoNumbers());
+            redoBatch.setVisibility(history.redoSize()==0?View.GONE:View.VISIBLE);
+            redoBatch.setText(getString(R.string.review_redo,history.redoSize())+"\n"+history.redoNumbers());
             count.setText(rows.getChildCount()==0?t(R.string.review_empty):
                 getString(R.string.review_matches,rows.getChildCount(),totals.count(selected,markedOnly.isChecked())));
         };
@@ -4019,6 +4024,7 @@ public class MainActivity extends Activity {
         };
         batch.setOnClickListener(v->{history.apply(additions,marked);syncMarks.run();});
         undoBatch.setOnClickListener(v->{history.undo(marked);syncMarks.run();});
+        redoBatch.setOnClickListener(v->{history.redo(marked);syncMarks.run();});
         issuesFirst.setOnCheckedChangeListener((v,on)->render.run());
         markedOnly.setOnCheckedChangeListener((v,on)->{updateFilters.run();render.run();});
         filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){

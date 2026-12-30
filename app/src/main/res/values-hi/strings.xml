@@ -626,6 +626,7 @@
     <string name="review_position">%2$d में से परिणाम %1$d</string>
     <string name="review_outside">अब मेल नहीं खाता · %1$d शेष</string>
     <string name="review_batch">परिणाम चिह्नित करें · %1$d</string>
+    <string name="review_redo">फिर से चिह्नित करें · %1$d</string>
     <string name="review_undo">पिछला चिह्नांकन पूर्ववत करें · %1$d</string>
     <string name="review_mark">बाद में समीक्षा के लिए चिह्नित करें</string>
     <string name="review_marked_count">चिह्नित नियंत्रणों की समीक्षा करें · %1$d</string>

@@ -1084,6 +1084,11 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(undoBatch.getVisibility()==View.VISIBLE&&undoBatch.performClick()
                     &&!addedMark.isChecked()&&marker.isChecked()&&undoBatch.getVisibility()==View.GONE,
                     "Undo after search preserves earlier marks");
+                Button redoBatch=markedRoot.findViewWithTag("review-redo");
+                require(redoBatch.getVisibility()==View.VISIBLE&&redoBatch.getText().toString().endsWith("\n1")
+                    &&redoBatch.performClick()&&addedMark.isChecked()&&marker.isChecked()
+                    &&redoBatch.getVisibility()==View.GONE,"Redo original batch outside search");
+                require(undoBatch.performClick()&&!addedMark.isChecked()&&marker.isChecked(),"Undo restored batch");
                 only.performClick();
                 markedSearch.setText("4");
                 require(markedRows.getChildCount()==1,"Marked pending match");
