@@ -1,5 +1,8 @@
 # ITSECQ changelog
 
+## 0.1.176-alpha
+- Mark filtered results for later review and undo batches in reverse order while the index stays open.
+
 ## 0.1.175-alpha
 - Show live category counts for the active search and marked subset in the control index.
 

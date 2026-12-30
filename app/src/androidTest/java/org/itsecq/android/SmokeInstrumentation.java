@@ -1074,6 +1074,16 @@ public final class SmokeInstrumentation extends Instrumentation {
                 require(statesFilter.getItemAtPosition(ReviewIndex.PENDING).toString().endsWith("(1)")
                     &&statesFilter.getItemAtPosition(ReviewIndex.ISSUES).toString().endsWith("(0)"),"Counts follow marked toggle");
                 require(markedRows.getChildCount()==1&&statesFilter.getSelectedItemPosition()==ReviewIndex.PENDING,"Keep filter and query");
+                markedSearch.setText("1, 4");
+                Button batch=markedRoot.findViewWithTag("review-batch");
+                Button undoBatch=markedRoot.findViewWithTag("review-undo");
+                CheckBox addedMark=worksheetRoot.findViewWithTag("review-mark-0");
+                require(batch.getVisibility()==View.VISIBLE&&batch.performClick()
+                    &&addedMark.isChecked()&&marker.isChecked()&&batch.getVisibility()==View.GONE,"Mark only new matches");
+                markedSearch.setText("4");
+                require(undoBatch.getVisibility()==View.VISIBLE&&undoBatch.performClick()
+                    &&!addedMark.isChecked()&&marker.isChecked()&&undoBatch.getVisibility()==View.GONE,
+                    "Undo after search preserves earlier marks");
                 only.performClick();
                 markedSearch.setText("4");
                 require(markedRows.getChildCount()==1,"Marked pending match");

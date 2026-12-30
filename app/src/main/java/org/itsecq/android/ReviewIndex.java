@@ -11,6 +11,7 @@ final class ReviewIndex {
     // Count each matching visible control in every applicable category.
     static final class Counts {
         final int[] all=new int[FILTERS],marked=new int[FILTERS];
+        void clear(){java.util.Arrays.fill(all,0);java.util.Arrays.fill(marked,0);}
         void add(int state,boolean noted,boolean checked){
             for(int f=0;f<FILTERS;f++){
                 if(!includes(f,state,noted,checked))continue;
@@ -20,6 +21,25 @@ final class ReviewIndex {
         }
         int count(int filter,boolean onlyMarked){
             return onlyMarked?marked[filter]:all[filter];
+        }
+    }
+    // Each batch contains only additions. Its lifetime is one open index.
+    static final class MarkHistory {
+        private final java.util.ArrayDeque<java.util.BitSet> batches=new java.util.ArrayDeque<>();
+        int lastSize(){return batches.isEmpty()?0:batches.peek().cardinality();}
+        void apply(java.util.BitSet results,boolean[] marked){
+            java.util.BitSet added=new java.util.BitSet();
+            for(int i=results.nextSetBit(0);i>=0;i=results.nextSetBit(i+1)){
+                if(marked[i])continue;
+                marked[i]=true;
+                added.set(i);
+            }
+            if(!added.isEmpty())batches.push(added);
+        }
+        void undo(boolean[] marked){
+            if(batches.isEmpty())return;
+            java.util.BitSet added=batches.pop();
+            for(int i=added.nextSetBit(0);i>=0;i=added.nextSetBit(i+1))marked[i]=false;
         }
     }
     // Keep a stable order while stepping through edits. Rebuild on returning to the list.

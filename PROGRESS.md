@@ -1,3 +1,7 @@
+## v0.1.176-alpha · versionCode 177
+
+Batch marking adds only unmarked results. Undo history is local to the open index. Added JVM history tests and Android search/undo coverage. Baseline c656f63 passed 52826150080, 52826150088 and 52827283082. Check accessibility on hardware.
+
 ## v0.1.175-alpha · versionCode 176
 
 Search and marked-only changes refresh the filter counts using the same visible rows as the list. The result summary retains its pre-search denominator. Added JVM and Android regression checks. Baseline c06ab7d passed 52738070230, 52738070264 and 52739101855. Check TalkBack on hardware.

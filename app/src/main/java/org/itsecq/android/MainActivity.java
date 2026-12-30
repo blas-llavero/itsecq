@@ -3939,6 +3939,13 @@ public class MainActivity extends Activity {
         TextView count=new TextView(this);infoPanel(count);
         count.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         panel.addView(count);
+        Button batch=new Button(this),undoBatch=new Button(this);
+        styleButton(batch,R.string.review_batch);batch.setTag("review-batch");
+        styleButton(undoBatch,R.string.review_undo);undoBatch.setTag("review-undo");
+        panel.addView(batch,verticalParams(2,2));
+        panel.addView(undoBatch,verticalParams(2,2));
+        ReviewIndex.MarkHistory history=new ReviewIndex.MarkHistory();
+        java.util.BitSet additions=new java.util.BitSet();
         LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);
         rows.setTag("review-rows");panel.addView(rows);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.review_index)
@@ -3955,17 +3962,19 @@ public class MainActivity extends Activity {
             states[i]=Math.max(0,statuses[i].getSelectedItemPosition());
             noted[i]=ReviewIndex.hasNote(evidence[i].getText());
             marked[i]=reviewMarks[i].isChecked();
-            totals.add(states[i],noted[i],marked[i]);
         }
-        markedOnly.setVisibility(initialMarked||totals.all[ReviewIndex.MARKED]>0?View.VISIBLE:View.GONE);
+
         Runnable updateFilters=()->{
             int previous=Math.max(0,filter.getSelectedItemPosition());
             java.util.function.BiPredicate<Integer,String> subset=ReviewIndex.search(search.getText().toString());
             ReviewIndex.Counts matches=new ReviewIndex.Counts();
+            totals.clear();
             for(int i=0;i<controls.length;i++){
+                if(visible[i])totals.add(states[i],noted[i],marked[i]);
                 matching[i]=visible[i]&&subset.test(i+1,controls[i]);
                 if(matching[i])matches.add(states[i],noted[i],marked[i]);
             }
+            markedOnly.setVisibility(markedOnly.isChecked()||totals.all[ReviewIndex.MARKED]>0?View.VISIBLE:View.GONE);
             markedOnly.setText(names[ReviewIndex.MARKED]+" ("+matches.all[ReviewIndex.MARKED]+")");
             String[] labels=new String[ReviewIndex.MARKED];
             for(int f=0;f<labels.length;f++)labels[f]=names[f]+" ("+matches.count(f,markedOnly.isChecked())+")";
@@ -3976,12 +3985,14 @@ public class MainActivity extends Activity {
         filter.setSelection(initialFilter);
         Runnable render=()->{
             rows.removeAllViews();
+            additions.clear();
             int selected=Math.max(0,filter.getSelectedItemPosition());
             String query=search.getText().toString();
             ReviewIndex.Order order=new ReviewIndex.Order(states,issuesFirst.isChecked());
             for(int i:order.rows){
                 if(!matching[i]||(markedOnly.isChecked()&&!marked[i])
                         ||!ReviewIndex.includes(selected,states[i],noted[i],marked[i]))continue;
+                if(!marked[i])additions.set(i);
                 int index=i;
                 Button link=new Button(this);styleButton(link,R.string.review_index);
                 link.setGravity(android.view.Gravity.START|android.view.Gravity.CENTER_VERTICAL);
@@ -3993,9 +4004,21 @@ public class MainActivity extends Activity {
                 });
                 rows.addView(link,verticalParams(2,2));
             }
+            batch.setVisibility(additions.isEmpty()?View.GONE:View.VISIBLE);
+            batch.setText(getString(R.string.review_batch,additions.cardinality()));
+            undoBatch.setVisibility(history.lastSize()==0?View.GONE:View.VISIBLE);
+            undoBatch.setText(getString(R.string.review_undo,history.lastSize()));
             count.setText(rows.getChildCount()==0?t(R.string.review_empty):
                 getString(R.string.review_matches,rows.getChildCount(),totals.count(selected,markedOnly.isChecked())));
         };
+        Runnable syncMarks=()->{
+            for(int i=0;i<marked.length;i++)if(visible[i])reviewMarks[i].setChecked(marked[i]);
+            refreshProfile();
+            updateFilters.run();
+            render.run();
+        };
+        batch.setOnClickListener(v->{history.apply(additions,marked);syncMarks.run();});
+        undoBatch.setOnClickListener(v->{history.undo(marked);syncMarks.run();});
         issuesFirst.setOnCheckedChangeListener((v,on)->render.run());
         markedOnly.setOnCheckedChangeListener((v,on)->{updateFilters.run();render.run();});
         filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
